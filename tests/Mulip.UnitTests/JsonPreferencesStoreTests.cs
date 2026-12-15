@@ -1,0 +1,105 @@
+using Mulip.Application.Preferences;
+using Mulip.Core.Preferences;
+using Mulip.Infrastructure.Preferences;
+using Mulip.Infrastructure.Storage;
+
+namespace Mulip.UnitTests;
+
+public sealed class JsonPreferencesStoreTests : IDisposable
+{
+    private readonly TemporaryDirectory _directory = new();
+    private readonly MulipDataPaths _paths;
+    private readonly JsonPreferencesStore _store;
+
+    public JsonPreferencesStoreTests()
+    {
+        _paths = new MulipDataPaths(_directory.Path);
+        _store = new JsonPreferencesStore(_paths);
+    }
+
+    private static CancellationToken Token => TestContext.Current.CancellationToken;
+
+    public void Dispose() => _directory.Dispose();
+
+    [Fact]
+    public async Task Missing_file_gives_defaults_and_creates_nothing()
+    {
+        var result = await _store.LoadAsync(Token);
+
+        Assert.Equal(new(AppPreferences.Default, PreferencesLoadStatus.NotFound), result);
+        Assert.False(Directory.Exists(_paths.DemoDirectory));
+    }
+
+    [Fact]
+    public async Task Saved_preferences_are_loaded_back()
+    {
+        var saved = new AppPreferences
+        {
+            Theme = ThemeMode.Light,
+            Language = UiLanguage.English,
+            IsNavigationExpanded = false,
+            IsSidePanelOpen = false,
+            SidePanelWidth = 350,
+        };
+
+        await _store.SaveAsync(saved, Token);
+
+        Assert.Equal(new(saved, PreferencesLoadStatus.Loaded), await _store.LoadAsync(Token));
+    }
+
+    [Theory]
+    [InlineData("{ bozuk")]
+    [InlineData("")]
+    [InlineData("null")]
+    [InlineData("{}")]
+    [InlineData("""{ "schemaVersion": 1, "preferences": { "theme": "Mor" } }""")]
+    public async Task Corrupt_file_is_preserved_as_a_copy(string content)
+    {
+        await WriteSettings(content);
+
+        var result = await _store.LoadAsync(Token);
+        await _store.SaveAsync(AppPreferences.Default, Token);
+
+        Assert.Equal(PreferencesLoadStatus.CorruptFilePreserved, result.Status);
+        var copy = Assert.Single(Directory.GetFiles(_paths.DemoDirectory, "settings.corrupt-*.json"));
+        Assert.Equal(content, await File.ReadAllTextAsync(copy, Token));
+    }
+
+    [Fact]
+    public async Task File_from_a_newer_version_is_never_overwritten()
+    {
+        const string content = """{ "schemaVersion": 99, "preferences": {} }""";
+        await WriteSettings(content);
+        var service = new PreferencesService(_store);
+
+        await service.LoadAsync(Token);
+        await service.UpdateAsync(current => current with { Theme = ThemeMode.Light });
+
+        Assert.Equal(PreferencesProblem.Unavailable, service.Problem);
+        Assert.Equal(ThemeMode.Light, service.Current.Theme);
+        Assert.Equal(content, await File.ReadAllTextAsync(_paths.DemoSettingsFile, Token));
+    }
+
+    [Fact]
+    public async Task Save_failure_is_reported_and_cleared_after_a_successful_save()
+    {
+        var service = new PreferencesService(_store);
+        await service.LoadAsync(Token);
+
+        // "Demo" adında bir dosya, klasörün oluşturulmasını engeller.
+        await File.WriteAllTextAsync(_paths.DemoDirectory, "", Token);
+        await service.UpdateAsync(current => current with { Theme = ThemeMode.Light });
+        Assert.Equal(PreferencesProblem.SaveFailed, service.Problem);
+
+        File.Delete(_paths.DemoDirectory);
+        await service.UpdateAsync(current => current with { Theme = ThemeMode.System });
+        Assert.Equal(PreferencesProblem.None, service.Problem);
+        Assert.Equal(ThemeMode.System, (await _store.LoadAsync(Token)).Preferences.Theme);
+    }
+
+    private async Task WriteSettings(string content)
+    {
+        Directory.CreateDirectory(_paths.DemoDirectory);
+        await File.WriteAllTextAsync(_paths.DemoSettingsFile, content, Token);
+    }
+}

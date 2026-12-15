@@ -1,0 +1,255 @@
+# MULIP — ÜRÜN GEREKSİNİMLERİ ŞARTNAMESİ
+
+**Belge:** 01 — Product Requirements Specification (PRS)  
+**Sürüm:** 1.0 — Birleştirilmiş çalışma sürümü  
+**Durum:** Ürün davranışları esas alınmıştır; teknik uygulama Belge 02 ve 03'e tabidir.
+
+## 1. Ürün amacı ve sınırlar
+
+**[ONAYLANDI]** Mulip (Music Library), kullanıcının kendi müzik, sanatçı, albüm, çalma listesi, şarkı sözü, video ve görsel koleksiyonunu yerel olarak düzenlemesini, oynatmasını, analiz etmesini ve yedeklemesini sağlayan masaüstü uygulamasıdır. Çevrimiçi müzik yayını, sosyal ağ veya bulut senkronizasyon servisi değildir.
+
+- İlk masaüstü hedefleri Windows, Linux ve macOS'tur.
+- İlk sürümde Android, Android TV ve iOS istemcisi yoktur; gelecekte bağımsız istemciler geliştirilebilir.
+- Temel özellikler internet olmadan çalışır.
+- Google/Apple hesabıyla giriş, çevrimiçi kayıt, sosyal özellik ve bulut senkronizasyonu yoktur.
+- Otomatik güncelleme kontrolü/bildirimi yoktur; kullanıcı sürümleri GitHub'dan manuel indirir.
+
+## 2. Ürün kimliği
+
+- Ürün adı Mulip; açılım esin kaynağı “Music Library”.
+- Ana vurgu rengi Jade/turkuaz `#00A878`; ek renkler `#111827`, `#F3F4F6`, `#FFFFFF`.
+- Özgün M tabanlı logo; başka markanın logosu veya arayüzü kopyalanmaz.
+- Plus Jakarta Sans yazı tipi uygulamayla paketlenir.
+- İlk arayüz dilleri Türkçe ve İngilizce; ilk açılışta OS dili algılanır, kullanıcı değiştirebilir.
+
+## 3. Hesaplar ve ilk açılış
+
+### 3.1 Gerçek yerel hesaplar
+
+**[ONAYLANDI]** Birden fazla yerel hesap oluşturulabilir; her hesabın ayrı veri klasörü, kütüphanesi, ayarları ve güvenlik anahtarları vardır. Aynı anda yalnızca bir gerçek hesap etkin olur. Hesap kimliği UUID'dir; görünen hesap adı değiştirilebilir. Profil fotoğrafı ve açıklama isteğe bağlıdır; istatistikler otomatik türetilir.
+
+İlk kullanım seçenekleri: yeni hesap oluştur, mevcut hesap klasörünü aç, `.mylibrary` yedeğinden geri yükle. Yedekten geri yükleme yeni/var olan hesap akışıdır; ayrıca boş bir hesap oluşturmaya zorlamaz.
+
+### 3.2 Şifresiz Demo hesabı — nihai ürün özelliği
+
+**[ONAYLANDI]** Demo hesabı geçici test aracı değildir; nihai ürünün parçasıdır ve öğretmene ürün sunumunda kullanılacaktır.
+
+- Şifresiz açılır; normal ilk kurulum akışında reklam gibi öne çıkarılmaz, sunum/inceleme için erişilebilir bir demo giriş yolu bulunur.
+- Gerçek hesaptan ayrı, şifrelenmemiş ve yalnızca sahte örnek içerik taşıyan bir çalışma alanıdır.
+- Gerçek kullanıcı anahtarlarına veya klasörlerine erişemez; gerçek hesaba yazamaz.
+- Şarkı, sanatçı, albüm, liste, favori, söz, geçmiş ve arayüz özelliklerini gösterecek yeterli örnek veri içerir.
+- Demo verileri üzerinde desteklenen ürün işlemleri gerçekten çalışır; salt görsel maket değildir.
+- Kullanıcı demo verisini değiştirebilir. Yalnızca açık sıfırlama komutuyla varsayılan demo durumuna döner.
+- Normal hesap silme, dışa aktarıp başka hesaba dönüştürme veya gerçek hesaba aktarım yoktur.
+- Uygulama güncellemesi demo hesabındaki kullanıcı değişikliklerini silmez.
+- Demo ortamı gerçek hesap güvenliğini atlayan arka kapı oluşturmaz.
+- Demo örnek medyası/kapakları dağıtım ve telif koşulları uygun içerikten seçilir.
+
+## 4. Arayüz iskeleti ve ana ekran
+
+Ana pencere: solda sabit/daraltılabilir navigasyon, ortada içerik, altta kalıcı mini oynatıcı, isteğe bağlı sağ “Şu An Çalıyor” paneli.
+
+- Sol menü varsayılan geniştir; daraltılmış durumda ikon ve tooltip kullanır. Tercih hesap bazında saklanır.
+- Sağ panel varsayılan açık; yeniden boyutlandırılabilir, tek hareketle kapanır/açılır, pencere daralınca gizlenir. Sekmeler: Şimdi Çalıyor, Kuyruk, Şarkı Sözleri, Sanatçı. Sekme sırası/görünürlüğü kullanıcı tarafından düzenlenebilir.
+- Ana ekran: zaman bazlı karşılama, profil, şarkı/albüm/sanatçı sayıları, hızlı erişim, favori şarkılar/sanatçılar/albümler/listeler, son eklenenler, son çalınanlar, en çok çalınanlar, sık dinlenen sanatçılar, son dinlenen albümler, Kişisel Keşif.
+- Ana ekran bölümleri gizlenebilir, gösterilebilir ve sıralanabilir. Koleksiyon rafları varsayılan 10 öğe gösterir; sayı ayarlanır, yatay kaydırma ve “Tümünü Gör” bulunur. “Son çalınanlar” listesinde her şarkı yalnızca bir kez görünür; tekrar dinleme onu en üste taşır. Son eklenenler silindiğinde listeden çıkar; geri yüklenen kayıt tekrar eklenme tarihine göre yerini alır.
+- Hızlı erişim: rastgele şarkı, son dinlemeye devam, favorileri oynat, karıştır, son açılan liste. Öğeler sıralanabilir/gizlenebilir.
+- Arka plan varsayılan olarak kapaklardan türetilen yumuşak renk geçişleri kullanabilir; düz arka plan seçeneği ve efekt kapatma/yoğunluk ayarı bulunur. Ana ekran hafif, tam ekran oynatıcı daha belirgin; diğer sayfalar sade kalır.
+
+## 5. Görünüm ve erişilebilirlik
+
+- Koyu, açık ve OS temasını takip et seçenekleri; varsayılan koyu.
+- Vurgu rengi varsayılan `#00A878`; hazır veya özel renk seçilebilir.
+- Arayüz ölçeği küçük/normal/büyük; yoğunluk rahat/standart/kompakt; yazı boyutu ayrıca ayarlanabilir.
+- Pencere boyutu/konumu, monitör ve tam ekran tercihi hesap bazında saklanır; monitör yoksa ana ekranda güvenli konumda açılır.
+- Klavye gezinme, ekran okuyucu etiketleri, yüksek kontrast, görünür odak, azaltılmış hareket ve yeterli metin kontrastı desteklenir.
+- Bildirimler bilgi/uyarı/hata türündedir; kullanıcı hangi bildirim seviyelerini göreceğini ayarlayabilir. Bildirimler müziği kesmez. Önemli hatalar kullanıcı kapatana kadar kalabilir. Bildirim geçmişi en fazla 7 gün saklanır; geçmiş filtrelenebilir ve temizlenebilir. UI sesleri varsayılan kapalıdır; açılabilir ve ayrı ses seviyesi vardır.
+- Bağlamsal onboarding popover'ları ilgili özellik ilk kullanıldığında gösterilir; ileri/geri/atla/kapat, ilerleme ve yeniden başlatma bulunur; uzun zorunlu tur yoktur.
+
+## 6. Müzik kütüphanesi ve şarkı kayıtları
+
+### 6.1 Görünüm ve sıralama
+
+- Varsayılan kapaklı liste: kare kapak, şarkı adı, birincil sanatçı, albüm, süre ve isteğe bağlı sütunlar.
+- Izgara ve kompakt liste alternatifleri; sütunlar ve yoğunluk kaydedilir.
+- Varsayılan sıralama en yeni eklenen ilk; ayrıca başlık, sanatçı, albüm, süre, dinlenme sayısı, eklenme tarihi ve özel sürükle-bırak sırası.
+- İsteğe bağlı global gruplama: düz liste (varsayılan), sanatçıya göre, albüme göre.
+- Çoklu seçim: Ctrl, Shift, Ctrl+A; uygun toplu işlemler sunulur.
+
+### 6.2 Filtreler ve toplu metadata
+
+Birleşik filtreler: sanatçı, albüm, tür, favori, eklenme tarihi, süre, albümlü/bağımsız. “Filtreleri temizle” bulunur. Filtre kaydetme özelliği **[AÇIK]**; varsayılan kapsamda kayıtlı filtreler garanti edilmez.
+
+Toplu işlemler: favori, listeye ekle, albüme ekle/çıkar, Çöp Kutusu, metadata düzenleme, dışa aktarma. Toplu metadata yalnızca kullanıcı tarafından açıkça işaretlenen alanları değiştirir; önce etki ön izlemesi gösterilir. Ortak düzenlenebilir alanlar: birincil sanatçı, konuk sanatçılar, albüm, türler, çıkış tarihi, favori, açıklama/notlar. Şarkı adı, UUID, süre, teknik bilgi, bireysel kapak, söz ve video/Canvas ilişkileri bu toplu işlemle değiştirilmez. Birincil ve konuk sanatçı alanları birbirinden bağımsızdır.
+
+### 6.3 İçe aktarılan şarkının varsayılan durumu
+
+Her şarkı başlangıçta bağımsız **Single** durumundadır; bu durum otomatik bir Album profili yaratmaz. Albüm metadata'sı yoksa bağımsız yayın adı/ekranda görünen Single adı şarkı adıdır. Kullanıcı daha sonra albüm oluşturup şarkıları bağlayabilir. Bir şarkı aynı anda en fazla bir albüme bağlı olabilir. Albüme toplu şarkı atarken seçili sıra varsayılan parça sırasını belirler; kullanıcı sıralamayı ve parça/disk numarasını değiştirebilir. Mevcut albüme yeni şarkı eklenirse son sıraya eklenir; albümden çıkarılan şarkıdan sonra aynı diskte kalan numaralar boşluksuz yeniden düzenlenir.
+
+## 7. İçe aktarma ve medya kaynağı
+
+### 7.1 Ses formatları ve saklama
+
+İçe alma: MP3, WAV, FLAC, M4A, OGG, WMA. Her kaynak, uygulamanın yönettiği kopyaya dönüştürülür ve arşivde FLAC olarak tutulur; kaynak dosya değiştirilmez, taşınmaz veya silinmez. İç FLAC dosyalarında açıklayıcı metadata etiketi/kapak tutulmaz; JSON kaynak kayıt kabul edilir. Dosya adı yalnız UUID'dir: `{UUID}.flac.enc`.
+
+Kayıplı kaynaktan FLAC'a dönüşüm kaybolmuş ses bilgisini geri getirmez; çözümlenmiş sinyali FLAC kabında saklar.
+
+### 7.2 Kaynak taraması ve sıralama
+
+- Tek bir kuyrukta birden fazla klasör ve sürükle-bırak girdisi desteklenir.
+- Klasörler alt klasörlerle taranır; klasör hiyerarşisi korunur, dosyalar klasör içinde alfabetik sıralanır; kullanıcı içe aktarma sırasını sürükle-bırakla değiştirir.
+- Klasör taramasında desteklenmeyen dosyalar, resimler, söz dosyaları ve diğer türler sessizce atlanır; tekil desteklenmeyen dosya seçilirse uyarı gösterilir.
+- Aynı kaynak dosyanın aynı oturumda iki kez seçilmesi uyarılır; farklı oturumda tekrar içe aktarmaya izin verilir. İçerik/metadata eşitliği üzerinden küresel duplikasyon engeli yoktur.
+- MP3 ve FLAC gibi aynı şarkının farklı kaynak formatları iki ayrı kayıt olur; otomatik birleştirme yapılmaz.
+
+### 7.3 Metadata önceliği ve ön izleme
+
+Gömülü metadata önceliklidir; alan yoksa şarkı başlığı için uzantısız dosya adı kullanılır. Gömülü tag mevcutsa dosya adı üzerine yazmaz. Eksik sanatçı Unknown Artist'e bağlanır; kullanıcı seçebilir/oluşturabilir. Unknown Artist korumalı özel profildir ve silinemez. Aynı isimli sanatçıların bulk import sırasında tek profil olarak eşleştirilmesi gerekir. Eksik albüm bağımsız Single'dır. Eksik çıkış tarihi boş kalır; bilgisayarın bugünkü tarihi atanmaz. Kaynak tag'lerinde ana modele eşlenmeyen metadata alanları özgün anahtar/değerleriyle korunur; UI'da gösterilmeseler bile kaybolmaz, hedef dışa aktarma formatı destekliyorsa dışa aktarılabilir.
+
+İçe aktarma üç aşama: (1) dosya listesi ve metadata ön izlemesi, (2) toplu düzenleme, (3) onay ve başlatma. Her satır onay kutusuna sahiptir. Yalnız onaylananlar kuyruğa girer. Onaylı satırın metadata alanları kilitlenir; onay kaldırılırsa düzenlenebilir olur. Onaylanmamış kayıt o oturumdan çıkar ve aynı oturumda tekrar eklenemez; kaynak dosya değişmeden kalır ve yeni oturumda seçilebilir.
+
+Bulk alanlar: başlık, birincil/konuk sanatçılar, albüm, tür(ler), yayın tarihi, parça/disk numarası, kapak, açıklama, kişisel not. Süre, örnekleme hızı, bit derinliği ve kanal gibi teknik bilgiler otomatik ve salt okunurdur. Yeni albüm oluşturulması albüm kapağını şarkı kapaklarına otomatik atamaz; şarkılar başlangıçta varsayılan kapak kullanır.
+
+### 7.4 Görsel ve video içe aktarma
+
+- Yaygın görsel formatları kabul edilir ve JPG'ye dönüştürülür; kaynak çözünürlüğü korunur, JPEG kalite hedefi 92, gereksiz EXIF temizlenir, saydamlık siyah `#000000` üzerine düzleştirilir. Animasyonlu GIF/APNG/WebP için ilk kare alınır.
+- Kaynak ses dosyasındaki gömülü kapak otomatik çıkarılır, JPG kalite hedefi 92 ile dönüştürülür; kapak başarısızlığı şarkı aktarımını durdurmaz, varsayılan kapak kullanılır.
+- Video kaynakları: MP4, MOV, MKV, AVI, WebM, WMV, MPEG/MPG, FLV, 3GP. Arşiv MP4 H.264 + AAC adayıdır; çözünürlük gereksiz yere düşürülmez, 4K kaynak otomatik 1080p'ye zorlanmaz. Codec/lisans yapılandırması Belge 02/05 doğrulamasına tabidir.
+- Video dönüştürme başarısızsa yarım kayıt bırakılmaz; diğer dosyalar devam eder. Canvas videoları bağımsız videolardan daha küçük/uygun kaliteyle optimize edilebilir; FHD zorunluluğu yoktur, görünür pikselasyon kabul edilmez.
+
+### 7.5 ReplayGain ve teknik bilgi
+
+İçe aktarmada ses analizi yapılır; Track Gain varsayılan, Album Gain seçilebilir. Normalizasyon açılıp kapatılabilir; kaynak/arşiv FLAC değişmez. Analiz hatası içe aktarmayı engellemez. Albüm üyeliği sonradan kurulduğunda album gain analizi gerektiğinde yeniden hesaplanır. Kaynak ve arşiv teknik bilgileri ayrı, salt okunur tutulur; şarkı ayrıntılarında görüntülenir.
+
+### 7.6 Kuyruk ve hata kurtarma
+
+En fazla iki dönüştürme işi eşzamanlı çalışır. Genel ilerleme, aşama, mevcut şarkı, başarılı/başarısız/bekleyen sayıları, güvenilir ETA varsa ETA ve durdurma seçeneği gösterilir. Durdurma seçenekleri: kaldığı yerden devam; bütün oturum işlemlerini geri al; aktarılanlarla bitir. İki aktif iş güvenli tamamlanabilir, yeni işler başlatılmaz. Uygulama kapanır/çökerse aynı üç kurtarma seçeneği sunulur. Sonuç ekranında özet, hata nedenleri, başarısızları yeniden dene, kütüphaneye git ve yeni içe aktarma başlat seçenekleri bulunur.
+
+## 8. Sanatçı, albüm, tür, çalma listesi ve favoriler
+
+### 8.1 Sanatçılar
+
+Birincil sanatçı + sınırsız konuk sanatçı ilişkisi. Sanatçı profili şarkısız olabilir. Alanlar: zorunlu ad, isteğe bağlı profil fotoğrafı, biyografi, otomatik ilk yayın tarihi, isteğe bağlı doğum/kuruluş tarihi, ülke, çoklu türler, notlar, ek görsel galerisi ve UUID. Yinelenen adlar serbesttir. İlk yayın tarihi, birincil veya konuk sanatçı olduğu tarihli şarkıların en eskisinden türetilir; elle değiştirilemez, tarih yoksa boştur. İstatistikler birincil ve konuk ilişkileri eşit sayar.
+
+Sanatçı sayfasında tüm şarkılar, birincil sanatçı olduğu şarkılar ve konuk sanatçı olduğu şarkılar ayrı sekmelerde gösterilir. Sanatçı silme onayında ilişkili şarkı sayısı belirtilir; birincil sanatçı ilişkileri Unknown Artist'e aktarılır, konuk ilişkileri kaldırılır; şarkılar korunur. Profil ve görseller Çöp Kutusu'na alınır. Profil sıfırlama adı, UUID ve şarkı ilişkilerini korur; fotoğraf/galeri, biyografi, kuruluş/doğum tarihi, ülke, tür ve notları temizler.
+
+Biyografi çok satırlı ve sınırsızdır; paragraf yapısı korunur, açık kaydetme ve silme davranışı bulunur. Görsel galerisi sınırsızdır; öğeler sıralanabilir, ana fotoğraf seçilebilir, görüntüleyicide önceki/sonraki kullanılabilir, silme ve geri yükleme desteklenir. Profil fotoğrafı değişikliği bütün görünümleri günceller; eski görsel Çöp Kutusu'na gider.
+
+Yerleşik tür kataloğu Türkçe/İngilizce, sabit ve silinemezdir. Kullanıcı özel tür ekleyebilir; Türkçe zorunlu, İngilizce isteğe bağlıdır. İngilizcesi yoksa İngilizce arayüzde Türkçe gösterilir. Türler UUID ile paylaşılır ve sanatçı/şarkı/albüm ile ilişkilendirilebilir. Ülke seçimi aranabilir; ISO 3166-1 alpha-2 saklanır ve yerelleştirilmiş gösterilir.
+
+Sanatçı istatistikleri toplam dinlenme sayısı ve süresi, en çok/son dinlenen şarkılar ve günlük/haftalık/aylık/yıllık dinleme dağılımını kapsar. Birincil ve konuk sanatçı olduğu şarkıların dinlemeleri eşit ağırlıkla sayılır. Sanatçı sıralaması sürükle-bırak, alfabetik ve varsayılana dönme destekler; favoriler ve tüm sanatçılar ayrı sıralanabilir. Favori sanatçı koleksiyonu sanatçı profilinden bağımsızdır.
+
+### 8.2 Albümler
+
+Albüm profili boş olabilir. Alanlar: ad, isteğe bağlı özel kapak, otomatik çıkış tarihi, açıklama, otomatik tür birleşimi, düzenlenebilir parça sırası. Albüm sanatçısı alanı yoktur; şarkıların birincil ve konuk sanatçı birleşimi benzersiz şekilde gösterilir. Türler şarkılardan türetilir. Çıkış tarihi albümdeki tarihli şarkıların en yeni tarihidir; sonradan ekleme/çıkarma ile yeniden hesaplanır; elle düzenlenmez. EP/Compilation tipi v1'de yoktur.
+
+Albüm kapağı seçilmemişse varsayılan albüm görseli gösterilir; otomatik kolaj yapılmaz. Özel kapak şarkı kapaklarını değiştirmez. Özel kapak değişince eski kapak Çöp Kutusu'na gider.
+
+Albüm silindiğinde onay sonrası albüm profili Çöp Kutusu'na taşınır, şarkılar bağımsız Single olur; medya, şarkı, liste/favori ve geçmiş korunur. Geri yüklemede yalnız hâlâ bağımsız şarkılar yeniden bağlanır; başka albüme bağlanmış olanlar yerinde kalır ve raporlanır. Albümün kalıcı silinmesi şarkıları veya geçmişi silmez, yalnız profil ve özel kapağı kaldırır. Albüm favorisi silme/geri yükleme ile korunur. Albüm istatistikleri mevcut üyeliğe göre hesaplanır: toplam dinlenme sayısı/süresi, en çok ve son dinlenen şarkılar ile günlük/haftalık/aylık/yıllık dağılım. Şarkı albümden çıkarıldığında o albüm istatistiğinden çıkar; başka albüme eklenirse mevcut geçmiş dinlemeleri yeni albüm istatistiğine dahil olur. Global dinleme geçmişi değişmez. Albüm parça numarası: yeni atanan şarkılar listenin sonuna eklenir; disk numarası desteklenir. Albümden şarkı çıkarılınca aynı diskte kalan parça numaraları boşluksuz yeniden numaralandırılır; diğer diskler etkilenmez.
+
+### 8.3 Çalma listeleri ve favoriler
+
+Sınırsız liste: ad, açıklama, kapak, UUID, üyelikler, özel sıra. Aynı şarkı aynı listede bir kez; bir şarkı birden fazla listede olabilir. Yinelenen liste adı serbesttir. Özel sıra korunur; alfabetik/eklenme tarihi/sanatçı gibi sıralara geçilip özel sıraya dönülebilir. Her liste bağımsız sıraya sahiptir.
+
+Liste silme listeyi Çöp Kutusu'na taşır; şarkılar kalır. Geri yükleme ad, açıklama, üyelikler, sıra, kapak ve favori durumunu mümkün olduğunca geri getirir. Liste istatistikleri o anki üyeliğe bağlıdır; eklenen şarkının mevcut dinleme geçmişi liste istatistiğine dahil olur, çıkarılan şarkının sonraki dinlemeleri listeye yazılmaz. Dinlenme sayısı ve süresi, en çok/son dinlenen şarkılar ile dönemsel dağılım hesaplanabilir.
+
+Favori şarkılar otomatik koleksiyonudur; favori sanatçı, albüm, liste koleksiyonları da bulunur. Her koleksiyon özel sürükle-bırak, alfabetik ve favoriye eklenme tarihi sıralaması destekler. Favoriden çıkarma kaydı silmez.
+
+## 9. Çalma deneyimi, kuyruk ve sistem davranışları
+
+- Sayfa değişimi çalmayı kesmez; tek merkezi oynatma durumu vardır.
+- Şarkıya tıklanınca mevcut kuyruk, tıklanan kaynağın sırasıyla değiştirilir: albüm, liste, sanatçı, kütüphane veya favoriler. Seçilen şarkıdan başlar. Sanatçı kuyruğunda birincil/konuk şarkılar dahil edilir, duplikasyon önlenir.
+- Kullanıcı kuyruğa ekleyebilir, çıkarabilir, sıralayabilir, temizleyebilir. “Play Next” mevcut şarkıdan sonraya ekler. Kuyruk düzenlemek çalan şarkıyı kesmez. Kuyruktan liste yaratma özelliği yoktur.
+- Uygulama kapanırken aktif şarkı pozisyonu ve kuyruk saklanır; tekrar açıldığında otomatik çalma yoktur.
+- X ile varsayılan davranış uygulamadan çıkmaktır; sistem tepsisi seçilirse X küçültür. Tepsi kontrolleri: oynat/duraklat, önceki/sonraki, ses, pencereyi aç, çıkış. Gerçek çıkışta çalma durur ve durum saklanır.
+- OS medya tuşları, kulaklık/Bluetooth kontrolleri ve medya metadata'sı desteklenir.
+- Uygulama ses seviyesi sistem sesinden bağımsızdır; kalıcıdır. Varsayılan EQ kapalı; Bass/Mid/Treble, Normal/Bass Boost/Rock/Pop/Classical/Vocal ve özel profiller bulunur.
+- Crossfade varsayılan kapalı, 1–12 saniye ayarlanabilir. Manuel geçiş uygulanır; dinleme süresi doğru hesaplanır.
+- Oynatma hızı kontrolü yoktur.
+- Uyku zamanlayıcısı 15/30/45/60/özel dakika, mevcut şarkı bitiminde durdur veya saat seçeneği sunar. Son 5–10 saniyede ses kısılır; uygulama kapanmaz. Bilgisayar uyku/hibernation durumunda ses durur, uyanınca otomatik başlamaz.
+
+## 10. Smart Mix
+
+Normal, Random ve Smart Mix modları bulunur. Smart Mix v1'de çevrimdışı, açıklanabilir, yerel kural tabanlıdır; makine öğrenmesi yoktur. Tür benzerliği/ilişki grafiği, sanatçı çeşitliliği, dinleme geçmişi, favoriler, alışkanlıklar ve keşif puanlamaya katılır. Kullanıcı tür ilişkilerini grafik üzerinde düzenler; sistem davranıştan öğrenebilir. Manuel tercihler ve dışlanan türler öğrenmenin üzerinde önceliklidir; dışlanan tür asla önerilmez. Yeni alışkanlıklar zamanla daha fazla ağırlık kazanır; eski alışkanlıklar tamamen silinmez. Kullanıcı öneriyi gizlediğinde, öneri koşulları değişene kadar tekrar gösterilmez. Kullanıcı Smart Mix kuyruğuna elle ekleme, silme, sıralama ve yeniden oluşturma komutlarını kontrol eder; yeni eklenen şarkılar mevcut manuel sırayı bozmadan sona eklenir. Bir kez atlamak beğenmeme sayılmaz; tekrar eden skip davranışı skoru yavaşça azaltır ama şarkıyı kalıcı engellemez. Az dinlenen favoriler araya eklenebilir, öncelik garantisi yoktur.
+
+Mix ağırlıklı olarak kullanıcının sevdiği türlerden seçer, daha küçük bir kısmı ilişkili keşif içerir. Sabit 80/20 oranı kesinleşmiş değildir; oran ayarlanabilir olmalı ve nihai algoritma belgelenmelidir. Aynı sanatçının arka arkaya gelmesi kesin yasak değildir; müzikal uyum ve tekrar cezası birlikte değerlendirilir. Geçerli kuyrukta hiçbir şarkı tekrar etmez; tüm şarkılar bir kez çalındıktan sonra yeni tur başlar. Tek atlama beğenmeme sayılmaz; tekrarlanan atlamalar skoru kademeli azaltır ancak kalıcı engel oluşturmaz. Az dinlenen favoriler araya serpiştirilebilir; özel öncelik garantisi yoktur.
+
+## 11. Şarkı sözleri
+
+- TXT/LRC içe ve dışa aktarılır; elle yazma/düzenleme vardır.
+- Bir şarkıda birden fazla sürüm (orijinal, sansürlü, çeviri vb.) bulunur. Her sürümün dili, açıklaması, metni, zaman damgaları ve senkronizasyonu bağımsızdır.
+- Aktif satır otomatik izlenir. Kullanıcı kaydırırsa takip durur; “Aktif Satıra Dön” tekrar başlatır.
+- Gelişmiş editör şarkı çalarken satır satır zaman atama, oynatma konumunu seçili satıra yazma, manuel zaman düzenleme, yeniden senkronlama ve Undo/Redo sunar. Tek satır zamanının değişmesi diğer satırları otomatik kaydırmaz.
+- Söz yoksa “Şarkı Sözü Ekle” ve kısa bilgi gösterilir.
+- LRC ayrıştırma/editleme kenar durumları uygulama testlerinde ayrıntılandırılır; metin düzenleme veri kaybettirmemelidir.
+
+## 12. Video ve Canvas
+
+### 12.1 Bağımsız video
+
+Bir video UUID ile tek fiziksel dosya olarak saklanabilir ve birden fazla şarkıyla ilişkilendirilebilir. Ortak video alanları: kullanıcı tanımlı başlık (şarkı başlığından ayrı) ve isteğe bağlı açıklama. Şarkı-video ilişkisinde şarkıya özel not ve metin içindeki tıklanabilir zaman damgaları bulunabilir. Her video her şarkıdan 00:00'dan başlar; nottaki zaman damgası tıklanınca ilgili konuma seek eder, klip başlangıç/bitiş sınırı veya otomatik başlangıç yaratmaz.
+
+Video modları tam ekran, uygulama içi pencere ve PiP'tir; mod değişiminde yeniden başlamaz. Videonun kendi sesi vardır; video açılırken müzik duraklatılır, kapanınca yalnız önceden çalıyorsa devam eder. Video ses seviyesi ve mute vardır. V1'de çoklu ses izi seçimi ve altyazı yönetimi yoktur.
+
+### 12.2 Canvas
+
+Şarkı başına en fazla 3 Canvas; her biri 3–10 saniye, sessiz ve döngülüdür. Kullanıcı aktif Canvas seçer. Tek kaynak biçim yükler; uygulama görüntüye uyarlar. FHD zorunlu değil, görünür pikselasyon kabul edilmez. Canvas yalnız tam ekran oynatıcıda bulunur; mini oynatıcı kapak gösterir. Müzik duraklatılsa bile Canvas devam eder. Şarkı değişince eski Canvas durur ve yenisi başlar. Tam ekrandan çıkınca Canvas durur; geri dönünce aynı oturum/kareden sürer. Kullanıcı Canvas arka plan oynatımını tamamen kapatabilir. Mod değişimi aynı Canvas oturumunu sürdürür. Silme/değiştirme eski Canvas'ı Çöp Kutusu'na alır; geri yükleme diğer Canvas ve aktif seçim durumunu gereksiz değiştirmez.
+
+## 13. Arama
+
+Tek arama alanı şarkı, sanatçı, albüm, liste ve söz metnini arar. İsim araması tek kelimeyle çalışır; söz araması en az iki kelime ister. Söz sonucu “Şarkı sözü eşleşmesi” olarak etiketlenir; tıklama şarkıyı açar, otomatik eşleşme satırına atlamaz. Varsayılan tüm içerik tipleri; içerik tipi filtreleriyle daraltma. Sonuç sırası: tam eşleşme, baştan eşleşme, içerikte eşleşme, söz eşleşmesi; kendi içinde uygun alaka sırası. Türkçe aksan/diakritik duyarsız: `sarki` → `şarkı`, `cagri` → `çağrı`. `artist:`, `album:`, `genre:` sözdizimi v1'de yok; görsel filtre kullanılır. Debounce 250–300 ms; eski sorgular iptal edilir. Son 10 sorgu hesap bazında saklanır; tek tek/tümü temizlenir. Hover hızlı oynat/favori; sağ tık menü; çoklu seçim desteklenir. Sonuç yoksa açıklama, sorguyu değiştirme/filtre temizleme ve şarkı aramasında içe aktarma kısayolu gösterilir.
+
+Arama indeksi ayrı, şifreli ve yeniden oluşturulabilir türetilmiş veridir; kaynak değildir. İndeks bozuk/yoksa JSON'dan yeniden kurulur. İndeks yazımı başarısızsa JSON kaydı korunur ve indeks bayat olarak işaretlenir; geçici JSON fallback kullanılabilir.
+
+## 14. Dinleme geçmişi ve istatistikler
+
+Her dinleme denemesi olay olarak kaydedilir: Song UUID, başlangıç/bitiş UTC, gerçek çalınan süre, başlangıç/bitiş pozisyonu, oturum durumu. Dinlenme sayısı eşiği: en az 30 saniye; 60 saniyeden kısa şarkıda en az yarısı. Gerçek çalma süresi sayılır; seek ile atlanan ve duraklatılan süre sayılmaz. Tekrar ayrı olaydır.
+
+Geçmiş aylık dosyalara ayrılabilir (`History/YYYY/MM`). UI tek kronolojik liste sunar, en yeni ilk; alternatif ters sıralama yok. Gün bazında gruplama, kapak, şarkı, sanatçı, saat ve gerçek süre gösterilir. Filtreler şarkı/sanatçı/albüm/tarih ve birleşiktir. Toplu silme/tümünü silme vardır; hemen Undo mümkündür; geri alma penceresi geçtikten sonra kalıcı silinmiş sayılır. Dinleme geçmişi günlük/haftalık/aylık/yıllık grafiklerde gösterilebilir; çizgi, sütun, yatay çubuk, pasta/halka ve alan grafik türleri desteklenir. Grafik türü ve tarih aralığı değiştirilebilir; veri noktası seçimi ayrıntı gösterir. Pano düzeni özelleştirilebilir ve varsayılana döndürülebilir. Şarkı/artist/album/medya etkilenmez. Şarkı silinirse geçmiş olayında o anki şarkı/sanatçı/albüm snapshot'ı korunur.
+
+İstatistikler geçmişten yeniden üretilebilir; reset istatistikleri geçmişi silmez. Geçmiş silme ilgili istatistikleri yeniden hesaplar. Grafik paneli kullanıcı tarafından eklenebilir/kaldırılabilir/sıralanabilir; varsayılan görünüme dönme vardır. Günlük/haftalık/aylık/yıllık gösterim, grafik tipi değiştirme ve veri noktası/bar seçerek ayrıntı görme desteklenir. Animasyon kapatılabilir ve performans/azaltılmış hareket tercihine uyar. Günlük/haftalık/aylık/yıllık/tüm zamanlar ve özel tarih aralığı; önceki eşdeğer dönem karşılaştırması varsayılan kapalı. Toplam dinleme, sayım, en çok dinlenen şarkı/sanatçı/albüm/tür, eğilimler, yıllık özet ve streak bulunur. UTC saklanır; streak ve günlük gruplama kullanıcının yerel saat dilimine göre hesaplanır; saat dilimi değişirse orijinal UTC olayları korunur.
+
+Grafikler: çizgi, sütun, yatay çubuk, pasta/halka, alan. Grafik tipi ve seçenekleri değişebilir; veri noktası seçilerek ayrıntı açılabilir; animasyon kapatılabilir. İstatistik panosu kart/graph ekleme-kaldırma/sıralama destekler; varsayılan düzene döner. Hedefler günlük/haftalık/aylık; dinleme süresi ve farklı sanatçı sayısı gibi ölçütler. Bir defalık tamamlama bildirimi, tekrarsız; kutlama kapatılabilir. Hedef alanı gizlenince hedefler korunur; hedef geçmişi ayrı sıfırlanabilir.
+
+İstatistik dışa aktarma yalnız Ayarlar alanındaki ayrı dışa aktarma bölümünden PDF/görsel/CSV/JSON; dinleme geçmişi CSV/JSON ayrı. Tarih aralığı ve veri tipi seçilir. Hedefler günlük/haftalık/aylık dönemlerde birden fazla oluşturulabilir, düzenlenebilir ve silinebilir; tamamlanma bildirimi bir kez gösterilir, kutlama bildirimi ayrıca kapatılabilir. Hedef alanı gizlense hedefler korunur; hedef geçmişi ayrı sıfırlanır. Streak günleri kullanıcının yerel saat dilimine göre hesaplanır; ham olay zamanları UTC kalır.
+
+## 15. Çöp Kutusu, geri alma ve silme
+
+Varsayılan saklama 30 gün; 7/14/30/60/90/180/sınırsız. Süre her öğenin silinme anından başlar. Öğeler en yeni silinen ilk; kalan süre; ad/sanatçı/silme tarihi sıralaması; arama ve birleşik filtre. Tekli/toplu geri yükleme ve kalıcı silme; tümünü boşaltma onay gerektirir. Toplu işlem raporu başarı/başarısız öğeleri gösterir. Süre dolan kayıtlar sonraki açılışta temizlenir ve bildirim gösterilir.
+
+Şarkı Çöp Kutusu'na taşınınca FLAC ve ilişkili medya da birlikte tutulur; albüm/liste bağlantıları kaldırılır; history snapshot korunur; istatistikler yeniden hesaplanır. Geri yüklemede önceki albüm/liste ilişkileri doğrulanır; geçersizse güvenli varsayılanlara düşülür ve raporlanır: eksik kapak varsayılan, eksik artist Unknown Artist, eksik album bağımsız Single, mevcut olmayan listeye bağlanmama.
+
+Albüm silme şarkıları bağımsızlaştırır; artist silme birincil ilişkiyi Unknown Artist'e taşır ve konuk ilişkiyi kaldırır; liste silme şarkıları tutar. İlgisiz kayıtlar silinmez. Undo/Redo son 20 uygun geri alınabilir işlemdir; toplu işlem tek işlem sayılır. Kalıcı silme, hesap silme ve yedekten geri yükleme Undo kapsamı dışındadır. İşlem geçmişi ayrıca son 20 işlem/30 gün saklanır.
+
+## 16. Dışa aktarma
+
+Desteklenen çıktı: MP3, WAV, FLAC, M4A, OGG, WMA. JSON dışa aktarılmaz; en son metadata JSON'dan okunur ve desteklenen alanlar dışa verilen ses dosyasının tag'lerine yazılır. Desteklenmeyen alanlar raporda belirtilir. Tek şarkı tek ses dosyası; toplu işlem ZIP. ZIP: `Müzik/<BirincilSanatçı>/<Dosya>` ve `Dışa_Aktarma_Raporu.txt`. Konuk sanatçılar tag içinde; klasör yalnız birincil sanatçıya göre. Çakışan dosya adları `(1)`, `(2)` ile benzersizleştirilir; Türkçe karakter korunur, geçersiz dosya sistemi karakterleri temizlenir.
+
+Eksik metadata alanı boş kalır; dışa aktarma sürer. İptal edilirse final ZIP oluşturulmaz ve geçici dosyalar temizlenir. Tek şarkı dönüşüm hatası diğerlerini durdurmaz; ZIP raporunda başarısızlık listelenir. Rapor tarihi, seçilen/başarılı/başarısız sayısı, nedenler ve toplam süreyi içerir. ZIP yalnız tüm işleme sonrasında geçerli biçimde hazırlanır.
+
+## 17. Yedekleme ve birleştirme
+
+Yalnız manuel yedekleme; otomatik yedekleme yoktur. Tüm hesap içeriği tek `.mylibrary` dosyasında: profil, müzik, artwork, video, Canvas, lyrics, JSON metadata, geçmiş, istatistikler, favoriler, listeler, ayarlar, Trash, operasyon geçmişi ve tombstone'lar. Varsayılan dosya adı `account_name.mylibrary`; kullanıcı kaydetme konumu/adı seçer. Büyük dosya akış tabanlı işlenir; medya gereksiz tekrar sıkıştırılmaz, JSON sıkıştırılabilir. Yedek yedekleme parolasıyla korunur; ana parola değişimi eski yedeği etkilemez. Yedekleme sırasında hesap kilitlenir ve oynatma durur; işlem iptal edilebilir; başarısız/yarım yedek geçerli gösterilmez; bütünlük doğrulaması zorunludur.
+
+Geri yükleme mevcut hesaba birleştirme veya yeni hesap olarak içe aktarma sunar. Mevcut hesaba birleştirme kuralları: yalnız yedekteki kayıt eklenir; yalnız mevcut kayıt korunur; aynı UUID değişmişse en yeni `LastModifiedAt` kayıt kazanır; aynıysa no-op; yokluk tek başına silme demek değildir; tombstone silmeyi belirtir. History event UUID ile dedupe; olaylar ezilmez. İlişkiler bağımsız UUID kayıtlardır. Ayarlar ayrı anahtarlar bazında birleştirilir. Güvenlik sırları/cihaz özel anahtarları normal merge'e dahil edilmez.
+
+Merge öncesi mevcut hesap snapshot'ı alınır; staging alanında doğrulama yapılır; atomik etkinleştirme/rollback gerekir. Rapor eklenen/güncellenen/değişmeyen/silme korunan/çakışan/başarısız kayıtları, önce/sonra sayıları kapsar. Yeni hesap olarak içe aktarmada yeni Account UUID ve yeni Master Key/parolalar/kurtarma anahtarı oluşturulur; medya ve müzik kayıt UUID'leri korunabilir; dosya anahtarları yeni Master Key altında yeniden sarılır; cihaz özel anahtarları aktarılmaz.
+
+`.mylibrary` sürümlüdür. Yeni uygulama eski yedeği okuyup migration yapabilir; eski uygulama ileri sürüm yedeği açamaz ve kullanıcıya açıklama gösterir. Kaynak yedek dosyası migration sırasında değiştirilmez. Aynı Account UUID ile geri yükleme aynı hesabın kopyasıdır; bağımsız kopyalar otomatik senkronize olmaz.
+
+## 18. Yardım, loglar ve hata raporları
+
+Yardım/online olmadan: kullanıcı kılavuzu, kısayollar, SSS, sürüm/teknoloji, GitHub linki (yalnız tıklayınca açılır), geliştirici iletişim e-postası. E-posta adresi merkezi yapılandırmada sonradan belirlenir.
+
+Teknik hata logları parola, key, kurtarma anahtarı veya kullanıcı medya içeriği tutmaz. Ayarlar > Hata Raporları: görüntüle, dışa aktar, sil. Kullanıcı isterse mail istemcisini açar ve raporu kendisi ekler; otomatik e-posta gönderimi yoktur. Loglar sonraki uygulama sürüm güncellemesine kadar saklanır; kullanıcı istediği zaman silebilir; güncellemeden önce dışa aktarabilir. Bildirim geçmişiyle karıştırılmaz.
+
+## 19. Açık/teknik doğrulama kayıtları
+
+- **[DOĞRULAMA]** Şifreli medya için rastgele erişimli blok formatı; gerçek player seek, dosya bozulması, sıra/truncation ve RAM testleri.
+- **[DOĞRULAMA]** FFmpeg derlemesi, H.264/AAC codec seçimi ve tüm dağıtım lisansları.
+- **[DOĞRULAMA]** LibVLCSharp/Avalonia video yüzeyi katmanlaması, PiP ve Canvas performansı.
+- **[AÇIK]** Filtreleri kaydetme özelliğinin v1 kapsamı; onay gelene kadar zorunlu gereksinim değildir.
+- **[AÇIK]** Smart Mix varsayılan tür/keşif ağırlığı; kullanıcı ayarlayabilir, sabit 80/20 şart değildir.
+- **[AÇIK]** Otomatik onarım için tümüyle kapatma kontrolü veya yalnız güvenli onarım modu; güvenli onarım varsayılan davranıştır, kullanıcıya sunulacak ayar detayı ürün tasarımında netleştirilir.
+- **[AÇIK]** Yerleşik tür kataloğunun tam listesi; ayrı katalog girdisi olarak hazırlanır.
+- **[DOĞRULAMA]** Dosya sistemi desteği ve atomic replace davranışı platformlara göre doğrulanır.

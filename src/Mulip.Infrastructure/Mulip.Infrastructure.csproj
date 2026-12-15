@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\Mulip.Application\Mulip.Application.csproj" />
+  </ItemGroup>
+</Project>

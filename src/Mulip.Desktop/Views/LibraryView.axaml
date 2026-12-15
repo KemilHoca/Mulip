@@ -1,0 +1,15 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mulip.Desktop.ViewModels"
+             x:Class="Mulip.Desktop.Views.LibraryView"
+             x:DataType="vm:LibraryViewModel">
+  <DockPanel Margin="{DynamicResource Padding.Page}">
+    <TextBlock DockPanel.Dock="Top" Classes="h1" Text="{DynamicResource Str.Nav_Library}" />
+    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="420"
+                Spacing="{DynamicResource Space.S}">
+      <TextBlock Classes="h3" TextAlignment="Center" TextWrapping="Wrap"
+                 Text="{DynamicResource Str.Library_EmptyTitle}" />
+      <TextBlock Classes="muted" TextAlignment="Center" Text="{DynamicResource Str.Library_EmptyText}" />
+    </StackPanel>
+  </DockPanel>
+</UserControl>

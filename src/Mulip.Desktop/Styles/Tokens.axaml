@@ -1,0 +1,65 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Tasarım değişkenleri (Belge 04). Görünümler renk veya ölçü için kendi değerini üretmez. -->
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Dark">
+      <SolidColorBrush x:Key="Brush.Background" Color="#111827" />
+      <SolidColorBrush x:Key="Brush.Surface" Color="#182132" />
+      <SolidColorBrush x:Key="Brush.SurfaceHover" Color="#232E42" />
+      <SolidColorBrush x:Key="Brush.Border" Color="#2C384D" />
+      <SolidColorBrush x:Key="Brush.Text" Color="#F3F4F6" />
+      <SolidColorBrush x:Key="Brush.TextMuted" Color="#A9B2C1" />
+      <SolidColorBrush x:Key="Brush.AccentText" Color="#2CCB9C" />
+      <SolidColorBrush x:Key="Brush.Warning" Color="#F5B94A" />
+    </ResourceDictionary>
+    <ResourceDictionary x:Key="Light">
+      <SolidColorBrush x:Key="Brush.Background" Color="#F3F4F6" />
+      <SolidColorBrush x:Key="Brush.Surface" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="Brush.SurfaceHover" Color="#E8EBF0" />
+      <SolidColorBrush x:Key="Brush.Border" Color="#D6DBE3" />
+      <SolidColorBrush x:Key="Brush.Text" Color="#111827" />
+      <SolidColorBrush x:Key="Brush.TextMuted" Color="#4B5563" />
+      <SolidColorBrush x:Key="Brush.AccentText" Color="#007A57" />
+      <SolidColorBrush x:Key="Brush.Warning" Color="#8A5A00" />
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+
+  <SolidColorBrush x:Key="Brush.Accent" Color="#00A878" />
+
+  <!-- Fluent denetimlerinin üzerine gelme/basma tonları; otomatik üretilen tonlar fazla parlak kalıyor. -->
+  <Color x:Key="SystemAccentColorLight1">#12B384</Color>
+  <Color x:Key="SystemAccentColorLight2">#2CCB9C</Color>
+  <Color x:Key="SystemAccentColorLight3">#6FDDBD</Color>
+  <Color x:Key="SystemAccentColorDark1">#008F66</Color>
+  <Color x:Key="SystemAccentColorDark2">#007A57</Color>
+  <Color x:Key="SystemAccentColorDark3">#005C42</Color>
+
+  <!-- Tipografi -->
+  <FontFamily x:Key="Font.Main">avares://Mulip.Desktop/Assets/Fonts#Plus Jakarta Sans</FontFamily>
+  <x:Double x:Key="FontSize.H1">26</x:Double>
+  <x:Double x:Key="FontSize.H3">16</x:Double>
+  <x:Double x:Key="FontSize.Body">14</x:Double>
+  <x:Double x:Key="FontSize.Caption">12</x:Double>
+
+  <!-- Boşluk -->
+  <x:Double x:Key="Space.S">8</x:Double>
+  <x:Double x:Key="Space.M">12</x:Double>
+  <x:Double x:Key="Space.L">24</x:Double>
+  <Thickness x:Key="Padding.Page">32,28</Thickness>
+  <Thickness x:Key="Padding.Panel">20</Thickness>
+
+  <!-- Köşe yuvarlama -->
+  <CornerRadius x:Key="Radius.Panel">12</CornerRadius>
+  <CornerRadius x:Key="Radius.Control">8</CornerRadius>
+
+  <!-- Yoğunluk: standart. Rahat ve kompakt seçenekleri bu değeri değiştirecek. -->
+  <x:Double x:Key="Density.ControlHeight">40</x:Double>
+
+  <!-- Özgün simgeler -->
+  <StreamGeometry x:Key="Icon.Logo">M3,21 L3,5 L12,14 L21,5 L21,21</StreamGeometry>
+  <StreamGeometry x:Key="Icon.Menu">M4,7 L20,7 M4,12 L20,12 M4,17 L20,17</StreamGeometry>
+  <StreamGeometry x:Key="Icon.Panel">M4,5 L20,5 L20,19 L4,19 Z M14.5,5 L14.5,19</StreamGeometry>
+  <StreamGeometry x:Key="Icon.Close">M6,6 L18,18 M18,6 L6,18</StreamGeometry>
+  <StreamGeometry x:Key="Icon.Library">M5,4 L5,20 M10,4 L10,20 M14.5,4.5 L19.5,19.5</StreamGeometry>
+  <StreamGeometry x:Key="Icon.Settings">M4,8 L12,8 M18,8 L20,8 M15,5 L15,11 M4,16 L6,16 M12,16 L20,16 M9,13 L9,19</StreamGeometry>
+</ResourceDictionary>

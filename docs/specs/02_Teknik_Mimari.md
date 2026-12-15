@@ -1,0 +1,233 @@
+# MULIP — TEKNİK MİMARİ ŞARTNAMESİ
+
+**Belge:** 02 — Technical Architecture Specification (TAS)  
+**Sürüm:** 1.0 — Birleştirilmiş çalışma sürümü
+
+## 1. Mimari yaklaşım
+
+**[ONAYLANDI]** Mulip, mikroservis değil **Modular Monolith** olacaktır. Tek masaüstü uygulaması ve tek süreçte çalışan, sorumlulukları ayrılmış modüller kullanılır. UI, iş kuralları, veri erişimi, medya ve OS entegrasyonları ayrıdır. Gereksiz servis süreçleri veya dağıtık altyapı kurulmaz.
+
+## 2. Teknoloji tabanı ve sürüm yönetimi
+
+| Katman | Seçim | Durum / not |
+|---|---|---|
+| Dil | C# | Onaylı |
+| Runtime | .NET 10 LTS (başlangıç referansı 10.0.16) | 8 Aralık 2026 Microsoft destek listesinde 10.0.16; destek sonu 14 Kasım 2028 |
+| UI | Avalonia 12.2.2 | 12.2.1 referansının yaması; sürüm `Directory.Packages.props` içinde sabit |
+| UI pattern | MVVM | Onaylı |
+| MVVM toolkit | CommunityToolkit.Mvvm 8.4.2 | Başlangıç adayı |
+| Theme | Avalonia FluentTheme + Mulip design tokens | Teknik karar |
+| Metadata | `z440.atl.core` / ATL.NET 7.22.0 adayı | NuGet paket kimliği; sürüm/format uyumu restore ve fixture testleriyle sabitlenir |
+| Playback | LibVLCSharp 3.10.2 + LibVLCSharp.Avalonia 3.10.2 | Ana aday; native runtime ve lisans doğrulaması gerekir |
+| Conversion | FFmpeg | Tam derleme/codec seçimi lisans kontrolüne tabi |
+| Crypto | .NET AesGcm + NSec.Cryptography 26.4.0 | API ve sürüm testleri zorunlu |
+| Tests | xUnit, Avalonia.Headless, BenchmarkDotNet | Teknik tercih |
+| CI | GitHub Actions | Test/derleme; otomatik Git yazma işlemi yok |
+
+Sürümler 15.12.2026 başlangıç referansıdır; geliştirme anında güvenlik yamaları, hedef framework uyumu ve lisans yeniden kontrol edilir. Tüm doğrudan/aktarılan bağımlılıklar lock/central package management ile izlenir.
+
+## 3. Çözüm yapısı
+
+```text
+src/
+  Mulip.Desktop/          # Avalonia shell, Views, ViewModels, resources
+  Mulip.Core/             # Entities, value objects, rules, contracts
+  Mulip.Application/      # Use cases, orchestration, DTOs, validators
+  Mulip.Infrastructure/   # JSON, encrypted storage, media, backup, search, logs
+  Mulip.Platform/         # Windows/Linux/macOS services
+
+tests/
+  Mulip.UnitTests/
+  Mulip.IntegrationTests/
+  Mulip.SecurityTests/
+  Mulip.PerformanceTests/
+  Mulip.UI.Tests/
+docs/
+README.md
+LICENSE
+Mulip.sln
+```
+
+Başlangıçta yalnız gerekli projeler oluşturulur; gelecekteki her modül için boş sınıf/proje şişkinliği yapılmaz. İlk akademik teslimde aynı bağımlılık kuralları korunarak yalnız kullanılan modüller uygulanabilir.
+
+## 4. Bağımlılık yönü
+
+```text
+Desktop  --->  Application  --->  Core
+    |                 ^
+    |                 |
+    +---- composition root binds implementations
+                      |
+Infrastructure -------+  (implements Application/Core interfaces)
+Platform --------------+  (implements OS/platform interfaces)
+```
+
+- Core dış katmana bağımlı değildir.
+- Application Core'a bağımlıdır; Infrastructure veya Desktop'a bağımlı olamaz.
+- Infrastructure ve Platform, Application/Core sözleşmelerinin somut uygulamasıdır.
+- Desktop, Application use case'lerini çağırır; başlangıç noktasında Dependency Injection ile somut implementasyonlar bağlanır.
+- UI'da doğrudan JSON, dosya sistemi, şifreleme veya medya kütüphanesi çağrısı yapılmaz.
+- Döngüsel proje referansı yasaktır.
+
+## 5. Modüller ve ana servisler
+
+### 5.1 Uygulama kullanım senaryoları
+
+- Account: hesap oluştur/aç/değiştir/kilitle.
+- Library: şarkı, sanatçı, albüm, playlist CRUD.
+- Import: tarama, önizleme, metadata, onay, dönüşüm, kurtarma.
+- Playback: kuyruk, aktif kaynak, playback state.
+- Lyrics: sürüm, LRC, zaman damgası, senkronizasyon.
+- Video/Canvas: ilişki, oynatma oturumu, seçim.
+- Search: index sorgusu, fallback, rebuild.
+- History/Statistics: event kaydı ve türetilmiş metrikler.
+- Backup/Merge: export, validate, staging, merge, rollback.
+- Trash/Undo: soft delete, restore, undo stack.
+- Integrity: tarama, raporlama, güvenli onarım.
+
+### 5.2 Infrastructure servisleri
+
+- IAccountStore, IJsonRepository, IEncryptedFileStore.
+- IKeyEnvelopeStore, IManifestStore, IAtomicFileWriter.
+- IAudioMetadataReader/Writer.
+- IAudioConverter, IVideoConverter, IArtworkProcessor, IAudioAnalyzer.
+- IPlaybackEngine, IVideoPlaybackEngine, IEncryptedMediaStream.
+- ISearchIndex, IBackupContainer, IMergeJournal.
+- IIntegrityScanner, IRecoveryService, ILocalLogStore.
+
+### 5.3 Platform servisleri
+
+- ISecureKeyStore (Windows DPAPI/Credential Manager, macOS Keychain, Linux Secret Service/libsecret). Cihaz imzalama/kimlik kanıtlama için Ed25519, anahtar anlaşması gerekiyorsa X25519 değerlendirilir; özel anahtar yalnızca işletim sistemi güvenli deposunda tutulur.
+- ISystemTray, IAudioDeviceService, IMediaKeyService.
+- IPlatformFileSystem, IWindowPlacementService, IStartupIdentityService.
+- IAccountLocationService: hesap klasörünü yeni konuma kopyalar, header/hesap UUID'si/manifest bütünlüğünü doğrular, registry yolunu günceller ve ancak bundan sonra yeni konumu etkinleştirir. Doğrulama tamamlanmadan eski klasör silinmez.
+
+Linux'ta güvenli anahtar deposu yoksa özel anahtar düz metin olarak saklanmaz; güvenilir cihaz kalıcılığı devre dışı bırakılır veya güvenli alternatif olmadan özellik kullanılmaz.
+
+## 6. MVVM ve UI iskeleti
+
+Ana Shell sol nav + orta content + bottom player + opsiyonel right panel bileşenlerini kalıcı tutar. Sayfa değişimi merkezi PlaybackService durumunu sıfırlamaz. CommunityToolkit.Mvvm; observable property/command için kullanılır. Compiled bindings, async komutlar, UI virtualization, merkezi NavigationService, NotificationService, ThemeService, LocalizationService ve ArtworkCache uygulanır.
+
+ViewModel, use case çağrısı yapar; doğrudan JSON/crypto/media implementasyonuna erişmez. UI thread bloklanmaz. Büyük koleksiyonlarda sanal listeleme, görsel boyutlarına göre cache ve kontrollü paralellik kullanılır.
+
+## 7. Veri modeli mimarisi
+
+### 7.1 İlk sınıf kayıtlar
+
+- Account, Song, Artist, Album, Playlist, Genre, MediaAsset, Video, CanvasAsset, LyricsVersion, ListeningEvent, SettingsEntry, TrashItem, Tombstone, OperationRecord.
+- Her kayıt UUID taşır; isim benzersiz anahtar değildir.
+- Tanınmayan kaynak tag alanları `AdditionalMetadata` benzeri anahtar/değer bag içinde özgün anahtar/değerle korunur; UI'da gösterilmemesi veri kaybına yol açmaz.
+- Düzenlenebilir kaynak kayıtlarında UTC ISO-8601 `LastModifiedAt` bulunur.
+- Dosya yolları göreli; medya dosya adı UUID temellidir.
+
+### 7.2 İlişki kayıtları
+
+İlişkiler ayrı UUID kayıtlarıdır; bir büyük kaydın içindeki dizi olarak merge edilmez:
+
+- SongArtistRelation: song, artist, role(primary/guest), order. Unknown Artist sistem profili korumalıdır ve kullanıcı tarafından silinemez.
+- AlbumTrack: album, song, discNumber, trackNumber, customOrder.
+- PlaylistTrack: playlist, song, customOrder, addedAt.
+- FavoriteRelation: targetType, targetUUID, addedAt, customOrder.
+- SongVideoRelation: song, video, note, timestamp markers.
+- SongCanvasRelation: song, canvasAsset, active flag/order.
+- ArtistGenre/AlbumGenre/SongGenre relation or equivalent normalized records.
+
+Her ilişki kendi UUID, LastModifiedAt ve soft-delete/tombstone davranışını taşır. Aynı şarkı aynı playlist içinde bir kez; v1'de şarkı en fazla bir albüme bağlıdır.
+
+### 7.3 Türetilen veri
+
+Album artists, album genres, album release date, artist first-release date, stats ve home sections kaynak kayıtlardan hesaplanır. Türetilen değerler bağımsız kullanıcı düzenlemesi gibi merge edilmez; migration/merge sonrası yeniden hesaplanır.
+
+### 7.4 Kayıt güncelleme
+
+Whole-record LastModifiedAt LWW yalnız aynı kaynak kayıt için kullanılır. İlişkiler bağımsızdır. Dinleme geçmişi append/event modelidir ve event UUID ile dedupe edilir. Ayarlar ayrı key/value veya ayrı setting record olarak merge edilir.
+
+## 8. JSON, dosya saklama ve indeks
+
+JSON kaynak veri formatıdır; dosya bazında ayrılır. Akademik çekirdekte başlangıçta şifrelenmemiş yerel JSON repository kullanılabilir; gerçek hesap mimarisinde aynı repository sözleşmesi encrypted store arkasında çalışır. Bu iki mod aynı domain/application modelini kullanır; geçici akademik veri katmanı daha sonra çöpe atılmamalıdır.
+
+JSON yazımı: serialize -> temp write -> flush/verify -> atomic replace. Önceki geçerli kayıt, yeni kayıt doğrulanmadan kaybedilmez. Birden fazla dosyayı etkileyen işlemler işlem günlüğü/journal ile recover edilir.
+
+Search index şifreli türetilmiş veridir; source of truth değildir. Index update başarısızsa JSON kaydı geçerlidir; index stale işaretlenir ve JSON fallback veya rebuild kullanılır. Arama 250–300 ms debounce; eski istek iptal edilir.
+
+## 9. İçe aktarma hattı
+
+1. Kaynak dosya seçimi/tarama.
+2. Metadata ve embedded artwork okuma.
+3. Import preview ve bulk editing.
+4. Kullanıcı onayı.
+5. Conversion pipeline (en fazla 2 job).
+6. FLAC/MP4/JPG işleme ve şifreli yazma.
+7. JSON record + relation yazımı.
+8. Manifest/index güncelleme.
+9. Per-file result ve session recovery.
+
+Başarılı media ve record birlikte commit edilmiş sayılır. Media oluştu ama JSON/manifest commit başarısızsa orphan recovery kaydı oluşturulur; yarım kayıt kütüphanede tamamlanmış gibi gösterilmez. İçe aktarma durdurma seçenekleri Belge 01'deki üç durumla aynıdır.
+
+## 10. Medya mimarisi
+
+### 10.1 ATL.NET
+
+Paket kimliği `z440.atl.core`. Kaynak metadata okuma, embedded artwork/lyrics çıkarma ve dışa aktarılan dosyaya desteklenen metadata alanlarını yazma için aday. MP3, FLAC, WMA, MP4/M4A, OGG ve WAV fixture setiyle okunma/yazılma doğrulanır. Kaynakta bulunan ve standart modele eşlenmeyen tag alanları anahtar/değer olarak korunur.
+
+### 10.2 FFmpeg
+
+Ses/video dönüştürme, analiz ve görsel/video yardımcı işlemleri FFmpeg üzerinden yürütülür. FFmpeg'in temel LGPL lisansı ile isteğe bağlı GPL bileşenleri birbirinden farklıdır. `--enable-gpl`, `--enable-nonfree`, libx264 veya başka codec'ler doğrulama yapılmadan varsayılan olarak kabul edilmez. Tam derleme yapılandırması, lisans listesi, karşılık gelen kaynak kodu, bildirimler ve dağıtım yükümlülükleri yayın öncesi kontrol edilir. H.264/AAC ürün gereksinimi yalnızca lisansı ve dağıtımı uygun derleme/codec ile gerçekleştirilir; aksi durumda gereksinim sessizce kaldırılmaz, yayın engeli olarak raporlanır.
+
+### 10.3 LibVLCSharp
+
+Ana playback/video motoru adayı. Custom stream callbacks ile encrypted media stream entegrasyonu prototiplenir. `Read`, `Seek`, `Length`, dispose ve concurrent access davranışları doğrulanır. Avalonia video surface katmanı overlay kontrol kısıtlarıyla test edilir. Video surface ve kontrol overlay'i ayrı bileşenler olarak tasarlanır. Native VLC runtime, platform paketleri ve lisansları dağıtımda ayrıca kontrol edilir.
+
+### 10.4 Şifreli medya akışı
+
+Dosya başına DEK; rastgele erişimli bağımsız AEAD blokları teknik adaydır. XChaCha20-Poly1305 her blok için ayrı 24 bayt nonce ile kullanılabilir; AAD file UUID, format version, chunk index ve chunk length'e bağlanır. Dosyanın toplam boyutu/blok sayısı authenticated footer veya authenticated manifest ile bağlanır; eksik/yeniden sıralı blok saptanır. Bu özel format prototip ve güvenlik incelemesi olmadan üretim formatı sayılmaz. Sıralı SecretStream backup pipeline için adaydır; random-seek media container yerine geçmez.
+
+## 11. Oynatma durumu modeli
+
+Tek bir PlaybackService; state Stopped/Loading/Buffering/Playing/Paused/Error. Kuyruk context + selected track + position saklar. Sayfa değişimi state'i değiştirmez. OS sleep/hibernate'da audio stop; wake'de autoplay yok. Independent video kendi audio session'ına sahiptir ve music playback state'i ile birlikte koordine edilir: müzik daha önce Playing ise video kapanınca resume; önceden Paused/Stopped ise resume yok. Canvas sessiz, müzik paused olsa da devam eden ayrı session'dır; fullscreen'den çıkınca stop, geri gelince önceki frame/session konumu devam eder.
+
+## 12. Şarkı sözleri, video, Canvas ve görseller
+
+LyricsVersion her biri bağımsız language/version/text/sync data tutar. Tek satır timestamp değişikliği diğer satırlara dokunmaz. VideoAsset birden çok SongVideoRelation ile paylaşılabilir; not/time marker ilişki düzeyindedir. CanvasAsset en fazla üç ilişki/song, 3–10s silent loop. Görseller 1:1 kapaklarda ve merkezi cache'te; kaynağın rengi korunur.
+
+## 13. Arama ve yerelleştirme
+
+Türkçe karakter folding (I/İ/ı/i ve diakritik normalize etme) kültüre duyarlı/culture-invariant testlerle ele alınır; `sarki` → `şarkı`. UI dili ve arama normalizasyonu ayrıdır. RESX veya merkezi kaynak tabanlı LocalizationService; runtime language switch. Tarih/saat/sayı kullanıcı culture/OS formatına göre. İngilizce karşılığı olmayan özel genre İngilizce UI'da Türkçe gösterilir.
+
+## 14. Yedekleme ve geri yükleme modülü
+
+`.mylibrary` versioned container; stream processing, JSON sıkıştırma, compressed media re-compression yok. Backup password envelope, encrypted account content, manifest/integrity. Restore staging, validate, snapshot, merge, atomic activate. Backup sırasında account lock/playback stop. Security/device private keys normal backup merge'e dahil edilmez. Restore-as-new generates new account security identity.
+
+## 15. Günlükleme, bildirimler ve geçmiş
+
+Local technical logs, no secrets/content. Notification history 7d. Operation history max 20 / 30d. Undo stack last 20 eligible actions. ListeningEvent source of truth for listening stats; historical snapshot preserved when song deleted. These are separate repositories and lifecycle policies.
+
+## 16. Test araçları
+
+- xUnit: Core/Application unit tests.
+- Avalonia.Headless: supported UI logic tests; real GPU/media/device behavior için platform testleri ayrıca gerekir.
+- BenchmarkDotNet: pure code hot paths; end-to-end timings app telemetry/stopwatch harness with controlled test data.
+- GitHub Actions: build/test/analyzers and dependency audit; no Git write/commit/push by Claude Code.
+
+## 17. Dağıtım
+
+- `dotnet run` development.
+- Windows Portable ZIP/EXE and Installer.
+- macOS DMG.
+- Linux AppImage and DEB.
+- .NET çalışma zamanı kendi içinde bulunan yayın paketi kullanılır; yerel VLC/FFmpeg ve sistem kütüphaneleri platforma özgü bağımlılıklardır, ayrıca paketlenmeli veya belgelenmelidir.
+- User account data is outside executable folder; running executable from external drive does not automatically move account data.
+- App manual GitHub releases; no auto-update.
+- macOS signing/notarization and Linux system dependency requirements are release gates.
+
+## 18. Teknik doğrulama listesi
+
+- Actual package/framework compatibility; lock resolved versions.
+- Argon2id API parameters and security tuning.
+- Random-access encrypted media file format, seek, integrity and crash recovery.
+- LibVLCSharp custom stream and Avalonia video overlay on all target OS.
+- FFmpeg build/coding license compliance.
+- ATL tag compatibility and malformed metadata resilience.
+- OS secure storage availability and failure handling.
+- Atomic file replacement and removable media behavior per filesystem.
+- 10k library startup, search, filter, and playback targets.

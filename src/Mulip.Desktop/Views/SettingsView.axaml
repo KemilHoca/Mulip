@@ -1,0 +1,39 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mulip.Desktop.ViewModels"
+             xmlns:views="using:Mulip.Desktop.Views"
+             xmlns:prefs="using:Mulip.Core.Preferences"
+             x:Class="Mulip.Desktop.Views.SettingsView"
+             x:DataType="vm:SettingsViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="{DynamicResource Padding.Page}" MaxWidth="640" HorizontalAlignment="Left"
+                Spacing="{DynamicResource Space.L}">
+      <TextBlock Classes="h1" Text="{DynamicResource Str.Nav_Settings}" />
+
+      <Border Classes="card">
+        <StackPanel Spacing="{DynamicResource Space.S}" MinWidth="360">
+          <TextBlock Classes="h3" Text="{DynamicResource Str.Settings_Theme}" />
+          <TextBlock Classes="muted" Text="{DynamicResource Str.Settings_ThemeHint}" />
+          <RadioButton x:Name="DarkTheme" GroupName="Theme" Content="{DynamicResource Str.Theme_Dark}"
+                       IsChecked="{Binding Theme, Converter={x:Static views:EnumEqualsConverter.Instance}, ConverterParameter={x:Static prefs:ThemeMode.Dark}}" />
+          <RadioButton x:Name="LightTheme" GroupName="Theme" Content="{DynamicResource Str.Theme_Light}"
+                       IsChecked="{Binding Theme, Converter={x:Static views:EnumEqualsConverter.Instance}, ConverterParameter={x:Static prefs:ThemeMode.Light}}" />
+          <RadioButton x:Name="SystemTheme" GroupName="Theme" Content="{DynamicResource Str.Theme_System}"
+                       IsChecked="{Binding Theme, Converter={x:Static views:EnumEqualsConverter.Instance}, ConverterParameter={x:Static prefs:ThemeMode.System}}" />
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card">
+        <StackPanel Spacing="{DynamicResource Space.S}">
+          <TextBlock Classes="h3" Text="{DynamicResource Str.Settings_Language}" />
+          <TextBlock Classes="muted" Text="{DynamicResource Str.Settings_LanguageHint}" />
+          <!-- Dil adları her zaman kendi dilinde yazılır. -->
+          <RadioButton x:Name="TurkishLanguage" GroupName="Language" Content="Türkçe"
+                       IsChecked="{Binding Language, Converter={x:Static views:EnumEqualsConverter.Instance}, ConverterParameter={x:Static prefs:UiLanguage.Turkish}}" />
+          <RadioButton x:Name="EnglishLanguage" GroupName="Language" Content="English"
+                       IsChecked="{Binding Language, Converter={x:Static views:EnumEqualsConverter.Instance}, ConverterParameter={x:Static prefs:UiLanguage.English}}" />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

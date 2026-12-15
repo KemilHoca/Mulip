@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Nav_Library" xml:space="preserve"><value>Kütüphane</value></data>
+  <data name="Nav_Settings" xml:space="preserve"><value>Ayarlar</value></data>
+  <data name="Nav_Label" xml:space="preserve"><value>Ana menü</value></data>
+  <data name="Nav_Toggle" xml:space="preserve"><value>Menüyü daralt veya genişlet</value></data>
+  <data name="Workspace_Demo" xml:space="preserve"><value>Demo çalışma alanı</value></data>
+  <data name="Panel_Toggle" xml:space="preserve"><value>Şu An Çalıyor panelini aç veya kapat</value></data>
+  <data name="Panel_TooNarrow" xml:space="preserve"><value>Panel için pencereyi genişletin</value></data>
+  <data name="Panel_Resize" xml:space="preserve"><value>Paneli yeniden boyutlandır</value></data>
+  <data name="Panel_Title" xml:space="preserve"><value>Şu An Çalıyor</value></data>
+  <data name="Panel_Empty" xml:space="preserve"><value>Oynatıcı eklendiğinde çalan şarkının ayrıntıları burada görünecek.</value></data>
+  <data name="Player_NotReady" xml:space="preserve"><value>Oynatıcı sonraki aşamada etkinleştirilecek.</value></data>
+  <data name="Library_EmptyTitle" xml:space="preserve"><value>Kütüphane henüz hazır değil</value></data>
+  <data name="Library_EmptyText" xml:space="preserve"><value>Şarkı ekleme, listeleme ve arama bir sonraki geliştirme aşamasında bu sayfaya gelecek.</value></data>
+  <data name="Settings_Theme" xml:space="preserve"><value>Tema</value></data>
+  <data name="Settings_ThemeHint" xml:space="preserve"><value>Değişiklik hemen uygulanır.</value></data>
+  <data name="Theme_Dark" xml:space="preserve"><value>Koyu</value></data>
+  <data name="Theme_Light" xml:space="preserve"><value>Açık</value></data>
+  <data name="Theme_System" xml:space="preserve"><value>Sistem temasını takip et</value></data>
+  <data name="Settings_Language" xml:space="preserve"><value>Dil</value></data>
+  <data name="Settings_LanguageHint" xml:space="preserve"><value>İlk açılışta işletim sisteminin dili kullanılır.</value></data>
+  <data name="Notice_Dismiss" xml:space="preserve"><value>Bildirimi kapat</value></data>
+  <data name="Notice_CorruptPreferences" xml:space="preserve"><value>Tercih dosyası okunamadı. Bir kopyası saklandı ve varsayılan ayarlar kullanılıyor.</value></data>
+  <data name="Notice_PreferencesUnavailable" xml:space="preserve"><value>Tercih dosyasına erişilemiyor. Bu oturumdaki ayar değişiklikleri kaydedilmeyecek.</value></data>
+  <data name="Notice_SaveFailed" xml:space="preserve"><value>Tercihler kaydedilemedi. Disk alanını ve klasör iznini kontrol edin.</value></data>
+</root>
