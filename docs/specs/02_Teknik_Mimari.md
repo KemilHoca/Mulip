@@ -146,7 +146,7 @@ Whole-record LastModifiedAt LWW yalnız aynı kaynak kayıt için kullanılır. 
 
 JSON kaynak veri formatıdır; dosya bazında ayrılır. Akademik çekirdekte başlangıçta şifrelenmemiş yerel JSON repository kullanılabilir; gerçek hesap mimarisinde aynı repository sözleşmesi encrypted store arkasında çalışır. Bu iki mod aynı domain/application modelini kullanır; geçici akademik veri katmanı daha sonra çöpe atılmamalıdır.
 
-JSON yazımı: serialize -> temp write -> flush/verify -> atomic replace. Önceki geçerli kayıt, yeni kayıt doğrulanmadan kaybedilmez. Birden fazla dosyayı etkileyen işlemler işlem günlüğü/journal ile recover edilir.
+JSON yazımı: serialize -> temp write -> flush/verify -> atomic replace. Önceki geçerli kayıt, yeni kayıt doğrulanmadan kaybedilmez. **[TEKNİK KARAR — 16.12.2026]** Akademik çekirdekte şarkı, sanatçı, ilişki, Çöp Kutusu ve tombstone kayıtları tek `library.json` dosyasının ayrı bölümleridir; böylece birden çok kaydı değiştiren işlem journal olmadan tek dosya değişimiyle bölünmeden yazılır. Dosyalara ayırma, şifreli depolama aşamasında aynı `ILibraryRepository` sözleşmesinin arkasında yapılır. Birden fazla dosyayı etkileyen işlemler işlem günlüğü/journal ile recover edilir.
 
 Search index şifreli türetilmiş veridir; source of truth değildir. Index update başarısızsa JSON kaydı geçerlidir; index stale işaretlenir ve JSON fallback veya rebuild kullanılır. Arama 250–300 ms debounce; eski istek iptal edilir.
 

@@ -36,6 +36,9 @@ public sealed partial class App : Avalonia.Application
         ApplyPreferences();
         preferences.Changed += (_, _) => ApplyPreferences();
 
+        // Kütüphane arka planda yüklenir; pencere bu sırada "yükleniyor" durumunu gösterir.
+        services.GetRequiredService<LibraryViewModel>().LoadCommand.Execute(null);
+
         return new ShellWindow { DataContext = services.GetRequiredService<ShellViewModel>() };
 
         void ApplyPreferences()

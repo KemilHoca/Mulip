@@ -1,0 +1,17 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mulip.Desktop.ViewModels"
+             x:Class="Mulip.Desktop.Views.ConfirmDialogView"
+             x:DataType="vm:ConfirmDialogViewModel">
+  <StackPanel MinWidth="340" Spacing="16">
+    <TextBlock Classes="h3" TextWrapping="Wrap" Text="{Binding Title}" />
+    <TextBlock TextWrapping="Wrap" Text="{Binding Message}" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{DynamicResource Space.S}">
+      <!-- Odak güvenli seçenekte başlar; Enter'a yanlışlıkla basmak silmez. -->
+      <Button x:Name="CancelDialog" Classes="action initial-focus" IsCancel="True"
+              Content="{DynamicResource Str.Common_Cancel}" Command="{Binding CancelCommand}" />
+      <Button x:Name="ConfirmDialog" Classes="action danger"
+              Content="{Binding ConfirmText}" Command="{Binding ConfirmCommand}" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

@@ -15,8 +15,6 @@
   <data name="Panel_Title" xml:space="preserve"><value>Şu An Çalıyor</value></data>
   <data name="Panel_Empty" xml:space="preserve"><value>Oynatıcı eklendiğinde çalan şarkının ayrıntıları burada görünecek.</value></data>
   <data name="Player_NotReady" xml:space="preserve"><value>Oynatıcı sonraki aşamada etkinleştirilecek.</value></data>
-  <data name="Library_EmptyTitle" xml:space="preserve"><value>Kütüphane henüz hazır değil</value></data>
-  <data name="Library_EmptyText" xml:space="preserve"><value>Şarkı ekleme, listeleme ve arama bir sonraki geliştirme aşamasında bu sayfaya gelecek.</value></data>
   <data name="Settings_Theme" xml:space="preserve"><value>Tema</value></data>
   <data name="Settings_ThemeHint" xml:space="preserve"><value>Değişiklik hemen uygulanır.</value></data>
   <data name="Theme_Dark" xml:space="preserve"><value>Koyu</value></data>
@@ -28,4 +26,85 @@
   <data name="Notice_CorruptPreferences" xml:space="preserve"><value>Tercih dosyası okunamadı. Bir kopyası saklandı ve varsayılan ayarlar kullanılıyor.</value></data>
   <data name="Notice_PreferencesUnavailable" xml:space="preserve"><value>Tercih dosyasına erişilemiyor. Bu oturumdaki ayar değişiklikleri kaydedilmeyecek.</value></data>
   <data name="Notice_SaveFailed" xml:space="preserve"><value>Tercihler kaydedilemedi. Disk alanını ve klasör iznini kontrol edin.</value></data>
+  <data name="Nav_Trash" xml:space="preserve"><value>Çöp Kutusu</value></data>
+  <data name="Common_Cancel" xml:space="preserve"><value>Vazgeç</value></data>
+  <data name="Artist_Unknown" xml:space="preserve"><value>Bilinmeyen Sanatçı</value></data>
+  <data name="Library_Add" xml:space="preserve"><value>Şarkı Ekle</value></data>
+  <data name="Library_Update" xml:space="preserve"><value>Güncelle</value></data>
+  <data name="Library_Delete" xml:space="preserve"><value>Sil</value></data>
+  <data name="Library_Search" xml:space="preserve"><value>Şarkı adına göre ara</value></data>
+  <data name="Library_ArtistFilter" xml:space="preserve"><value>Sanatçıya göre filtrele</value></data>
+  <data name="Library_AllArtists" xml:space="preserve"><value>Tüm sanatçılar</value></data>
+  <data name="Library_ClearFilters" xml:space="preserve"><value>Filtreleri Temizle</value></data>
+  <data name="Library_Count" xml:space="preserve"><value>{0} şarkı</value></data>
+  <data name="Library_CountFiltered" xml:space="preserve"><value>{1} şarkıdan {0} tanesi gösteriliyor</value></data>
+  <data name="Library_Loading" xml:space="preserve"><value>Kütüphane yükleniyor…</value></data>
+  <data name="Library_EmptyTitle" xml:space="preserve"><value>Kütüphaneniz boş</value></data>
+  <data name="Library_EmptyText" xml:space="preserve"><value>İlk kaydınızı oluşturmak için “Şarkı Ekle” düğmesini kullanın.</value></data>
+  <data name="Library_NoResultsTitle" xml:space="preserve"><value>Sonuç bulunamadı</value></data>
+  <data name="Library_NoResultsText" xml:space="preserve"><value>Arama metnini değiştirin veya filtreleri temizleyin.</value></data>
+  <data name="Library_NoSelection" xml:space="preserve"><value>Ayrıntıları görmek, güncellemek veya silmek için listeden bir şarkı seçin.</value></data>
+  <data name="Library_SelectFirst" xml:space="preserve"><value>Önce listeden bir şarkı seçin</value></data>
+  <data name="Song_Title" xml:space="preserve"><value>Şarkı adı</value></data>
+  <data name="Song_Artist" xml:space="preserve"><value>Sanatçı</value></data>
+  <data name="Song_Duration" xml:space="preserve"><value>Süre</value></data>
+  <data name="Song_AddedAt" xml:space="preserve"><value>Eklenme</value></data>
+  <data name="Song_ModifiedAt" xml:space="preserve"><value>Son değişiklik</value></data>
+  <data name="Song_Id" xml:space="preserve"><value>Kayıt kimliği (UUID)</value></data>
+  <data name="Form_AddTitle" xml:space="preserve"><value>Şarkı ekle</value></data>
+  <data name="Form_EditTitle" xml:space="preserve"><value>Şarkıyı güncelle</value></data>
+  <data name="Form_Save" xml:space="preserve"><value>Kaydet</value></data>
+  <data name="Form_Required" xml:space="preserve"><value>(zorunlu)</value></data>
+  <data name="Form_ArtistHint" xml:space="preserve"><value>Boş bırakırsanız şarkı Bilinmeyen Sanatçı'ya bağlanır.</value></data>
+  <data name="Form_DurationHint" xml:space="preserve"><value>Dakika:saniye veya saat:dakika:saniye. Örnek: 3:45</value></data>
+  <data name="Form_ArtistProfile" xml:space="preserve"><value>Bu adla kayıtlı sanatçı var. Hangisi?</value></data>
+  <data name="Form_ArtistOption" xml:space="preserve"><value>{0} ({1} şarkı, kayıt {2})</value></data>
+  <data name="Form_NewArtist" xml:space="preserve"><value>Aynı adla yeni bir sanatçı oluştur</value></data>
+  <data name="Field_TitleRequired" xml:space="preserve"><value>Şarkı adını yazın.</value></data>
+  <data name="Field_DurationRequired" xml:space="preserve"><value>Süreyi yazın. Örnek: 3:45</value></data>
+  <data name="Field_DurationInvalid" xml:space="preserve"><value>Süre geçersiz. 0:01 ile 23:59:59 arasında, 3:45 veya 1:02:30 biçiminde yazın.</value></data>
+  <data name="Field_ArtistChoiceRequired" xml:space="preserve"><value>Listeden sanatçıyı seçin.</value></data>
+  <data name="Error_InvalidFields" xml:space="preserve"><value>İşaretli alanları düzeltin.</value></data>
+  <data name="Error_NotFound" xml:space="preserve"><value>Kayıt bulunamadı. Daha önce silinmiş olabilir.</value></data>
+  <data name="Error_NotReady" xml:space="preserve"><value>Kütüphane dosyası açılamadığı için değişiklik yapılamıyor.</value></data>
+  <data name="Error_SaveFailed" xml:space="preserve"><value>Değişiklik kaydedilemedi. Disk alanını ve klasör iznini kontrol edip yeniden deneyin.</value></data>
+  <data name="Error_ChangedOutside" xml:space="preserve"><value>Kütüphane dosyası uygulama dışında değişmiş. Son hâli yüklendi; işlemi yeniden deneyin.</value></data>
+  <data name="Message_Added" xml:space="preserve"><value>“{0}” eklendi.</value></data>
+  <data name="Message_Updated" xml:space="preserve"><value>“{0}” güncellendi.</value></data>
+  <data name="Message_Trashed" xml:space="preserve"><value>“{0}” Çöp Kutusu'na taşındı.</value></data>
+  <data name="Message_Restored" xml:space="preserve"><value>“{0}” geri yüklendi.</value></data>
+  <data name="Message_RestoredUnknown" xml:space="preserve"><value>“{0}” geri yüklendi. Sanatçısı artık kayıtlı olmadığı için Bilinmeyen Sanatçı'ya bağlandı.</value></data>
+  <data name="Message_Deleted" xml:space="preserve"><value>“{0}” kalıcı olarak silindi.</value></data>
+  <data name="Message_TrashEmptied" xml:space="preserve"><value>Çöp Kutusu boşaltıldı.</value></data>
+  <data name="Message_Expired" xml:space="preserve"><value>Saklama süresi dolan {0} şarkı Çöp Kutusu'ndan kalıcı olarak silindi.</value></data>
+  <data name="Message_Reassigned" xml:space="preserve"><value>Sanatçı kaydı bulunamayan {0} şarkı Bilinmeyen Sanatçı'ya bağlandı.</value></data>
+  <data name="Message_DemoReset" xml:space="preserve"><value>Demo verileri başlangıç durumuna döndü.</value></data>
+  <data name="Message_PreviousRestored" xml:space="preserve"><value>Önceki sağlam sürüm açıldı. Bozuk dosyanın kopyası saklandı.</value></data>
+  <data name="Confirm_TrashTitle" xml:space="preserve"><value>Şarkı silinsin mi?</value></data>
+  <data name="Confirm_TrashText" xml:space="preserve"><value>“{0}” ({1}) Çöp Kutusu'na taşınacak. 30 gün içinde geri yükleyebilirsiniz.</value></data>
+  <data name="Confirm_DeleteTitle" xml:space="preserve"><value>Kalıcı olarak silinsin mi?</value></data>
+  <data name="Confirm_DeleteText" xml:space="preserve"><value>“{0}” kalıcı olarak silinecek. Bu işlem geri alınamaz.</value></data>
+  <data name="Confirm_EmptyTitle" xml:space="preserve"><value>Çöp Kutusu boşaltılsın mı?</value></data>
+  <data name="Confirm_EmptyText" xml:space="preserve"><value>{0} şarkı kalıcı olarak silinecek. Bu işlem geri alınamaz.</value></data>
+  <data name="Confirm_ResetTitle" xml:space="preserve"><value>Demo verileri sıfırlansın mı?</value></data>
+  <data name="Confirm_ResetText" xml:space="preserve"><value>Eklediğiniz, değiştirdiğiniz ve çöpe attığınız bütün şarkılar kaldırılacak, örnek şarkılar geri gelecek. Tema ve dil ayarlarınız değişmez.</value></data>
+  <data name="Confirm_ResetAction" xml:space="preserve"><value>Sıfırla</value></data>
+  <data name="Trash_Info" xml:space="preserve"><value>Şarkılar silindikten 30 gün sonra kalıcı olarak kaldırılır.</value></data>
+  <data name="Trash_Empty" xml:space="preserve"><value>Çöp Kutusu boş</value></data>
+  <data name="Trash_EmptyAll" xml:space="preserve"><value>Çöp Kutusunu Boşalt</value></data>
+  <data name="Trash_Restore" xml:space="preserve"><value>Geri Yükle</value></data>
+  <data name="Trash_DeletePermanently" xml:space="preserve"><value>Kalıcı Olarak Sil</value></data>
+  <data name="Trash_DeletedAt" xml:space="preserve"><value>Silinme: {0}</value></data>
+  <data name="Trash_DaysLeft" xml:space="preserve"><value>{0} gün kaldı</value></data>
+  <data name="Problem_CorruptTitle" xml:space="preserve"><value>Kütüphane dosyası okunamadı</value></data>
+  <data name="Problem_CorruptText" xml:space="preserve"><value>Dosya bozulmuş görünüyor. Dosyaya dokunulmadı; siz seçim yapana kadar değişiklik kaydedilmez. Seçiminizden önce bozuk dosyanın bir kopyası saklanır.</value></data>
+  <data name="Problem_NewerTitle" xml:space="preserve"><value>Bu kütüphane daha yeni bir Mulip sürümüne ait</value></data>
+  <data name="Problem_NewerText" xml:space="preserve"><value>Verinizi korumak için dosya açılmadı. Mulip'in güncel sürümünü kullanın.</value></data>
+  <data name="Problem_UnavailableTitle" xml:space="preserve"><value>Kütüphane dosyasına erişilemiyor</value></data>
+  <data name="Problem_UnavailableText" xml:space="preserve"><value>Dosya başka bir program tarafından kullanılıyor olabilir veya klasör izni eksiktir.</value></data>
+  <data name="Problem_Retry" xml:space="preserve"><value>Yeniden Dene</value></data>
+  <data name="Problem_RestorePrevious" xml:space="preserve"><value>Önceki Sürüme Dön ({0} şarkı)</value></data>
+  <data name="Settings_Demo" xml:space="preserve"><value>Demo verileri</value></data>
+  <data name="Settings_DemoHint" xml:space="preserve"><value>Örnek şarkıları geri getirir. Yaptığınız değişiklikler yalnız bu düğmeyle sıfırlanır.</value></data>
+  <data name="Settings_DemoReset" xml:space="preserve"><value>Demo Verilerini Sıfırla</value></data>
 </root>

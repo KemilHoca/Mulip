@@ -3,6 +3,7 @@ namespace Mulip.Desktop.Services;
 public enum AppPage
 {
     Library,
+    Trash,
     Settings,
 }
 

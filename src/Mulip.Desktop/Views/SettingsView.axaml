@@ -34,6 +34,16 @@
                        IsChecked="{Binding Language, Converter={x:Static views:EnumEqualsConverter.Instance}, ConverterParameter={x:Static prefs:UiLanguage.English}}" />
         </StackPanel>
       </Border>
+
+      <Border Classes="card">
+        <StackPanel Spacing="{DynamicResource Space.S}">
+          <TextBlock Classes="h3" Text="{DynamicResource Str.Settings_Demo}" />
+          <TextBlock Classes="muted" MaxWidth="480" HorizontalAlignment="Left"
+                     Text="{DynamicResource Str.Settings_DemoHint}" />
+          <Button x:Name="ResetDemo" Classes="action danger" Margin="0,8,0,0"
+                  Content="{DynamicResource Str.Settings_DemoReset}" Command="{Binding ResetDemoCommand}" />
+        </StackPanel>
+      </Border>
     </StackPanel>
   </ScrollViewer>
 </UserControl>

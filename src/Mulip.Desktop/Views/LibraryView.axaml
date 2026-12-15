@@ -3,13 +3,128 @@
              xmlns:vm="using:Mulip.Desktop.ViewModels"
              x:Class="Mulip.Desktop.Views.LibraryView"
              x:DataType="vm:LibraryViewModel">
-  <DockPanel Margin="{DynamicResource Padding.Page}">
-    <TextBlock DockPanel.Dock="Top" Classes="h1" Text="{DynamicResource Str.Nav_Library}" />
-    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="420"
-                Spacing="{DynamicResource Space.S}">
-      <TextBlock Classes="h3" TextAlignment="Center" TextWrapping="Wrap"
-                 Text="{DynamicResource Str.Library_EmptyTitle}" />
-      <TextBlock Classes="muted" TextAlignment="Center" Text="{DynamicResource Str.Library_EmptyText}" />
-    </StackPanel>
-  </DockPanel>
+  <Grid RowDefinitions="Auto,*" RowSpacing="16" Margin="{DynamicResource Padding.Page}">
+    <DockPanel Grid.Row="0">
+      <Button x:Name="AddSong" DockPanel.Dock="Right" Classes="action primary"
+              Content="{DynamicResource Str.Library_Add}" Command="{Binding AddCommand}" />
+      <TextBlock Classes="h1" VerticalAlignment="Center" Text="{DynamicResource Str.Nav_Library}" />
+    </DockPanel>
+
+    <!-- Yükleniyor -->
+    <TextBlock Grid.Row="1" Classes="muted" HorizontalAlignment="Center" VerticalAlignment="Center"
+               Text="{DynamicResource Str.Library_Loading}" IsVisible="{Binding IsLoading}" />
+
+    <!-- Dosya açılamadı: kurtarma seçenekleri -->
+    <ScrollViewer Grid.Row="1" VerticalAlignment="Center" IsVisible="{Binding HasProblem}">
+      <StackPanel x:Name="ProblemPanel" MaxWidth="480" Spacing="{DynamicResource Space.M}">
+        <TextBlock Classes="h3" TextAlignment="Center" TextWrapping="Wrap" Text="{Binding ProblemTitle}" />
+        <TextBlock Classes="muted" TextAlignment="Center" Text="{Binding ProblemText}" />
+        <StackPanel HorizontalAlignment="Center" Spacing="{DynamicResource Space.S}">
+          <Button x:Name="RestorePrevious" Classes="action primary" HorizontalAlignment="Stretch"
+                  Content="{Binding RestorePreviousText}" Command="{Binding RestorePreviousCommand}"
+                  IsVisible="{Binding CanRestorePrevious}" />
+          <Button x:Name="RetryLoad" Classes="action" HorizontalAlignment="Stretch"
+                  Content="{DynamicResource Str.Problem_Retry}" Command="{Binding LoadCommand}" />
+          <Button Classes="action danger" HorizontalAlignment="Stretch"
+                  Content="{DynamicResource Str.Settings_DemoReset}" Command="{Binding ResetDemoCommand}"
+                  IsVisible="{Binding CanResetCorruptLibrary}" />
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+
+    <Grid Grid.Row="1" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12" IsVisible="{Binding IsReady}">
+      <!-- Arama ve filtre -->
+      <WrapPanel Grid.Row="0" ItemSpacing="8" LineSpacing="8">
+        <TextBox x:Name="SearchBox" Width="240" MinHeight="{DynamicResource Density.ControlHeight}"
+                 VerticalContentAlignment="Center" CornerRadius="{DynamicResource Radius.Control}"
+                 PlaceholderText="{DynamicResource Str.Library_Search}" Text="{Binding SearchText}"
+                 AutomationProperties.Name="{DynamicResource Str.Library_Search}" />
+        <ComboBox x:Name="ArtistFilter" Width="220" MinHeight="{DynamicResource Density.ControlHeight}"
+                  CornerRadius="{DynamicResource Radius.Control}"
+                  ItemsSource="{Binding ArtistFilters}" SelectedItem="{Binding SelectedArtistFilter}"
+                  AutomationProperties.Name="{DynamicResource Str.Library_ArtistFilter}">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:ArtistFilter">
+              <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+        <Button x:Name="ClearFilters" Classes="action" Content="{DynamicResource Str.Library_ClearFilters}"
+                Command="{Binding ClearFiltersCommand}" IsVisible="{Binding HasActiveFilter}" />
+      </WrapPanel>
+
+      <TextBlock Grid.Row="1" Classes="muted caption" Text="{Binding CountText}" />
+
+      <!-- Şarkı listesi -->
+      <Grid Grid.Row="2" RowDefinitions="Auto,*" IsVisible="{Binding Songs.Count}">
+        <Grid ColumnDefinitions="3*,2*,72" ColumnSpacing="12" Margin="12,0,12,6">
+          <TextBlock Grid.Column="0" Classes="muted caption" Text="{DynamicResource Str.Song_Title}" />
+          <TextBlock Grid.Column="1" Classes="muted caption" Text="{DynamicResource Str.Song_Artist}" />
+          <TextBlock Grid.Column="2" Classes="muted caption" TextAlignment="Right"
+                     Text="{DynamicResource Str.Song_Duration}" />
+        </Grid>
+        <ListBox x:Name="SongList" Grid.Row="1" Classes="rows"
+                 ItemsSource="{Binding Songs}" SelectedItem="{Binding SelectedSong}"
+                 AutomationProperties.Name="{DynamicResource Str.Nav_Library}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:SongRow">
+              <Grid ColumnDefinitions="3*,2*,72" ColumnSpacing="12" VerticalAlignment="Center">
+                <TextBlock Grid.Column="0" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding Title}" />
+                <TextBlock Grid.Column="1" TextTrimming="CharacterEllipsis" Text="{Binding Artist}" />
+                <TextBlock Grid.Column="2" TextAlignment="Right" Text="{Binding Duration}" />
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </Grid>
+
+      <StackPanel Grid.Row="2" MaxWidth="420" HorizontalAlignment="Center" VerticalAlignment="Center"
+                  Spacing="{DynamicResource Space.S}" IsVisible="{Binding IsLibraryEmpty}">
+        <TextBlock Classes="h3" TextAlignment="Center" Text="{DynamicResource Str.Library_EmptyTitle}" />
+        <TextBlock Classes="muted" TextAlignment="Center" Text="{DynamicResource Str.Library_EmptyText}" />
+      </StackPanel>
+      <StackPanel Grid.Row="2" MaxWidth="420" HorizontalAlignment="Center" VerticalAlignment="Center"
+                  Spacing="{DynamicResource Space.S}" IsVisible="{Binding HasNoResults}">
+        <TextBlock Classes="h3" TextAlignment="Center" Text="{DynamicResource Str.Library_NoResultsTitle}" />
+        <TextBlock Classes="muted" TextAlignment="Center" Text="{DynamicResource Str.Library_NoResultsText}" />
+      </StackPanel>
+
+      <!-- Seçili şarkının ayrıntısı -->
+      <Border Grid.Row="3" Classes="card">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+          <Panel>
+            <TextBlock Classes="muted" VerticalAlignment="Center" Text="{DynamicResource Str.Library_NoSelection}"
+                       IsVisible="{Binding !HasSelection}" />
+            <StackPanel x:Name="SongDetails" Spacing="{DynamicResource Space.S}" IsVisible="{Binding HasSelection}">
+              <TextBlock Classes="h3" TextWrapping="Wrap" Text="{Binding SelectedSong.Title, FallbackValue=''}" />
+              <TextBlock TextWrapping="Wrap">
+                <Run Text="{Binding SelectedSong.Artist, FallbackValue='', Mode=OneWay}" />
+                <Run Text=" · " />
+                <Run Text="{Binding SelectedSong.Duration, FallbackValue='', Mode=OneWay}" />
+              </TextBlock>
+              <TextBlock Classes="muted caption">
+                <Run Text="{DynamicResource Str.Song_AddedAt}" /><Run Text=": " />
+                <Run Text="{Binding SelectedSong.AddedAt, FallbackValue='', Mode=OneWay}" />
+                <Run Text=" · " />
+                <Run Text="{DynamicResource Str.Song_ModifiedAt}" /><Run Text=": " />
+                <Run Text="{Binding SelectedSong.ModifiedAt, FallbackValue='', Mode=OneWay}" />
+              </TextBlock>
+              <TextBlock Classes="muted caption">
+                <Run Text="{DynamicResource Str.Song_Id}" /><Run Text=": " />
+                <Run Text="{Binding SelectedSong.Id, FallbackValue='', Mode=OneWay}" />
+              </TextBlock>
+            </StackPanel>
+          </Panel>
+          <StackPanel Grid.Column="1" Spacing="{DynamicResource Space.S}" VerticalAlignment="Center">
+            <Button x:Name="UpdateSong" Classes="action" HorizontalAlignment="Stretch"
+                    Content="{DynamicResource Str.Library_Update}" Command="{Binding UpdateCommand}"
+                    ToolTip.Tip="{Binding SelectionHint}" ToolTip.ShowOnDisabled="True" />
+            <Button x:Name="DeleteSong" Classes="action danger" HorizontalAlignment="Stretch"
+                    Content="{DynamicResource Str.Library_Delete}" Command="{Binding DeleteCommand}"
+                    ToolTip.Tip="{Binding SelectionHint}" ToolTip.ShowOnDisabled="True" />
+          </StackPanel>
+        </Grid>
+      </Border>
+    </Grid>
+  </Grid>
 </UserControl>

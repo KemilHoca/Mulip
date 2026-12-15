@@ -1,0 +1,65 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mulip.Desktop.ViewModels"
+             x:Class="Mulip.Desktop.Views.SongFormView"
+             x:DataType="vm:SongFormViewModel">
+  <StackPanel MinWidth="380" Spacing="16">
+    <TextBlock Classes="h3" Text="{Binding Title}" />
+
+    <StackPanel Spacing="4">
+      <StackPanel Orientation="Horizontal" Spacing="4">
+        <TextBlock Classes="label" Text="{DynamicResource Str.Song_Title}" />
+        <TextBlock Classes="muted" Text="{DynamicResource Str.Form_Required}" />
+      </StackPanel>
+      <TextBox x:Name="TitleBox" Classes="initial-focus" Text="{Binding SongTitle}"
+               AutomationProperties.Name="{DynamicResource Str.Song_Title}" />
+      <TextBlock Classes="error" Text="{Binding TitleError}"
+                 IsVisible="{Binding TitleError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    </StackPanel>
+
+    <StackPanel Spacing="4">
+      <TextBlock Classes="label" Text="{DynamicResource Str.Song_Artist}" />
+      <AutoCompleteBox x:Name="ArtistBox" ItemsSource="{Binding ArtistNames}" FilterMode="Contains"
+                       MinimumPrefixLength="1" Text="{Binding ArtistName}"
+                       AutomationProperties.Name="{DynamicResource Str.Song_Artist}" />
+      <TextBlock Classes="muted caption" Text="{DynamicResource Str.Form_ArtistHint}"
+                 IsVisible="{Binding !HasArtistChoices}" />
+      <StackPanel Spacing="4" IsVisible="{Binding HasArtistChoices}">
+        <TextBlock Classes="muted caption" Text="{DynamicResource Str.Form_ArtistProfile}" />
+        <ComboBox x:Name="ArtistChoice" HorizontalAlignment="Stretch"
+                  ItemsSource="{Binding ArtistChoices}" SelectedItem="{Binding SelectedArtist}"
+                  AutomationProperties.Name="{DynamicResource Str.Form_ArtistProfile}">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:ArtistChoice">
+              <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+      </StackPanel>
+      <TextBlock Classes="error" Text="{Binding ArtistError}"
+                 IsVisible="{Binding ArtistError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    </StackPanel>
+
+    <StackPanel Spacing="4">
+      <StackPanel Orientation="Horizontal" Spacing="4">
+        <TextBlock Classes="label" Text="{DynamicResource Str.Song_Duration}" />
+        <TextBlock Classes="muted" Text="{DynamicResource Str.Form_Required}" />
+      </StackPanel>
+      <TextBox x:Name="DurationBox" Text="{Binding Duration}"
+               AutomationProperties.Name="{DynamicResource Str.Song_Duration}" />
+      <TextBlock Classes="muted caption" Text="{DynamicResource Str.Form_DurationHint}" />
+      <TextBlock Classes="error" Text="{Binding DurationError}"
+                 IsVisible="{Binding DurationError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    </StackPanel>
+
+    <TextBlock Classes="error" Text="{Binding GeneralError}"
+               IsVisible="{Binding GeneralError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{DynamicResource Space.S}">
+      <Button x:Name="CancelForm" Classes="action" IsCancel="True" Content="{DynamicResource Str.Common_Cancel}"
+              Command="{Binding CancelCommand}" />
+      <Button x:Name="SaveForm" Classes="action primary" IsDefault="True" Content="{DynamicResource Str.Form_Save}"
+              Command="{Binding SaveCommand}" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

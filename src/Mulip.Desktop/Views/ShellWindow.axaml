@@ -12,6 +12,15 @@
     <DataTemplate DataType="vm:LibraryViewModel">
       <views:LibraryView />
     </DataTemplate>
+    <DataTemplate DataType="vm:TrashViewModel">
+      <views:TrashView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:SongFormViewModel">
+      <views:SongFormView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:ConfirmDialogViewModel">
+      <views:ConfirmDialogView />
+    </DataTemplate>
     <DataTemplate DataType="vm:SettingsViewModel">
       <views:SettingsView />
     </DataTemplate>
@@ -29,6 +38,12 @@
       <Setter Property="ToolTip.Tip" Value="{Binding ToolTip}" />
       <Setter Property="ToolTip.Placement" Value="Right" />
     </Style>
+    <Style Selector="Border#NotificationToast">
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+    </Style>
+    <Style Selector="Border#NotificationToast.failed">
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Error}" />
+    </Style>
     <Style Selector="Thumb#SidePanelResizer">
       <Setter Property="Background" Value="Transparent" />
     </Style>
@@ -37,103 +52,142 @@
     </Style>
   </Window.Styles>
 
-  <Grid RowDefinitions="Auto,*,Auto">
-    <!-- Bildirim satırı: yalnız tercih dosyasında sorun olduğunda görünür -->
-    <Border x:Name="NoticeBar" Grid.Row="0" Padding="16,6"
-            Background="{DynamicResource Brush.Surface}"
-            BorderBrush="{DynamicResource Brush.Warning}" BorderThickness="0,0,0,2"
-            IsVisible="{Binding Notice, Converter={x:Static ObjectConverters.IsNotNull}}">
-      <DockPanel>
-        <Button DockPanel.Dock="Right" Classes="icon" Command="{Binding DismissNoticeCommand}"
-                ToolTip.Tip="{DynamicResource Str.Notice_Dismiss}"
-                AutomationProperties.Name="{DynamicResource Str.Notice_Dismiss}">
-          <Path Classes="icon" Data="{DynamicResource Icon.Close}" />
-        </Button>
-        <TextBlock Text="{Binding Notice}" TextWrapping="Wrap" VerticalAlignment="Center"
-                   AutomationProperties.LiveSetting="Polite" />
-      </DockPanel>
-    </Border>
-
-    <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto">
-      <!-- Sol menü -->
-      <Border x:Name="Navigation" Grid.Column="0" Padding="12"
-              Classes.collapsed="{Binding !IsNavigationExpanded}"
-              Background="{DynamicResource Brush.Surface}">
+  <Panel>
+    <!-- Kutu açıkken arkadaki ekran klavyeyle de kullanılamaz. -->
+    <Grid x:Name="MainArea" RowDefinitions="Auto,*,Auto" IsEnabled="{Binding !Dialogs.IsOpen}">
+      <!-- Bildirim satırı: yalnız tercih dosyasında sorun olduğunda görünür -->
+      <Border x:Name="NoticeBar" Grid.Row="0" Padding="16,6"
+              Background="{DynamicResource Brush.Surface}"
+              BorderBrush="{DynamicResource Brush.Warning}" BorderThickness="0,0,0,2"
+              IsVisible="{Binding Notice, Converter={x:Static ObjectConverters.IsNotNull}}">
         <DockPanel>
-          <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
-            <Button x:Name="NavigationToggle" DockPanel.Dock="Left" Classes="icon"
-                    Command="{Binding ToggleNavigationCommand}"
-                    ToolTip.Tip="{DynamicResource Str.Nav_Toggle}"
-                    AutomationProperties.Name="{DynamicResource Str.Nav_Toggle}">
-              <Path Classes="icon" Data="{DynamicResource Icon.Menu}" />
-            </Button>
-            <StackPanel Orientation="Horizontal" Margin="8,0,0,0" Spacing="8" VerticalAlignment="Center"
-                        IsVisible="{Binding IsNavigationExpanded}">
-              <Path Width="24" Height="24" Data="{DynamicResource Icon.Logo}"
-                    Stroke="{DynamicResource Brush.Accent}" StrokeThickness="3.6"
-                    StrokeLineCap="Round" StrokeJoin="Round" />
-              <TextBlock Text="Mulip" FontSize="20" FontWeight="Bold" VerticalAlignment="Center" />
-            </StackPanel>
-          </DockPanel>
-
-          <TextBlock DockPanel.Dock="Bottom" Classes="muted caption" Margin="8,0"
-                     Text="{DynamicResource Str.Workspace_Demo}"
-                     IsVisible="{Binding IsNavigationExpanded}" />
-
-          <ListBox x:Name="NavigationList" Classes="navigation"
-                   ItemsSource="{Binding NavigationItems}"
-                   SelectedItem="{Binding SelectedNavigationItem}"
-                   AutomationProperties.Name="{DynamicResource Str.Nav_Label}">
-            <ListBox.ItemTemplate>
-              <DataTemplate x:DataType="vm:NavigationItemViewModel">
-                <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-                  <Path Classes="icon" Data="{Binding Page, Converter={x:Static views:Converters.PageIcon}}" />
-                  <TextBlock Text="{Binding Title}" IsVisible="{Binding IsExpanded}" VerticalAlignment="Center" />
-                </StackPanel>
-              </DataTemplate>
-            </ListBox.ItemTemplate>
-          </ListBox>
+          <Button DockPanel.Dock="Right" Classes="icon" Command="{Binding DismissNoticeCommand}"
+                  ToolTip.Tip="{DynamicResource Str.Notice_Dismiss}"
+                  AutomationProperties.Name="{DynamicResource Str.Notice_Dismiss}">
+            <Path Classes="icon" Data="{DynamicResource Icon.Close}" />
+          </Button>
+          <TextBlock Text="{Binding Notice}" TextWrapping="Wrap" VerticalAlignment="Center"
+                     AutomationProperties.LiveSetting="Polite" />
         </DockPanel>
       </Border>
 
-      <!-- İçerik -->
-      <ContentControl x:Name="PageHost" Grid.Column="1" Content="{Binding CurrentPage}"
-                      HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+      <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto">
+        <!-- Sol menü -->
+        <Border x:Name="Navigation" Grid.Column="0" Padding="12"
+                Classes.collapsed="{Binding !IsNavigationExpanded}"
+                Background="{DynamicResource Brush.Surface}">
+          <DockPanel>
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+              <Button x:Name="NavigationToggle" DockPanel.Dock="Left" Classes="icon"
+                      Command="{Binding ToggleNavigationCommand}"
+                      ToolTip.Tip="{DynamicResource Str.Nav_Toggle}"
+                      AutomationProperties.Name="{DynamicResource Str.Nav_Toggle}">
+                <Path Classes="icon" Data="{DynamicResource Icon.Menu}" />
+              </Button>
+              <StackPanel Orientation="Horizontal" Margin="8,0,0,0" Spacing="8" VerticalAlignment="Center"
+                          IsVisible="{Binding IsNavigationExpanded}">
+                <Path Width="24" Height="24" Data="{DynamicResource Icon.Logo}"
+                      Stroke="{DynamicResource Brush.Accent}" StrokeThickness="3.6"
+                      StrokeLineCap="Round" StrokeJoin="Round" />
+                <TextBlock Text="Mulip" FontSize="20" FontWeight="Bold" VerticalAlignment="Center" />
+              </StackPanel>
+            </DockPanel>
 
-      <!-- Sağ panel -->
-      <Grid x:Name="SidePanel" Grid.Column="2" Width="{Binding SidePanelWidth}"
-            IsVisible="{Binding IsSidePanelVisible}">
-        <Border Padding="{DynamicResource Padding.Panel}" Background="{DynamicResource Brush.Surface}">
-          <StackPanel Spacing="{DynamicResource Space.M}">
-            <TextBlock Classes="h3" Text="{DynamicResource Str.Panel_Title}" />
-            <TextBlock Classes="muted" Text="{DynamicResource Str.Panel_Empty}" />
-          </StackPanel>
+            <TextBlock DockPanel.Dock="Bottom" Classes="muted caption" Margin="8,0"
+                       Text="{DynamicResource Str.Workspace_Demo}"
+                       IsVisible="{Binding IsNavigationExpanded}" />
+
+            <ListBox x:Name="NavigationList" Classes="navigation"
+                     ItemsSource="{Binding NavigationItems}"
+                     SelectedItem="{Binding SelectedNavigationItem}"
+                     AutomationProperties.Name="{DynamicResource Str.Nav_Label}">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:NavigationItemViewModel">
+                  <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                    <Path Classes="icon" Data="{Binding Page, Converter={x:Static views:Converters.PageIcon}}" />
+                    <TextBlock Text="{Binding Title}" IsVisible="{Binding IsExpanded}" VerticalAlignment="Center" />
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </DockPanel>
         </Border>
-        <Thumb x:Name="SidePanelResizer" Width="6" HorizontalAlignment="Left" Cursor="SizeWestEast"
-               Focusable="True"
-               AutomationProperties.Name="{DynamicResource Str.Panel_Resize}"
-               DragDelta="OnSidePanelDrag" DragCompleted="OnSidePanelDragCompleted" KeyDown="OnSidePanelKeyDown">
-          <Thumb.Template>
-            <ControlTemplate>
-              <Border Background="{TemplateBinding Background}" />
-            </ControlTemplate>
-          </Thumb.Template>
-        </Thumb>
+
+        <!-- İçerik -->
+        <ContentControl x:Name="PageHost" Grid.Column="1" Content="{Binding CurrentPage}"
+                        HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+
+        <!-- Sağ panel -->
+        <Grid x:Name="SidePanel" Grid.Column="2" Width="{Binding SidePanelWidth}"
+              IsVisible="{Binding IsSidePanelVisible}">
+          <Border Padding="{DynamicResource Padding.Panel}" Background="{DynamicResource Brush.Surface}">
+            <StackPanel Spacing="{DynamicResource Space.M}">
+              <TextBlock Classes="h3" Text="{DynamicResource Str.Panel_Title}" />
+              <TextBlock Classes="muted" Text="{DynamicResource Str.Panel_Empty}" />
+            </StackPanel>
+          </Border>
+          <Thumb x:Name="SidePanelResizer" Width="6" HorizontalAlignment="Left" Cursor="SizeWestEast"
+                 Focusable="True"
+                 AutomationProperties.Name="{DynamicResource Str.Panel_Resize}"
+                 DragDelta="OnSidePanelDrag" DragCompleted="OnSidePanelDragCompleted" KeyDown="OnSidePanelKeyDown">
+            <Thumb.Template>
+              <ControlTemplate>
+                <Border Background="{TemplateBinding Background}" />
+              </ControlTemplate>
+            </Thumb.Template>
+          </Thumb>
+        </Grid>
       </Grid>
+
+      <!-- Alt alan: oynatıcı gelene kadar yalnız durum metni -->
+      <Border Grid.Row="2" Padding="16,12" Background="{DynamicResource Brush.Surface}"
+              BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,1,0,0">
+        <DockPanel>
+          <Button x:Name="SidePanelToggle" DockPanel.Dock="Right" Classes="icon"
+                  Command="{Binding ToggleSidePanelCommand}"
+                  ToolTip.Tip="{Binding SidePanelToggleToolTip}" ToolTip.ShowOnDisabled="True"
+                  AutomationProperties.Name="{Binding SidePanelToggleToolTip}">
+            <Path Classes="icon" Data="{DynamicResource Icon.Panel}" />
+          </Button>
+          <Panel>
+            <TextBlock Classes="muted" VerticalAlignment="Center" Text="{DynamicResource Str.Player_NotReady}"
+                       IsVisible="{Binding Notifications.Current, Converter={x:Static ObjectConverters.IsNull}}" />
+            <!-- İşlem sonucu mesajı; liste ve düğmelerin üstüne binmesin diye alt çubukta -->
+            <Border x:Name="NotificationToast" Margin="0,-1,16,-1"
+                    HorizontalAlignment="Left" VerticalAlignment="Center" Padding="12,0,4,0"
+                    Background="{DynamicResource Brush.SurfaceHover}"
+                    BorderThickness="1"
+                    Classes.failed="{Binding Notifications.Current.IsError, FallbackValue=False}"
+                    CornerRadius="{DynamicResource Radius.Panel}"
+                    IsVisible="{Binding Notifications.Current, Converter={x:Static ObjectConverters.IsNotNull}}">
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                <Panel Grid.Column="0" VerticalAlignment="Center">
+                  <Path Classes="icon" Data="{DynamicResource Icon.Done}"
+                        IsVisible="{Binding !Notifications.Current.IsError, FallbackValue=False}" />
+                  <Path Classes="icon" Data="{DynamicResource Icon.Error}"
+                        IsVisible="{Binding Notifications.Current.IsError, FallbackValue=False}" />
+                </Panel>
+                <TextBlock Grid.Column="1" Text="{Binding Notifications.Current.Text, FallbackValue=''}"
+                           TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
+                <Button Grid.Column="2" Classes="icon" Command="{Binding DismissNotificationCommand}"
+                        ToolTip.Tip="{DynamicResource Str.Notice_Dismiss}"
+                        AutomationProperties.Name="{DynamicResource Str.Notice_Dismiss}">
+                  <Path Classes="icon" Data="{DynamicResource Icon.Close}" />
+                </Button>
+              </Grid>
+            </Border>
+          </Panel>
+        </DockPanel>
+      </Border>
     </Grid>
 
-    <!-- Alt alan: oynatıcı gelene kadar yalnız durum metni -->
-    <Border Grid.Row="2" Padding="16,12" Background="{DynamicResource Brush.Surface}"
-            BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,1,0,0">
-      <DockPanel>
-        <Button x:Name="SidePanelToggle" DockPanel.Dock="Right" Classes="icon"
-                Command="{Binding ToggleSidePanelCommand}"
-                ToolTip.Tip="{Binding SidePanelToggleToolTip}" ToolTip.ShowOnDisabled="True"
-                AutomationProperties.Name="{Binding SidePanelToggleToolTip}">
-          <Path Classes="icon" Data="{DynamicResource Icon.Panel}" />
-        </Button>
-        <TextBlock Classes="muted" VerticalAlignment="Center" Text="{DynamicResource Str.Player_NotReady}" />
-      </DockPanel>
+    <!-- Form ve onay kutuları -->
+    <Border x:Name="DialogLayer" Background="{DynamicResource Brush.Scrim}" IsVisible="{Binding Dialogs.IsOpen}">
+      <ScrollViewer VerticalAlignment="Center">
+        <Border Classes="card" Margin="24" MaxWidth="480" HorizontalAlignment="Center">
+          <ContentControl x:Name="DialogHost" Content="{Binding Dialogs.Current}" />
+        </Border>
+      </ScrollViewer>
     </Border>
-  </Grid>
+  </Panel>
 </Window>

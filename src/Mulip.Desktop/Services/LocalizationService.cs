@@ -2,6 +2,7 @@ using System.Collections;
 using System.Globalization;
 using System.Resources;
 using Avalonia.Controls;
+using Mulip.Core.Library;
 using Mulip.Core.Preferences;
 
 namespace Mulip.Desktop.Services;
@@ -29,6 +30,12 @@ public sealed class LocalizationService(CultureInfo systemCulture)
         systemCulture.TwoLetterISOLanguageName == "tr" ? UiLanguage.Turkish : UiLanguage.English;
 
     public string this[string key] => _texts[key];
+
+    public string Format(string key, params object[] arguments) =>
+        string.Format(CultureInfo.CurrentCulture, _texts[key], arguments);
+
+    /// <summary>Sanatçının ekranda görünecek adı; korumalı profil seçili dilde yazılır.</summary>
+    public string NameOf(Artist artist) => artist.Id == Artist.Unknown.Id ? _texts["Artist_Unknown"] : artist.Name;
 
     public void AttachTo(Avalonia.Application application)
     {

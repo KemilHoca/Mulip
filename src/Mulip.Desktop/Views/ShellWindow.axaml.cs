@@ -1,5 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Mulip.Desktop.ViewModels;
 
 namespace Mulip.Desktop.Views;
@@ -9,7 +11,20 @@ public sealed partial class ShellWindow : Window
 {
     private const double KeyboardResizeStep = 16;
 
-    public ShellWindow() => InitializeComponent();
+    private IInputElement? _lastFocusedInMainArea;
+
+    public ShellWindow()
+    {
+        InitializeComponent();
+        MainArea.AddHandler(GotFocusEvent, (_, e) => _lastFocusedInMainArea = e.Source as IInputElement);
+        DialogLayer.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == IsVisibleProperty)
+            {
+                Dispatcher.UIThread.Post(MoveFocusForDialog, DispatcherPriority.Loaded);
+            }
+        };
+    }
 
     private ShellViewModel? ViewModel => DataContext as ShellViewModel;
 
@@ -17,6 +32,20 @@ public sealed partial class ShellWindow : Window
     {
         base.OnSizeChanged(e);
         ViewModel?.OnWindowWidthChanged(e.NewSize.Width);
+    }
+
+    /// <summary>Kutu açılınca odağı içine, kapanınca önceki yerine taşır.</summary>
+    private void MoveFocusForDialog()
+    {
+        if (DialogLayer.IsVisible)
+        {
+            DialogHost.GetVisualDescendants().OfType<InputElement>()
+                .FirstOrDefault(element => element.Classes.Contains("initial-focus"))?.Focus();
+        }
+        else
+        {
+            _lastFocusedInMainArea?.Focus();
+        }
     }
 
     // Tutamaç panelin sol kenarındadır: sola sürüklemek paneli genişletir.

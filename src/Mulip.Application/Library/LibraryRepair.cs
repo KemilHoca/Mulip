@@ -1,0 +1,33 @@
+using Mulip.Core.Library;
+
+namespace Mulip.Application.Library;
+
+/// <summary>
+/// Belge 03 §11'in güvenli onarımı: sanatçısı bulunamayan şarkı Unknown Artist'e bağlanır,
+/// var olmayan şarkıya ait bağ kaldırılır. Şarkı kayıtlarına dokunmaz.
+/// </summary>
+public static class LibraryRepair
+{
+    public static (LibraryData Data, int ReassignedSongs) Apply(LibraryData library, DateTimeOffset now)
+    {
+        IReadOnlyList<Artist> artists = library.Artists.Any(artist => artist.Id == Artist.Unknown.Id)
+            ? library.Artists
+            : [Artist.Unknown, .. library.Artists];
+        var artistIds = artists.Select(artist => artist.Id).ToHashSet();
+        var songIds = library.Songs.Select(song => song.Id).ToHashSet();
+
+        var validRelations = library.SongArtists
+            .Where(relation => songIds.Contains(relation.SongId) && artistIds.Contains(relation.ArtistId))
+            .ToList();
+        var linkedSongs = validRelations
+            .Where(relation => relation.Role == ArtistRole.Primary)
+            .Select(relation => relation.SongId)
+            .ToHashSet();
+        var reassigned = library.Songs
+            .Where(song => !linkedSongs.Contains(song.Id))
+            .Select(song => SongArtistRelation.CreatePrimary(song.Id, Artist.Unknown.Id, now))
+            .ToList();
+
+        return (library with { Artists = artists, SongArtists = [.. validRelations, .. reassigned] }, reassigned.Count);
+    }
+}

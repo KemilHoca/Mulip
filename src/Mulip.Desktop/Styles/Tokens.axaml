@@ -7,24 +7,40 @@
       <SolidColorBrush x:Key="Brush.Surface" Color="#182132" />
       <SolidColorBrush x:Key="Brush.SurfaceHover" Color="#232E42" />
       <SolidColorBrush x:Key="Brush.Border" Color="#2C384D" />
+      <SolidColorBrush x:Key="Brush.Button" Color="#2C384D" />
+      <SolidColorBrush x:Key="Brush.ButtonHover" Color="#3A4861" />
+      <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#A9B2C1" />
+      <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#A9B2C1" />
+      <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#A9B2C1" />
       <SolidColorBrush x:Key="Brush.Text" Color="#F3F4F6" />
       <SolidColorBrush x:Key="Brush.TextMuted" Color="#A9B2C1" />
       <SolidColorBrush x:Key="Brush.AccentText" Color="#2CCB9C" />
       <SolidColorBrush x:Key="Brush.Warning" Color="#F5B94A" />
+      <SolidColorBrush x:Key="Brush.Error" Color="#FF8A8A" />
+      <SolidColorBrush x:Key="Brush.Scrim" Color="#B3060A12" />
     </ResourceDictionary>
     <ResourceDictionary x:Key="Light">
       <SolidColorBrush x:Key="Brush.Background" Color="#F3F4F6" />
       <SolidColorBrush x:Key="Brush.Surface" Color="#FFFFFF" />
       <SolidColorBrush x:Key="Brush.SurfaceHover" Color="#E8EBF0" />
       <SolidColorBrush x:Key="Brush.Border" Color="#D6DBE3" />
+      <SolidColorBrush x:Key="Brush.Button" Color="#E1E5EB" />
+      <SolidColorBrush x:Key="Brush.ButtonHover" Color="#D0D6DF" />
+      <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#4B5563" />
+      <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#4B5563" />
+      <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#4B5563" />
       <SolidColorBrush x:Key="Brush.Text" Color="#111827" />
       <SolidColorBrush x:Key="Brush.TextMuted" Color="#4B5563" />
       <SolidColorBrush x:Key="Brush.AccentText" Color="#007A57" />
       <SolidColorBrush x:Key="Brush.Warning" Color="#8A5A00" />
+      <SolidColorBrush x:Key="Brush.Error" Color="#B42318" />
+      <SolidColorBrush x:Key="Brush.Scrim" Color="#80111827" />
     </ResourceDictionary>
   </ResourceDictionary.ThemeDictionaries>
 
   <SolidColorBrush x:Key="Brush.Accent" Color="#00A878" />
+  <!-- Jade üzerinde beyazdan daha okunaklıdır. -->
+  <SolidColorBrush x:Key="Brush.OnAccent" Color="#0B1220" />
 
   <!-- Fluent denetimlerinin üzerine gelme/basma tonları; otomatik üretilen tonlar fazla parlak kalıyor. -->
   <Color x:Key="SystemAccentColorLight1">#12B384</Color>
@@ -61,5 +77,8 @@
   <StreamGeometry x:Key="Icon.Panel">M4,5 L20,5 L20,19 L4,19 Z M14.5,5 L14.5,19</StreamGeometry>
   <StreamGeometry x:Key="Icon.Close">M6,6 L18,18 M18,6 L6,18</StreamGeometry>
   <StreamGeometry x:Key="Icon.Library">M5,4 L5,20 M10,4 L10,20 M14.5,4.5 L19.5,19.5</StreamGeometry>
+  <StreamGeometry x:Key="Icon.Trash">M4,7 L20,7 M9,7 L9,4 L15,4 L15,7 M6,7 L7,20 L17,20 L18,7 M10,11 L10,16 M14,11 L14,16</StreamGeometry>
+  <StreamGeometry x:Key="Icon.Done">M5,12.5 L10,17.5 L19,7</StreamGeometry>
+  <StreamGeometry x:Key="Icon.Error">M12,4 L21,20 L3,20 Z M12,10 L12,14.5 M12,17 L12,17.2</StreamGeometry>
   <StreamGeometry x:Key="Icon.Settings">M4,8 L12,8 M18,8 L20,8 M15,5 L15,11 M4,16 L6,16 M12,16 L20,16 M9,13 L9,19</StreamGeometry>
 </ResourceDictionary>

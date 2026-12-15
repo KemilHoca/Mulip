@@ -16,6 +16,7 @@ public sealed partial class ShellViewModel : ObservableObject
     private readonly NavigationService _navigation;
     private readonly LocalizationService _localization;
     private readonly LibraryViewModel _library;
+    private readonly TrashViewModel _trash;
     private readonly SettingsViewModel _settings;
     private bool _isNoticeDismissed;
 
@@ -24,13 +25,19 @@ public sealed partial class ShellViewModel : ObservableObject
         NavigationService navigation,
         LocalizationService localization,
         LibraryViewModel library,
-        SettingsViewModel settings)
+        TrashViewModel trash,
+        SettingsViewModel settings,
+        DialogService dialogs,
+        NotificationService notifications)
     {
         _preferences = preferences;
         _navigation = navigation;
         _localization = localization;
         _library = library;
+        _trash = trash;
         _settings = settings;
+        Dialogs = dialogs;
+        Notifications = notifications;
 
         IsNavigationExpanded = preferences.Current.IsNavigationExpanded;
         IsSidePanelOpen = preferences.Current.IsSidePanelOpen;
@@ -59,8 +66,13 @@ public sealed partial class ShellViewModel : ObservableObject
     public IReadOnlyList<NavigationItemViewModel> NavigationItems { get; } =
     [
         new(AppPage.Library, "Nav_Library"),
+        new(AppPage.Trash, "Nav_Trash"),
         new(AppPage.Settings, "Nav_Settings"),
     ];
+
+    public DialogService Dialogs { get; }
+
+    public NotificationService Notifications { get; }
 
     public NavigationItemViewModel? SelectedNavigationItem
     {
@@ -76,6 +88,7 @@ public sealed partial class ShellViewModel : ObservableObject
 
     public PageViewModel CurrentPage => _navigation.CurrentPage switch
     {
+        AppPage.Trash => _trash,
         AppPage.Settings => _settings,
         _ => _library,
     };
@@ -129,6 +142,9 @@ public sealed partial class ShellViewModel : ObservableObject
         IsSidePanelOpen = !IsSidePanelOpen;
         return _preferences.UpdateAsync(current => current with { IsSidePanelOpen = IsSidePanelOpen });
     }
+
+    [RelayCommand]
+    private void DismissNotification() => Notifications.Dismiss();
 
     [RelayCommand]
     private void DismissNotice()

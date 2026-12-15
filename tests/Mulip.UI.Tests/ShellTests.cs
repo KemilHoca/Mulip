@@ -22,7 +22,7 @@ public sealed class ShellTests
 
         Assert.IsType<LibraryViewModel>(shell.ViewModel.CurrentPage);
         Assert.Equal(ThemeVariant.Dark, shell.Window.ActualThemeVariant);
-        Assert.Contains("Kütüphane henüz hazır değil", shell.VisibleTexts());
+        Assert.Contains("12 şarkı", shell.VisibleTexts());
         Assert.DoesNotContain(shell.ViewModel.Notice, shell.VisibleTexts());
         Assert.Null(shell.Store.Saved);
         shell.Capture("kutuphane-koyu");
@@ -48,7 +48,7 @@ public sealed class ShellTests
             .Where(path => path.Classes.Contains("icon") && path.IsEffectivelyVisible)
             .ToList();
 
-        Assert.Equal(4, icons.Count);
+        Assert.Equal(5, icons.Count);
         Assert.All(icons, icon =>
         {
             Assert.NotNull(icon.Data);
@@ -63,7 +63,7 @@ public sealed class ShellTests
         using var shell = await ShellFixture.OpenAsync();
         var list = shell.Find<ListBox>("NavigationList");
 
-        Click(shell, list.ContainerFromIndex(1)!);
+        shell.Click(list.ContainerFromIndex(2)!);
 
         Assert.IsType<SettingsViewModel>(shell.ViewModel.CurrentPage);
         Assert.Contains("Tema", shell.VisibleTexts());
@@ -74,14 +74,14 @@ public sealed class ShellTests
     {
         using var shell = await ShellFixture.OpenAsync();
 
-        Click(shell, shell.Find<Button>("NavigationToggle"));
+        shell.Click(shell.Find<Button>("NavigationToggle"));
 
         Assert.DoesNotContain("Ayarlar", shell.VisibleTexts());
         Assert.Equal(64, shell.Find<Border>("Navigation").Bounds.Width);
-        Assert.Equal("Ayarlar", ToolTip.GetTip(shell.Find<ListBox>("NavigationList").ContainerFromIndex(1)!));
+        Assert.Equal("Ayarlar", ToolTip.GetTip(shell.Find<ListBox>("NavigationList").ContainerFromIndex(2)!));
         Assert.False(shell.Store.Saved!.IsNavigationExpanded);
 
-        Click(shell, shell.Find<Button>("NavigationToggle"));
+        shell.Click(shell.Find<Button>("NavigationToggle"));
 
         Assert.Contains("Ayarlar", shell.VisibleTexts());
         Assert.True(shell.Store.Saved!.IsNavigationExpanded);
@@ -94,13 +94,20 @@ public sealed class ShellTests
         OpenSettings(shell);
         var dark = ((ISolidColorBrush)shell.Window.Background!).Color;
 
-        Click(shell, shell.Find<RadioButton>("LightTheme"));
+        shell.Click(shell.Find<RadioButton>("LightTheme"));
 
         Assert.Equal(ThemeVariant.Light, shell.Window.ActualThemeVariant);
         Assert.NotEqual(dark, ((ISolidColorBrush)shell.Window.Background!).Color);
         Assert.Equal(ThemeMode.Light, shell.Store.Saved!.Theme);
         Assert.False(shell.Find<RadioButton>("DarkTheme").IsChecked);
         shell.Capture("ayarlar-acik");
+
+        shell.ViewModel.SelectedNavigationItem = shell.ViewModel.NavigationItems[0];
+        shell.VisibleTexts();
+        shell.Click(shell.Find<ListBox>("SongList").ContainerFromIndex(0)!);
+        shell.Capture("kutuphane-acik");
+        shell.Click("UpdateSong");
+        shell.Capture("form-acik");
     }
 
     [AvaloniaFact]
@@ -109,7 +116,7 @@ public sealed class ShellTests
         using var shell = await ShellFixture.OpenAsync();
         OpenSettings(shell);
 
-        Click(shell, shell.Find<RadioButton>("EnglishLanguage"));
+        shell.Click(shell.Find<RadioButton>("EnglishLanguage"));
 
         var texts = shell.VisibleTexts();
         Assert.Contains("Library", texts);
@@ -118,7 +125,7 @@ public sealed class ShellTests
         Assert.Equal(UiLanguage.English, shell.Store.Saved!.Language);
         shell.Capture("ayarlar-ingilizce");
 
-        Click(shell, shell.Find<RadioButton>("TurkishLanguage"));
+        shell.Click(shell.Find<RadioButton>("TurkishLanguage"));
 
         Assert.Contains("Ayarlar", shell.VisibleTexts());
     }
@@ -130,10 +137,10 @@ public sealed class ShellTests
         var toggle = shell.Find<Button>("SidePanelToggle");
         Assert.Contains("Şu An Çalıyor", shell.VisibleTexts());
 
-        Click(shell, toggle);
+        shell.Click(toggle);
         Assert.DoesNotContain("Şu An Çalıyor", shell.VisibleTexts());
         Assert.False(shell.Store.Saved!.IsSidePanelOpen);
-        Click(shell, toggle);
+        shell.Click(toggle);
 
         shell.Window.Width = 700;
         Assert.DoesNotContain("Şu An Çalıyor", shell.VisibleTexts());
@@ -174,7 +181,7 @@ public sealed class ShellTests
 
         Assert.Equal(ThemeVariant.Light, shell.Window.ActualThemeVariant);
         Assert.Equal(64, shell.Find<Border>("Navigation").Bounds.Width);
-        Assert.Contains("The library is not ready yet", shell.VisibleTexts());
+        Assert.Contains("12 songs", shell.VisibleTexts());
     }
 
     [AvaloniaFact]
@@ -193,15 +200,7 @@ public sealed class ShellTests
 
     private static void OpenSettings(ShellFixture shell)
     {
-        shell.ViewModel.SelectedNavigationItem = shell.ViewModel.NavigationItems[1];
-        shell.VisibleTexts();
-    }
-
-    private static void Click(ShellFixture shell, Control control)
-    {
-        var center = control.TranslatePoint(new(control.Bounds.Width / 2, control.Bounds.Height / 2), shell.Window)!.Value;
-        shell.Window.MouseDown(center, MouseButton.Left);
-        shell.Window.MouseUp(center, MouseButton.Left);
+        shell.ViewModel.SelectedNavigationItem = shell.ViewModel.NavigationItems[2];
         shell.VisibleTexts();
     }
 }

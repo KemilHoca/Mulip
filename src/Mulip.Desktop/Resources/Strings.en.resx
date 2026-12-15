@@ -15,8 +15,6 @@
   <data name="Panel_Title" xml:space="preserve"><value>Now Playing</value></data>
   <data name="Panel_Empty" xml:space="preserve"><value>Details of the current song will appear here once the player is added.</value></data>
   <data name="Player_NotReady" xml:space="preserve"><value>The player will be enabled in a later stage.</value></data>
-  <data name="Library_EmptyTitle" xml:space="preserve"><value>The library is not ready yet</value></data>
-  <data name="Library_EmptyText" xml:space="preserve"><value>Adding, listing and searching songs will arrive on this page in the next development stage.</value></data>
   <data name="Settings_Theme" xml:space="preserve"><value>Theme</value></data>
   <data name="Settings_ThemeHint" xml:space="preserve"><value>Changes apply immediately.</value></data>
   <data name="Theme_Dark" xml:space="preserve"><value>Dark</value></data>
@@ -28,4 +26,85 @@
   <data name="Notice_CorruptPreferences" xml:space="preserve"><value>The preferences file could not be read. A copy was kept and default settings are in use.</value></data>
   <data name="Notice_PreferencesUnavailable" xml:space="preserve"><value>The preferences file cannot be accessed. Setting changes in this session will not be saved.</value></data>
   <data name="Notice_SaveFailed" xml:space="preserve"><value>Preferences could not be saved. Check disk space and folder permissions.</value></data>
+  <data name="Nav_Trash" xml:space="preserve"><value>Trash</value></data>
+  <data name="Common_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Artist_Unknown" xml:space="preserve"><value>Unknown Artist</value></data>
+  <data name="Library_Add" xml:space="preserve"><value>Add Song</value></data>
+  <data name="Library_Update" xml:space="preserve"><value>Edit</value></data>
+  <data name="Library_Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Library_Search" xml:space="preserve"><value>Search by song title</value></data>
+  <data name="Library_ArtistFilter" xml:space="preserve"><value>Filter by artist</value></data>
+  <data name="Library_AllArtists" xml:space="preserve"><value>All artists</value></data>
+  <data name="Library_ClearFilters" xml:space="preserve"><value>Clear Filters</value></data>
+  <data name="Library_Count" xml:space="preserve"><value>{0} songs</value></data>
+  <data name="Library_CountFiltered" xml:space="preserve"><value>Showing {0} of {1} songs</value></data>
+  <data name="Library_Loading" xml:space="preserve"><value>Loading library…</value></data>
+  <data name="Library_EmptyTitle" xml:space="preserve"><value>Your library is empty</value></data>
+  <data name="Library_EmptyText" xml:space="preserve"><value>Use the “Add Song” button to create your first entry.</value></data>
+  <data name="Library_NoResultsTitle" xml:space="preserve"><value>No results found</value></data>
+  <data name="Library_NoResultsText" xml:space="preserve"><value>Change the search text or clear the filters.</value></data>
+  <data name="Library_NoSelection" xml:space="preserve"><value>Select a song from the list to view, edit or delete it.</value></data>
+  <data name="Library_SelectFirst" xml:space="preserve"><value>Select a song from the list first</value></data>
+  <data name="Song_Title" xml:space="preserve"><value>Title</value></data>
+  <data name="Song_Artist" xml:space="preserve"><value>Artist</value></data>
+  <data name="Song_Duration" xml:space="preserve"><value>Duration</value></data>
+  <data name="Song_AddedAt" xml:space="preserve"><value>Added</value></data>
+  <data name="Song_ModifiedAt" xml:space="preserve"><value>Last modified</value></data>
+  <data name="Song_Id" xml:space="preserve"><value>Record ID (UUID)</value></data>
+  <data name="Form_AddTitle" xml:space="preserve"><value>Add song</value></data>
+  <data name="Form_EditTitle" xml:space="preserve"><value>Edit song</value></data>
+  <data name="Form_Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Form_Required" xml:space="preserve"><value>(required)</value></data>
+  <data name="Form_ArtistHint" xml:space="preserve"><value>If left empty, the song is linked to Unknown Artist.</value></data>
+  <data name="Form_DurationHint" xml:space="preserve"><value>Minutes:seconds or hours:minutes:seconds. Example: 3:45</value></data>
+  <data name="Form_ArtistProfile" xml:space="preserve"><value>An artist with this name exists. Which one?</value></data>
+  <data name="Form_ArtistOption" xml:space="preserve"><value>{0} ({1} songs, record {2})</value></data>
+  <data name="Form_NewArtist" xml:space="preserve"><value>Create a new artist with the same name</value></data>
+  <data name="Field_TitleRequired" xml:space="preserve"><value>Enter the song title.</value></data>
+  <data name="Field_DurationRequired" xml:space="preserve"><value>Enter the duration. Example: 3:45</value></data>
+  <data name="Field_DurationInvalid" xml:space="preserve"><value>Invalid duration. Enter a value between 0:01 and 23:59:59, such as 3:45 or 1:02:30.</value></data>
+  <data name="Field_ArtistChoiceRequired" xml:space="preserve"><value>Choose the artist from the list.</value></data>
+  <data name="Error_InvalidFields" xml:space="preserve"><value>Correct the marked fields.</value></data>
+  <data name="Error_NotFound" xml:space="preserve"><value>The record was not found. It may have been deleted.</value></data>
+  <data name="Error_NotReady" xml:space="preserve"><value>Changes are not possible because the library file could not be opened.</value></data>
+  <data name="Error_SaveFailed" xml:space="preserve"><value>The change could not be saved. Check disk space and folder permissions, then try again.</value></data>
+  <data name="Error_ChangedOutside" xml:space="preserve"><value>The library file was changed outside the app. The latest version was loaded; try again.</value></data>
+  <data name="Message_Added" xml:space="preserve"><value>“{0}” was added.</value></data>
+  <data name="Message_Updated" xml:space="preserve"><value>“{0}” was updated.</value></data>
+  <data name="Message_Trashed" xml:space="preserve"><value>“{0}” was moved to the trash.</value></data>
+  <data name="Message_Restored" xml:space="preserve"><value>“{0}” was restored.</value></data>
+  <data name="Message_RestoredUnknown" xml:space="preserve"><value>“{0}” was restored. Its artist no longer exists, so it was linked to Unknown Artist.</value></data>
+  <data name="Message_Deleted" xml:space="preserve"><value>“{0}” was permanently deleted.</value></data>
+  <data name="Message_TrashEmptied" xml:space="preserve"><value>The trash was emptied.</value></data>
+  <data name="Message_Expired" xml:space="preserve"><value>{0} songs past their retention period were permanently deleted from the trash.</value></data>
+  <data name="Message_Reassigned" xml:space="preserve"><value>{0} songs with a missing artist record were linked to Unknown Artist.</value></data>
+  <data name="Message_DemoReset" xml:space="preserve"><value>Demo data was reset to its initial state.</value></data>
+  <data name="Message_PreviousRestored" xml:space="preserve"><value>The previous valid version was opened. A copy of the corrupt file was kept.</value></data>
+  <data name="Confirm_TrashTitle" xml:space="preserve"><value>Delete this song?</value></data>
+  <data name="Confirm_TrashText" xml:space="preserve"><value>“{0}” ({1}) will be moved to the trash. You can restore it within 30 days.</value></data>
+  <data name="Confirm_DeleteTitle" xml:space="preserve"><value>Delete permanently?</value></data>
+  <data name="Confirm_DeleteText" xml:space="preserve"><value>“{0}” will be permanently deleted. This cannot be undone.</value></data>
+  <data name="Confirm_EmptyTitle" xml:space="preserve"><value>Empty the trash?</value></data>
+  <data name="Confirm_EmptyText" xml:space="preserve"><value>{0} songs will be permanently deleted. This cannot be undone.</value></data>
+  <data name="Confirm_ResetTitle" xml:space="preserve"><value>Reset demo data?</value></data>
+  <data name="Confirm_ResetText" xml:space="preserve"><value>All songs you added, changed or trashed will be removed and the sample songs will return. Your theme and language settings will not change.</value></data>
+  <data name="Confirm_ResetAction" xml:space="preserve"><value>Reset</value></data>
+  <data name="Trash_Info" xml:space="preserve"><value>Songs are permanently removed 30 days after deletion.</value></data>
+  <data name="Trash_Empty" xml:space="preserve"><value>The trash is empty</value></data>
+  <data name="Trash_EmptyAll" xml:space="preserve"><value>Empty Trash</value></data>
+  <data name="Trash_Restore" xml:space="preserve"><value>Restore</value></data>
+  <data name="Trash_DeletePermanently" xml:space="preserve"><value>Delete Permanently</value></data>
+  <data name="Trash_DeletedAt" xml:space="preserve"><value>Deleted: {0}</value></data>
+  <data name="Trash_DaysLeft" xml:space="preserve"><value>{0} days left</value></data>
+  <data name="Problem_CorruptTitle" xml:space="preserve"><value>The library file could not be read</value></data>
+  <data name="Problem_CorruptText" xml:space="preserve"><value>The file appears to be corrupt. It was left untouched and nothing is saved until you choose an option. A copy of the corrupt file is kept first.</value></data>
+  <data name="Problem_NewerTitle" xml:space="preserve"><value>This library belongs to a newer version of Mulip</value></data>
+  <data name="Problem_NewerText" xml:space="preserve"><value>To protect your data, the file was not opened. Use the latest version of Mulip.</value></data>
+  <data name="Problem_UnavailableTitle" xml:space="preserve"><value>The library file cannot be accessed</value></data>
+  <data name="Problem_UnavailableText" xml:space="preserve"><value>The file may be in use by another program, or folder permission is missing.</value></data>
+  <data name="Problem_Retry" xml:space="preserve"><value>Try Again</value></data>
+  <data name="Problem_RestorePrevious" xml:space="preserve"><value>Return to Previous Version ({0} songs)</value></data>
+  <data name="Settings_Demo" xml:space="preserve"><value>Demo data</value></data>
+  <data name="Settings_DemoHint" xml:space="preserve"><value>Brings back the sample songs. Your changes are only reset with this button.</value></data>
+  <data name="Settings_DemoReset" xml:space="preserve"><value>Reset Demo Data</value></data>
 </root>

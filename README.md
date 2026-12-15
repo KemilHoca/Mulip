@@ -2,20 +2,30 @@
 
 Mulip (Music Library), kendi müzik koleksiyonunu bilgisayarında düzenlemek isteyenler için C# ve Avalonia ile geliştirilen, internetsiz çalışan bir masaüstü müzik kütüphanesidir.
 
-> **Durum:** Proje temeli hazır. Şarkı ekleme, listeleme, güncelleme, silme, arama ve JSON kaydı bir sonraki adımda eklenecek.
+> **Durum:** Şarkı kütüphanesi çalışıyor. Uygulama şimdilik şarkı **bilgilerini** yönetir; müzik dosyası içe aktarmaz ve çalmaz.
 
 ## Özellikler
 
 **Çalışanlar**
-- Daraltılabilir sol menü; Kütüphane ve Ayarlar sayfaları arasında geçiş
-- Açılıp kapanan, boyutlandırılabilen ve dar pencerede gizlenen sağ panel
-- Koyu, açık ve sistemi izleyen tema; yeniden başlatmadan değişir
-- Türkçe ve İngilizce arayüz; ilk açılışta işletim sisteminin dili kullanılır
-- Tercihlerin JSON dosyasında saklanması
+- Şarkı ekleme, listeleme, ayrıntı görme, güncelleme ve onaylı silme
+- Alan yanında hata mesajları: zorunlu şarkı adı, geçerli süre (`3:45` veya `1:02:30`)
+- Türkçe karaktere duyarsız arama (`sarki` → `Şarkı`), sanatçı filtresi ve tek düğmeyle temizleme
+- Çöp Kutusu: geri yükleme, kalıcı silme, 30 gün sonra kendiliğinden temizleme
+- Her değişikliğin JSON dosyasına kaydı ve yeniden açılışta yüklenmesi
+- Koyu/açık/sistem teması, Türkçe ve İngilizce arayüz
 
 **Planlananlar**
-- Şarkı kayıtları, doğrulama, arama ve filtre, Çöp Kutusu, örnek demo verisi
+- Çöp Kutusu'nda arama, toplu seçim ve saklama süresi ayarı; geri al/yinele
+- Albüm, çalma listesi ve favoriler
 - Hesaplar ve şifreleme, medya içe aktarma, oynatıcı ve `docs/specs` içindeki diğer özellikler
+
+### Kısa kullanım örneği
+
+1. **Şarkı Ekle** düğmesine basın; ad olarak `Deneme`, süre olarak `3:45` yazıp kaydedin.
+2. Listeden şarkıyı seçin; ayrıntıları altta görünür. **Güncelle** ile değiştirin.
+3. Arama kutusuna `gece` yazın; aynı adlı iki "Gece Yolu" şarkısı listelenir.
+4. Birini seçip **Sil** deyin ve onaylayın. Yalnız o kayıt Çöp Kutusu'na gider.
+5. Uygulamayı kapatıp açın; son hâli korunur.
 
 ## Kurulum ve çalıştırma
 
@@ -37,19 +47,50 @@ dotnet test Mulip.sln
 
 Uygulama şimdiye kadar yalnız Windows 11 üzerinde denendi. Linux ve macOS hedeflenir, henüz doğrulanmadı.
 
-## Demo çalışma alanı
+## Demo hesabı
 
-Hesap sistemi gelene kadar uygulama doğrudan parolasız demo alanında açılır; ayrıca giriş gerekmez. Örnek şarkılar kütüphaneyle birlikte eklenecek.
+Hesap sistemi gelene kadar uygulama doğrudan parolasız demo alanında açılır; giriş gerekmez. İlk açılışta 12 uydurma örnek şarkı oluşturulur. Yaptığınız değişiklikler kalıcıdır; örnekler yalnız **Ayarlar > Demo Verilerini Sıfırla** ile geri gelir.
 
 ## Veriler nerede?
 
+Klasör: `%LOCALAPPDATA%\Mulip\MulipData\Demo`
+
 | Dosya | İçerik |
 |---|---|
-| `%LOCALAPPDATA%\Mulip\MulipData\Demo\settings.json` | Tema, dil, menü ve panel tercihleri |
+| `library.json` | **Şarkılar**, sanatçılar, aralarındaki bağlar ve Çöp Kutusu |
+| `library.previous.json` | Son kayıttan bir önceki sağlam sürüm |
+| `demo.json` | Örnek verinin bir kez oluşturulduğunu belirten işaret |
+| `settings.json` | Tema, dil, menü ve panel tercihleri |
 
-- **Yükleme:** Tercihler pencere açılmadan önce okunur. Dosya yoksa varsayılanlar kullanılır; dosya ilk değişiklikte oluşur.
-- **Kaydetme:** Önce geçici dosyaya yazılır, geri okunup doğrulanır, sonra asıl dosyayla değiştirilir.
-- **Bozuk dosya:** Silinmez. `settings.corrupt-….json` adıyla kopyası saklanır ve uygulama uyarı gösterir.
+- **İlk açılış:** Demo alanı hiç kurulmamışsa örnek şarkılar yazılır.
+- **Sonraki açılışlar:** `library.json` okunur. Yalnız bu dosya silinmişse liste boş açılır.
+- **Kaydetme:** Geçici dosyaya yazılır, geri okunup doğrulanır, sonra asıl dosyayla değiştirilir. Kayıt başarısızsa ekrandaki liste de değişmez.
+- **Bozuk dosya:** Üzerine yazılmaz. Uygulama önceki sürüme dönmeyi, yeniden denemeyi veya demoyu sıfırlamayı önerir ve bozuk dosyanın kopyasını saklar.
+
+## Kod akışı
+
+### "Ekle" düğmesinden JSON dosyasına
+
+1. `Views/LibraryView.axaml`: düğme `Command="{Binding AddCommand}"` ile bağlıdır.
+2. `ViewModels/LibraryViewModel.cs`, `AddAsync`: formu açar. `AddCommand`, bu metottan `[RelayCommand]` ile üretilir.
+3. `ViewModels/SongFormViewModel.cs`, `SaveAsync`: formdaki metinleri `SongDraft` olarak gönderir.
+4. `Mulip.Application/Library/LibraryService.cs`, `AddSongAsync`: `SongValidator` ile doğrular, yeni UUID verir ve **kaydı listeye ekler** (`Songs = [.. library.Songs, song]`).
+5. `Mulip.Infrastructure/Library/JsonLibraryRepository.cs`, `SaveAsync`: JSON dosyasına yazar.
+6. Kayıt başarılıysa `Changed` olayı yayılır; `LibraryViewModel.Refresh` ekrandaki listeyi yeniler.
+
+### Kayıt kayboluyorsa: yazma mı, okuma mı?
+
+Şarkı ekledikten sonra uygulamayı kapatmadan `library.json` dosyasını açın.
+- Şarkı dosyada **yoksa** sorun yazmadadır: `JsonLibraryRepository.SaveAsync` ve `AtomicFileWriter.WriteAsync`.
+- Şarkı dosyada **varsa** sorun okumadadır: `JsonLibraryRepository.LoadAsync` ve `LibraryService.LoadAsync`.
+
+Testi: `DemoLibraryFileTests.Add_update_and_delete_are_written_and_survive_reopening`.
+
+### Filtre açıkken yanlış kayıt neden silinmez?
+
+`LibraryViewModel` seçimi satır numarasıyla değil UUID ile tutar (`_selectedSongId`). `DeleteAsync`, seçili satırı onaydan önce alır ve `MoveToTrashAsync(song.Id)` çağırır. Seçili şarkı filtre yüzünden görünmez olursa seçim kalkar ve **Sil** kapanır.
+
+Elle denemek için `gece yolu` arayıp iki kayıttan birini silin. Testi: `LibraryTests.Delete_with_filter_open_removes_exactly_the_selected_song`.
 
 ## Proje yapısı
 
@@ -61,7 +102,8 @@ Bağımlılık yönü: `Desktop → Application → Core`. `Infrastructure`, App
 | `src/Mulip.Application` | Kullanım senaryoları ve sözleşmeler |
 | `src/Mulip.Infrastructure` | JSON ve dosya işlemleri |
 | `src/Mulip.Desktop` | Pencereler, sayfalar, tema ve dil |
-| `tests/Mulip.UnitTests` | Katman, dosya yazma ve tercih testleri |
+| `tests/Mulip.UnitTests` | Kural, arama, Çöp Kutusu ve katman testleri |
+| `tests/Mulip.IntegrationTests` | Gerçek JSON dosyalarıyla kayıt ve kurtarma testleri |
 | `tests/Mulip.UI.Tests` | Ekransız (headless) arayüz testleri |
 
 Önemli dosyalar:
@@ -72,6 +114,13 @@ Bağımlılık yönü: `Desktop → Application → Core`. `Infrastructure`, App
 | `src/Mulip.Desktop/Composition/ServiceRegistration.cs` | Hangi sözleşmenin hangi sınıfla çalışacağını belirler |
 | `src/Mulip.Desktop/Views/ShellWindow.axaml` | Ana pencere yerleşimi |
 | `src/Mulip.Desktop/ViewModels/ShellViewModel.cs` | Ana pencerenin durumu ve komutları |
+| `src/Mulip.Desktop/Views/LibraryView.axaml` | Şarkı listesi ekranı |
+| `src/Mulip.Desktop/ViewModels/LibraryViewModel.cs` | Ekle, güncelle, sil, ara ve filtrele komutları |
+| `src/Mulip.Application/Library/LibraryService.cs` | Şarkı işlemleri |
+| `src/Mulip.Application/Library/SongValidator.cs` | Girdi doğrulama |
+| `src/Mulip.Application/Library/LibraryQueries.cs` | Arama, filtre ve sıralama |
+| `src/Mulip.Application/Demo/DemoSeed.cs` | Örnek şarkılar |
+| `src/Mulip.Infrastructure/Library/JsonLibraryRepository.cs` | `library.json` okuma ve yazma |
 | `src/Mulip.Desktop/Styles/Tokens.axaml` | Renk, yazı, boşluk ve simge tanımları |
 | `src/Mulip.Desktop/Resources/Strings*.resx` | Türkçe ve İngilizce metinler |
 | `src/Mulip.Application/Preferences/PreferencesService.cs` | Tercihleri uygular ve kaydettirir |
