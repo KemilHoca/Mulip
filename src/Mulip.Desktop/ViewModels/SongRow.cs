@@ -49,7 +49,7 @@ public sealed record SongRow(Guid Id, string Title, string Artist, string Durati
 public sealed record SongGroup(string Title);
 
 /// <summary>Şarkının bütün bağlarını ekran satırına çevirir.</summary>
-internal sealed class SongDetails(LibraryData library, IArtworkStore artwork, LocalizationService localization)
+internal sealed class SongDetails(LibraryData library, IFileStore artwork, LocalizationService localization)
 {
     private readonly LibraryIndex _index = LibraryIndex.Of(library);
 

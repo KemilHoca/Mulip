@@ -239,7 +239,7 @@ public sealed class DemoLibraryFileTests : IDisposable
         var (library, _) = await OpenAsync();
         using var audio = new SoundFlowAudio();
         var store = new DemoMediaStore(_paths);
-        var artwork = new DemoArtworkStore(_paths);
+        var artwork = new DemoFileStore(_paths.DemoArtworkDirectory, ".jpg");
         Assert.Equal(4, library.Current.Media.Count);
         foreach (var media in library.Current.Media)
         {

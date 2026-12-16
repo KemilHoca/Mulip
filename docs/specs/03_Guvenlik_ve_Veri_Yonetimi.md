@@ -52,6 +52,8 @@ Libsodium SecretStream, sıralı ve doğrulanmış yedekleme akışı için aday
 
 **[TEKNİK KARAR] (Aşama 8, kullanıcı onaylı):** Gerçek hesaplardaki kapak ve fotoğraflar, hesap kayıtlarını koruyan mevcut `EncryptedBlob` biçimiyle `Artwork/{UUID}.jpg.enc` dosyalarında saklanır; hesaba ve görselin kimliğine bağlıdır. Çözülmüş görsel diske yazılmaz, hesap kilitlenince önbellekten bırakılır ve Windows medya kutusuna verilmez. Görsellerin ikinci kopyası tutulmaz; bozulan görsel onarılamaz, yalnız bildirilir. Müzik dosyaları bu kararın dışındadır.
 
+**[TEKNİK KARAR] (Aşama 9, kullanıcı onaylı):** Gerçek hesaplarda söz metinleri, görsellerle aynı `EncryptedBlob` biçimiyle `Lyrics/{UUID}.json.enc` dosyalarındadır. Video ve Canvas, müzik gibi, büyük medya biçiminin bağımsız incelemesi bitene kadar hesaplara eklenemez (`IWorkspace.Videos` boştur).
+
 ## 6. Kurtarma anahtarı
 
 Hesap oluşturulurken yüksek entropili rastgele kurtarma anahtarı zorunlu olarak üretilir ve kullanıcıya bir kez gösterilir. İsteğe bağlı olarak ayrı bir kurtarma dosyasına aktarılabilir. Anahtar hesap klasöründe düz metin tutulmaz. Anahtar yenilenirken yeni anahtarın çalıştığı doğrulanmadan eski anahtar geçersiz kılınmaz. Kurtarma anahtarının kaybedilmesinin sonuçları kullanıcıya açıkça anlatılır.

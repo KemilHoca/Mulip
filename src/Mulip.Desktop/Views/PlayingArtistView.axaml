@@ -1,0 +1,20 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mulip.Desktop.ViewModels"
+             xmlns:views="using:Mulip.Desktop.Views"
+             x:Class="Mulip.Desktop.Views.PlayingArtistView"
+             x:DataType="vm:PlayingArtistViewModel">
+  <ScrollViewer>
+    <Panel>
+      <TextBlock Classes="muted" Text="{DynamicResource Str.Panel_Empty}" IsVisible="{Binding !HasArtist}" />
+      <StackPanel Spacing="{DynamicResource Space.S}" IsVisible="{Binding HasArtist}">
+        <views:ArtworkView Width="160" Height="160" DecodeWidth="360" IsRound="True" HorizontalAlignment="Left" Source="{Binding Photo}" />
+        <TextBlock Classes="h3" TextWrapping="Wrap" Text="{Binding Name}" />
+        <TextBlock Classes="muted caption" Text="{Binding Facts}" />
+        <TextBlock Classes="muted caption" Text="{Binding Genres}" IsVisible="{Binding Genres, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        <TextBlock TextWrapping="Wrap" Text="{Binding Biography}" IsVisible="{Binding Biography, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        <Button x:Name="OpenPlayingArtist" Classes="action" Content="{DynamicResource Str.Menu_OpenArtist}" Command="{Binding OpenCommand}" />
+      </StackPanel>
+    </Panel>
+  </ScrollViewer>
+</UserControl>

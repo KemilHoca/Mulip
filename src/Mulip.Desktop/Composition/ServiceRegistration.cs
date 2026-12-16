@@ -5,9 +5,11 @@ using Mulip.Application.Demo;
 using Mulip.Application.Import;
 using Mulip.Application.Integrity;
 using Mulip.Application.Library;
+using Mulip.Application.Lyrics;
 using Mulip.Application.Playback;
 using Mulip.Application.Preferences;
 using Mulip.Application.Security;
+using Mulip.Application.Videos;
 using Mulip.Application.Workspaces;
 using Mulip.Desktop.Services;
 using Mulip.Desktop.ViewModels;
@@ -17,6 +19,7 @@ using Mulip.Infrastructure.Demo;
 using Mulip.Infrastructure.Media;
 using Mulip.Infrastructure.Preferences;
 using Mulip.Infrastructure.Storage;
+using Mulip.Infrastructure.Videos;
 using Mulip.Infrastructure.Workspaces;
 using Mulip.Platform;
 
@@ -49,6 +52,7 @@ public static class ServiceRegistration
         services.AddSingleton<ILoudnessAnalyzer, LoudnessAnalyzer>();
         services.AddSingleton<IArtworkProcessor, ArtworkProcessor>();
         services.AddSingleton<IVideoConverter, VideoConverter>();
+        services.AddSingleton<IVideoPlayerFactory, VideoPlayerFactory>();
         services.AddSingleton<ImportScanner>();
         services.AddSingleton<IDemoMedia, EmbeddedDemoMedia>();
         services.AddSingleton(provider => PlaybackEngineFactory.Create(provider.GetRequiredService<TimeProvider>()));
@@ -78,7 +82,9 @@ public static class ServiceRegistration
             provider.GetRequiredService<TimeProvider>(),
             provider.GetRequiredService<IWorkspace>().Media,
             provider.GetRequiredService<IWorkspace>().Artwork,
-            () => provider.GetRequiredService<PreferencesService>().Current.TrashRetentionDays));
+            () => provider.GetRequiredService<PreferencesService>().Current.TrashRetentionDays,
+            provider.GetRequiredService<IWorkspace>().Lyrics,
+            provider.GetRequiredService<IWorkspace>().Videos));
         services.AddScoped<ImportService>();
         services.AddScoped<IntegrityService>();
         services.AddScoped<DemoWorkspaceService>();
@@ -93,6 +99,11 @@ public static class ServiceRegistration
             Random.Shared));
         services.AddScoped<ArtworkService>();
         services.AddScoped<AlbumGainService>();
+        services.AddScoped<LyricsService>();
+        services.AddScoped<VideoImportService>();
+        services.AddScoped<LibraryRunner>();
+        services.AddScoped<LyricsActions>();
+        services.AddScoped<VideoActions>();
         services.AddScoped<SongActions>();
         services.AddScoped<CollectionActions>();
         services.AddScoped<CollectionPageViewModel>();
@@ -100,6 +111,12 @@ public static class ServiceRegistration
         services.AddScoped<ArtistViewModel>();
         services.AddScoped<CollectionViewModel>();
         services.AddScoped<GenreSettingsViewModel>();
+        services.AddScoped<LyricsViewModel>();
+        services.AddScoped<VideoPlayerViewModel>();
+        services.AddScoped<VideosViewModel>();
+        services.AddScoped<CanvasViewModel>();
+        services.AddScoped<PlayingArtistViewModel>();
+        services.AddScoped<SidePanelSettingsViewModel>();
         services.AddScoped<PlayerViewModel>();
         services.AddScoped<LibraryViewModel>();
         services.AddScoped<ImportViewModel>();
@@ -126,7 +143,11 @@ public static class ServiceRegistration
 
         public IMediaStore? Media => inner.Media;
 
-        public IArtworkStore Artwork => inner.Artwork;
+        public IFileStore Artwork => inner.Artwork;
+
+        public IFileStore Lyrics => inner.Lyrics;
+
+        public IVideoStore? Videos => inner.Videos;
 
         public IPlaybackStateStore PlaybackState => inner.PlaybackState;
 

@@ -1,0 +1,82 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mulip.Desktop.ViewModels"
+             xmlns:views="using:Mulip.Desktop.Views"
+             x:Class="Mulip.Desktop.Views.VideosView"
+             x:DataType="vm:VideosViewModel">
+  <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="12" Margin="{DynamicResource Padding.Page}">
+    <DockPanel>
+      <Button x:Name="AddVideo" DockPanel.Dock="Right" Classes="action primary" Content="{DynamicResource Str.Video_Add}" Command="{Binding AddCommand}" />
+      <TextBlock Classes="h1" Text="{DynamicResource Str.Nav_Videos}" />
+    </DockPanel>
+
+    <StackPanel Grid.Row="1" Spacing="8">
+      <TextBlock Classes="muted" Text="{DynamicResource Str.Video_AccountClosed}" IsVisible="{Binding !IsSupported}" />
+      <TextBox x:Name="VideoSearch" Width="280" HorizontalAlignment="Left" Text="{Binding SearchText}" IsVisible="{Binding IsSupported}"
+               PlaceholderText="{DynamicResource Str.Video_Search}" AutomationProperties.Name="{DynamicResource Str.Video_Search}" />
+    </StackPanel>
+
+    <ItemsControl x:Name="VideoImports" Grid.Row="2" ItemsSource="{Binding Imports}">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="vm:VideoImportRow">
+          <Border Classes="card" Margin="0,0,0,8" Padding="12,8">
+            <Grid ColumnDefinitions="*,200,Auto" ColumnSpacing="12">
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding Name}" />
+                <TextBlock Classes="caption" Classes.muted="{Binding !IsFailed}" Classes.error="{Binding IsFailed}" Text="{Binding Status}" />
+              </StackPanel>
+              <ProgressBar Grid.Column="1" VerticalAlignment="Center" Maximum="100" Value="{Binding Progress}" IsVisible="{Binding IsActive}" AutomationProperties.Name="{Binding Name}" />
+              <Button Grid.Column="2" Classes="action" Content="{DynamicResource Str.Common_Cancel}" IsVisible="{Binding IsActive}" CommandParameter="{Binding}"
+                      Command="{Binding $parent[ItemsControl].((vm:VideosViewModel)DataContext).CancelImportCommand}" />
+            </Grid>
+          </Border>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+
+    <DockPanel Grid.Row="3">
+      <Button x:Name="ClearVideoImports" DockPanel.Dock="Top" HorizontalAlignment="Left" Margin="0,0,0,8" Classes="action quiet" Content="{DynamicResource Str.Video_ClearImports}"
+              Command="{Binding ClearImportsCommand}" IsVisible="{Binding HasFinishedImports}" />
+      <Panel>
+        <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource Str.Video_Empty}" IsVisible="{Binding IsEmpty}" />
+        <TextBlock Classes="muted" Text="{DynamicResource Str.Library_NoResultsText}" IsVisible="{Binding HasNoResults}" />
+        <ListBox x:Name="VideoList" Classes="rows space-selects" ItemsSource="{Binding Videos}" DoubleTapped="OnDoubleTapped" KeyDown="OnListKeyDown"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="{DynamicResource Str.Nav_Videos}">
+          <ListBox.Styles>
+            <Style Selector="ListBoxItem" x:DataType="vm:VideoRow">
+              <Setter Property="Padding" Value="8" />
+              <Setter Property="AutomationProperties.Name" Value="{Binding Title}" />
+            </Style>
+          </ListBox.Styles>
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:VideoRow">
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16" Background="Transparent">
+                <views:ArtworkView Width="128" Height="72" DecodeWidth="280" Source="{Binding Poster}" />
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                  <TextBlock FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding Title}" />
+                  <TextBlock Classes="muted caption" Text="{Binding Details}" />
+                  <TextBlock Classes="muted caption" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Text="{Binding Songs}"
+                             IsVisible="{Binding Songs, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                  <Button Classes="icon play-video" CommandParameter="{Binding}" Command="{Binding $parent[ListBox].((vm:VideosViewModel)DataContext).PlayCommand}"
+                          ToolTip.Tip="{DynamicResource Str.Library_Play}" AutomationProperties.Name="{DynamicResource Str.Library_Play}">
+                    <Path Classes="icon filled" Data="{DynamicResource Icon.Play}" />
+                  </Button>
+                  <Button Classes="icon edit-video" CommandParameter="{Binding}" Command="{Binding $parent[ListBox].((vm:VideosViewModel)DataContext).EditCommand}"
+                          ToolTip.Tip="{DynamicResource Str.Library_Update}" AutomationProperties.Name="{DynamicResource Str.Library_Update}">
+                    <Path Classes="icon" Data="{DynamicResource Icon.Edit}" />
+                  </Button>
+                  <Button Classes="icon delete-video" CommandParameter="{Binding}" Command="{Binding $parent[ListBox].((vm:VideosViewModel)DataContext).DeleteCommand}"
+                          ToolTip.Tip="{DynamicResource Str.Library_Delete}" AutomationProperties.Name="{DynamicResource Str.Library_Delete}">
+                    <Path Classes="icon" Data="{DynamicResource Icon.Trash}" />
+                  </Button>
+                </StackPanel>
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </Panel>
+    </DockPanel>
+  </Grid>
+</UserControl>

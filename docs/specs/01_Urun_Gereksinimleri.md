@@ -247,7 +247,7 @@ Teknik hata logları parola, key, kurtarma anahtarı veya kullanıcı medya içe
 
 - **[DOĞRULAMA]** Şifreli medya için rastgele erişimli blok formatı; gerçek player seek, dosya bozulması, sıra/truncation ve RAM testleri.
 - **[DOĞRULAMA]** FFmpeg derlemesi, H.264/AAC codec seçimi ve tüm dağıtım lisansları.
-- **[DOĞRULAMA]** LibVLCSharp/Avalonia video yüzeyi katmanlaması, PiP ve Canvas performansı.
+- **[DOĞRULAMA]** Video yüzeyi, PiP ve Canvas: Windows'ta doğrulandı (17.12.2026); Linux ve macOS bekliyor.
 - **[AÇIK]** Filtreleri kaydetme özelliğinin v1 kapsamı; onay gelene kadar zorunlu gereksinim değildir.
 - **[AÇIK]** Smart Mix varsayılan tür/keşif ağırlığı; kullanıcı ayarlayabilir, sabit 80/20 şart değildir.
 - **[AÇIK]** Otomatik onarım için tümüyle kapatma kontrolü veya yalnız güvenli onarım modu; güvenli onarım varsayılan davranıştır, kullanıcıya sunulacak ayar detayı ürün tasarımında netleştirilir.

@@ -82,6 +82,7 @@ Akademik çekirdek, nihai ürünün atılacak bir demosu değil; aynı mimari ve
 - TXT/LRC sürümleri ve senkronizasyon düzenleyicisi.
 - Şarkı ilişkisine özel not/zaman damgaları olan paylaşımlı video varlığı.
 - PiP/tam ekran/uygulama içi video, şarkı başına en fazla üç Canvas.
+- Sağ panelin dört sekmesi; sırası ve görünürlüğü ayarlanır (Belge 01 §4).
 - Kabul kapısı: Avalonia video yüzeyi katmanları, yerel bağımlılıklar, ses/oturum kuralları ve kaynak kullanımı.
 
 ### Aşama 10 — Arama, geçmiş, istatistik, keşif ve Smart Mix
@@ -108,7 +109,7 @@ Akademik çekirdek, nihai ürünün atılacak bir demosu değil; aynı mimari ve
 
 - Erişilebilirlik, yerelleştirme, performans, güvenlik, lisans denetimi, kurulum paketleri, taşınabilir paket ve kullanıcı kılavuzu.
 - Windows Portable ZIP/EXE + Installer; macOS DMG; Linux AppImage/DEB.
-- .NET çalışma zamanı uygulamayla birlikte dağıtılır; yerel VLC/FFmpeg ve işletim sistemi bağımlılıkları ayrıca belgelenip paketlenir/kurulur.
+- .NET çalışma zamanı uygulamayla birlikte dağıtılır; yerel FFmpeg ve işletim sistemi bağımlılıkları ayrıca belgelenip paketlenir/kurulur.
 - GitHub sürümleri manuel yayımlanır; otomatik güncelleme yoktur.
 
 ## 3. Üniversite değerlendirme ölçütleriyle eşleştirme

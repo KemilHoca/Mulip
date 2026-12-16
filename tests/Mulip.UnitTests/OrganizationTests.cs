@@ -483,7 +483,7 @@ public sealed class OrganizationTests
     private string[] PlaylistTitles(Guid playlistId) =>
         [.. Index.TracksOfPlaylist(playlistId).Select(track => Index.Songs[track.SongId].Title)];
 
-    private sealed class MemoryArtwork : IArtworkStore
+    private sealed class MemoryArtwork : IFileStore
     {
         public HashSet<Guid> Files { get; } = [];
 

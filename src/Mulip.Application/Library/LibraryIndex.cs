@@ -19,6 +19,10 @@ public sealed class LibraryIndex
     private readonly ILookup<Guid, Genre> _genresOfArtist;
     private readonly ILookup<Guid, PlaylistTrack> _tracksOfPlaylist;
     private readonly ILookup<Guid, ArtistImage> _imagesOfArtist;
+    private readonly ILookup<Guid, LyricsVersion> _lyrics;
+    private readonly ILookup<Guid, SongVideo> _videosOfSong;
+    private readonly ILookup<Guid, SongVideo> _songsOfVideo;
+    private readonly ILookup<Guid, SongCanvas> _canvases;
     private readonly Dictionary<(LibraryEntity, Guid), Favorite> _favorites;
     private readonly Dictionary<(LibraryEntity, Guid), int> _orders;
 
@@ -42,6 +46,11 @@ public sealed class LibraryIndex
         _genresOfArtist = library.ArtistGenres.ToLookup(relation => relation.ArtistId, relation => Genres[relation.GenreId]);
         _tracksOfPlaylist = library.PlaylistTracks.OrderBy(track => track.Order).ToLookup(track => track.PlaylistId);
         _imagesOfArtist = library.ArtistImages.OrderBy(image => image.Order).ToLookup(image => image.ArtistId);
+        Videos = library.Videos.ToDictionary(video => video.Id);
+        _lyrics = library.Lyrics.OrderBy(lyrics => lyrics.Order).ToLookup(lyrics => lyrics.SongId);
+        _videosOfSong = library.SongVideos.OrderBy(relation => relation.Order).ToLookup(relation => relation.SongId);
+        _songsOfVideo = library.SongVideos.ToLookup(relation => relation.VideoId);
+        _canvases = library.Canvases.OrderBy(canvas => canvas.Order).ToLookup(canvas => canvas.SongId);
         _favorites = library.Favorites.ToDictionary(favorite => (favorite.Target, favorite.TargetId));
         _orders = library.Orders.ToDictionary(order => (order.Target, order.TargetId), order => order.Order);
     }
@@ -55,6 +64,8 @@ public sealed class LibraryIndex
     public IReadOnlyDictionary<Guid, Playlist> Playlists { get; }
 
     public IReadOnlyDictionary<Guid, Genre> Genres { get; }
+
+    public IReadOnlyDictionary<Guid, Video> Videos { get; }
 
     /// <summary>Şarkı kimliğine göre müzik dosyaları.</summary>
     public IReadOnlyDictionary<Guid, MediaAsset> Media { get; }
@@ -81,6 +92,21 @@ public sealed class LibraryIndex
     public IEnumerable<PlaylistTrack> TracksOfPlaylist(Guid playlistId) => _tracksOfPlaylist[playlistId];
 
     public IEnumerable<ArtistImage> ImagesOfArtist(Guid artistId) => _imagesOfArtist[artistId];
+
+    public IEnumerable<LyricsVersion> LyricsOf(Guid songId) => _lyrics[songId];
+
+    /// <summary>Gösterilen sürüm; kullanıcı seçmediyse ilki.</summary>
+    public LyricsVersion? ActiveLyricsOf(Guid songId) =>
+        _lyrics[songId].FirstOrDefault(lyrics => lyrics.IsActive) ?? _lyrics[songId].FirstOrDefault();
+
+    public IEnumerable<SongVideo> VideosOfSong(Guid songId) => _videosOfSong[songId];
+
+    public IEnumerable<SongVideo> SongsOfVideo(Guid videoId) => _songsOfVideo[videoId];
+
+    public IEnumerable<SongCanvas> CanvasesOf(Guid songId) => _canvases[songId];
+
+    public SongCanvas? ActiveCanvasOf(Guid songId) =>
+        _canvases[songId].FirstOrDefault(canvas => canvas.IsActive) ?? _canvases[songId].FirstOrDefault();
 
     /// <param name="role">Boşsa birincil ve konuk olduğu bütün şarkılar.</param>
     public IEnumerable<Song> SongsOfArtist(Guid artistId, ArtistRole? role = null) => _songsOfArtist[artistId]

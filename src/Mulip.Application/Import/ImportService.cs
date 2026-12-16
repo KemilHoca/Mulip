@@ -1,4 +1,5 @@
 using Mulip.Application.Library;
+using Mulip.Application.Lyrics;
 using Mulip.Application.Workspaces;
 using Mulip.Core.Library;
 
@@ -50,7 +51,8 @@ public sealed class ImportService(
     private const long ReservedBytes = 200L * 1024 * 1024;
 
     private readonly IMediaStore? _store = workspace.Media;
-    private readonly IArtworkStore _artwork = workspace.Artwork;
+    private readonly IFileStore _artwork = workspace.Artwork;
+    private readonly IFileStore _lyrics = workspace.Lyrics;
     private readonly SemaphoreSlim _saveLock = new(1, 1);
     private readonly CancellationTokenSource _shutdown = new();
     private readonly Lock _stateLock = new();
@@ -353,6 +355,12 @@ public sealed class ImportService(
                 _artwork.Save(item.ArtworkId, artwork);
             }
 
+            var lyrics = reader.ReadLyrics(item.SourcePath);
+            if (lyrics is { IsEmpty: false })
+            {
+                LyricsService.Write(_lyrics, item.SongId, lyrics);
+            }
+
             var now = clock.GetUtcNow();
             var index = Session!.Items.Select((other, position) => (other.SongId, position))
                 .First(entry => entry.SongId == item.SongId).position;
@@ -367,6 +375,7 @@ public sealed class ImportService(
                 // "En yeni üstte" sıralamasında oturumun şarkıları kullanıcının verdiği sırada görünür.
                 AddedAt = Session.StartedAt.AddMilliseconds(-index),
                 ArtworkId = artwork is null ? null : item.ArtworkId,
+                Lyrics = lyrics is { IsEmpty: false } ? lyrics : null,
                 AlbumId = albumId,
                 Media = new MediaAsset
                 {
@@ -393,6 +402,7 @@ public sealed class ImportService(
             {
                 _store.Delete(item.MediaId);
                 _artwork.Delete(item.ArtworkId);
+                _lyrics.Delete(item.SongId);
                 return ImportError.StorageFailed;
             }
 
@@ -504,8 +514,14 @@ public sealed class ImportService(
     {
         var audio = library.Current.AllMedia().Select(media => media.Id).ToHashSet();
         var artwork = library.Current.AllArtworkIds().ToHashSet();
+        var songs = library.Current.Songs.Concat(library.Current.Trash.Select(item => item.Song)).Select(song => song.Id).ToHashSet();
         foreach (var item in Session!.Items)
         {
+            if (!songs.Contains(item.SongId))
+            {
+                _lyrics.Delete(item.SongId);
+            }
+
             if (!audio.Contains(item.MediaId))
             {
                 _store!.Delete(item.MediaId);

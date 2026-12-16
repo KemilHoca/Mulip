@@ -88,15 +88,17 @@ public sealed class ArtworkView : Control
                 return;
             }
 
-            // Kare olmayan görselin ortası gösterilir; oran bozulmaz.
-            var side = Math.Min(bitmap.Size.Width, bitmap.Size.Height);
+            // Alanın oranına uymayan görselin ortası gösterilir; oran bozulmaz.
+            var fit = Math.Min(bitmap.Size.Width / bounds.Width, bitmap.Size.Height / bounds.Height);
+            var part = bounds.Size * fit;
             context.DrawImage(bitmap,
-                new Rect((bitmap.Size.Width - side) / 2, (bitmap.Size.Height - side) / 2, side, side), bounds);
+                new Rect((bitmap.Size.Width - part.Width) / 2, (bitmap.Size.Height - part.Height) / 2, part.Width, part.Height), bounds);
             return;
         }
 
         context.FillRectangle(EmptyBackground ?? Brushes.Gray, bounds);
-        var unit = bounds.Width / 24;
+        var unit = Math.Min(bounds.Width, bounds.Height) / 24;
+        using var center = context.PushTransform(Matrix.CreateTranslation((bounds.Width / 2) - (12 * unit), (bounds.Height / 2) - (12 * unit)));
         var pen = new Pen(EmptyForeground ?? Brushes.White, unit * 1.8, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
         context.DrawEllipse(null, pen, new Point(8.5 * unit, 16.5 * unit), 2.5 * unit, 2.2 * unit);
         context.DrawLine(pen, new Point(11 * unit, 16.5 * unit), new Point(11 * unit, 6 * unit));

@@ -15,6 +15,8 @@ public enum IntegrityProblem
     MissingMedia,
 
     MissingArtwork,
+    MissingLyrics,
+    MissingVideo,
 
     /// <summary>Hiçbir şarkıya ait olmayan müzik veya kapak dosyası.</summary>
     OrphanedMedia,
@@ -53,7 +55,8 @@ public sealed record IntegrityFinding(IntegrityProblem Problem, IntegrityAction 
     /// ama çözülmesi gereken bir sorun sayılmazlar.
     /// </summary>
     public bool NeedsAttention() => Action == IntegrityAction.LeftUntouched && Problem is not
-        (IntegrityProblem.UnknownFile or IntegrityProblem.MissingArtwork or IntegrityProblem.OrphanedMedia);
+        (IntegrityProblem.UnknownFile or IntegrityProblem.MissingArtwork or IntegrityProblem.MissingLyrics
+            or IntegrityProblem.MissingVideo or IntegrityProblem.OrphanedMedia);
 
     public bool ChangedData() => Action != IntegrityAction.LeftUntouched;
 }

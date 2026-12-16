@@ -3,7 +3,9 @@ using System.Text;
 using Mulip.Application.Accounts;
 using Mulip.Application.Integrity;
 using Mulip.Application.Library;
+using Mulip.Application.Lyrics;
 using Mulip.Core.Library;
+using Mulip.Core.Lyrics;
 using Mulip.Infrastructure.Accounts;
 using Mulip.Infrastructure.Media;
 using Mulip.Infrastructure.Storage;
@@ -80,7 +82,7 @@ public sealed class AccountArtworkTests : IDisposable
         }
 
         string PathOf(int account, Guid id) =>
-            Path.Combine(accounts.Accounts[account].Folder, EncryptedArtworkStore.DirectoryName, $"{id:D}.jpg.enc");
+            Path.Combine(accounts.Accounts[account].Folder, EncryptedFileStore.ArtworkDirectory, $"{id:D}.jpg.enc");
         var ada = accounts.Accounts.ToList().FindIndex(account => account.Id == first.Id);
 
         // Her bayt korunur.
@@ -152,6 +154,53 @@ public sealed class AccountArtworkTests : IDisposable
         Assert.Throws<IOException>(() => session.Artwork.Save(first, new byte[100]));
     }
 
+    [Fact]
+    public async Task Lyrics_are_encrypted_bound_to_the_account_and_video_is_not_possible()
+    {
+        var accounts = await StartAsync();
+        var session = await CreateAsync(accounts, "Ada");
+        await using var other = await CreateAsync(accounts, "Deniz");
+        var folder = accounts.Accounts.Single(account => account.Id == session.Id).Folder;
+        var library = await LibraryOf(session);
+        var lyrics = new LyricsService(session, library, new MediaReader(new FfmpegRunner(new FfmpegLocation(null))));
+        var song = await library.AddAsync("Şarkı");
+        var text = LrcFormat.Parse("[00:01.00]GizliSatır");
+        Assert.True((await lyrics.SaveAsync(song, null, new("GizliSürüm", "GizliDil", "GizliAçıklama", text))).Succeeded);
+        var version = Assert.Single(library.Current.Lyrics);
+        Assert.Equal(text, await lyrics.ReadAsync(version));
+        Assert.Null(session.Videos);
+        Assert.Empty(await session.Inspector.InspectAllAsync());
+
+        var path = Path.Combine(folder, EncryptedFileStore.LyricsDirectory, $"{version.TextId:D}.json.enc");
+        Assert.All(Directory.GetFiles(folder, "*", SearchOption.AllDirectories).Where(file => Path.GetExtension(file) != ".lock"),
+            file => Assert.Equal(-1, ReadShared(file).AsSpan().IndexOf("Gizli"u8)));
+
+        // Görsel dosyası söz yerine, başka hesabın sözü bu hesapta geçmez; bozuk dosya boş söz gibi gösterilmez.
+        var original = File.ReadAllBytes(path);
+        session.Artwork.Save(version.TextId, "[]"u8.ToArray());
+        File.Copy(Path.Combine(folder, EncryptedFileStore.ArtworkDirectory, $"{version.TextId:D}.jpg.enc"), path, overwrite: true);
+        Assert.Null(await lyrics.ReadAsync(version));
+        session.Artwork.Delete(version.TextId);
+        LyricsService.Write(other.Lyrics, version.TextId, text);
+        var foreign = accounts.Accounts.Single(account => account.Id == other.Id).Folder;
+        File.Copy(Path.Combine(foreign, EncryptedFileStore.LyricsDirectory, Path.GetFileName(path)), path, overwrite: true);
+        Assert.Null(await lyrics.ReadAsync(version));
+        Assert.Equal(IntegrityProblem.MissingLyrics, Assert.Single(await session.Inspector.InspectAllAsync()).Problem);
+
+        File.WriteAllBytes(path, original);
+        Assert.Equal(text, await lyrics.ReadAsync(version));
+        await accounts.LockAsync(session);
+        Assert.Null(await lyrics.ReadAsync(version));
+    }
+
+    private static byte[] ReadShared(string path)
+    {
+        using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        using var content = new MemoryStream();
+        stream.CopyTo(content);
+        return content.ToArray();
+    }
+
     private string CreateImage()
     {
         var path = Path.Combine(_root, $"{Guid.NewGuid():N}.png");
@@ -179,7 +228,8 @@ public sealed class AccountArtworkTests : IDisposable
 
     private async Task<LibraryService> LibraryOf(IAccountSession session)
     {
-        var library = new LibraryService(session.Library, _clock, session.Media, session.Artwork);
+        var library = new LibraryService(
+            session.Library, _clock, session.Media, session.Artwork, retentionDays: null, session.Lyrics, session.Videos);
         Assert.Equal(LibraryState.Ready, (await library.LoadAsync()).State);
         return library;
     }

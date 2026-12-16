@@ -5,6 +5,7 @@ using Mulip.Application.Import;
 using Mulip.Application.Library;
 using Mulip.Application.Playback;
 using Mulip.Application.Preferences;
+using Mulip.Application.Videos;
 using Mulip.Application.Workspaces;
 using Mulip.Core.Preferences;
 using Mulip.Desktop.ViewModels;
@@ -128,6 +129,7 @@ public sealed class WorkspaceHost(
     public void StopBackgroundWork()
     {
         _scope?.ServiceProvider.GetRequiredService<ImportService>().Dispose();
+        _scope?.ServiceProvider.GetRequiredService<VideoImportService>().Dispose();
         _scope?.ServiceProvider.GetRequiredService<AlbumGainService>().Stop();
     }
 

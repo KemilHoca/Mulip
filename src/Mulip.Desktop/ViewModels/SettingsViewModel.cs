@@ -32,8 +32,10 @@ public sealed partial class SettingsViewModel : PageViewModel, IDisposable
         DemoResetFlow demoReset,
         AccountSettingsViewModel account,
         IntegrityViewModel integrity,
-        GenreSettingsViewModel genres)
+        GenreSettingsViewModel genres,
+        SidePanelSettingsViewModel sidePanel)
     {
+        SidePanel = sidePanel;
         IsDemo = workspace.IsDemo;
         Account = account;
         Integrity = integrity;
@@ -53,6 +55,8 @@ public sealed partial class SettingsViewModel : PageViewModel, IDisposable
     public IntegrityViewModel Integrity { get; }
 
     public GenreSettingsViewModel Genres { get; }
+
+    public SidePanelSettingsViewModel SidePanel { get; }
 
     public IReadOnlyList<Choice<int>> Retentions => [.. TrashRules.RetentionChoices.Select(days => new Choice<int>(
         days, days == 0 ? _localization["Settings_RetentionUnlimited"] : _localization.Format("Settings_RetentionDays", days)))];

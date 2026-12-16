@@ -16,6 +16,22 @@
         <TextBlock Classes="muted" Text="{Binding Song.Profile, FallbackValue=''}"
                    IsVisible="{Binding Song.Profile, Converter={x:Static StringConverters.IsNotNullOrEmpty}, FallbackValue=False}" />
         <TextBlock Classes="muted caption" Text="{Binding Song.Technical, FallbackValue=''}" />
+        <TextBlock Classes="label" Margin="0,12,0,0" Text="{DynamicResource Str.Nav_Videos}" />
+        <ItemsControl x:Name="SongVideos" ItemsSource="{Binding Video.SongVideos}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:SongVideoRow">
+              <Button Classes="action quiet" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Title}"
+                      Command="{Binding $parent[ItemsControl].((vm:PlayerViewModel)DataContext).Video.OpenSongVideoCommand}">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                  <Path Classes="icon" Data="{DynamicResource Icon.Videos}" />
+                  <TextBlock Grid.Column="1" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{Binding Title}" />
+                  <TextBlock Grid.Column="2" Classes="muted caption" VerticalAlignment="Center" Text="{Binding Duration}" />
+                </Grid>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Button x:Name="AddSongVideo" Classes="action" Content="{DynamicResource Str.Video_Add}" Command="{Binding AddVideoCommand}" />
       </StackPanel>
     </Panel>
   </ScrollViewer>

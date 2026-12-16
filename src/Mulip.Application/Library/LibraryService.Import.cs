@@ -1,5 +1,7 @@
 using Mulip.Application.Import;
+using Mulip.Application.Lyrics;
 using Mulip.Core.Library;
+using Mulip.Core.Lyrics;
 
 namespace Mulip.Application.Library;
 
@@ -19,6 +21,9 @@ public sealed record ImportedSong
     public required MediaAsset Media { get; init; }
 
     public Guid? ArtworkId { get; init; }
+
+    /// <summary>Dosyaya gömülü söz; metni <see cref="SongId"/> adıyla zaten kaydedilmiştir.</summary>
+    public LyricsText? Lyrics { get; init; }
 
     /// <summary>Albüm profili yoksa bu kimlikle oluşturulur; albümsüz şarkıda boştur (bağımsız Single).</summary>
     public Guid? AlbumId { get; init; }
@@ -94,6 +99,9 @@ public sealed partial class LibraryService
             Albums = albums,
             AlbumTracks = tracks,
             Media = [.. library.Media, imported.Media],
+            Lyrics = imported.Lyrics is null
+                ? library.Lyrics
+                : [.. library.Lyrics, CreateLyrics(library, imported.SongId, new LyricsDraft("", "", "", imported.Lyrics), imported.SongId, now)],
         }, LibraryResult.Success with { Id = imported.SongId, CreatedProfiles = created });
 
         Guid ArtistFor(string name)

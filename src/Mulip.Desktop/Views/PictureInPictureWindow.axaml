@@ -1,0 +1,42 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Mulip.Desktop.ViewModels"
+        xmlns:views="using:Mulip.Desktop.Views"
+        x:Class="Mulip.Desktop.Views.PictureInPictureWindow"
+        x:DataType="vm:VideoPlayerViewModel"
+        Title="{Binding Title}"
+        Width="400" Height="225" MinWidth="240" MinHeight="135"
+        Topmost="True" ShowInTaskbar="False" CanMaximize="False"
+        WindowDecorations="BorderOnly" WindowStartupLocation="Manual"
+        Background="Black" RequestedThemeVariant="Dark">
+  <Panel Background="Black">
+    <views:VideoSurface HorizontalAlignment="Center" VerticalAlignment="Center" Session="{Binding Session}" />
+    <Panel x:Name="Controls" IsVisible="False">
+      <Border VerticalAlignment="Top" HorizontalAlignment="Right" Background="#B3060A12" CornerRadius="8" Margin="6">
+        <StackPanel Orientation="Horizontal">
+          <Button x:Name="PipReturn" Classes="icon" Command="{Binding TogglePictureInPictureCommand}"
+                  ToolTip.Tip="{DynamicResource Str.Video_Return}" AutomationProperties.Name="{DynamicResource Str.Video_Return}">
+            <Path Classes="icon" Data="{DynamicResource Icon.Expand}" />
+          </Button>
+          <Button x:Name="PipClose" Classes="icon" Command="{Binding CloseCommand}"
+                  ToolTip.Tip="{DynamicResource Str.Video_Close}" AutomationProperties.Name="{DynamicResource Str.Video_Close}">
+            <Path Classes="icon" Data="{DynamicResource Icon.Close}" />
+          </Button>
+        </StackPanel>
+      </Border>
+      <Border VerticalAlignment="Bottom" Background="#B3060A12" Padding="8,4">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+          <Button x:Name="PipPlay" Classes="icon" Command="{Binding TogglePlayCommand}" ToolTip.Tip="{Binding PlayText}" AutomationProperties.Name="{Binding PlayText}">
+            <Panel>
+              <Path Classes="icon filled" Data="{DynamicResource Icon.Play}" IsVisible="{Binding !IsPlaying}" />
+              <Path Classes="icon strong" Data="{DynamicResource Icon.Pause}" IsVisible="{Binding IsPlaying}" />
+            </Panel>
+          </Button>
+          <views:SeekSlider Grid.Column="1" VerticalAlignment="Center" Maximum="{Binding DurationSeconds}" Position="{Binding PositionSeconds}"
+                            SeekCommand="{Binding SeekCommand}" AutomationProperties.Name="{DynamicResource Str.Video_Seek}" />
+          <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="{Binding PositionText}" />
+        </Grid>
+      </Border>
+    </Panel>
+  </Panel>
+</Window>

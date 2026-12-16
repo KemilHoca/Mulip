@@ -73,22 +73,7 @@ public sealed class FfmpegRunner(FfmpegLocation location) : IDisposable
             throw new MediaException(ImportError.ConversionFailed, "FFmpeg bulunamadı.");
         }
 
-        var start = new ProcessStartInfo(location.PathOf(program))
-        {
-            CreateNoWindow = true,
-            UseShellExecute = false,
-            RedirectStandardInput = true,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            StandardOutputEncoding = Encoding.UTF8,
-            StandardErrorEncoding = Encoding.UTF8,
-        };
-        foreach (var argument in arguments)
-        {
-            start.ArgumentList.Add(argument);
-        }
-
-        using var process = new Process { StartInfo = start };
+        using var process = Create(program, arguments);
         var limit = onProgress is null ? SilentLimit : StallLimit;
         using var stall = new CancellationTokenSource(limit);
         using var stop = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, stall.Token);
@@ -138,6 +123,54 @@ public sealed class FfmpegRunner(FfmpegLocation location) : IDisposable
         }
     }
 
+    /// <summary>
+    /// Çıktısı oynatılırken okunacak süreci başlatır. Çağıran okumayı bırakınca süreç bekler; işi bitince
+    /// <see cref="Release"/> çağrılmalıdır.
+    /// </summary>
+    /// <exception cref="MediaException">Program yok veya başlatılamadı.</exception>
+    internal Process Start(IEnumerable<string> arguments)
+    {
+        ThrowIfDisposed();
+        if (!location.IsAvailable)
+        {
+            throw new MediaException(ImportError.ConversionFailed, "FFmpeg bulunamadı.");
+        }
+
+        var process = Create("ffmpeg", arguments);
+        try
+        {
+            process.Start();
+        }
+        catch (Win32Exception exception)
+        {
+            process.Dispose();
+            throw new MediaException(ImportError.ConversionFailed, "FFmpeg başlatılamadı.", exception);
+        }
+
+        _running.TryAdd(process, 0);
+        process.StandardInput.Close();
+
+        // Hata çıktısı okunmazsa dolan boru süreci kilitler.
+        process.ErrorDataReceived += (_, _) => { };
+        process.BeginErrorReadLine();
+        return process;
+    }
+
+    internal void Release(Process process)
+    {
+        _running.TryRemove(process, out _);
+        try
+        {
+            process.Kill(entireProcessTree: true);
+        }
+        catch (Exception exception) when (exception is InvalidOperationException or Win32Exception)
+        {
+            // Süreç kendiliğinden bitmiştir.
+        }
+
+        process.Dispose();
+    }
+
     /// <summary>Uygulama kapanırken arkada çalışan FFmpeg süreci bırakmaz.</summary>
     public void Dispose()
     {
@@ -153,6 +186,26 @@ public sealed class FfmpegRunner(FfmpegLocation location) : IDisposable
                 // Süreç bu arada bitmiş olabilir.
             }
         }
+    }
+
+    private Process Create(string program, IEnumerable<string> arguments)
+    {
+        var start = new ProcessStartInfo(location.PathOf(program))
+        {
+            CreateNoWindow = true,
+            UseShellExecute = false,
+            RedirectStandardInput = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            StandardOutputEncoding = Encoding.UTF8,
+            StandardErrorEncoding = Encoding.UTF8,
+        };
+        foreach (var argument in arguments)
+        {
+            start.ArgumentList.Add(argument);
+        }
+
+        return new Process { StartInfo = start };
     }
 
     /// <summary>Uygulama kapandığı için kesilen iş, dosyanın hatası değildir.</summary>

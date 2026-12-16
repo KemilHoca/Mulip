@@ -39,9 +39,13 @@ public sealed class SystemIntegration(
         host.PreferencesChanged += (_, _) => RefreshTray();
         localization.LanguageChanged += (_, _) => RefreshTray();
 
-        media.CommandReceived += (_, command) => Post(() => _player?.Handle(command));
+        media.CommandReceived += (_, command) => Post(() => Handle(command));
         media.SeekRequested += (_, position) => Post(() => _player?.SeekCommand.Execute(position.TotalSeconds));
-        power.Suspending += (_, _) => Post(() => _player?.Handle(MediaCommand.Pause));
+        power.Suspending += (_, _) => Post(() =>
+        {
+            _player?.Handle(MediaCommand.Pause);
+            host.Shell?.Video.Pause();
+        });
         instance.ActivationRequested += (_, _) => Post(ShowWindow);
     }
 
@@ -49,6 +53,19 @@ public sealed class SystemIntegration(
     {
         media.Show(null);
         RemoveTray();
+    }
+
+    /// <summary>Video açıkken medya tuşları onu yönetir.</summary>
+    private void Handle(MediaCommand command)
+    {
+        if (host.Shell?.Video is { IsOpen: true } video)
+        {
+            video.Handle(command);
+        }
+        else
+        {
+            _player?.Handle(command);
+        }
     }
 
     private static void Post(Action action) => Dispatcher.UIThread.Post(action);
@@ -68,6 +85,12 @@ public sealed class SystemIntegration(
         if (_tray is not null && e.CloseReason == WindowCloseReason.WindowClosing && !e.IsProgrammatic)
         {
             e.Cancel = true;
+            if (host.Shell?.Video is { PictureInPicture: null } video)
+            {
+                // Görünmeyen video arkada oynamaz; küçük pencere açık kalır.
+                video.Pause();
+            }
+
             _window!.Hide();
         }
     }

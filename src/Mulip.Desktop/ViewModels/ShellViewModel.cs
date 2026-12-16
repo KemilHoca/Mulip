@@ -13,12 +13,11 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     /// <summary>Pencere bundan dar olduğunda sağ panel içeriğe yer açmak için gizlenir.</summary>
     public const double SidePanelMinWindowWidth = 1000;
 
-    private const int QueueTab = 1;
-
     private readonly PreferencesService _preferences;
     private readonly NavigationService _navigation;
     private readonly LocalizationService _localization;
     private readonly WorkspaceHost _host;
+    private readonly PlayingArtistViewModel _playingArtist;
     private readonly LibraryService _service;
     private object? _undoStep;
     private bool _isNoticeDismissed;
@@ -38,6 +37,9 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         SettingsViewModel settings,
         PlayerViewModel player,
         NotificationService notifications,
+        PlayingArtistViewModel playingArtist,
+        VideosViewModel videos,
+        VideoPlayerViewModel video,
         WorkspaceHost host)
     {
         _preferences = preferences;
@@ -54,6 +56,11 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         Settings = settings;
         Player = player;
         _host = host;
+        _playingArtist = playingArtist;
+        Videos = videos;
+        Video = video;
+        Player.PropertyChanged += (_, _) => OnPropertyChanged(nameof(IsCovered));
+        Video.PropertyChanged += (_, _) => OnPropertyChanged(nameof(IsCovered));
         Notifications = notifications;
 
         IsNavigationExpanded = preferences.Current.IsNavigationExpanded;
@@ -61,8 +68,14 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         SidePanelWidth = preferences.Current.SidePanelWidth;
 
         RefreshNavigationItems();
+        RefreshTabs();
+        _preferences.Changed += (_, _) => RefreshTabs();
 
-        _navigation.CurrentPageChanged += (_, _) => ShowPage();
+        _navigation.CurrentPageChanged += (_, _) =>
+        {
+            ShowPage();
+            Video.OnPageChanged();
+        };
         _service.Changed += (_, _) => RefreshUndo();
         Notifications.UndoRequested += OnUndoRequested;
         ShowPage();
@@ -96,6 +109,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         new(AppPage.Albums, "Nav_Albums"),
         new(AppPage.Playlists, "Nav_Playlists"),
         new(AppPage.Favorites, "Nav_Favorites"),
+        new(AppPage.Videos, "Nav_Videos"),
         new(AppPage.Import, "Nav_Import"),
         new(AppPage.Trash, "Nav_Trash"),
         new(AppPage.Settings, "Nav_Settings"),
@@ -110,6 +124,14 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     public ArtistViewModel ArtistPage { get; }
 
     public CollectionViewModel CollectionPage { get; }
+
+    public VideosViewModel Videos { get; }
+
+    /// <summary>Açık video; hangi sayfada olunursa olunsun sürer.</summary>
+    public VideoPlayerViewModel Video { get; }
+
+    /// <summary>Tam ekran müzik veya video, ana pencereyi örtüyor.</summary>
+    public bool IsCovered => Player.IsFullScreen || Video.IsFullScreen;
 
     public ImportViewModel Import { get; }
 
@@ -137,6 +159,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     {
         AppPage.Artists or AppPage.Albums or AppPage.Playlists => Collections,
         AppPage.Favorites => Favorites,
+        AppPage.Videos => Videos,
         AppPage.Artist => ArtistPage,
         AppPage.Album or AppPage.Playlist => CollectionPage,
         AppPage.Import => Import,
@@ -152,9 +175,12 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(IsSidePanelVisible))]
     public partial bool IsSidePanelOpen { get; private set; }
 
-    /// <summary>Sağ panelin açık sekmesi: 0 Şimdi Çalıyor, 1 Kuyruk.</summary>
     [ObservableProperty]
-    public partial int SidePanelTab { get; set; }
+    public partial IReadOnlyList<SidePanelTabItem> Tabs { get; private set; } = [];
+
+    /// <summary>Sağ panelin açık sekmesi.</summary>
+    [ObservableProperty]
+    public partial SidePanelTabItem? SelectedTab { get; set; }
 
     [ObservableProperty]
     public partial double SidePanelWidth { get; private set; }
@@ -238,7 +264,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     private void ShowPage()
     {
         // Görünmeyen sayfalar kütüphane değişince yeniden hesaplanmaz.
-        foreach (var page in (LibraryPageViewModel[])[Collections, Favorites, ArtistPage, CollectionPage])
+        foreach (var page in (LibraryPageViewModel[])[Collections, Favorites, ArtistPage, CollectionPage, Videos])
         {
             page.SetActive(page == CurrentPage);
         }
@@ -268,11 +294,39 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
 
     /// <summary>Kuyruğu gösterir; zaten görünüyorsa paneli kapatır.</summary>
     [RelayCommand(CanExecute = nameof(HasRoomForSidePanel))]
-    private Task ToggleQueueAsync()
+    private async Task ToggleQueueAsync()
     {
-        var isShown = IsSidePanelOpen && SidePanelTab == QueueTab;
-        SidePanelTab = QueueTab;
-        return IsSidePanelOpen && !isShown ? Task.CompletedTask : ToggleSidePanelAsync();
+        var isShown = IsSidePanelOpen && SelectedTab?.Kind == SidePanelTab.Queue;
+        if (Tabs.All(tab => tab.Kind != SidePanelTab.Queue))
+        {
+            // Sekme gizlenmiş olsa da bu düğme kuyruğu açmak içindir.
+            await _preferences.UpdateAsync(current => current with { SidePanelTabs = [.. current.SidePanelTabs, SidePanelTab.Queue] });
+        }
+
+        SelectedTab = Tabs.First(tab => tab.Kind == SidePanelTab.Queue);
+        if (!IsSidePanelOpen || isShown)
+        {
+            await ToggleSidePanelAsync();
+        }
+    }
+
+    private void RefreshTabs()
+    {
+        IReadOnlyList<SidePanelTabItem> tabs =
+        [
+            .. _preferences.Current.SidePanelTabs.Select(tab => new SidePanelTabItem(tab, _localization[$"Panel_{tab}"], tab switch
+            {
+                SidePanelTab.Lyrics => Player.Lyrics,
+                SidePanelTab.Artist => _playingArtist,
+                _ => Player,
+            })),
+        ];
+        if (!tabs.SequenceEqual(Tabs))
+        {
+            var selected = SelectedTab?.Kind;
+            Tabs = tabs;
+            SelectedTab = tabs.FirstOrDefault(tab => tab.Kind == selected) ?? tabs[0];
+        }
     }
 
     [RelayCommand]
@@ -284,6 +338,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
 
     private void OnLanguageChanged(object? sender, EventArgs e)
     {
+        RefreshTabs();
         RefreshNavigationItems();
         RefreshUndo();
         OnPropertyChanged(nameof(Notice));

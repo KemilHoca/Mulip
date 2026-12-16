@@ -1,4 +1,5 @@
 using Mulip.Application.Import;
+using Mulip.Application.Videos;
 using Mulip.Core.Library;
 
 namespace Mulip.Application.Library;
@@ -26,6 +27,9 @@ public enum LibraryError
 
     /// <summary>Seçilen dosya okunabilir bir görsel değil veya kaydedilemedi.</summary>
     InvalidImage,
+
+    /// <summary>Bir şarkıda en çok üç Canvas bulunabilir.</summary>
+    TooManyCanvases,
 
     /// <summary>Korumalı profil (Unknown Artist) veya yerleşik tür değiştirilemez.</summary>
     Protected,
@@ -78,14 +82,16 @@ public sealed partial class LibraryService(
     ILibraryRepository repository,
     TimeProvider clock,
     IMediaStore? media = null,
-    IArtworkStore? artwork = null,
-    Func<int>? retentionDays = null) : IDisposable
+    IFileStore? artwork = null,
+    Func<int>? retentionDays = null,
+    IFileStore? lyrics = null,
+    IVideoStore? videos = null) : IDisposable
 {
     private readonly SemaphoreSlim _lock = new(1, 1);
     private readonly LibraryHistory _history = new();
 
-    /// <summary>Kayıttan çıkmış ama geri alma için henüz silinmemiş görseller.</summary>
-    private readonly HashSet<Guid> _unusedArtwork = [];
+    /// <summary>Kayıttan çıkmış ama geri alma için henüz silinmemiş dosyalar.</summary>
+    private readonly HashSet<ManagedFile> _unusedFiles = [];
 
     public LibraryData Current { get; private set; } = LibraryData.Empty;
 
@@ -109,7 +115,7 @@ public sealed partial class LibraryService(
     public void Dispose()
     {
         _history.Clear();
-        DeleteUnusedArtwork();
+        DeleteReleasedFiles();
         Current = LibraryData.Empty;
         PreviousVersion = null;
         State = LibraryState.NotLoaded;
@@ -280,8 +286,8 @@ public sealed partial class LibraryService(
     }
 
     /// <summary>
-    /// Kayıttan çıkan müzik ve görsel kopyalarını siler. Yalnız kayıt diske yazıldıktan sonra çağrılır. Geri alınabilecek
-    /// görseller bekletilir. Silinemeyen dosya bütünlük kontrolünde "sahipsiz" olarak bildirilir.
+    /// Kayıttan çıkan dosyaları siler. Yalnız kayıt diske yazıldıktan sonra çağrılır. Geri alınabilecek işlemlerin
+    /// görsel, söz ve videoları bekletilir. Silinemeyen dosya bütünlük kontrolünde "sahipsiz" olarak bildirilir.
     /// </summary>
     private void DeleteUnusedFiles(LibraryData before)
     {
@@ -290,22 +296,27 @@ public sealed partial class LibraryService(
             media?.Delete(id);
         }
 
-        _unusedArtwork.UnionWith(before.AllArtworkIds().Except(Current.AllArtworkIds()));
-        DeleteUnusedArtwork();
+        _unusedFiles.UnionWith(before.AllFiles().Except(Current.AllFiles()));
+        DeleteReleasedFiles();
     }
 
-    private void DeleteUnusedArtwork()
+    private void DeleteReleasedFiles()
     {
-        if (_unusedArtwork.Count == 0)
+        if (_unusedFiles.Count == 0)
         {
             return;
         }
 
-        _unusedArtwork.ExceptWith(Current.AllArtworkIds());
-        foreach (var id in _unusedArtwork.Except(_history.ArtworkIds()).ToList())
+        _unusedFiles.ExceptWith(Current.AllFiles());
+        foreach (var file in _unusedFiles.Except(_history.Files()).ToList())
         {
-            artwork?.Delete(id);
-            _unusedArtwork.Remove(id);
+            _ = file.Kind switch
+            {
+                ManagedFileKind.Artwork => artwork?.Delete(file.Id),
+                ManagedFileKind.Lyrics => lyrics?.Delete(file.Id),
+                _ => videos?.Delete(file.Kind, file.Id),
+            };
+            _unusedFiles.Remove(file);
         }
     }
 

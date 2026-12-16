@@ -26,6 +26,13 @@ internal static class VaultDocuments
     public const string TrashedAlbums = "trash-albums";
     public const string TrashedPlaylists = "trash-playlists";
     public const string TrashedImages = "trash-images";
+    public const string Lyrics = "lyrics";
+    public const string Videos = "videos";
+    public const string SongVideos = "song-videos";
+    public const string Canvases = "canvases";
+    public const string TrashedVideos = "trash-videos";
+    public const string TrashedCanvases = "trash-canvases";
+    public const string TrashedLyrics = "trash-lyrics";
     public const string Playback = "playback";
     public const string Integrity = "integrity";
 
@@ -33,20 +40,23 @@ internal static class VaultDocuments
     public static IReadOnlyList<string> Library { get; } =
         [Songs, Artists, SongArtists, Trash, Tombstones, Media, Albums, AlbumTracks, Genres, SongGenres,
             ArtistGenres, ArtistImages, Playlists, PlaylistTracks, Favorites, Orders,
-            TrashedArtists, TrashedAlbums, TrashedPlaylists, TrashedImages];
+            TrashedArtists, TrashedAlbums, TrashedPlaylists, TrashedImages,
+            Lyrics, Videos, SongVideos, Canvases, TrashedVideos, TrashedCanvases, TrashedLyrics];
 
     /// <summary>Belgenin geldiği kütüphane sürümü; daha eski hesapta bulunmaması hata değildir.</summary>
     public static int IntroducedIn(string name) => name switch
     {
         Songs or Artists or SongArtists or Trash or Tombstones => 1,
         Media or Albums or AlbumTracks or Genres or SongGenres => 2,
+        Lyrics or Videos or SongVideos or Canvases or TrashedVideos or TrashedCanvases or TrashedLyrics => 4,
         _ => 3,
     };
 
     public static string DirectoryOf(string name) => name switch
     {
         Profile => "",
-        Trash or TrashedArtists or TrashedAlbums or TrashedPlaylists or TrashedImages => "Trash",
+        Trash or TrashedArtists or TrashedAlbums or TrashedPlaylists or TrashedImages
+            or TrashedVideos or TrashedCanvases or TrashedLyrics => "Trash",
         Tombstones => "Tombstones",
         Integrity => "Operations",
         _ => "Data",

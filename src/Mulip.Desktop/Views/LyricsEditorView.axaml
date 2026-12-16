@@ -1,0 +1,96 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mulip.Desktop.ViewModels"
+             x:Class="Mulip.Desktop.Views.LyricsEditorView"
+             x:DataType="vm:LyricsEditorViewModel">
+  <StackPanel Width="512" Spacing="12">
+    <TextBlock Classes="h3" TextWrapping="Wrap" Text="{Binding Title}" />
+    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+      <StackPanel Spacing="4">
+        <TextBlock Classes="label" Text="{DynamicResource Str.Lyrics_Version}" />
+        <TextBox x:Name="LyricsName" Text="{Binding Name}" PlaceholderText="{DynamicResource Str.Lyrics_Original}" AutomationProperties.Name="{DynamicResource Str.Lyrics_Version}" />
+      </StackPanel>
+      <StackPanel Grid.Column="1" Spacing="4">
+        <TextBlock Classes="label" Text="{DynamicResource Str.Lyrics_Language}" />
+        <TextBox x:Name="LyricsLanguage" Text="{Binding Language}" AutomationProperties.Name="{DynamicResource Str.Lyrics_Language}" />
+      </StackPanel>
+    </Grid>
+    <TextBox x:Name="LyricsDescription" Text="{Binding Description}" PlaceholderText="{DynamicResource Str.Lyrics_DescriptionHint}" AutomationProperties.Name="{DynamicResource Str.Import_Description}" />
+
+    <DockPanel>
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+        <Button x:Name="LyricsUndo" Classes="icon" Command="{Binding UndoCommand}" ToolTip.Tip="{DynamicResource Str.Undo_Undo}" AutomationProperties.Name="{DynamicResource Str.Undo_Undo}">
+          <Path Classes="icon" Data="{DynamicResource Icon.Undo}" />
+        </Button>
+        <Button x:Name="LyricsRedo" Classes="icon" Command="{Binding RedoCommand}" ToolTip.Tip="{DynamicResource Str.Undo_Redo}" AutomationProperties.Name="{DynamicResource Str.Undo_Redo}">
+          <Path Classes="icon" Data="{DynamicResource Icon.Redo}" />
+        </Button>
+        <Button x:Name="ImportLyrics" Classes="action" Margin="4,0,0,0" Content="{DynamicResource Str.Lyrics_Import}" Command="{Binding ImportCommand}" />
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" Spacing="16">
+        <RadioButton x:Name="WriteMode" GroupName="LyricsMode" Content="{DynamicResource Str.Lyrics_Text}" IsChecked="{Binding IsWriting}" />
+        <RadioButton x:Name="TimeMode" GroupName="LyricsMode" Content="{DynamicResource Str.Lyrics_Times}" IsChecked="{Binding IsTiming}" />
+      </StackPanel>
+    </DockPanel>
+
+    <TextBox x:Name="LyricsBox" Classes="initial-focus" Height="330" AcceptsReturn="True" TextWrapping="Wrap" Text="{Binding PlainText}" IsVisible="{Binding IsWriting}"
+             PlaceholderText="{DynamicResource Str.Lyrics_TextHint}" AutomationProperties.Name="{DynamicResource Str.Lyrics_Text}" LostFocus="OnTextLostFocus" />
+
+    <StackPanel Spacing="8" IsVisible="{Binding IsTiming}">
+      <TextBlock Classes="muted caption" Text="{DynamicResource Str.Lyrics_TimingHint}" IsVisible="{Binding HasMusic}" />
+      <TextBlock Classes="muted caption" Text="{DynamicResource Str.Lyrics_NoMusic}" IsVisible="{Binding !HasMusic}" />
+      <WrapPanel ItemSpacing="4" LineSpacing="4">
+        <Button x:Name="EditorPlay" Classes="icon" Command="{Binding TogglePlayCommand}" ToolTip.Tip="{Binding PlayText}" AutomationProperties.Name="{Binding PlayText}">
+          <Panel>
+            <Path Classes="icon filled" Data="{DynamicResource Icon.Play}" IsVisible="{Binding !IsPlaying}" />
+            <Path Classes="icon strong" Data="{DynamicResource Icon.Pause}" IsVisible="{Binding IsPlaying}" />
+          </Panel>
+        </Button>
+        <TextBlock Width="76" VerticalAlignment="Center" Text="{Binding PositionText}" />
+        <Button x:Name="Stamp" Classes="action primary" Content="{DynamicResource Str.Lyrics_Stamp}" Command="{Binding StampCommand}" />
+        <Button x:Name="PlayLine" Classes="action" Content="{DynamicResource Str.Lyrics_PlayLine}" Command="{Binding PlayLineCommand}" />
+        <Button x:Name="NudgeBack" Classes="action" Content="−0,1" Command="{Binding NudgeCommand}" CommandParameter="-" ToolTip.Tip="{DynamicResource Str.Lyrics_Earlier}" AutomationProperties.Name="{DynamicResource Str.Lyrics_Earlier}" />
+        <Button x:Name="NudgeForward" Classes="action" Content="+0,1" Command="{Binding NudgeCommand}" CommandParameter="+" ToolTip.Tip="{DynamicResource Str.Lyrics_Later}" AutomationProperties.Name="{DynamicResource Str.Lyrics_Later}" />
+      </WrapPanel>
+      <Border BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="{DynamicResource Radius.Control}">
+        <ListBox x:Name="LineEditor" Classes="rows space-selects" Height="250" ItemsSource="{Binding Rows}" SelectedIndex="{Binding SelectedIndex}"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="{DynamicResource Str.Lyrics_Times}" KeyDown="OnListKeyDown">
+          <ListBox.Styles>
+            <Style Selector="ListBoxItem" x:DataType="vm:LyricsEditorRow">
+              <Setter Property="Padding" Value="4,2" />
+              <Setter Property="AutomationProperties.Name" Value="{Binding Text}" />
+            </Style>
+          </ListBox.Styles>
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:LyricsEditorRow">
+              <Grid ColumnDefinitions="16,92,*" ColumnSpacing="6">
+                <Path Classes="icon" Width="12" Height="12" Stretch="Uniform" Data="{DynamicResource Icon.Volume}" IsVisible="{Binding IsActive}" />
+                <TextBox Grid.Column="1" Classes="time" MinHeight="32" VerticalContentAlignment="Center" Text="{Binding TimeText}" PlaceholderText="—" LostFocus="OnTimeLostFocus" KeyDown="OnCellKeyDown" GotFocus="OnCellGotFocus" AutomationProperties.Name="{DynamicResource Str.Lyrics_Time}" />
+                <TextBox Grid.Column="2" Classes="line" MinHeight="32" VerticalContentAlignment="Center" Text="{Binding Text}" LostFocus="OnLineLostFocus" KeyDown="OnCellKeyDown" GotFocus="OnCellGotFocus" AutomationProperties.Name="{DynamicResource Str.Lyrics_Line}" />
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </Border>
+      <WrapPanel ItemSpacing="4" LineSpacing="4">
+        <Button x:Name="InsertLine" Classes="action quiet" Content="{DynamicResource Str.Lyrics_InsertLine}" Command="{Binding InsertLineCommand}" />
+        <Button x:Name="RemoveLine" Classes="action quiet" Content="{DynamicResource Str.Lyrics_RemoveLine}" Command="{Binding RemoveLineCommand}" />
+        <Button x:Name="ClearTime" Classes="action quiet" Content="{DynamicResource Str.Lyrics_ClearTime}" Command="{Binding ClearTimeCommand}" />
+        <Button x:Name="ClearTimes" Classes="action quiet" Content="{DynamicResource Str.Lyrics_ClearTimes}" Command="{Binding ClearTimesCommand}" />
+      </WrapPanel>
+    </StackPanel>
+
+    <TextBlock Classes="error" Text="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{DynamicResource Space.S}" IsVisible="{Binding !IsConfirmingExit}">
+      <Button x:Name="CancelForm" Classes="action" IsCancel="True" Content="{DynamicResource Str.Common_Cancel}" Command="{Binding CancelCommand}" />
+      <Button x:Name="SaveForm" Classes="action primary" Content="{DynamicResource Str.Form_Save}" Command="{Binding SaveCommand}" />
+    </StackPanel>
+    <StackPanel HorizontalAlignment="Right" Spacing="{DynamicResource Space.S}" IsVisible="{Binding IsConfirmingExit}">
+      <TextBlock HorizontalAlignment="Right" Text="{DynamicResource Str.Lyrics_Unsaved}" />
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{DynamicResource Space.S}">
+        <Button x:Name="DiscardLyrics" Classes="action danger" Content="{DynamicResource Str.Lyrics_Discard}" Command="{Binding DiscardCommand}" />
+        <Button x:Name="KeepEditing" Classes="action primary" Content="{DynamicResource Str.Lyrics_KeepEditing}" Command="{Binding KeepEditingCommand}" />
+      </StackPanel>
+    </StackPanel>
+  </StackPanel>
+</UserControl>

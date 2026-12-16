@@ -79,3 +79,10 @@ Geliştirme bilgisayarında, 10.000 şarkıyla, Release derlemede tek çalışt�
 - Görsel sayısı, yaklaşık boyutu ve değişme zamanı görünür.
 - Manifestte yer almaz ve yedek kopyası yoktur. Eksik, bozuk veya sahipsiz görseli haftalık kontrol bildirir.
 - Geri alma için bekletilen görsel, hesap kapanırken silinir. Uygulama çökerse dosya "sahipsiz" olarak bildirilir; kendiliğinden silinmez.
+
+## Şarkı sözleri (Aşama 9)
+
+- `Lyrics/{UUID}.json.enc`, görsellerle aynı biçimdedir (tür: `lyrics`); görsel dosyası söz yerine geçemez. Sürümün adı, dili ve açıklaması şifreli `lyrics` belgesindedir.
+- Görünen: söz dosyası sayısı, yaklaşık boyutu ve değişme zamanı. İkinci kopyası yoktur; bozuk metin açılmaz ve bildirilir, boş söz gibi gösterilmez.
+- Kullanıcının dışa aktardığı TXT/LRC dosyası şifresizdir.
+- Video ve Canvas hesaplara yazılamaz.

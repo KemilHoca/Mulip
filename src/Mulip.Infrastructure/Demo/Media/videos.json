@@ -1,0 +1,29 @@
+[
+  {
+    "name": "gece-yolu-klip",
+    "kind": "Video",
+    "width": 1280,
+    "height": 720,
+    "frameRate": 30,
+    "hasAudio": true,
+    "seconds": 14
+  },
+  {
+    "name": "ilk-isik-canvas-1",
+    "kind": "Canvas",
+    "width": 720,
+    "height": 1280,
+    "frameRate": 30,
+    "hasAudio": false,
+    "seconds": 6
+  },
+  {
+    "name": "ilk-isik-canvas-2",
+    "kind": "Canvas",
+    "width": 720,
+    "height": 1280,
+    "frameRate": 30,
+    "hasAudio": false,
+    "seconds": 5
+  }
+]

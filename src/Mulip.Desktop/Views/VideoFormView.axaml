@@ -1,0 +1,31 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mulip.Desktop.ViewModels"
+             xmlns:views="using:Mulip.Desktop.Views"
+             x:Class="Mulip.Desktop.Views.VideoFormView"
+             x:DataType="vm:VideoFormViewModel">
+  <StackPanel Width="420" Spacing="16">
+    <TextBlock Classes="h3" Text="{Binding Title}" />
+    <StackPanel Spacing="4">
+      <StackPanel Orientation="Horizontal" Spacing="4">
+        <TextBlock Classes="label" Text="{DynamicResource Str.Video_Name}" />
+        <TextBlock Classes="muted" Text="{DynamicResource Str.Form_Required}" />
+      </StackPanel>
+      <TextBox x:Name="VideoName" Classes="initial-focus" Text="{Binding Name}" AutomationProperties.Name="{DynamicResource Str.Video_Name}" />
+    </StackPanel>
+    <StackPanel Spacing="4">
+      <TextBlock Classes="label" Text="{DynamicResource Str.Import_Description}" />
+      <TextBox x:Name="VideoDescription" Text="{Binding Description}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="64" MaxHeight="160" AutomationProperties.Name="{DynamicResource Str.Import_Description}" />
+    </StackPanel>
+    <StackPanel Spacing="4">
+      <TextBlock Classes="label" Text="{DynamicResource Str.Video_Songs}" />
+      <views:ProfilePicker x:Name="VideoSongs" DataContext="{Binding Songs}" />
+      <TextBlock Classes="muted caption" Text="{DynamicResource Str.Video_SongsHint}" />
+    </StackPanel>
+    <TextBlock Classes="error" Text="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{DynamicResource Space.S}">
+      <Button x:Name="CancelForm" Classes="action" IsCancel="True" Content="{DynamicResource Str.Common_Cancel}" Command="{Binding CancelCommand}" />
+      <Button x:Name="SaveForm" Classes="action primary" IsDefault="True" Content="{DynamicResource Str.Form_Save}" Command="{Binding SaveCommand}" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

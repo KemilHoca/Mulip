@@ -198,7 +198,8 @@ public sealed class PlayerUiTests
     {
         using var shell = await ShellFixture.OpenAsync(stored: new(
             AppPreferences.Default with { Theme = theme, ReduceMotion = true }, Mulip.Application.Preferences.PreferencesLoadStatus.Loaded));
-        DoubleClickRow(shell, theme == ThemeMode.Dark ? 0 : 2);
+        // Üçüncü şarkının Canvas'ı kapağın yerini alır; burada kapak denenir.
+        DoubleClickRow(shell, theme == ThemeMode.Dark ? 0 : 3);
         shell.Click("EnterFullScreen");
         Advance(shell, 9);
 
@@ -352,7 +353,9 @@ public sealed class PlayerUiTests
             (EqualizerPreset.Custom, 6, NormalizationMode.Album),
             (shell.Store.Saved!.Audio.Preset, shell.Store.Saved.Audio.CrossfadeSeconds, shell.Store.Saved.Audio.Normalization));
 
+        shell.Find<RadioButton>("EnglishLanguage").BringIntoView();
         shell.Click(shell.Find<RadioButton>("EnglishLanguage"));
+        shell.Find<Border>("PlayerSettings").BringIntoView();
         Assert.Contains("Custom", shell.VisibleTexts());
         Assert.Equal(EqualizerPreset.Custom, shell.Engine.Settings.Preset);
     }

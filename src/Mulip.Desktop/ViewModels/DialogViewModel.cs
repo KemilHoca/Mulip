@@ -13,8 +13,20 @@ public abstract partial class DialogViewModel(string title) : ObservableObject
 
     protected void Close(bool accepted) => _completion.TrySetResult(accepted);
 
+    /// <summary>Onay istemeden vazgeçer; çalışma alanı kapanırken de kullanılır.</summary>
+    public void Dismiss() => Close(accepted: false);
+
+    /// <returns>Kaydedilmemiş iş varsa <c>false</c>; kutu açık kalır ve kullanıcıya sorar.</returns>
+    protected virtual bool ConfirmCancel() => true;
+
     [RelayCommand]
-    private void Cancel() => Close(accepted: false);
+    private void Cancel()
+    {
+        if (ConfirmCancel())
+        {
+            Dismiss();
+        }
+    }
 }
 
 public sealed partial class ConfirmDialogViewModel(string title, string message, string confirmText) : DialogViewModel(title)

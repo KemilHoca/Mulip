@@ -16,6 +16,15 @@ public enum UiLanguage
     English,
 }
 
+/// <summary>Sağ panelin sekmeleri, varsayılan sırasıyla.</summary>
+public enum SidePanelTab
+{
+    NowPlaying,
+    Queue,
+    Lyrics,
+    Artist,
+}
+
 /// <summary>Çalışma alanına ait görünüm tercihleri. Değişmezdir; güncelleme için <c>with</c> kullanılır.</summary>
 public sealed record AppPreferences
 {
@@ -40,6 +49,17 @@ public sealed record AppPreferences
     /// <summary>Dekoratif hareketleri kapatır.</summary>
     public bool ReduceMotion { get; init; }
 
+    /// <summary>Tam ekranda şarkının Canvas'ı oynatılır.</summary>
+    public bool UsesCanvas { get; init; } = true;
+
+    /// <summary>Canvas önde, kapak arkada; değilse kapak önde, Canvas bulanık arkada.</summary>
+    public bool IsCanvasInFront { get; init; } = true;
+
+    /// <summary>Videonun müzikten bağımsız ses düzeyi (0–100).</summary>
+    public int VideoVolume { get; init => field = Math.Clamp(value, 0, 100); } = 80;
+
+    public bool IsVideoMuted { get; init; }
+
     public LibraryViewSettings LibraryView { get; init; } = LibraryViewSettings.Default;
 
     /// <summary>Çöp Kutusu'nun saklama süresi (gün); 0 sınırsız.</summary>
@@ -48,6 +68,15 @@ public sealed record AppPreferences
         get;
         init => field = TrashRules.RetentionChoices.Contains(value) ? value : TrashRules.DefaultRetentionDays;
     } = TrashRules.DefaultRetentionDays;
+
+    /// <summary>Görünen sekmeler, kullanıcının sırasıyla. Hiç kalmazsa varsayılana dönülür.</summary>
+    public IReadOnlyList<SidePanelTab> SidePanelTabs
+    {
+        get;
+        init => field = value?.Where(Enum.IsDefined).Distinct().ToList() is { Count: > 0 } tabs
+            ? tabs.Count == value.Count ? value : tabs
+            : Enum.GetValues<SidePanelTab>();
+    } = Enum.GetValues<SidePanelTab>();
 
     public bool IsNavigationExpanded { get; init; } = true;
 

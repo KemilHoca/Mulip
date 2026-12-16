@@ -1,4 +1,5 @@
 using Mulip.Core.Library;
+using Mulip.Core.Lyrics;
 
 namespace Mulip.Application.Import;
 
@@ -60,6 +61,9 @@ public interface IMediaReader
 
     /// <returns>Gömülü ilk kapak; yoksa veya okunamıyorsa <c>null</c>.</returns>
     byte[]? ReadArtwork(string path);
+
+    /// <returns>Dosyaya gömülü ilk söz; eşlenmiş olan önceliklidir. Yoksa <c>null</c>.</returns>
+    LyricsText? ReadLyrics(string path);
 }
 
 public sealed record ConvertedAudio(AudioInfo Source, AudioInfo Archive, TimeSpan Duration, string Sha256, bool IsBitExact);
@@ -91,13 +95,6 @@ public interface IArtworkProcessor
     byte[]? ToJpeg(byte[] image);
 }
 
-public interface IVideoConverter
-{
-    /// <summary>Videoyu MP4 (H.264 + AAC) yapar; çözünürlüğü düşürmez.</summary>
-    /// <exception cref="MediaException">Dönüştürülemedi veya bu sistemde H.264 kodlayıcısı yok.</exception>
-    Task ConvertAsync(string source, string target, IProgress<double>? progress = null, CancellationToken cancellationToken = default);
-}
-
 /// <summary>Dönüştürme araçlarının (FFmpeg) bulunup bulunmadığı.</summary>
 public interface IMediaToolchain
 {
@@ -105,13 +102,13 @@ public interface IMediaToolchain
 }
 
 /// <summary>
-/// Kapak ve fotoğraflar (JPG). Demo'da düz dosya, hesapta şifreli dosyadır; ekranlar ikisini de aynı yoldan okur.
+/// Küçük dosyalar: görseller (JPG) ve söz metinleri. Demo'da düz, hesapta şifrelidir; ekranlar ikisini de aynı yoldan okur.
 /// </summary>
-public interface IArtworkStore
+public interface IFileStore
 {
     /// <exception cref="IOException">Yazılamadı.</exception>
     /// <exception cref="UnauthorizedAccessException">Klasöre yazma izni yok.</exception>
-    void Save(Guid id, byte[] jpeg);
+    void Save(Guid id, byte[] content);
 
     /// <exception cref="IOException">Dosya yok, okunamıyor veya hesap kilitli.</exception>
     /// <exception cref="InvalidDataException">Dosya bozuk.</exception>
@@ -122,7 +119,7 @@ public interface IArtworkStore
 
     IReadOnlyList<Guid> List();
 
-    /// <summary>İşletim sisteminin okuyabileceği dosya yolu; şifreli görselde <c>null</c>.</summary>
+    /// <summary>İşletim sisteminin okuyabileceği dosya yolu; şifreli dosyada <c>null</c>.</summary>
     string? PublicPathOf(Guid id);
 }
 

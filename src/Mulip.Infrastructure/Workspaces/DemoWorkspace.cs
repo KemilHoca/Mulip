@@ -4,6 +4,7 @@ using Mulip.Application.Integrity;
 using Mulip.Application.Library;
 using Mulip.Application.Playback;
 using Mulip.Application.Preferences;
+using Mulip.Application.Videos;
 using Mulip.Application.Workspaces;
 using Mulip.Core.Library;
 using Mulip.Infrastructure.Library;
@@ -30,7 +31,13 @@ public sealed class DemoWorkspace(MulipDataPaths paths) : IWorkspace, IWorkspace
 
     public IMediaStore Media { get; } = new DemoMediaStore(paths);
 
-    public IArtworkStore Artwork { get; } = new DemoArtworkStore(paths);
+    public IFileStore Artwork { get; } = new DemoFileStore(paths.DemoArtworkDirectory, ".jpg");
+
+    public IFileStore Lyrics { get; } = new DemoFileStore(paths.DemoLyricsDirectory, ".json");
+
+    public IVideoStore Videos { get; } = new DemoVideoStore(paths);
+
+    IVideoStore? IWorkspace.Videos => Videos;
 
     public IPlaybackStateStore PlaybackState { get; } = new JsonPlaybackStateStore(paths.DemoPlaybackFile);
 
@@ -69,7 +76,7 @@ public sealed class DemoWorkspace(MulipDataPaths paths) : IWorkspace, IWorkspace
         return findings;
     }
 
-    /// <summary>Müzik dosyalarının varlığını ve boyutunu kayıtla karşılaştırır. Hiçbir dosyayı silmez.</summary>
+    /// <summary>Müzik ve video dosyalarının varlığını ve boyutunu kayıtla karşılaştırır. Hiçbir dosyayı silmez.</summary>
     private List<IntegrityFinding> InspectMedia(LibraryData library)
     {
         var findings = new List<IntegrityFinding>();
@@ -85,7 +92,19 @@ public sealed class DemoWorkspace(MulipDataPaths paths) : IWorkspace, IWorkspace
         var audioIds = library.AllMedia().Select(media => media.Id).ToHashSet();
         findings.AddRange(Media.List().Where(id => !audioIds.Contains(id))
             .Select(id => Untouched(IntegrityProblem.OrphanedMedia, Media.PathOf(id))));
-        findings.AddRange(ArtworkInspector.Inspect(Artwork, library));
+        foreach (var kind in (ManagedFileKind[])[ManagedFileKind.Video, ManagedFileKind.Canvas])
+        {
+            var sizes = kind == ManagedFileKind.Video
+                ? library.AllVideos().ToDictionary(video => video.Id, video => video.Info.SizeBytes)
+                : library.AllCanvases().ToDictionary(canvas => canvas.Id, canvas => canvas.Info.SizeBytes);
+            findings.AddRange(sizes.Select(pair => (new FileInfo(Videos.PathOf(kind, pair.Key)), Size: pair.Value))
+                .Where(pair => !pair.Item1.Exists || pair.Item1.Length != pair.Size)
+                .Select(pair => Untouched(IntegrityProblem.MissingVideo, pair.Item1.Name)));
+            findings.AddRange(Videos.List(kind).Where(id => !sizes.ContainsKey(id))
+                .Select(id => Untouched(IntegrityProblem.OrphanedMedia, Videos.PathOf(kind, id))));
+        }
+
+        findings.AddRange(FileInspector.Inspect(Artwork, Lyrics, library));
         return findings;
     }
 

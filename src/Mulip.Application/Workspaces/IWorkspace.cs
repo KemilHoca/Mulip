@@ -3,6 +3,7 @@ using Mulip.Application.Integrity;
 using Mulip.Application.Library;
 using Mulip.Application.Playback;
 using Mulip.Application.Preferences;
+using Mulip.Application.Videos;
 
 namespace Mulip.Application.Workspaces;
 
@@ -19,7 +20,13 @@ public interface IWorkspace
     IMediaStore? Media { get; }
 
     /// <summary>Kapak ve fotoğraflar; hesaplarda şifrelidir.</summary>
-    IArtworkStore Artwork { get; }
+    IFileStore Artwork { get; }
+
+    /// <summary>Söz metinleri; hesaplarda şifrelidir.</summary>
+    IFileStore Lyrics { get; }
+
+    /// <summary>Video ve Canvas dosyaları. Gerçek hesaplarda şifreli medya biçimi gelene kadar <c>null</c>.</summary>
+    IVideoStore? Videos { get; }
 
     /// <summary>Son kuyruk, konum ve ses düzeyi.</summary>
     IPlaybackStateStore PlaybackState { get; }

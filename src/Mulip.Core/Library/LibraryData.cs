@@ -33,6 +33,14 @@ public sealed record LibraryData
 
     public IReadOnlyList<CustomOrder> Orders { get; init; } = [];
 
+    public IReadOnlyList<LyricsVersion> Lyrics { get; init; } = [];
+
+    public IReadOnlyList<Video> Videos { get; init; } = [];
+
+    public IReadOnlyList<SongVideo> SongVideos { get; init; } = [];
+
+    public IReadOnlyList<SongCanvas> Canvases { get; init; } = [];
+
     /// <summary>Silinen şarkılar.</summary>
     public IReadOnlyList<TrashedSong> Trash { get; init; } = [];
 
@@ -44,6 +52,12 @@ public sealed record LibraryData
 
     public IReadOnlyList<TrashedImage> TrashedImages { get; init; } = [];
 
+    public IReadOnlyList<TrashedVideo> TrashedVideos { get; init; } = [];
+
+    public IReadOnlyList<TrashedCanvas> TrashedCanvases { get; init; } = [];
+
+    public IReadOnlyList<TrashedLyrics> TrashedLyrics { get; init; } = [];
+
     public IReadOnlyList<Tombstone> Tombstones { get; init; } = [];
 
     /// <summary>Çöptekiler dahil bütün müzik kopyaları.</summary>
@@ -53,17 +67,36 @@ public sealed record LibraryData
     public IEnumerable<Guid> AllArtworkIds() => Songs.Concat(Trash.Select(item => item.Song)).Select(song => song.ArtworkId)
         .Concat(Albums.Concat(TrashedAlbums.Select(item => item.Album)).Select(album => album.ArtworkId))
         .Concat(Playlists.Concat(TrashedPlaylists.Select(item => item.Playlist)).Select(playlist => playlist.ArtworkId))
+        .Concat(AllVideos().Select(video => video.PosterId))
         .OfType<Guid>()
         .Concat(ArtistImages.Concat(TrashedArtists.SelectMany(item => item.Images)).Select(image => image.ArtworkId))
         .Concat(TrashedImages.Select(image => image.ArtworkId))
         .Distinct();
 
+    /// <summary>Çöptekiler dahil kullanılan görsel, söz, video ve Canvas dosyaları.</summary>
+    public IEnumerable<ManagedFile> AllFiles() =>
+    [
+        .. AllArtworkIds().Select(id => new ManagedFile(ManagedFileKind.Artwork, id)),
+        .. AllLyrics().Select(lyrics => new ManagedFile(ManagedFileKind.Lyrics, lyrics.TextId)),
+        .. AllVideos().Select(video => new ManagedFile(ManagedFileKind.Video, video.Id)),
+        .. AllCanvases().Select(canvas => new ManagedFile(ManagedFileKind.Canvas, canvas.Id)),
+    ];
+
+    public IEnumerable<LyricsVersion> AllLyrics() =>
+        Lyrics.Concat(Trash.SelectMany(item => item.Lyrics)).Concat(TrashedLyrics.Select(item => item.Lyrics));
+
+    public IEnumerable<Video> AllVideos() => Videos.Concat(TrashedVideos.Select(item => item.Video));
+
+    public IEnumerable<SongCanvas> AllCanvases() =>
+        Canvases.Concat(Trash.SelectMany(item => item.Canvases)).Concat(TrashedCanvases.Select(item => item.Canvas));
+
     public IEnumerable<ITrashItem> AllTrash() => Trash.Concat<ITrashItem>(TrashedArtists)
-        .Concat(TrashedAlbums).Concat(TrashedPlaylists).Concat(TrashedImages);
+        .Concat(TrashedAlbums).Concat(TrashedPlaylists).Concat(TrashedImages)
+        .Concat(TrashedVideos).Concat(TrashedCanvases).Concat(TrashedLyrics);
 
     /// <summary>
     /// Tahmin yürütmeden düzeltilemeyecek durumları arar: yinelenen UUID, boş ad, bir şarkıda birden çok birincil
-    /// sanatçı, müzik dosyası veya albüm, listede yinelenen şarkı. Kopuk bağ güvenle onarılabildiği için burada hata sayılmaz.
+    /// sanatçı, müzik dosyası veya albüm, listede yinelenen şarkı, bir şarkıda üçten çok Canvas. Kopuk bağ güvenle onarılabildiği için burada hata sayılmaz.
     /// </summary>
     public bool IsConsistent()
     {
@@ -93,6 +126,15 @@ public sealed record LibraryData
             && AreDistinct(Favorites.Select(favorite => (favorite.Target, favorite.TargetId)))
             && AreDistinct(Orders.Select(order => (order.Target, order.TargetId)))
             && AreUnique(TrashedImages.Select(image => image.Id))
+            && AreUnique(AllLyrics().Select(lyrics => lyrics.Id))
+            && AreUnique(AllLyrics().Select(lyrics => lyrics.TextId))
+            && AreUnique(AllVideos().Select(video => video.Id))
+            && AreUnique(SongVideos.Select(relation => relation.Id))
+            && AreDistinct(SongVideos.Select(relation => (relation.SongId, relation.VideoId)))
+            && AreUnique(AllCanvases().Select(canvas => canvas.Id))
+            && Canvases.CountBy(canvas => canvas.SongId).All(pair => pair.Value <= SongCanvas.MaxPerSong)
+            && AllVideos().All(video => !string.IsNullOrWhiteSpace(video.Title) && video.Info?.IsValid() == true)
+            && AllCanvases().All(canvas => canvas.Info?.IsValid() == true)
             && albums.TrueForAll(album => !string.IsNullOrWhiteSpace(album.Title))
             && playlists.TrueForAll(playlist => !string.IsNullOrWhiteSpace(playlist.Name))
             && Genres.All(genre => !string.IsNullOrWhiteSpace(genre.Name))

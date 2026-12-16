@@ -636,4 +636,123 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Settings_GenreAdd" xml:space="preserve"><value>Add Genre</value></data>
   <data name="Settings_GenreSave" xml:space="preserve"><value>Save</value></data>
   <data name="View_ColumnsHint" xml:space="preserve"><value>Columns that do not fit in the window stay hidden.</value></data>
+  <data name="Panel_Lyrics" xml:space="preserve"><value>Lyrics</value></data>
+  <data name="Panel_Artist" xml:space="preserve"><value>Artist</value></data>
+  <data name="Menu_Lyrics" xml:space="preserve"><value>Edit lyrics</value></data>
+  <data name="Lyrics_Original" xml:space="preserve"><value>Original</value></data>
+  <data name="Lyrics_None" xml:space="preserve"><value>This song has no lyrics. Type them or load a TXT or LRC file.</value></data>
+  <data name="Lyrics_Add" xml:space="preserve"><value>Add lyrics</value></data>
+  <data name="Lyrics_AddVersion" xml:space="preserve"><value>Add another version</value></data>
+  <data name="Lyrics_Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Lyrics_Export" xml:space="preserve"><value>Export</value></data>
+  <data name="Lyrics_ExportFailed" xml:space="preserve"><value>The file could not be written. Choose another folder and try again.</value></data>
+  <data name="Lyrics_Import" xml:space="preserve"><value>Load from file</value></data>
+  <data name="Lyrics_ImportFailed" xml:space="preserve"><value>No readable lyrics were found in this file.</value></data>
+  <data name="Lyrics_Menu" xml:space="preserve"><value>Lyrics actions</value></data>
+  <data name="Lyrics_Version" xml:space="preserve"><value>Version</value></data>
+  <data name="Lyrics_Language" xml:space="preserve"><value>Language</value></data>
+  <data name="Lyrics_DescriptionHint" xml:space="preserve"><value>Description (optional)</value></data>
+  <data name="Lyrics_Text" xml:space="preserve"><value>Text</value></data>
+  <data name="Lyrics_Times" xml:space="preserve"><value>Timing</value></data>
+  <data name="Lyrics_TextHint" xml:space="preserve"><value>Write one lyric line per row</value></data>
+  <data name="Lyrics_TimingHint" xml:space="preserve"><value>Play the song and press Enter or Set Time when a line starts. You can also type the time.</value></data>
+  <data name="Lyrics_NoMusic" xml:space="preserve"><value>This song has no music file; you can type the times by hand.</value></data>
+  <data name="Lyrics_Stamp" xml:space="preserve"><value>Set Time</value></data>
+  <data name="Lyrics_PlayLine" xml:space="preserve"><value>Play Line</value></data>
+  <data name="Lyrics_Earlier" xml:space="preserve"><value>0.1 seconds earlier</value></data>
+  <data name="Lyrics_Later" xml:space="preserve"><value>0.1 seconds later</value></data>
+  <data name="Lyrics_Time" xml:space="preserve"><value>Line time</value></data>
+  <data name="Lyrics_Line" xml:space="preserve"><value>Lyric line</value></data>
+  <data name="Lyrics_InsertLine" xml:space="preserve"><value>Insert Line</value></data>
+  <data name="Lyrics_RemoveLine" xml:space="preserve"><value>Remove Line</value></data>
+  <data name="Lyrics_ClearTime" xml:space="preserve"><value>Clear Time</value></data>
+  <data name="Lyrics_ClearTimes" xml:space="preserve"><value>Clear All Times</value></data>
+  <data name="Lyrics_InvalidTime" xml:space="preserve"><value>Write the time as 1:23 or 1:23.45.</value></data>
+  <data name="Lyrics_Empty" xml:space="preserve"><value>Write at least one line to save.</value></data>
+  <data name="Lyrics_Unreadable" xml:space="preserve"><value>The lyrics file could not be read. The record was left as is.</value></data>
+  <data name="Lyrics_Unsaved" xml:space="preserve"><value>There are unsaved changes.</value></data>
+  <data name="Lyrics_Discard" xml:space="preserve"><value>Leave without saving</value></data>
+  <data name="Lyrics_KeepEditing" xml:space="preserve"><value>Keep editing</value></data>
+  <data name="Lyrics_Return" xml:space="preserve"><value>Back to current line</value></data>
+  <data name="Lyrics_NewTitle" xml:space="preserve"><value>New lyrics: {0}</value></data>
+  <data name="Lyrics_EditTitle" xml:space="preserve"><value>Edit lyrics: {0}</value></data>
+  <data name="Message_LyricsSaved" xml:space="preserve"><value>Lyrics of “{0}” saved.</value></data>
+  <data name="Message_LyricsExported" xml:space="preserve"><value>Lyrics written to “{0}”.</value></data>
+  <data name="Confirm_TrashLyricsTitle" xml:space="preserve"><value>Delete this lyrics version?</value></data>
+  <data name="Confirm_TrashLyricsText" xml:space="preserve"><value>“{0}” will be moved to Trash. Other versions stay.</value></data>
+  <data name="Common_MoveUp" xml:space="preserve"><value>Move up</value></data>
+  <data name="Common_MoveDown" xml:space="preserve"><value>Move down</value></data>
+  <data name="Settings_SidePanel" xml:space="preserve"><value>Side panel tabs</value></data>
+  <data name="Settings_SidePanelHint" xml:space="preserve"><value>Clear a tab to hide it and use the arrows to change the order.</value></data>
+  <data name="Error_TooManyCanvases" xml:space="preserve"><value>A song can have at most 3 Canvases. Delete one first.</value></data>
+  <data name="Integrity_MissingLyrics" xml:space="preserve"><value>Lyrics file missing or damaged</value></data>
+  <data name="Integrity_MissingVideo" xml:space="preserve"><value>Video file missing</value></data>
+  <data name="Operation_EditLyrics" xml:space="preserve"><value>lyrics change</value></data>
+  <data name="Operation_AddVideo" xml:space="preserve"><value>adding a video</value></data>
+  <data name="Operation_EditVideo" xml:space="preserve"><value>editing a video</value></data>
+  <data name="Operation_VideoLinks" xml:space="preserve"><value>linking a video</value></data>
+  <data name="Operation_EditCanvas" xml:space="preserve"><value>Canvas change</value></data>
+  <data name="Trash_KindVideo" xml:space="preserve"><value>Video</value></data>
+  <data name="Trash_KindCanvas" xml:space="preserve"><value>Canvas</value></data>
+  <data name="Trash_KindLyrics" xml:space="preserve"><value>Lyrics</value></data>
+  <data name="Nav_Videos" xml:space="preserve"><value>Videos</value></data>
+  <data name="Menu_OpenVideo" xml:space="preserve"><value>Play video</value></data>
+  <data name="Menu_AddVideo" xml:space="preserve"><value>Add video</value></data>
+  <data name="Menu_NewVideo" xml:space="preserve"><value>Choose a new video…</value></data>
+  <data name="Video_Add" xml:space="preserve"><value>Add Video</value></data>
+  <data name="Video_Search" xml:space="preserve"><value>Search videos</value></data>
+  <data name="Video_Empty" xml:space="preserve"><value>No videos yet. Add a concert or a clip and link it to your songs.</value></data>
+  <data name="Video_AccountClosed" xml:space="preserve"><value>Videos cannot be added to encrypted accounts yet. The encryption format for large files is waiting for an independent security review.</value></data>
+  <data name="Video_NoTools" xml:space="preserve"><value>FFmpeg, which videos need, was not found.</value></data>
+  <data name="Video_NoVideo" xml:space="preserve"><value>The file has no supported video in it.</value></data>
+  <data name="Video_Choose" xml:space="preserve"><value>Choose videos</value></data>
+  <data name="Video_Waiting" xml:space="preserve"><value>Waiting</value></data>
+  <data name="Video_Converting" xml:space="preserve"><value>Preparing, {0}%</value></data>
+  <data name="Video_Canceled" xml:space="preserve"><value>Canceled</value></data>
+  <data name="Video_Failed" xml:space="preserve"><value>Not added</value></data>
+  <data name="Video_ClearImports" xml:space="preserve"><value>Clear finished</value></data>
+  <data name="Video_Size" xml:space="preserve"><value>{0:0.0} MB</value></data>
+  <data name="Video_EditTitle" xml:space="preserve"><value>Edit video</value></data>
+  <data name="Video_Name" xml:space="preserve"><value>Video title</value></data>
+  <data name="Video_Songs" xml:space="preserve"><value>Linked songs</value></data>
+  <data name="Video_SongsHint" xml:space="preserve"><value>One video can be linked to several songs; the file is stored once.</value></data>
+  <data name="Video_FileMissing" xml:space="preserve"><value>The video file was not found.</value></data>
+  <data name="Video_CannotPlay" xml:space="preserve"><value>The video could not be played. The file may be damaged.</value></data>
+  <data name="Video_Pip" xml:space="preserve"><value>Mini window</value></data>
+  <data name="Video_FullScreen" xml:space="preserve"><value>Video full screen</value></data>
+  <data name="Video_Return" xml:space="preserve"><value>Back to Mulip</value></data>
+  <data name="Video_Close" xml:space="preserve"><value>Close video</value></data>
+  <data name="Video_Seek" xml:space="preserve"><value>Video position</value></data>
+  <data name="Video_Volume" xml:space="preserve"><value>Video volume</value></data>
+  <data name="Video_Note" xml:space="preserve"><value>Note for this song</value></data>
+  <data name="Video_NoNote" xml:space="preserve"><value>No note for this song.</value></data>
+  <data name="Video_NoteHint" xml:space="preserve"><value>Example: 1:23 solo starts. Times become clickable.</value></data>
+  <data name="Video_EditNote" xml:space="preserve"><value>Edit note</value></data>
+  <data name="Video_InsertTime" xml:space="preserve"><value>Insert current time</value></data>
+  <data name="Message_VideoStarted" xml:space="preserve"><value>{0} video(s) are being prepared in the background.</value></data>
+  <data name="Message_VideoAdded" xml:space="preserve"><value>“{0}” added.</value></data>
+  <data name="Message_VideoFailed" xml:space="preserve"><value>“{0}” was not added: {1}</value></data>
+  <data name="Message_VideoLinked" xml:space="preserve"><value>{0} song(s) linked to “{1}”.</value></data>
+  <data name="Message_VideoAlreadyLinked" xml:space="preserve"><value>The selected songs are already linked to this video.</value></data>
+  <data name="Message_VideoNoteSaved" xml:space="preserve"><value>Note saved.</value></data>
+  <data name="Message_CanvasAdded" xml:space="preserve"><value>Canvas added.</value></data>
+  <data name="Message_CanvasTrashed" xml:space="preserve"><value>Canvas moved to Trash.</value></data>
+  <data name="Confirm_TrashVideoTitle" xml:space="preserve"><value>Delete this video?</value></data>
+  <data name="Confirm_TrashVideoText" xml:space="preserve"><value>“{0}” will be moved to Trash and unlinked from its songs. The songs stay.</value></data>
+  <data name="Canvas_Menu" xml:space="preserve"><value>Canvas</value></data>
+  <data name="Canvas_None" xml:space="preserve"><value>This song has no Canvas. You can add a silent 3–10 second video.</value></data>
+  <data name="Canvas_Number" xml:space="preserve"><value>Canvas {0}</value></data>
+  <data name="Canvas_Add" xml:space="preserve"><value>Add Canvas</value></data>
+  <data name="Canvas_Play" xml:space="preserve"><value>Play motion</value></data>
+  <data name="Canvas_InFront" xml:space="preserve"><value>Canvas in front, artwork behind</value></data>
+  <data name="Canvas_Enabled" xml:space="preserve"><value>Play Canvases</value></data>
+  <data name="Canvas_Choose" xml:space="preserve"><value>Choose a video for the Canvas</value></data>
+  <data name="Canvas_TooShort" xml:space="preserve"><value>A Canvas needs a video of at least 3 seconds.</value></data>
+  <data name="Canvas_FormTitle" xml:space="preserve"><value>Add Canvas</value></data>
+  <data name="Canvas_Hint" xml:space="preserve"><value>Choose a 3–10 second part. It plays silently in a loop.</value></data>
+  <data name="Canvas_Start" xml:space="preserve"><value>Start</value></data>
+  <data name="Canvas_Length" xml:space="preserve"><value>Length</value></data>
+  <data name="Canvas_Range" xml:space="preserve"><value>{0:0.0} – {1:0.0} s ({2:0.0} seconds)</value></data>
+  <data name="Canvas_Preparing" xml:space="preserve"><value>Preparing Canvas</value></data>
+  <data name="Canvas_Use" xml:space="preserve"><value>Use as Canvas</value></data>
 </root>

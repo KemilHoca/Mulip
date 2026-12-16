@@ -54,8 +54,7 @@ Bu paket, Mulip için şimdiye kadar onaylanan ürün davranışlarını, mimari
 | Avalonia | 12.2.2 | 12.2.1 referansının yaması; .NET 10 ile derleme ve testler 16 Aralık 2026 tarihinde Windows üzerinde doğrulandı. |
 | CommunityToolkit.Mvvm | 8.4.2 | NuGet'te görülen kararlı sürüm; çözümde sürüm sabitlenmeli. |
 | NSec.Cryptography | 26.4.0 | NuGet'te görülen sürüm; .NET 9 hedefi veya üzeriyle uyumluluk bilgisi mevcut. Argon2id paralelliği API sınırlaması nedeniyle p=1 olarak ele alınmalı. |
-| LibVLCSharp | 3.10.2 | NuGet'te 13 Ekim 2026 güncellemesi; LGPL-2.1-or-later. |
-| LibVLCSharp.Avalonia | 3.10.2 | Avalonia video yüzeyi için aynı sürüm ailesi; gerçek platform prototipi zorunlu. |
+| LibVLCSharp | Kullanılmıyor | Aşama 9'da yerine FFmpeg seçildi (Belge 02 §10.3). |
 | ATL.NET | `z440.atl.core` 7.22.0 adayı | Paket kimliği doğrulandı; son sürüm numarası restore sırasında NuGet'ten yeniden kontrol edilip kilitlenmeli. |
 | FFmpeg | Sabit sürüm/derleme daha sonra seçilecek | Derleme yapılandırması ve codec lisansları sürüm paketine özgü kontrol edilir. |
 
@@ -67,8 +66,6 @@ Bu sürümler 15 Aralık 2026 tarihli başlangıç referansıdır; geliştirme b
 - Avalonia NuGet: https://www.nuget.org/packages/Avalonia
 - CommunityToolkit.Mvvm NuGet: https://www.nuget.org/packages/CommunityToolkit.Mvvm
 - NSec.Cryptography NuGet: https://www.nuget.org/packages/NSec.Cryptography
-- LibVLCSharp NuGet: https://www.nuget.org/packages/LibVLCSharp
-- LibVLCSharp.Avalonia NuGet: https://www.nuget.org/packages/LibVLCSharp.Avalonia
 - ATL.NET NuGet: https://www.nuget.org/packages/z440.atl.core
 - FFmpeg lisans bilgisi: https://ffmpeg.org/legal.html
 - OWASP Password Storage: https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html

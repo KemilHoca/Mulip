@@ -1,0 +1,94 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mulip.Desktop.ViewModels"
+             x:Class="Mulip.Desktop.Views.LyricsView"
+             x:DataType="vm:LyricsViewModel">
+  <UserControl.Styles>
+    <!-- Renkler temadan bağımsızdır: zemin her zaman orta tondadır (Belge 04 §11). -->
+    <Style Selector="Button.lyric">
+      <Setter Property="Padding" Value="4,5" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.lyric /template/ ContentPresenter, Button.lyric:disabled /template/ ContentPresenter, Button.lyric:pressed /template/ ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.lyric:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#26FFFFFF" />
+    </Style>
+    <Style Selector="Button.lyric TextBlock">
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="FontSize" Value="16" />
+      <Setter Property="Foreground" Value="Black" />
+    </Style>
+    <Style Selector="Button.lyric.near TextBlock">
+      <Setter Property="FontSize" Value="19" />
+      <Setter Property="Foreground" Value="#F0F2F4" />
+    </Style>
+    <Style Selector="Button.lyric.active TextBlock">
+      <Setter Property="FontSize" Value="24" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector=":is(UserControl).large Button.lyric TextBlock">
+      <Setter Property="FontSize" Value="19" />
+    </Style>
+    <Style Selector=":is(UserControl).large Button.lyric.near TextBlock">
+      <Setter Property="FontSize" Value="23" />
+    </Style>
+    <Style Selector=":is(UserControl).large Button.lyric.active TextBlock">
+      <Setter Property="FontSize" Value="32" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid RowDefinitions="Auto,*" RowSpacing="8">
+    <DockPanel IsVisible="{Binding HasLyrics}">
+      <Button x:Name="LyricsMenu" DockPanel.Dock="Right" Classes="icon" ToolTip.Tip="{DynamicResource Str.Lyrics_Menu}" AutomationProperties.Name="{DynamicResource Str.Lyrics_Menu}">
+        <Path Classes="icon" Data="{DynamicResource Icon.More}" />
+        <Button.Flyout>
+          <MenuFlyout Placement="BottomEdgeAlignedRight">
+            <MenuItem x:Name="EditLyrics" Header="{DynamicResource Str.Lyrics_Edit}" Command="{Binding EditCommand}" />
+            <MenuItem Header="{DynamicResource Str.Lyrics_AddVersion}" Command="{Binding AddCommand}" />
+            <MenuItem Header="{DynamicResource Str.Lyrics_Export}" Command="{Binding ExportCommand}" />
+            <MenuItem Header="{DynamicResource Str.Library_Delete}" Command="{Binding DeleteCommand}" />
+          </MenuFlyout>
+        </Button.Flyout>
+      </Button>
+      <StackPanel VerticalAlignment="Center" Spacing="4" Margin="0,0,8,0">
+        <ComboBox x:Name="LyricsVersions" HorizontalAlignment="Stretch" ItemsSource="{Binding Versions}" SelectedItem="{Binding SelectedVersion}"
+                  IsVisible="{Binding HasManyVersions}" AutomationProperties.Name="{DynamicResource Str.Lyrics_Version}" />
+        <TextBlock Classes="muted caption" Text="{Binding Description}"
+                   IsVisible="{Binding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+      </StackPanel>
+    </DockPanel>
+
+    <Panel Grid.Row="1">
+      <TextBlock Classes="muted" Text="{DynamicResource Str.Panel_Empty}" IsVisible="{Binding !HasSong}" />
+      <TextBlock Classes="muted" Text="{DynamicResource Str.Lyrics_Unreadable}" IsVisible="{Binding IsUnreadable}" />
+      <StackPanel Spacing="12" IsVisible="{Binding IsEmpty}">
+        <TextBlock Classes="muted" Text="{DynamicResource Str.Lyrics_None}" />
+        <Button x:Name="AddLyrics" Classes="action primary" Content="{DynamicResource Str.Lyrics_Add}" Command="{Binding AddCommand}" />
+      </StackPanel>
+
+      <Border x:Name="Backdrop" CornerRadius="{DynamicResource Radius.Panel}" ClipToBounds="True" IsVisible="{Binding HasLyrics}">
+        <Panel>
+          <ScrollViewer x:Name="Scroller" HorizontalScrollBarVisibility="Disabled">
+            <ItemsControl x:Name="LineList" Margin="12,20,16,64" ItemsSource="{Binding Lines}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:LyricsRow">
+                  <Button Classes="lyric" Classes.active="{Binding IsActive}" Classes.near="{Binding IsNear}" IsEnabled="{Binding CanSeek}"
+                          Command="{Binding $parent[ItemsControl].((vm:LyricsViewModel)DataContext).SeekCommand}" CommandParameter="{Binding}">
+                    <TextBlock Text="{Binding Text}" />
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+          <Button x:Name="ReturnToActive" Classes="action primary" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,12"
+                  Content="{DynamicResource Str.Lyrics_Return}" Command="{Binding ReturnToActiveCommand}" IsVisible="{Binding CanReturn}" />
+        </Panel>
+      </Border>
+    </Panel>
+  </Grid>
+</UserControl>

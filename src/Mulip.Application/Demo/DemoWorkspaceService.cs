@@ -48,10 +48,13 @@ public sealed class DemoWorkspaceService(
     private async Task<LibraryResult> SeedAsync(CancellationToken cancellationToken)
     {
         var files = await InstallMediaAsync(cancellationToken);
-        var result = await library.ReplaceAllAsync(DemoSeed.Create(clock.GetUtcNow(), files));
+        var now = clock.GetUtcNow();
+        var extras = new DemoExtras(workspace, media, now);
+        var result = await library.ReplaceAllAsync(await extras.AddAsync(DemoSeed.Create(now, files), cancellationToken));
         if (!result.Succeeded)
         {
             Delete(files.Values);
+            extras.Delete();
         }
 
         return result;

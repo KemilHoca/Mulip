@@ -30,12 +30,18 @@ public sealed class MulipDataPaths(string rootDirectory)
 
     public string DemoArtworkDirectory => Path.Combine(DemoDirectory, "Artwork");
 
+    public string DemoLyricsDirectory => Path.Combine(DemoDirectory, "Lyrics");
+
+    public string DemoVideoDirectory => Path.Combine(DemoDirectory, "Videos");
+
+    public string DemoCanvasDirectory => Path.Combine(DemoDirectory, "Canvas");
+
     /// <summary>Süren içe aktarmanın durumu ve geçici dosyaları.</summary>
     public string DemoImportDirectory => Path.Combine(DemoDirectory, "Import");
 
     public string DemoIntegrityFile => Path.Combine(DemoDirectory, "integrity.json");
 
-    /// <summary>Sürüm 2'ye geçmeden önceki kütüphanenin kalıcı kopyası.</summary>
+    /// <summary>Yeni kayıt biçimine geçmeden önceki kütüphanenin kalıcı kopyası.</summary>
     public string DemoOldLibraryFile(int version) => Path.Combine(DemoDirectory, $"library.v{version}.json");
 
     /// <summary>Demo alanının kurulduğunu belirten işaret.</summary>

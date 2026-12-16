@@ -19,7 +19,7 @@
 | Theme | Avalonia FluentTheme + Mulip design tokens | Teknik karar |
 | Metadata | `z440.atl.core` / ATL.NET 7.22.0 adayı | NuGet paket kimliği; sürüm/format uyumu restore ve fixture testleriyle sabitlenir |
 | Müzik oynatma | SoundFlow 1.4.2 (MIT, miniaudio) | Aşama 7'de seçildi; bkz. 10.3 |
-| Video | LibVLCSharp 3.10.2 + LibVLCSharp.Avalonia 3.10.2 | Aşama 9 için aday; native runtime ve lisans doğrulaması gerekir |
+| Video | FFmpeg (ayrı süreç) + SoundFlow | Aşama 9'da LibVLCSharp yerine seçildi; bkz. §10.3 |
 | Conversion | FFmpeg | Tam derleme/codec seçimi lisans kontrolüne tabi |
 | Crypto | .NET AesGcm + NSec.Cryptography 26.4.0 | API ve sürüm testleri zorunlu |
 | Tests | xUnit, Avalonia.Headless, BenchmarkDotNet | Teknik tercih |
@@ -180,6 +180,11 @@ Başarılı media ve record birlikte commit edilmiş sayılır. Media oluştu am
 - Görseller `IArtworkStore`, müzik `IMediaStore` arkasındadır. Ekranlar görseli dosya yolundan değil akıştan okur.
 - Ülke adları uygulamayla gelir (Unicode CLDR); .NET adları seçilen dilde vermiyor.
 
+**[TEKNİK KARAR — 17.12.2026, Aşama 9]**
+- Kütüphane biçimi sürüm 4'tür: söz sürümü, video, şarkı-video bağı (not bağdadır), Canvas. Sürüm 1–3 dosya açılırken değişmez; ilk kayıttan önce kopyası ayrılır (`library.v3.json`, hesaplarda `Recovery/version3`).
+- Söz metni `Lyrics/{UUID}.json` dosyasındadır, `library.json` yalnız bilgisini tutar. Her kayıt yeni dosya yazar; eskisi geri alma bitene kadar durur.
+- Görsel, söz, video ve Canvas dosyaları, geri alınabilecek bir işlem onları kullandıkça silinmez (`ManagedFile`).
+
 ## 10. Medya mimarisi
 
 ### 10.1 ATL.NET
@@ -190,13 +195,19 @@ Paket kimliği `z440.atl.core`. Kaynak metadata okuma, embedded artwork/lyrics �
 
 Ses/video dönüştürme, analiz ve görsel/video yardımcı işlemleri FFmpeg üzerinden yürütülür. FFmpeg'in temel LGPL lisansı ile isteğe bağlı GPL bileşenleri birbirinden farklıdır. `--enable-gpl`, `--enable-nonfree`, libx264 veya başka codec'ler doğrulama yapılmadan varsayılan olarak kabul edilmez. Tam derleme yapılandırması, lisans listesi, karşılık gelen kaynak kodu, bildirimler ve dağıtım yükümlülükleri yayın öncesi kontrol edilir. H.264/AAC ürün gereksinimi yalnızca lisansı ve dağıtımı uygun derleme/codec ile gerçekleştirilir; aksi durumda gereksinim sessizce kaldırılmaz, yayın engeli olarak raporlanır.
 
-### 10.3 Müzik motoru ve LibVLCSharp
+### 10.3 Müzik ve video motoru
 
 **[TEKNİK KARAR] (Aşama 7, kullanıcı onaylı):** Müziği VLC değil SoundFlow çalar. VLC'nin Windows çıkışında aynı uygulamadaki iki oynatıcı tek ses düzeyini paylaştığı için crossfade'de iki şarkı ayrı ayrı kısılamıyordu. SoundFlow'dan yalnız FLAC çözme ve ses aygıtına verme alınır; ikisi de `Mulip.Infrastructure/Audio/SoundFlowAudio.cs` içindedir. Karıştırma, crossfade, EQ, ses dengeleme ve örnekleme hızı dönüşümü Mulip'in kendi kodudur (48 kHz, stereo, 32 bit float). SoundFlow'un geliştiricisi Şubat 2027'ye kadar ara verdiğini duyurdu; sorun çıkarsa yalnız o dosya değişir, Windows için yedek NAudio'dur (MIT).
 
 Windows medya kutusu için `Mulip.Platform` ve `Mulip.Desktop`, Windows'ta `net10.0-windows10.0.19041.0` hedefiyle derlenir; diğer sistemlerde `net10.0` kalır.
 
-LibVLCSharp, Aşama 9 için video motoru adayıdır. Custom stream callbacks ile encrypted media stream entegrasyonu prototiplenir. `Read`, `Seek`, `Length`, dispose ve concurrent access davranışları doğrulanır. Avalonia video surface katmanı overlay kontrol kısıtlarıyla test edilir. Video surface ve kontrol overlay'i ayrı bileşenler olarak tasarlanır. Native VLC runtime, platform paketleri ve lisansları dağıtımda ayrıca kontrol edilir.
+**[TEKNİK KARAR] (Aşama 9, kullanıcı onaylı):** Videoyu LibVLC değil, dönüştürmede de kullanılan FFmpeg çözer. Nedenleri: yeni yerel kitaplık gerekmez; kare Avalonia'nın kendi görseli olduğu için denetimler üstünde durabilir ve Canvas bulanıklaştırılabilir; videonun ses düzeyi müzikten bağımsızdır.
+
+- Görüntü ve ses iki ayrı FFmpeg sürecinde çözülür. Görüntü 16 MB tamponlu adlandırılmış borudan gelir; küçük tamponlu borular 1080p'yi saniyede 10 kareye düşürüyordu. Duraklatılınca okuma durur, süreçler işlemci harcamaz.
+- Saat, ses kartına verilen örnek sayısıdır; geç kalan kare atlanır. Görüntü en çok 2560×1440 ve 60 kare/sn gösterilir, dosya tam çözünürlükte kalır.
+- Kareler Avalonia'nın çizim iş parçacığında alınır. `RequestAnimationFrame` 144 Hz ekranda düzensizdi ve videoyu yaklaşık 42 kareye düşürüyordu.
+- Ölçüm (Ryzen AI, 144 Hz): 1080p60 ekranda 60 kare/sn, ilk kare yaklaşık 0,2 sn, atlama 0,3–0,4 sn; 10 dakikada birikmeli ses kayması yok.
+- **[DOĞRULAMA]** Şifreli video: FFmpeg dosyada ileri geri gidebilmek ister. Şifreli biçim onaylanınca çözülmüş akışın diske yazılmadan nasıl verileceği ayrıca tasarlanıp incelenmelidir. Tahminî bir çözüm uygulanmadı.
 
 ### 10.4 Şifreli medya akışı
 
@@ -237,7 +248,7 @@ Local technical logs, no secrets/content. Notification history 7d. Operation his
 - Windows Portable ZIP/EXE and Installer.
 - macOS DMG.
 - Linux AppImage and DEB.
-- .NET çalışma zamanı kendi içinde bulunan yayın paketi kullanılır; yerel VLC/FFmpeg ve sistem kütüphaneleri platforma özgü bağımlılıklardır, ayrıca paketlenmeli veya belgelenmelidir.
+- .NET çalışma zamanı kendi içinde bulunan yayın paketi kullanılır; yerel FFmpeg ve sistem kütüphaneleri platforma özgü bağımlılıklardır, ayrıca paketlenmeli veya belgelenmelidir.
 - User account data is outside executable folder; running executable from external drive does not automatically move account data.
 - App manual GitHub releases; no auto-update.
 - macOS signing/notarization and Linux system dependency requirements are release gates.
@@ -247,7 +258,7 @@ Local technical logs, no secrets/content. Notification history 7d. Operation his
 - Actual package/framework compatibility; lock resolved versions.
 - Argon2id API parameters and security tuning.
 - Random-access encrypted media file format, seek, integrity and crash recovery.
-- LibVLCSharp custom stream and Avalonia video overlay on all target OS.
+- Video yüzeyi ve FFmpeg kare aktarımı: Windows'ta ölçüldü; Linux ve macOS bekliyor.
 - FFmpeg build/coding license compliance.
 - ATL tag compatibility and malformed metadata resilience.
 - OS secure storage availability and failure handling.

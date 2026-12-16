@@ -3,6 +3,7 @@ using Mulip.Application.Integrity;
 using Mulip.Application.Library;
 using Mulip.Application.Playback;
 using Mulip.Application.Preferences;
+using Mulip.Application.Videos;
 using Mulip.Application.Workspaces;
 using Mulip.Core.Library;
 using Mulip.Core.Playback;
@@ -437,7 +438,11 @@ public sealed class PlaybackTests
 
         public IMediaStore Media => this;
 
-        public IArtworkStore Artwork => throw new NotSupportedException();
+        public IFileStore Artwork => throw new NotSupportedException();
+
+        public IFileStore Lyrics => throw new NotSupportedException();
+
+        public IVideoStore? Videos => null;
 
         public IPlaybackStateStore PlaybackState => this;
 

@@ -636,4 +636,123 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Settings_GenreAdd" xml:space="preserve"><value>Tür Ekle</value></data>
   <data name="Settings_GenreSave" xml:space="preserve"><value>Kaydet</value></data>
   <data name="View_ColumnsHint" xml:space="preserve"><value>Pencereye sığmayan sütunlar gizli kalır.</value></data>
+  <data name="Panel_Lyrics" xml:space="preserve"><value>Şarkı Sözleri</value></data>
+  <data name="Panel_Artist" xml:space="preserve"><value>Sanatçı</value></data>
+  <data name="Menu_Lyrics" xml:space="preserve"><value>Şarkı sözlerini düzenle</value></data>
+  <data name="Lyrics_Original" xml:space="preserve"><value>Orijinal</value></data>
+  <data name="Lyrics_None" xml:space="preserve"><value>Bu şarkının sözü yok. Elle yazabilir, TXT veya LRC dosyasından alabilirsiniz.</value></data>
+  <data name="Lyrics_Add" xml:space="preserve"><value>Şarkı Sözü Ekle</value></data>
+  <data name="Lyrics_AddVersion" xml:space="preserve"><value>Yeni sürüm ekle</value></data>
+  <data name="Lyrics_Edit" xml:space="preserve"><value>Düzenle</value></data>
+  <data name="Lyrics_Export" xml:space="preserve"><value>Dışa aktar</value></data>
+  <data name="Lyrics_ExportFailed" xml:space="preserve"><value>Dosya yazılamadı. Başka bir klasör seçip yeniden deneyin.</value></data>
+  <data name="Lyrics_Import" xml:space="preserve"><value>Dosyadan Al</value></data>
+  <data name="Lyrics_ImportFailed" xml:space="preserve"><value>Bu dosyada okunabilir söz bulunamadı.</value></data>
+  <data name="Lyrics_Menu" xml:space="preserve"><value>Söz işlemleri</value></data>
+  <data name="Lyrics_Version" xml:space="preserve"><value>Sürüm</value></data>
+  <data name="Lyrics_Language" xml:space="preserve"><value>Dil</value></data>
+  <data name="Lyrics_DescriptionHint" xml:space="preserve"><value>Açıklama (isteğe bağlı)</value></data>
+  <data name="Lyrics_Text" xml:space="preserve"><value>Metin</value></data>
+  <data name="Lyrics_Times" xml:space="preserve"><value>Zamanlar</value></data>
+  <data name="Lyrics_TextHint" xml:space="preserve"><value>Her satıra bir söz satırı yazın</value></data>
+  <data name="Lyrics_TimingHint" xml:space="preserve"><value>Şarkıyı çalın ve satır başlarken Enter'a veya Zaman Bas'a basın. Zamanı kutuya elle de yazabilirsiniz.</value></data>
+  <data name="Lyrics_NoMusic" xml:space="preserve"><value>Bu şarkının müzik dosyası yok; zamanları elle yazabilirsiniz.</value></data>
+  <data name="Lyrics_Stamp" xml:space="preserve"><value>Zaman Bas</value></data>
+  <data name="Lyrics_PlayLine" xml:space="preserve"><value>Satırı Çal</value></data>
+  <data name="Lyrics_Earlier" xml:space="preserve"><value>0,1 saniye öne al</value></data>
+  <data name="Lyrics_Later" xml:space="preserve"><value>0,1 saniye geciktir</value></data>
+  <data name="Lyrics_Time" xml:space="preserve"><value>Satırın zamanı</value></data>
+  <data name="Lyrics_Line" xml:space="preserve"><value>Söz satırı</value></data>
+  <data name="Lyrics_InsertLine" xml:space="preserve"><value>Satır Ekle</value></data>
+  <data name="Lyrics_RemoveLine" xml:space="preserve"><value>Satırı Sil</value></data>
+  <data name="Lyrics_ClearTime" xml:space="preserve"><value>Zamanı Sil</value></data>
+  <data name="Lyrics_ClearTimes" xml:space="preserve"><value>Tüm Zamanları Sil</value></data>
+  <data name="Lyrics_InvalidTime" xml:space="preserve"><value>Zamanı 1:23 veya 1:23.45 biçiminde yazın.</value></data>
+  <data name="Lyrics_Empty" xml:space="preserve"><value>Kaydetmek için en az bir satır söz yazın.</value></data>
+  <data name="Lyrics_Unreadable" xml:space="preserve"><value>Söz dosyası okunamadı. Kayıt olduğu gibi duruyor.</value></data>
+  <data name="Lyrics_Unsaved" xml:space="preserve"><value>Kaydedilmemiş değişiklikler var.</value></data>
+  <data name="Lyrics_Discard" xml:space="preserve"><value>Kaydetmeden Çık</value></data>
+  <data name="Lyrics_KeepEditing" xml:space="preserve"><value>Düzenlemeye Dön</value></data>
+  <data name="Lyrics_Return" xml:space="preserve"><value>Aktif Satıra Dön</value></data>
+  <data name="Lyrics_NewTitle" xml:space="preserve"><value>Yeni söz: {0}</value></data>
+  <data name="Lyrics_EditTitle" xml:space="preserve"><value>Sözü düzenle: {0}</value></data>
+  <data name="Message_LyricsSaved" xml:space="preserve"><value>“{0}” şarkısının sözü kaydedildi.</value></data>
+  <data name="Message_LyricsExported" xml:space="preserve"><value>Söz “{0}” dosyasına yazıldı.</value></data>
+  <data name="Confirm_TrashLyricsTitle" xml:space="preserve"><value>Söz sürümü silinsin mi?</value></data>
+  <data name="Confirm_TrashLyricsText" xml:space="preserve"><value>“{0}” sürümü Çöp Kutusu'na taşınır. Diğer sürümler kalır.</value></data>
+  <data name="Common_MoveUp" xml:space="preserve"><value>Yukarı taşı</value></data>
+  <data name="Common_MoveDown" xml:space="preserve"><value>Aşağı taşı</value></data>
+  <data name="Settings_SidePanel" xml:space="preserve"><value>Sağ panel sekmeleri</value></data>
+  <data name="Settings_SidePanelHint" xml:space="preserve"><value>Gizlemek istediğiniz sekmenin işaretini kaldırın, oklarla sırasını değiştirin.</value></data>
+  <data name="Error_TooManyCanvases" xml:space="preserve"><value>Bir şarkıda en çok 3 Canvas olabilir. Önce birini silin.</value></data>
+  <data name="Integrity_MissingLyrics" xml:space="preserve"><value>Söz dosyası eksik veya bozuk</value></data>
+  <data name="Integrity_MissingVideo" xml:space="preserve"><value>Video dosyası eksik</value></data>
+  <data name="Operation_EditLyrics" xml:space="preserve"><value>söz değişikliği</value></data>
+  <data name="Operation_AddVideo" xml:space="preserve"><value>video ekleme</value></data>
+  <data name="Operation_EditVideo" xml:space="preserve"><value>video düzenleme</value></data>
+  <data name="Operation_VideoLinks" xml:space="preserve"><value>video bağlama</value></data>
+  <data name="Operation_EditCanvas" xml:space="preserve"><value>Canvas değişikliği</value></data>
+  <data name="Trash_KindVideo" xml:space="preserve"><value>Video</value></data>
+  <data name="Trash_KindCanvas" xml:space="preserve"><value>Canvas</value></data>
+  <data name="Trash_KindLyrics" xml:space="preserve"><value>Şarkı sözü</value></data>
+  <data name="Nav_Videos" xml:space="preserve"><value>Videolar</value></data>
+  <data name="Menu_OpenVideo" xml:space="preserve"><value>Video oynat</value></data>
+  <data name="Menu_AddVideo" xml:space="preserve"><value>Video ekle</value></data>
+  <data name="Menu_NewVideo" xml:space="preserve"><value>Yeni video seç…</value></data>
+  <data name="Video_Add" xml:space="preserve"><value>Video Ekle</value></data>
+  <data name="Video_Search" xml:space="preserve"><value>Videolarda ara</value></data>
+  <data name="Video_Empty" xml:space="preserve"><value>Henüz video yok. Konser kaydı veya klip ekleyip şarkılarınıza bağlayabilirsiniz.</value></data>
+  <data name="Video_AccountClosed" xml:space="preserve"><value>Şifreli hesaplara şimdilik video eklenemez. Büyük dosyaların şifreleme biçimi bağımsız güvenlik incelemesini bekliyor.</value></data>
+  <data name="Video_NoTools" xml:space="preserve"><value>Video için gereken FFmpeg bulunamadı.</value></data>
+  <data name="Video_NoVideo" xml:space="preserve"><value>Dosyanın içinde desteklenen bir görüntü yok.</value></data>
+  <data name="Video_Choose" xml:space="preserve"><value>Video seçin</value></data>
+  <data name="Video_Waiting" xml:space="preserve"><value>Sırada</value></data>
+  <data name="Video_Converting" xml:space="preserve"><value>Hazırlanıyor, %{0}</value></data>
+  <data name="Video_Canceled" xml:space="preserve"><value>İptal edildi</value></data>
+  <data name="Video_Failed" xml:space="preserve"><value>Eklenemedi</value></data>
+  <data name="Video_ClearImports" xml:space="preserve"><value>Bitenleri Temizle</value></data>
+  <data name="Video_Size" xml:space="preserve"><value>{0:0.0} MB</value></data>
+  <data name="Video_EditTitle" xml:space="preserve"><value>Videoyu düzenle</value></data>
+  <data name="Video_Name" xml:space="preserve"><value>Video başlığı</value></data>
+  <data name="Video_Songs" xml:space="preserve"><value>Bağlı şarkılar</value></data>
+  <data name="Video_SongsHint" xml:space="preserve"><value>Aynı video birden çok şarkıya bağlanabilir; dosya bir kez saklanır.</value></data>
+  <data name="Video_FileMissing" xml:space="preserve"><value>Video dosyası bulunamadı.</value></data>
+  <data name="Video_CannotPlay" xml:space="preserve"><value>Video oynatılamadı. Dosya bozuk olabilir.</value></data>
+  <data name="Video_Pip" xml:space="preserve"><value>Küçük pencere</value></data>
+  <data name="Video_FullScreen" xml:space="preserve"><value>Videonun tam ekranı</value></data>
+  <data name="Video_Return" xml:space="preserve"><value>Mulip'e dön</value></data>
+  <data name="Video_Close" xml:space="preserve"><value>Videoyu kapat</value></data>
+  <data name="Video_Seek" xml:space="preserve"><value>Video konumu</value></data>
+  <data name="Video_Volume" xml:space="preserve"><value>Video sesi</value></data>
+  <data name="Video_Note" xml:space="preserve"><value>Bu şarkı için not</value></data>
+  <data name="Video_NoNote" xml:space="preserve"><value>Bu şarkı için not yok.</value></data>
+  <data name="Video_NoteHint" xml:space="preserve"><value>Örnek: 1:23 solo başlıyor. Zamanlar tıklanabilir olur.</value></data>
+  <data name="Video_EditNote" xml:space="preserve"><value>Notu Düzenle</value></data>
+  <data name="Video_InsertTime" xml:space="preserve"><value>Şu Anki Zamanı Ekle</value></data>
+  <data name="Message_VideoStarted" xml:space="preserve"><value>{0} video arka planda hazırlanıyor.</value></data>
+  <data name="Message_VideoAdded" xml:space="preserve"><value>“{0}” eklendi.</value></data>
+  <data name="Message_VideoFailed" xml:space="preserve"><value>“{0}” eklenemedi: {1}</value></data>
+  <data name="Message_VideoLinked" xml:space="preserve"><value>{0} şarkı “{1}” videosuna bağlandı.</value></data>
+  <data name="Message_VideoAlreadyLinked" xml:space="preserve"><value>Seçili şarkılar bu videoya zaten bağlı.</value></data>
+  <data name="Message_VideoNoteSaved" xml:space="preserve"><value>Not kaydedildi.</value></data>
+  <data name="Message_CanvasAdded" xml:space="preserve"><value>Canvas eklendi.</value></data>
+  <data name="Message_CanvasTrashed" xml:space="preserve"><value>Canvas Çöp Kutusu'na taşındı.</value></data>
+  <data name="Confirm_TrashVideoTitle" xml:space="preserve"><value>Video silinsin mi?</value></data>
+  <data name="Confirm_TrashVideoText" xml:space="preserve"><value>“{0}” Çöp Kutusu'na taşınır ve şarkılardaki bağları kalkar. Şarkılar silinmez.</value></data>
+  <data name="Canvas_Menu" xml:space="preserve"><value>Canvas</value></data>
+  <data name="Canvas_None" xml:space="preserve"><value>Bu şarkının Canvas'ı yok. 3–10 saniyelik sessiz bir video ekleyebilirsiniz.</value></data>
+  <data name="Canvas_Number" xml:space="preserve"><value>Canvas {0}</value></data>
+  <data name="Canvas_Add" xml:space="preserve"><value>Canvas Ekle</value></data>
+  <data name="Canvas_Play" xml:space="preserve"><value>Hareketi Oynat</value></data>
+  <data name="Canvas_InFront" xml:space="preserve"><value>Canvas önde, kapak arkada</value></data>
+  <data name="Canvas_Enabled" xml:space="preserve"><value>Canvas'ları oynat</value></data>
+  <data name="Canvas_Choose" xml:space="preserve"><value>Canvas için video seçin</value></data>
+  <data name="Canvas_TooShort" xml:space="preserve"><value>Canvas için en az 3 saniyelik video gerekir.</value></data>
+  <data name="Canvas_FormTitle" xml:space="preserve"><value>Canvas ekle</value></data>
+  <data name="Canvas_Hint" xml:space="preserve"><value>Videonun 3–10 saniyelik bölümünü seçin. Sessiz ve döngülü oynar.</value></data>
+  <data name="Canvas_Start" xml:space="preserve"><value>Başlangıç</value></data>
+  <data name="Canvas_Length" xml:space="preserve"><value>Süre</value></data>
+  <data name="Canvas_Range" xml:space="preserve"><value>{0:0.0} – {1:0.0} sn ({2:0.0} saniye)</value></data>
+  <data name="Canvas_Preparing" xml:space="preserve"><value>Canvas hazırlanıyor</value></data>
+  <data name="Canvas_Use" xml:space="preserve"><value>Canvas Yap</value></data>
 </root>

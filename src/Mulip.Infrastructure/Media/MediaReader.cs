@@ -1,6 +1,7 @@
 using ATL;
 using Mulip.Application.Import;
 using Mulip.Core.Library;
+using Mulip.Core.Lyrics;
 
 namespace Mulip.Infrastructure.Media;
 
@@ -60,6 +61,22 @@ public sealed class MediaReader(FfmpegRunner ffmpeg) : IMediaReader
         var pictures = TryReadTrack(path)?.EmbeddedPictures;
         return (pictures?.FirstOrDefault(picture => picture.PicType == PictureInfo.PIC_TYPE.Front) ?? pictures?.FirstOrDefault())
             ?.PictureData;
+    }
+
+    public LyricsText? ReadLyrics(string path)
+    {
+        var all = TryReadTrack(path)?.Lyrics ?? [];
+        if (all.FirstOrDefault(lyrics => lyrics.SynchronizedLyrics is { Count: > 0 }) is { } synced)
+        {
+            return new LyricsText(
+                [.. synced.SynchronizedLyrics.Select(phrase => new LyricsLine(
+                    TimeSpan.FromMilliseconds(Math.Max(0, phrase.TimestampStart)), Clean(phrase.Text)))],
+                []);
+        }
+
+        // Düz söz alanına LRC yazan programlar vardır; zamanları varsa onlar da alınır.
+        var text = all.Select(lyrics => Clean(lyrics.UnsynchronizedLyrics, keepLines: true)).FirstOrDefault(lyrics => lyrics.Length > 0);
+        return text is null ? null : LrcFormat.Parse(text);
     }
 
     /// <summary>ATL bozuk etikette beklenmedik hatalar atabilir; hiçbiri içe aktarmayı durdurmamalıdır.</summary>

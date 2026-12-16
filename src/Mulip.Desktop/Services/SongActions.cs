@@ -17,8 +17,18 @@ public sealed class SongActions(
     NotificationService notifications,
     NavigationService navigation,
     IFilePicker files,
-    LocalizationService localization)
+    LocalizationService localization,
+    LibraryRunner runner,
+    LyricsActions lyrics,
+    VideoActions videos,
+    VideoPlayerViewModel video)
 {
+    public LyricsActions Lyrics => lyrics;
+
+    public VideoActions Videos => videos;
+
+    public VideoPlayerViewModel Video => video;
+
     public LibraryService Library => library;
 
     public PlaybackService Playback => playback;
@@ -198,33 +208,9 @@ public sealed class SongActions(
         }
     }
 
-    /// <summary>İşlemi çalıştırır; başarılıysa "Geri al" düğmeli mesajı, değilse nedenini gösterir.</summary>
-    public async Task<bool> RunAsync(Func<Task<LibraryResult>> change, Func<LibraryResult, string> describe)
-    {
-        var result = await SaveAsync(change);
-        if (result.Succeeded)
-        {
-            notifications.ShowUndo(describe(result));
-        }
-        else
-        {
-            notifications.ShowError(localization[$"Error_{result.Error}"]);
-        }
+    public Task<bool> RunAsync(Func<Task<LibraryResult>> change, Func<LibraryResult, string> describe) => runner.RunAsync(change, describe);
 
-        return result.Succeeded;
-    }
-
-    /// <summary>Dosya dışarıda değiştiyse güncel hâli yüklenir; işlem tekrarlanmaz, kullanıcıya bildirilir.</summary>
-    public async Task<LibraryResult> SaveAsync(Func<Task<LibraryResult>> change)
-    {
-        var result = await change();
-        if (result.Error == LibraryError.ChangedOutside)
-        {
-            await library.LoadAsync();
-        }
-
-        return result;
-    }
+    public Task<LibraryResult> SaveAsync(Func<Task<LibraryResult>> change) => runner.SaveAsync(change);
 
     public void NotifyUpdated(string name) => notifications.ShowUndo(localization.Format("Message_Updated", name));
 

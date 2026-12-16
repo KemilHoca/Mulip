@@ -1,0 +1,29 @@
+using Mulip.Application.Videos;
+using Mulip.Core.Library;
+using Mulip.Infrastructure.Storage;
+
+namespace Mulip.Infrastructure.Media;
+
+/// <summary>Demo alanının şifresiz video ve Canvas klasörleri. Geçici dosyaları müzik aktarımından ayrıdır.</summary>
+public sealed class DemoVideoStore(MulipDataPaths paths) : IVideoStore
+{
+    private readonly ManagedFolder _videos = new(paths.DemoVideoDirectory, ".mp4");
+    private readonly ManagedFolder _canvases = new(paths.DemoCanvasDirectory, ".mp4");
+    private readonly WorkFolder _work = new(Path.Combine(paths.DemoImportDirectory, "video"));
+
+    public long AvailableBytes => new DriveInfo(Path.GetPathRoot(paths.DemoDirectory)!).AvailableFreeSpace;
+
+    public string CreateWorkFile() => _work.Create(".mp4");
+
+    public void Commit(string workFile, ManagedFileKind kind, Guid id) => FolderOf(kind).Commit(workFile, id);
+
+    public string PathOf(ManagedFileKind kind, Guid id) => FolderOf(kind).PathOf(id);
+
+    public bool Delete(ManagedFileKind kind, Guid id) => FolderOf(kind).Delete(id);
+
+    public IReadOnlyList<Guid> List(ManagedFileKind kind) => FolderOf(kind).List();
+
+    public void ClearWorkFiles() => _work.Clear();
+
+    private ManagedFolder FolderOf(ManagedFileKind kind) => kind == ManagedFileKind.Canvas ? _canvases : _videos;
+}

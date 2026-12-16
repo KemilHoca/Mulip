@@ -2,7 +2,7 @@
 
 Mulip (Music Library), kendi müzik koleksiyonunu bilgisayarında düzenlemek isteyenler için C# ve Avalonia ile geliştirilen, internetsiz çalışan bir masaüstü müzik kütüphanesidir.
 
-> **Durum:** Şarkı, sanatçı, albüm ve çalma listesi yönetimi, şifreli hesaplar, müzik içe aktarma ve oynatıcı çalışıyor. Müzik dosyası şimdilik yalnız demo alanına eklenir ve orada çalınır.
+> **Durum:** Şarkı, sanatçı, albüm ve çalma listesi yönetimi, şifreli hesaplar, müzik içe aktarma, oynatıcı, şarkı sözleri, video ve Canvas çalışıyor. Müzik ve video dosyaları şimdilik yalnız demo alanına eklenir.
 >
 > Şifreleme bağımsız bir güvenlik incelemesinden geçmedi. Tek kopyası Mulip'te olan önemli veri saklamayın.
 
@@ -22,13 +22,17 @@ Mulip (Music Library), kendi müzik koleksiyonunu bilgisayarında düzenlemek is
 - Müzik dosyası veya klasörü içe aktarma (MP3, WAV, FLAC, M4A, OGG, WMA): ön izleme, toplu düzenleme, durdurma, devam ve geri alma
 - Kapak, albüm, tür ve teknik dosya bilgisi
 - Oynatıcı: kuyruk, karıştırma, tekrar, tam ekran, uyku zamanlayıcısı, EQ, yumuşak geçiş ve ses düzeyi eşitleme
+- Şarkı sözleri: birden çok sürüm, çalarken eşleme, TXT/LRC alma ve verme, çalan satırı izleme
+- Video: MP4, MOV, MKV, AVI, WebM, WMV, MPEG, FLV, 3GP ekleme; uygulama içi, tam ekran ve küçük pencere; şarkıya özel, tıklanabilir zamanlı not
+- Canvas: tam ekranda dönen 3–10 saniyelik sessiz video, şarkı başına en çok üç
+- Sağ panelde sırası ve görünürlüğü değişen sekmeler
 - Windows medya tuşları, medya kutusu ve isteğe bağlı sistem tepsisi
 - Her değişikliğin JSON dosyasına kaydı ve yeniden açılışta yüklenmesi
 - Koyu/açık/sistem teması, Türkçe ve İngilizce arayüz
 
 **Planlananlar**
-- Şarkı sözleri, video, istatistikler ve ana ekran
-- Gerçek hesaplarda şifreli müzik, yedekleme ve `docs/specs` içindeki diğer özellikler
+- İstatistikler, söz metninde de arayan genel arama ve ana ekran
+- Gerçek hesaplarda şifreli müzik ve video, yedekleme ve `docs/specs` içindeki diğer özellikler
 
 ### Kısa kullanım örneği
 
@@ -48,13 +52,13 @@ Mulip (Music Library), kendi müzik koleksiyonunu bilgisayarında düzenlemek is
 dotnet run --project src/Mulip.Desktop
 ```
 
-4. Müzik içe aktarmak için FFmpeg'i bir kez indirin (Windows, yaklaşık 82 MB; proje klasöründe kalır, sisteme kurulmaz):
+4. Müzik ve video eklemek, video izlemek için FFmpeg'i bir kez indirin (Windows, yaklaşık 82 MB; proje klasöründe kalır, sisteme kurulmaz):
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools/ffmpeg/Get-FFmpeg.ps1
 ```
 
-Bu adımı atlarsanız uygulama yine çalışır; yalnız içe aktarma kullanılamaz ve ona ait testler atlanır.
+Bu adımı atlarsanız uygulama yine çalışır; yalnız içe aktarma ve video kullanılamaz ve ona ait testler atlanır.
 
 İlk çalıştırmada paketler NuGet'ten indirilir; bunun için internet gerekir. Visual Studio ile çalışmak için `Mulip.sln` dosyasını açıp başlangıç projesi olarak `Mulip.Desktop` seçin.
 
@@ -68,7 +72,7 @@ Uygulama şimdiye kadar yalnız Windows 11 üzerinde denendi. Linux ve macOS hed
 
 ## Demo hesabı
 
-Karşılama ekranının altındaki **Demo'yu aç** bağlantısına tıklayın; parola gerekmez. Bir hesabın parola ekranındaysanız önce **Hesaplara dön** deyin. İlk girişte 12 uydurma örnek şarkı oluşturulur; ilk dördü Mulip'in kendi ürettiği kısa melodilerdir ve çalınabilir. Örnek albümler, bir çalma listesi ve favoriler de vardır. Demo'yu eski bir sürümde açtıysanız yeni örnekler **Demo Verilerini Sıfırla** ile gelir. Yaptığınız değişiklikler kalıcıdır; örnekler yalnız **Ayarlar > Demo Verilerini Sıfırla** ile geri gelir.
+Karşılama ekranının altındaki **Demo'yu aç** bağlantısına tıklayın; parola gerekmez. Bir hesabın parola ekranındaysanız önce **Hesaplara dön** deyin. İlk girişte 12 uydurma örnek şarkı oluşturulur; ilk dördü Mulip'in kendi ürettiği kısa melodilerdir ve çalınabilir. Örnek albümler, bir çalma listesi, favoriler, sözler, bir video ve iki Canvas da vardır. Demo'yu eski bir sürümde açtıysanız yeni örnekler **Demo Verilerini Sıfırla** ile gelir. Yaptığınız değişiklikler kalıcıdır; örnekler yalnız **Ayarlar > Demo Verilerini Sıfırla** ile geri gelir.
 
 ## Kütüphaneyi düzenleme
 
@@ -85,6 +89,20 @@ Karşılama ekranının altındaki **Demo'yu aç** bağlantısına tıklayın; p
 4. Ay simgesi uyku zamanlayıcısıdır. EQ, yumuşak geçiş, ses düzeyi eşitleme ve tepsiye küçültme **Ayarlar > Oynatıcı** bölümündedir.
 
 Soluk görünen kayıtların müzik dosyası yoktur. Uygulama açılınca son şarkı ve konum geri gelir, ama müzik kendiliğinden başlamaz.
+
+## Şarkı sözleri
+
+1. Şarkıyı çalın, sağ panelde **Şarkı Sözleri** sekmesini açıp **Şarkı Sözü Ekle** deyin. Elle yazın veya **Dosyadan Al** ile TXT/LRC seçin. Müzik dosyası seçerseniz içine gömülü söz alınır.
+2. **Zamanlar** görünümünde şarkı çalarken her satır başladığında **Enter**'a basın. Zamanı kutuya elle de yazabilirsiniz; bir satırı değiştirmek diğerlerini kaydırmaz.
+3. Satıra tıklayınca şarkı o ana gider. Elle kaydırırsanız takip durur, **Aktif Satıra Dön** yeniden başlatır.
+4. Çeviri gibi ikinci bir metin için üç nokta menüsünden **Yeni sürüm ekle** deyin.
+
+## Video ve Canvas
+
+1. **Videolar** sayfasından veya şarkının sağ tık menüsünden video ekleyin. Dönüştürme arka planda sürer. Aynı video birden çok şarkıya bağlanabilir, dosya bir kez saklanır.
+2. Video açılınca müzik durur; kapatınca yalnız önceden çalıyorsa devam eder. Başka sayfaya geçerseniz video küçük pencerede sürer.
+3. Nota `1:23` gibi bir zaman yazarsanız tıklanabilir olur.
+4. Canvas için tam ekran oynatıcıyı açıp Canvas düğmesine basın, videonun 3–10 saniyelik bölümünü seçin. Canvas'ın önde mi arkada mı duracağı aynı menüdedir.
 
 ## Hesaplar
 
@@ -114,8 +132,9 @@ Klasör: `%LOCALAPPDATA%\Mulip\MulipData\Demo`
 | Dosya | İçerik |
 |---|---|
 | `library.json` | **Şarkılar**, sanatçılar, aralarındaki bağlar ve Çöp Kutusu |
-| `library.v1.json`, `library.v2.json` | Eski biçimli kütüphanenin kopyası (varsa) |
+| `library.v1.json`, `library.v2.json`, `library.v3.json` | Eski biçimli kütüphanenin kopyası (varsa) |
 | `Music/`, `Artwork/` | Mulip'in FLAC ve kapak kopyaları |
+| `Lyrics/`, `Videos/`, `Canvas/` | Söz metinleri (JSON), videolar ve Canvas (MP4) |
 | `Import/` | Yarım kalan içe aktarmanın durumu |
 | `library.previous.json` | Son kayıttan bir önceki sağlam sürüm |
 | `demo.json` | Örnek verinin bir kez oluşturulduğunu belirten işaret |
@@ -150,6 +169,13 @@ Klasör: `%LOCALAPPDATA%\Mulip\MulipData\Demo`
 3. `Mulip.Infrastructure/Audio/Voice.cs`: dosyayı kendi iş parçacığında çözer ve iki saniyelik tampona yazar.
 4. `Mulip.Infrastructure/Audio/PlaybackEngine.cs`, `Render`: ses kartı her istediğinde parçaları karıştırır; geçiş, EQ ve ses düzeyini uygular.
 5. `PlayerViewModel`, saniyede dört kez konumu okuyup ekranı yeniler.
+
+### Video nasıl oynuyor?
+
+1. `ViewModels/VideoPlayerViewModel.cs`, `Open`: müziği duraklatır ve videoyu açar. Üç mod aynı `VideoSession` nesnesini gösterir; bu yüzden mod değişince video baştan başlamaz.
+2. `Mulip.Infrastructure/Videos/FrameReader.cs` ve `SoundReader.cs`: görüntüyü ve sesi iki ayrı FFmpeg sürecinde çözer.
+3. `Mulip.Infrastructure/Videos/VideoPlayer.cs`: saat olarak ses kartına verilen örnekleri sayar; görüntü sese uyar.
+4. `Views/VideoSurface.cs`: ekran yenilendikçe zamanı gelmiş kareyi alıp çizer.
 
 ### Kayıt kayboluyorsa: yazma mı, okuma mı?
 
@@ -203,11 +229,16 @@ Bağımlılık yönü: `Desktop → Application → Core`. `Infrastructure` ve `
 | `src/Mulip.Application/Import/ImportService.cs` | İçe aktarma oturumu, durdurma ve çökme kurtarma |
 | `src/Mulip.Application/Playback/PlaybackService.cs` | Oynatmanın merkezî durumu |
 | `src/Mulip.Infrastructure/Audio/PlaybackEngine.cs` | Ses karıştırma, geçiş ve EQ |
+| `src/Mulip.Core/Lyrics/LrcFormat.cs` | LRC okuma ve yazma |
+| `src/Mulip.Desktop/ViewModels/LyricsEditorViewModel.cs` | Söz yazma ve eşleme |
+| `src/Mulip.Application/Library/LibraryService.Media.cs` | Söz, video ve Canvas kayıtları |
+| `src/Mulip.Infrastructure/Media/VideoConverter.cs` | Videoyu MP4 yapma |
+| `src/Mulip.Infrastructure/Videos/VideoPlayer.cs` | Görüntü ve sesi eşleme |
 | `src/Mulip.Desktop/Services/SystemIntegration.cs` | Medya tuşları, tepsi ve uyku |
 | `src/Mulip.Infrastructure/Media/AudioConverter.cs` | FLAC'a dönüştürme ve doğrulama |
 | `src/Mulip.Infrastructure/Security/KeyEnvelope.cs` | Parolayla korunan anahtar zarfı |
 | `src/Mulip.Infrastructure/Accounts/AccountVault.cs` | Çökmeye dayanıklı şifreli dosyalar |
-| `src/Mulip.Application/Demo/DemoSeed.cs` | Örnek şarkılar |
+| `src/Mulip.Application/Demo/DemoSeed.cs`, `DemoExtras.cs` | Örnek şarkılar, sözler ve video |
 | `src/Mulip.Infrastructure/Library/JsonLibraryRepository.cs` | `library.json` okuma ve yazma |
 | `src/Mulip.Desktop/Styles/Tokens.axaml` | Renk, yazı, boşluk ve simge tanımları |
 | `src/Mulip.Desktop/Resources/Strings*.resx` | Türkçe ve İngilizce metinler |

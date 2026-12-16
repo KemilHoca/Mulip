@@ -31,6 +31,7 @@ public static class LibraryRepair
 
         var albumIds = library.Albums.Select(album => album.Id).ToHashSet();
         var genreIds = library.Genres.Select(genre => genre.Id).ToHashSet();
+        var videoIds = library.Videos.Select(video => video.Id).ToHashSet();
         var playlistIds = library.Playlists.Select(playlist => playlist.Id).ToHashSet();
 
         return (library with
@@ -47,6 +48,10 @@ public static class LibraryRepair
             ArtistImages = [.. library.ArtistImages.Where(image => artistIds.Contains(image.ArtistId))],
             PlaylistTracks = [.. library.PlaylistTracks.Where(track =>
                 songIds.Contains(track.SongId) && playlistIds.Contains(track.PlaylistId))],
+            Lyrics = [.. library.Lyrics.Where(lyrics => songIds.Contains(lyrics.SongId))],
+            SongVideos = [.. library.SongVideos.Where(relation =>
+                songIds.Contains(relation.SongId) && videoIds.Contains(relation.VideoId))],
+            Canvases = [.. library.Canvases.Where(canvas => songIds.Contains(canvas.SongId))],
             Favorites = [.. library.Favorites.Where(favorite => Exists(favorite.Target, favorite.TargetId))],
             Orders = [.. library.Orders.Where(order => Exists(order.Target, order.TargetId))],
         }, reassigned.Count);

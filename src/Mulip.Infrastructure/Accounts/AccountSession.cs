@@ -7,6 +7,7 @@ using Mulip.Application.Library;
 using Mulip.Application.Playback;
 using Mulip.Application.Preferences;
 using Mulip.Application.Security;
+using Mulip.Application.Videos;
 using Mulip.Infrastructure.Media;
 using Mulip.Infrastructure.Security;
 
@@ -15,7 +16,8 @@ namespace Mulip.Infrastructure.Accounts;
 internal sealed class AccountSession : IAccountSession, IWorkspaceInspector
 {
     private readonly AccountVault _vault;
-    private readonly EncryptedArtworkStore _artwork;
+    private readonly EncryptedFileStore _artwork;
+    private readonly EncryptedFileStore _lyrics;
     private readonly MasterKey _key;
     private readonly HeaderStore _headers;
     private readonly SessionTicket _ticket;
@@ -41,7 +43,8 @@ internal sealed class AccountSession : IAccountSession, IWorkspaceInspector
         Library = new EncryptedLibraryRepository(vault);
         Preferences = new EncryptedPreferencesStore(vault);
         PlaybackState = new EncryptedPlaybackStateStore(vault);
-        _artwork = new EncryptedArtworkStore(folder, header.AccountId, key);
+        _artwork = EncryptedFileStore.ForArtwork(folder, header.AccountId, key);
+        _lyrics = EncryptedFileStore.ForLyrics(folder, header.AccountId, key);
         IntegrityHistory = new EncryptedIntegrityStore(vault);
         _vault.StorageLost += (_, _) => StorageLost?.Invoke(this, EventArgs.Empty);
     }
@@ -63,7 +66,12 @@ internal sealed class AccountSession : IAccountSession, IWorkspaceInspector
     /// <summary>Şifresiz müzik yazılmasın diye, şifreli medya biçimi incelenene kadar yoktur.</summary>
     public IMediaStore? Media => null;
 
-    public IArtworkStore Artwork => _artwork;
+    public IFileStore Artwork => _artwork;
+
+    public IFileStore Lyrics => _lyrics;
+
+    /// <summary>Müzikle aynı nedenle yoktur.</summary>
+    public IVideoStore? Videos => null;
 
     public IPlaybackStateStore PlaybackState { get; }
 
@@ -201,7 +209,7 @@ internal sealed class AccountSession : IAccountSession, IWorkspaceInspector
         var library = await new EncryptedLibraryRepository(_vault).LoadAsync(cancellationToken).ConfigureAwait(false);
         if (library.Status == LibraryLoadStatus.Loaded)
         {
-            findings.AddRange(await Task.Run(() => ArtworkInspector.Inspect(_artwork, library.Data).ToList(), cancellationToken).ConfigureAwait(false));
+            findings.AddRange(await Task.Run(() => FileInspector.Inspect(_artwork, _lyrics, library.Data).ToList(), cancellationToken).ConfigureAwait(false));
         }
 
         return findings;
@@ -212,6 +220,7 @@ internal sealed class AccountSession : IAccountSession, IWorkspaceInspector
         await _securityLock.WaitAsync().ConfigureAwait(false);
         await _vault.CloseAsync().ConfigureAwait(false);
         _artwork.Close();
+        _lyrics.Close();
         _key.Dispose();
         _securityLock.Release();
     }

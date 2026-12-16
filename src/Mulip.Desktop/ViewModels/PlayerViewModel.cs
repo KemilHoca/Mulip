@@ -55,8 +55,14 @@ public sealed partial class PlayerViewModel : ObservableObject, IDisposable
         NotificationService notifications,
         DialogService dialogs,
         LocalizationService localization,
-        TimeProvider clock)
+        TimeProvider clock,
+        LyricsViewModel lyrics,
+        VideoPlayerViewModel video,
+        CanvasViewModel canvas)
     {
+        Lyrics = lyrics;
+        Video = video;
+        Canvas = canvas;
         _playback = playback;
         _library = library;
         _workspace = workspace;
@@ -149,8 +155,22 @@ public sealed partial class PlayerViewModel : ObservableObject, IDisposable
     /// <summary>Tam ekran görünümünün içeriği; kapalıyken görünüm hiç oluşturulmaz.</summary>
     public PlayerViewModel? FullScreen => IsFullScreen ? this : null;
 
+    /// <summary>Tam ekranda kuyruk veya sözler açıktır; ikisi birden açılmaz.</summary>
     [ObservableProperty]
     public partial bool IsFullScreenQueueOpen { get; private set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(FullScreenLyrics))]
+    public partial bool IsFullScreenLyricsOpen { get; private set; }
+
+    public LyricsViewModel Lyrics { get; }
+
+    public VideoPlayerViewModel Video { get; }
+
+    public CanvasViewModel Canvas { get; }
+
+    /// <summary>Kapalıyken görünüm oluşturulmaz; zaman boşuna izlenmez.</summary>
+    public LyricsViewModel? FullScreenLyrics => IsFullScreenLyricsOpen ? Lyrics : null;
 
     public NotificationService Notifications => _notifications;
 
@@ -220,6 +240,11 @@ public sealed partial class PlayerViewModel : ObservableObject, IDisposable
         _playback.Seek(TimeSpan.FromSeconds(seconds));
         RefreshPosition();
     }
+
+    partial void OnIsFullScreenChanged(bool value) => Canvas.Show(value);
+
+    [RelayCommand]
+    private Task AddVideoAsync() => Song is { } song ? _songs.Videos.AddAsync([song.Id]) : Task.CompletedTask;
 
     [RelayCommand]
     private void PlayQueueItem(QueueRow row) => _playback.PlayItem(row.Id);
@@ -293,7 +318,10 @@ public sealed partial class PlayerViewModel : ObservableObject, IDisposable
     private void LeaveFullScreen() => IsFullScreen = false;
 
     [RelayCommand]
-    private void ToggleFullScreenQueue() => IsFullScreenQueueOpen = !IsFullScreenQueueOpen;
+    private void ToggleFullScreenQueue() => (IsFullScreenQueueOpen, IsFullScreenLyricsOpen) = (!IsFullScreenQueueOpen, false);
+
+    [RelayCommand]
+    private void ToggleFullScreenLyrics() => (IsFullScreenLyricsOpen, IsFullScreenQueueOpen) = (!IsFullScreenLyricsOpen, false);
 
     private bool CanGoNext() => _playback.HasNext;
 

@@ -4,6 +4,7 @@ using ATL;
 using Mulip.Application.Import;
 using Mulip.Application.Integrity;
 using Mulip.Application.Library;
+using Mulip.Application.Lyrics;
 using Mulip.Core.Library;
 using Mulip.Infrastructure.Media;
 using Mulip.Infrastructure.Storage;
@@ -83,6 +84,28 @@ public sealed class ImportSessionTests : IDisposable
         Assert.Equal(Artist.Unknown, app.Library.ArtistOf(song.Id));
         Assert.Empty(library.Albums);
         Assert.Equal("mp3", library.Media[0].Source.Codec);
+    }
+
+    [Fact]
+    public async Task Embedded_lyrics_become_the_first_version()
+    {
+        MediaFixture.Tag(MediaFixture.CreateAudio(_music, "1.mp3", "libmp3lame", 1), track =>
+            track.Lyrics = [new ATL.LyricsInfo { UnsynchronizedLyrics = "Çığlık\nGece" }]);
+        MediaFixture.Tag(MediaFixture.CreateAudio(_music, "2.flac", "flac", 1), track =>
+            track.Lyrics = [new ATL.LyricsInfo { UnsynchronizedLyrics = "[00:00.10]Bir\n[00:00.50]İki" }]);
+        MediaFixture.CreateAudio(_music, "3.mp3", "libmp3lame", 1);
+        using var app = await OpenAsync();
+        await app.ImportAsync(_music);
+
+        var library = app.Library.Current;
+        Assert.Equal([false, true], library.Lyrics.Select(lyrics => lyrics.IsSynced).Order());
+        var texts = library.Lyrics.Select(lyrics => LyricsService.Read(app.Demo.Lyrics, lyrics.TextId)!.ToPlainText()).Order(StringComparer.Ordinal);
+        Assert.Equal(["Bir\nİki", "Çığlık\nGece"], texts);
+        Assert.Empty(await app.Demo.InspectAllAsync(Token));
+
+        // Oturum geri alınınca söz dosyası da kalmaz.
+        await app.Library.RemoveImportedAsync([.. library.Songs.Select(song => song.Id)], []);
+        Assert.Empty(app.Demo.Lyrics.List());
     }
 
     [Fact]
@@ -360,6 +383,7 @@ public sealed class ImportSessionTests : IDisposable
     [Theory]
     [InlineData(1)]
     [InlineData(2)]
+    [InlineData(3)]
     public async Task Older_library_is_upgraded_only_when_saved_and_a_copy_is_kept(int version)
     {
         using (var app = await OpenAsync())
@@ -375,7 +399,15 @@ public sealed class ImportSessionTests : IDisposable
             "artistGenres", "artistImages", "playlists", "playlistTracks", "favorites", "orders",
             "trashedArtists", "trashedAlbums", "trashedPlaylists", "trashedImages",
         ];
-        foreach (var name in version == 1 ? [.. addedInVersion3, "media", "albums", "albumTracks", "genres", "songGenres"] : addedInVersion3)
+        string[] addedInVersion4 =
+            ["lyrics", "videos", "songVideos", "canvases", "trashedVideos", "trashedCanvases", "trashedLyrics"];
+        string[] removed = version switch
+        {
+            1 => [.. addedInVersion4, .. addedInVersion3, "media", "albums", "albumTracks", "genres", "songGenres"],
+            2 => [.. addedInVersion4, .. addedInVersion3],
+            _ => addedInVersion4,
+        };
+        foreach (var name in removed)
         {
             Assert.True(json.Remove(name));
         }
@@ -386,8 +418,10 @@ public sealed class ImportSessionTests : IDisposable
             json["genres"] = new JsonArray();
         }
 
-        json["trash"]![0]!.AsObject().Remove("playlists");
-        json["trash"]![0]!.AsObject().Remove("favorite");
+        foreach (var name in version == 3 ? (string[])["lyrics", "videos", "canvases"] : ["playlists", "favorite", "lyrics", "videos", "canvases"])
+        {
+            Assert.True(json["trash"]![0]!.AsObject().Remove(name));
+        }
 
         var old = json.ToJsonString();
         await File.WriteAllTextAsync(_paths.DemoLibraryFile, old, Token);
@@ -405,7 +439,7 @@ public sealed class ImportSessionTests : IDisposable
         using var upgraded = await OpenAsync();
         Assert.Equal(["Eski Şarkı", "Yeni Şarkı"], upgraded.Library.Titles().Order());
         Assert.Single(upgraded.Library.Current.PlaylistTracks);
-        Assert.Equal(3, (int)JsonNode.Parse(await File.ReadAllTextAsync(_paths.DemoLibraryFile, Token))!["schemaVersion"]!);
+        Assert.Equal(4, (int)JsonNode.Parse(await File.ReadAllTextAsync(_paths.DemoLibraryFile, Token))!["schemaVersion"]!);
 
         // Sürümünde bulunması gereken bir bölüm eksikse bu eski sürüm değil, bozulmadır.
         json["schemaVersion"] = version + 1;
@@ -479,7 +513,7 @@ public sealed class ImportSessionTests : IDisposable
         public TestApp(MulipDataPaths paths, TimeProvider clock, IAudioConverter converter)
         {
             Demo = new DemoWorkspace(paths);
-            Library = new LibraryService(Demo.Library, clock, Demo.Media, Demo.Artwork);
+            Library = new LibraryService(Demo.Library, clock, Demo.Media, Demo.Artwork, retentionDays: null, Demo.Lyrics, Demo.Videos);
             Import = new ImportService(
                 Demo, Library, converter, new LoudnessAnalyzer(MediaFixture.Runner), new ArtworkProcessor(),
                 new MediaReader(MediaFixture.Runner), MediaFixture.Location, clock);

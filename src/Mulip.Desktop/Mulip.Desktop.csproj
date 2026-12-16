@@ -5,6 +5,8 @@
     <ApplicationIcon>Assets\Mulip.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <NeutralLanguage>tr</NeutralLanguage>
+    <!-- Yalnız VideoSurface: kare, ara kopya olmadan görselin belleğine yazılır. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Mulip.Application\Mulip.Application.csproj" />

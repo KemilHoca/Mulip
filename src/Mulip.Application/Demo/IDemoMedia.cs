@@ -10,4 +10,10 @@ public interface IDemoMedia
     Stream OpenAudio(DemoTrack track);
 
     Stream OpenArtwork(DemoTrack track);
+
+    IReadOnlyList<DemoVideo> Videos { get; }
+
+    Stream OpenVideo(DemoVideo video);
+
+    Stream OpenPoster(DemoVideo video);
 }

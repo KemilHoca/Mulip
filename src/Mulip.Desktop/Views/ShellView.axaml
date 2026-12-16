@@ -26,7 +26,7 @@
   </UserControl.Styles>
 
   <Panel>
-  <Grid RowDefinitions="Auto,*,Auto" IsEnabled="{Binding !Player.IsFullScreen}">
+  <Grid x:Name="ShellContent" RowDefinitions="Auto,*,Auto" IsEnabled="{Binding !IsCovered}">
     <!-- Bildirim satırı: yalnız tercih dosyasında sorun olduğunda görünür -->
     <Border x:Name="NoticeBar" Grid.Row="0" Padding="16,6"
             Background="{DynamicResource Brush.Surface}"
@@ -111,6 +111,16 @@
       <ContentControl x:Name="PageHost" Grid.Column="1" Margin="0,0,0,48" Content="{Binding CurrentPage}"
                       HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
 
+      <!-- Uygulama içi video, sayfanın yerini alır; sayfa değişince küçük pencereye geçer. -->
+      <ContentControl x:Name="VideoHost" Grid.Column="1" Margin="0,0,0,48" Content="{Binding Video.Inline}" IsVisible="{Binding Video.Inline, Converter={x:Static ObjectConverters.IsNotNull}}"
+                      HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+        <ContentControl.ContentTemplate>
+          <DataTemplate DataType="vm:VideoPlayerViewModel">
+            <views:VideoPlayerView />
+          </DataTemplate>
+        </ContentControl.ContentTemplate>
+      </ContentControl>
+
       <!-- İşlem sonucu mesajı. Sayfanın altında ona ayrılmış boşlukta durur; düğmeleri örtmez ve yerinden oynatmaz. -->
       <views:NotificationToast x:Name="Toast" Grid.Column="1" Margin="32,0,32,3" VerticalAlignment="Bottom"
                                DataContext="{Binding Notifications}" />
@@ -119,13 +129,15 @@
       <Grid x:Name="SidePanel" Grid.Column="2" Width="{Binding SidePanelWidth}"
             IsVisible="{Binding IsSidePanelVisible}">
         <Border Padding="{DynamicResource Padding.Panel}" Background="{DynamicResource Brush.Surface}">
-          <TabControl x:Name="SidePanelTabs" Classes="panel" SelectedIndex="{Binding SidePanelTab}">
-            <TabItem Header="{DynamicResource Str.Panel_NowPlaying}">
-              <views:NowPlayingView DataContext="{Binding Player}" />
-            </TabItem>
-            <TabItem Header="{DynamicResource Str.Panel_Queue}">
-              <views:QueueView DataContext="{Binding Player}" />
-            </TabItem>
+          <TabControl x:Name="SidePanelTabs" Classes="panel" ItemsSource="{Binding Tabs}" SelectedItem="{Binding SelectedTab}">
+            <TabControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:SidePanelTabItem">
+                <TextBlock Text="{Binding Title}" />
+              </DataTemplate>
+            </TabControl.ItemTemplate>
+            <TabControl.ContentTemplate>
+              <views:SidePanelTemplate />
+            </TabControl.ContentTemplate>
           </TabControl>
         </Border>
         <Thumb x:Name="SidePanelResizer" Width="6" HorizontalAlignment="Left" Cursor="SizeWestEast"
@@ -153,6 +165,15 @@
     <ContentControl.ContentTemplate>
       <DataTemplate DataType="vm:PlayerViewModel">
         <views:FullScreenPlayerView />
+      </DataTemplate>
+    </ContentControl.ContentTemplate>
+  </ContentControl>
+
+  <ContentControl x:Name="FullScreenVideoHost" Content="{Binding Video.FullScreen}" IsVisible="{Binding Video.IsFullScreen}"
+                  HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+    <ContentControl.ContentTemplate>
+      <DataTemplate DataType="vm:VideoPlayerViewModel">
+        <views:VideoPlayerView />
       </DataTemplate>
     </ContentControl.ContentTemplate>
   </ContentControl>

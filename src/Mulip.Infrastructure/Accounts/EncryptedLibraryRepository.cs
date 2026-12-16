@@ -12,7 +12,7 @@ namespace Mulip.Infrastructure.Accounts;
 /// </summary>
 internal sealed class EncryptedLibraryRepository(AccountVault vault) : ILibraryRepository
 {
-    private const int CurrentVersion = 3;
+    private const int CurrentVersion = 4;
 
     private Dictionary<string, byte[]> _lastContent = [];
 
@@ -38,6 +38,13 @@ internal sealed class EncryptedLibraryRepository(AccountVault vault) : ILibraryR
         [VaultDocuments.TrashedAlbums] = VaultDocument<IReadOnlyList<TrashedAlbum>>.Serialize(data.TrashedAlbums, CurrentVersion),
         [VaultDocuments.TrashedPlaylists] = VaultDocument<IReadOnlyList<TrashedPlaylist>>.Serialize(data.TrashedPlaylists, CurrentVersion),
         [VaultDocuments.TrashedImages] = VaultDocument<IReadOnlyList<TrashedImage>>.Serialize(data.TrashedImages, CurrentVersion),
+        [VaultDocuments.Lyrics] = VaultDocument<IReadOnlyList<LyricsVersion>>.Serialize(data.Lyrics, CurrentVersion),
+        [VaultDocuments.Videos] = VaultDocument<IReadOnlyList<Video>>.Serialize(data.Videos, CurrentVersion),
+        [VaultDocuments.SongVideos] = VaultDocument<IReadOnlyList<SongVideo>>.Serialize(data.SongVideos, CurrentVersion),
+        [VaultDocuments.Canvases] = VaultDocument<IReadOnlyList<SongCanvas>>.Serialize(data.Canvases, CurrentVersion),
+        [VaultDocuments.TrashedVideos] = VaultDocument<IReadOnlyList<TrashedVideo>>.Serialize(data.TrashedVideos, CurrentVersion),
+        [VaultDocuments.TrashedCanvases] = VaultDocument<IReadOnlyList<TrashedCanvas>>.Serialize(data.TrashedCanvases, CurrentVersion),
+        [VaultDocuments.TrashedLyrics] = VaultDocument<IReadOnlyList<TrashedLyrics>>.Serialize(data.TrashedLyrics, CurrentVersion),
     };
 
     public async Task<LibraryLoadResult> LoadAsync(CancellationToken cancellationToken = default)
@@ -149,6 +156,13 @@ internal sealed class EncryptedLibraryRepository(AccountVault vault) : ILibraryR
             TrashedAlbums = Parse<TrashedAlbum>(VaultDocuments.TrashedAlbums),
             TrashedPlaylists = Parse<TrashedPlaylist>(VaultDocuments.TrashedPlaylists),
             TrashedImages = Parse<TrashedImage>(VaultDocuments.TrashedImages),
+            Lyrics = Parse<LyricsVersion>(VaultDocuments.Lyrics),
+            Videos = Parse<Video>(VaultDocuments.Videos),
+            SongVideos = Parse<SongVideo>(VaultDocuments.SongVideos),
+            Canvases = Parse<SongCanvas>(VaultDocuments.Canvases),
+            TrashedVideos = Parse<TrashedVideo>(VaultDocuments.TrashedVideos),
+            TrashedCanvases = Parse<TrashedCanvas>(VaultDocuments.TrashedCanvases),
+            TrashedLyrics = Parse<TrashedLyrics>(VaultDocuments.TrashedLyrics),
         };
         return (!LibraryNulls.Contains(data) && data.IsConsistent() ? data : null, content);
 

@@ -15,6 +15,10 @@ public enum TombstoneEntity
     Favorite,
     ArtistGenre,
     CustomOrder,
+    Lyrics,
+    Video,
+    SongVideo,
+    Canvas,
 }
 
 /// <summary>Kalıcı silme izi: eski bir yedek ileride birleştirilirse silinen kaydın geri gelmesini engeller.</summary>

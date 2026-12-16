@@ -14,6 +14,9 @@ public enum TrashKind
     Album,
     Playlist,
     Image,
+    Video,
+    Canvas,
+    Lyrics,
 }
 
 public enum TrashSort
@@ -52,6 +55,7 @@ public sealed partial class TrashViewModel : PageViewModel, IDisposable
     private readonly NotificationService _notifications;
     private readonly LocalizationService _localization;
     private readonly TimeProvider _clock;
+    private readonly LyricsActions _lyrics;
     private HashSet<Guid> _checked = [];
     private TrashKind? _kind;
     private TrashSort _sort;
@@ -63,8 +67,10 @@ public sealed partial class TrashViewModel : PageViewModel, IDisposable
         DialogService dialogs,
         NotificationService notifications,
         LocalizationService localization,
-        TimeProvider clock)
+        TimeProvider clock,
+        LyricsActions lyrics)
     {
+        _lyrics = lyrics;
         _library = library;
         _workspace = workspace;
         _dialogs = dialogs;
@@ -286,6 +292,9 @@ public sealed partial class TrashViewModel : PageViewModel, IDisposable
             TrashedPlaylist playlist => (TrashKind.Playlist, playlist.Playlist.Name,
                 _localization.Format("Library_Count", playlist.Tracks.Count), playlist.Playlist.ArtworkId),
             TrashedImage image => (TrashKind.Image, _localization[$"Trash_Image{image.Owner}"], OwnerOf(library, image), image.ArtworkId),
+            TrashedVideo video => (TrashKind.Video, video.Video.Title, _localization.Format("Library_Count", video.Songs.Count), null),
+            TrashedCanvas canvas => (TrashKind.Canvas, "Canvas", TitleOf(library, canvas.Canvas.SongId), null),
+            TrashedLyrics lyrics => (TrashKind.Lyrics, _lyrics.NameOf(lyrics.Lyrics), TitleOf(library, lyrics.Lyrics.SongId), null),
             _ => throw new InvalidOperationException("Bilinmeyen çöp öğesi."),
         };
         return new TrashRow(
@@ -298,6 +307,10 @@ public sealed partial class TrashViewModel : PageViewModel, IDisposable
             Artwork = ArtworkSource.From(_workspace.Artwork, artwork),
         };
     }
+
+    private string TitleOf(LibraryData library, Guid songId) =>
+        library.Songs.Concat(library.Trash.Select(item => item.Song)).FirstOrDefault(song => song.Id == songId)?.Title
+            ?? _localization["Trash_OwnerMissing"];
 
     private string OwnerOf(LibraryData library, TrashedImage image)
     {

@@ -40,11 +40,16 @@ public sealed class JsonPreferencesStoreTests : IDisposable
             IsNavigationExpanded = false,
             IsSidePanelOpen = false,
             SidePanelWidth = 350,
+            SidePanelTabs = [SidePanelTab.Lyrics, SidePanelTab.NowPlaying],
+            IsCanvasInFront = false,
+            VideoVolume = 35,
         };
 
         await _store.SaveAsync(saved, Token);
 
-        Assert.Equal(new(saved, PreferencesLoadStatus.Loaded), await _store.LoadAsync(Token));
+        var loaded = await _store.LoadAsync(Token);
+        Assert.Equal(saved.SidePanelTabs, loaded.Preferences.SidePanelTabs);
+        Assert.Equal(new(saved, PreferencesLoadStatus.Loaded), loaded with { Preferences = loaded.Preferences with { SidePanelTabs = saved.SidePanelTabs } });
     }
 
     [Theory]

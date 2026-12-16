@@ -205,7 +205,7 @@ public sealed class ImportUiTests : IDisposable
     }
 
     [AvaloniaFact]
-    public async Task Real_account_explains_why_music_cannot_be_added()
+    public async Task Real_account_explains_why_music_and_video_cannot_be_added()
     {
         using var shell = await ShellFixture.StartAsync(root: Path.Combine(_root, "MulipData"));
         shell.Welcome.ShowCreate();
@@ -226,6 +226,15 @@ public sealed class ImportUiTests : IDisposable
         Assert.False(shell.Find<Button>("PickFiles").IsEffectivelyVisible);
         await shell.ViewModel.Import.AddAsync([_music]);
         Assert.Empty(shell.ViewModel.Import.Rows);
+
+        // Video da aynı nedenle kapalıdır; düğmeler sahte çalışmaz, nedenini söyler.
+        shell.ViewModel.SelectedNavigationItem = shell.Page(AppPage.Videos);
+        Assert.Contains(shell.VisibleTexts(), text => text.StartsWith("Şifreli hesaplara şimdilik video eklenemez."));
+        Assert.False(shell.Find<Button>("AddVideo").IsEffectivelyEnabled);
+        shell.Files.Videos = [_music];
+        await shell.Library.List.Actions.Videos.AddAsync([]);
+        Assert.StartsWith("Şifreli hesaplara şimdilik", shell.ViewModel.Notifications.Current!.Text);
+        Assert.Null(shell.Host.Account!.Videos);
     }
 
     private async Task<ShellFixture> OpenAsync()

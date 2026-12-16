@@ -42,6 +42,18 @@
     <DataTemplate DataType="vm:ImageViewerViewModel">
       <views:ImageViewerView />
     </DataTemplate>
+    <DataTemplate DataType="vm:LyricsEditorViewModel">
+      <views:LyricsEditorView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:VideosViewModel">
+      <views:VideosView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:VideoFormViewModel">
+      <views:VideoFormView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:CanvasFormViewModel">
+      <views:CanvasFormView />
+    </DataTemplate>
     <DataTemplate DataType="vm:ImportViewModel">
       <views:ImportView />
     </DataTemplate>

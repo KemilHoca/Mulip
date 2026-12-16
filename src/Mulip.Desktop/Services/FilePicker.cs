@@ -15,6 +15,14 @@ public interface IFilePicker
 
     Task<string?> PickImageAsync(string title);
 
+    /// <returns>TXT, LRC veya içinde söz olabilecek müzik dosyası.</returns>
+    Task<string?> PickLyricsAsync(string title);
+
+    Task<IReadOnlyList<string>> PickVideosAsync(string title, bool allowsMany);
+
+    /// <returns>Dışa aktarılacak dosyanın yolu (.lrc veya .txt); vazgeçildiyse <c>null</c>.</returns>
+    Task<string?> PickLyricsTargetAsync(string title, string suggestedName, bool prefersLrc);
+
     /// <returns>Vazgeçildiyse <c>null</c>, kaydedilemediyse <c>false</c>.</returns>
     Task<bool?> SaveTextAsync(string title, string suggestedName, string content);
 }
@@ -23,6 +31,47 @@ public sealed class FilePicker : IFilePicker
 {
     private static IStorageProvider? Storage =>
         (Avalonia.Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.MainWindow?.StorageProvider;
+
+    private static readonly string[] VideoPatterns =
+        ["*.mp4", "*.mov", "*.mkv", "*.avi", "*.webm", "*.wmv", "*.mpeg", "*.mpg", "*.flv", "*.3gp"];
+
+    public async Task<string?> PickLyricsAsync(string title) => (await PickAsync(title, allowsMany: false,
+        new FilePickerFileType("LRC, TXT") { Patterns = ["*.lrc", "*.txt"] },
+        new FilePickerFileType("MP3, FLAC, M4A, OGG, WMA") { Patterns = ["*.mp3", "*.flac", "*.m4a", "*.ogg", "*.wma"] })).FirstOrDefault();
+
+    public Task<IReadOnlyList<string>> PickVideosAsync(string title, bool allowsMany) =>
+        PickAsync(title, allowsMany, new FilePickerFileType("MP4, MOV, MKV, AVI, WebM, WMV, MPEG, FLV, 3GP") { Patterns = VideoPatterns });
+
+    public async Task<string?> PickLyricsTargetAsync(string title, string suggestedName, bool prefersLrc)
+    {
+        if (Storage is not { } storage)
+        {
+            return null;
+        }
+
+        FilePickerFileType lrc = new("LRC") { Patterns = ["*.lrc"] };
+        FilePickerFileType txt = new("TXT") { Patterns = ["*.txt"] };
+        using var file = await storage.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = title,
+            SuggestedFileName = suggestedName,
+            DefaultExtension = prefersLrc ? "lrc" : "txt",
+            FileTypeChoices = prefersLrc ? [lrc, txt] : [txt, lrc],
+        });
+        return file?.TryGetLocalPath();
+    }
+
+    private static async Task<IReadOnlyList<string>> PickAsync(string title, bool allowsMany, params FilePickerFileType[] types)
+    {
+        if (Storage is not { } storage)
+        {
+            return [];
+        }
+
+        var files = await storage.OpenFilePickerAsync(
+            new FilePickerOpenOptions { Title = title, AllowMultiple = allowsMany, FileTypeFilter = types });
+        return [.. files.Select(file => file.TryGetLocalPath()).OfType<string>()];
+    }
 
     public async Task<string?> PickFolderAsync(string title)
     {

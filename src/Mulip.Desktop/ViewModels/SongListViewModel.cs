@@ -122,6 +122,26 @@ public sealed partial class SongListViewModel : ObservableObject, IDisposable
             .Select(album => new MenuChoice(album.Title, AddToAlbumCommand(album.Id))),
     ];
 
+    /// <summary>Yeni video ekler veya var olanı seçili şarkılara bağlar.</summary>
+    public IReadOnlyList<MenuChoice> VideoChoices =>
+    [
+        new(_localization["Menu_NewVideo"], new AsyncRelayCommand(() => _actions.Videos.AddAsync(SelectedIdList()))),
+        .. _actions.Videos.Videos.OrderBy(video => video.Title, StringComparer.CurrentCultureIgnoreCase)
+            .Select(video => new MenuChoice(video.Title, new AsyncRelayCommand(() => _actions.Videos.LinkAsync(video.Id, SelectedIdList())))),
+    ];
+
+    /// <summary>Seçili şarkının videoları.</summary>
+    public IReadOnlyList<MenuChoice> OpenVideoChoices => Selected.Count != 1 ? [] :
+    [
+        .. _actions.Video.VideosOf(Selected[0].Id).Select(row => new MenuChoice(row.Title, new AsyncRelayCommand(() =>
+        {
+            _actions.Video.OpenSongVideoCommand.Execute(row);
+            return Task.CompletedTask;
+        }))),
+    ];
+
+    public bool HasVideos => OpenVideoChoices.Count > 0;
+
     /// <summary>Albüm sayfasında seçili şarkıların taşınabileceği diskler.</summary>
     public IReadOnlyList<MenuChoice> DiscChoices =>
     [
@@ -236,6 +256,11 @@ public sealed partial class SongListViewModel : ObservableObject, IDisposable
 
     [RelayCommand(CanExecute = nameof(IsInPlaylist))]
     private Task RemoveFromPlaylistAsync() => _actions.RemoveFromPlaylistAsync(Context.PlaylistId!.Value, SelectedIds());
+
+    private List<Guid> SelectedIdList() => [.. Selected.Select(song => song.Id)];
+
+    [RelayCommand]
+    private Task EditLyricsAsync() => Selected.Count == 1 ? _actions.Lyrics.EditSongAsync(Selected[0].Id) : Task.CompletedTask;
 
     [RelayCommand(CanExecute = nameof(HasSelection))]
     private void OpenArtist() => _actions.OpenArtist(Selected[0].Id);

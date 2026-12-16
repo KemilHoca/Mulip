@@ -14,6 +14,7 @@ using Mulip.Application.Library;
 using Mulip.Application.Playback;
 using Mulip.Application.Preferences;
 using Mulip.Application.Security;
+using Mulip.Application.Videos;
 using Mulip.Application.Workspaces;
 using Mulip.Core.Preferences;
 using Mulip.Desktop;
@@ -62,6 +63,8 @@ internal sealed class ShellFixture : IDisposable
     /// <summary>Testte ses çıkmaz; zaman <see cref="FakePlaybackEngine.Advance"/> ile ilerler.</summary>
     public FakePlaybackEngine Engine => (FakePlaybackEngine)_services.GetRequiredService<IPlaybackEngine>();
 
+    public FakeVideoPlayerFactory VideoPlayers => (FakeVideoPlayerFactory)_services.GetRequiredService<IVideoPlayerFactory>();
+
     public FakeSystem System => (FakeSystem)_services.GetRequiredService<ISystemMediaControls>();
 
     public SystemIntegration Integration => _services.GetRequiredService<SystemIntegration>();
@@ -101,6 +104,7 @@ internal sealed class ShellFixture : IDisposable
             .AddSingleton<IBootIdentity>(new FakeBootIdentity())
             .AddSingleton<IFilePicker>(new FakeFilePicker())
             .AddSingleton<IPlaybackEngine>(new FakePlaybackEngine())
+            .AddSingleton<IVideoPlayerFactory>(new FakeVideoPlayerFactory())
             .AddSingleton<ISystemMediaControls>(system)
             .AddSingleton<IPowerEvents>(system)
             .AddSingleton<ISingleInstance>(system)
@@ -135,11 +139,11 @@ internal sealed class ShellFixture : IDisposable
     }
 
     /// <summary>Dosya işlemi veya arama gecikmesi gibi arka plan işlerinin sonucunu bekler.</summary>
-    public async Task WaitAsync(Func<bool> condition, [CallerArgumentExpression(nameof(condition))] string text = "")
+    public async Task WaitAsync(Func<bool> condition, [CallerArgumentExpression(nameof(condition))] string text = "", int attempts = 500)
     {
         for (var attempt = 0; !condition(); attempt++)
         {
-            Assert.True(attempt < 500, $"Beklenen durum oluşmadı: {text}");
+            Assert.True(attempt < attempts, $"Beklenen durum oluşmadı: {text}");
             await Task.Delay(10, TestContext.Current.CancellationToken);
         }
 
@@ -150,6 +154,8 @@ internal sealed class ShellFixture : IDisposable
     {
         Dispatcher.UIThread.RunJobs();
         var center = control.TranslatePoint(new(control.Bounds.Width / 2, control.Bounds.Height / 2), Window)!.Value;
+        // Tıklanan yer, son çizilen kareye göre bulunur.
+        AvaloniaHeadlessPlatform.ForceRenderTimerTick();
         Window.MouseDown(center, MouseButton.Left);
         Window.MouseUp(center, MouseButton.Left);
         Dispatcher.UIThread.RunJobs();
@@ -243,6 +249,19 @@ internal sealed class FakeFilePicker : IFilePicker
     public Task<IReadOnlyList<string>> PickAudioAsync(string title, IReadOnlyCollection<string> extensions) =>
         Task.FromResult(AudioFiles);
 
+    /// <summary>Seçilen söz dosyası ve dışa aktarma hedefi.</summary>
+    public string? Lyrics { get; set; }
+
+    public string? LyricsTarget { get; set; }
+
+    public IReadOnlyList<string> Videos { get; set; } = [];
+
+    public Task<string?> PickLyricsAsync(string title) => Task.FromResult(Lyrics);
+
+    public Task<string?> PickLyricsTargetAsync(string title, string suggestedName, bool prefersLrc) => Task.FromResult(LyricsTarget);
+
+    public Task<IReadOnlyList<string>> PickVideosAsync(string title, bool allowsMany) => Task.FromResult(Videos);
+
     public Task<string?> PickImageAsync(string title) => Task.FromResult(Image);
 
     public Task<string?> PickFolderAsync(string title) => Task.FromResult(Folder);
@@ -264,7 +283,11 @@ internal sealed class DemoWithMemoryPreferences(DemoWorkspace demo, IPreferences
 
     public IMediaStore? Media => demo.Media;
 
-    public IArtworkStore Artwork => demo.Artwork;
+    public IFileStore Artwork => demo.Artwork;
+
+    public IFileStore Lyrics => demo.Lyrics;
+
+    public IVideoStore? Videos => demo.Videos;
 
     public IWorkspaceInspector Inspector => demo.Inspector;
 

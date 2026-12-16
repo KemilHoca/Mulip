@@ -6,7 +6,7 @@ namespace Mulip.Application.Library;
 /// <summary>Kullanıcının seçtiği görseli JPG'ye çevirip çalışma alanına kopyalar. Kaynak dosya değişmez.</summary>
 public sealed class ArtworkService(IWorkspace workspace, IArtworkProcessor processor)
 {
-    public IArtworkStore Store => workspace.Artwork;
+    public IFileStore Store => workspace.Artwork;
 
     /// <returns>Kaydedilen görselin kimliği; dosya görsel değilse veya yazılamadıysa <c>null</c>.</returns>
     public Task<Guid?> ImportAsync(string path) => Task.Run<Guid?>(() =>

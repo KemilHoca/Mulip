@@ -22,6 +22,11 @@ public enum LibraryOperation
     Reorder,
     EditGenres,
     EditImages,
+    EditLyrics,
+    AddVideo,
+    EditVideo,
+    VideoLinks,
+    EditCanvas,
 }
 
 /// <summary>Bir işlemin öncesi ve sonrası. Kütüphane değişmez olduğu için kopya yalnız değişen kayıtlar kadar yer tutar.</summary>
@@ -39,9 +44,9 @@ internal sealed class LibraryHistory
 
     public LibraryStep? NextRedo => _redo.LastOrDefault();
 
-    /// <summary>Geri alma için saklanması gereken görseller.</summary>
-    public IEnumerable<Guid> ArtworkIds() =>
-        _undo.Concat(_redo).SelectMany(step => step.Before.AllArtworkIds().Concat(step.After.AllArtworkIds()));
+    /// <summary>Geri alma için saklanması gereken dosyalar.</summary>
+    public IEnumerable<ManagedFile> Files() =>
+        _undo.Concat(_redo).SelectMany(step => step.Before.AllFiles().Concat(step.After.AllFiles()));
 
     public void Add(LibraryStep step)
     {
@@ -99,11 +104,18 @@ internal static class LibraryDiff
         PlaylistTracks = Merge(current.PlaylistTracks, from.PlaylistTracks, to.PlaylistTracks, item => item.Id, item => item with { LastModifiedAt = now }),
         Favorites = Merge(current.Favorites, from.Favorites, to.Favorites, item => item.Id, item => item with { LastModifiedAt = now }),
         Orders = Merge(current.Orders, from.Orders, to.Orders, item => item.Id, item => item with { LastModifiedAt = now }),
+        Lyrics = Merge(current.Lyrics, from.Lyrics, to.Lyrics, item => item.Id, item => item with { LastModifiedAt = now }),
+        Videos = Merge(current.Videos, from.Videos, to.Videos, item => item.Id, item => item with { LastModifiedAt = now }),
+        SongVideos = Merge(current.SongVideos, from.SongVideos, to.SongVideos, item => item.Id, item => item with { LastModifiedAt = now }),
+        Canvases = Merge(current.Canvases, from.Canvases, to.Canvases, item => item.Id, item => item with { LastModifiedAt = now }),
         Trash = MergeTrash(current.Trash, from.Trash, to.Trash),
         TrashedArtists = MergeTrash(current.TrashedArtists, from.TrashedArtists, to.TrashedArtists),
         TrashedAlbums = MergeTrash(current.TrashedAlbums, from.TrashedAlbums, to.TrashedAlbums),
         TrashedPlaylists = MergeTrash(current.TrashedPlaylists, from.TrashedPlaylists, to.TrashedPlaylists),
         TrashedImages = MergeTrash(current.TrashedImages, from.TrashedImages, to.TrashedImages),
+        TrashedVideos = MergeTrash(current.TrashedVideos, from.TrashedVideos, to.TrashedVideos),
+        TrashedCanvases = MergeTrash(current.TrashedCanvases, from.TrashedCanvases, to.TrashedCanvases),
+        TrashedLyrics = MergeTrash(current.TrashedLyrics, from.TrashedLyrics, to.TrashedLyrics),
     };
 
     /// <summary>
@@ -158,6 +170,11 @@ internal static class LibraryDiff
             }.SelectMany(items => items).OfType<Favorite>()).Select(item => (TombstoneEntity.Favorite, item.Id)),
         .. data.ArtistGenres.Concat(data.TrashedArtists.SelectMany(item => item.Genres)).Select(item => (TombstoneEntity.ArtistGenre, item.Id)),
         .. data.Orders.Select(item => (TombstoneEntity.CustomOrder, item.Id)),
+        .. data.AllLyrics().Select(item => (TombstoneEntity.Lyrics, item.Id)),
+        .. data.AllVideos().Select(item => (TombstoneEntity.Video, item.Id)),
+        .. data.SongVideos.Concat(data.Trash.SelectMany(item => item.Videos)).Concat(data.TrashedVideos.SelectMany(item => item.Songs))
+            .Select(item => (TombstoneEntity.SongVideo, item.Id)),
+        .. data.AllCanvases().Select(item => (TombstoneEntity.Canvas, item.Id)),
     ];
 
     private static IReadOnlyList<T> MergeTrash<T>(IReadOnlyList<T> current, IReadOnlyList<T> from, IReadOnlyList<T> to)

@@ -72,6 +72,27 @@ public sealed partial class LibraryService
             count += isRestored ? 1 : 0;
         }
 
+        foreach (var item in library.TrashedVideos.Where(IsSelected).ToList())
+        {
+            (library, var missing) = RestoreVideo(library, item, now);
+            skipped += missing;
+            count++;
+        }
+
+        foreach (var item in library.TrashedLyrics.Where(IsSelected).ToList())
+        {
+            (library, var isRestored) = RestoreLyrics(library, item, now);
+            skipped += isRestored ? 0 : 1;
+            count += isRestored ? 1 : 0;
+        }
+
+        foreach (var item in library.TrashedCanvases.Where(IsSelected).ToList())
+        {
+            (library, var isRestored) = RestoreCanvas(library, item, now);
+            skipped += isRestored ? 0 : 1;
+            count += isRestored ? 1 : 0;
+        }
+
         if (count == 0)
         {
             return Failed(LibraryError.NotFound);
@@ -135,6 +156,9 @@ public sealed partial class LibraryService
         TrashedAlbums = [.. library.TrashedAlbums.Where(item => !shouldRemove(item))],
         TrashedPlaylists = [.. library.TrashedPlaylists.Where(item => !shouldRemove(item))],
         TrashedImages = [.. library.TrashedImages.Where(item => !shouldRemove(item))],
+        TrashedVideos = [.. library.TrashedVideos.Where(item => !shouldRemove(item))],
+        TrashedCanvases = [.. library.TrashedCanvases.Where(item => !shouldRemove(item))],
+        TrashedLyrics = [.. library.TrashedLyrics.Where(item => !shouldRemove(item))],
     };
 
     private static (LibraryData, int) TrashSongs(LibraryData library, HashSet<Guid> ids, DateTimeOffset now)
@@ -152,6 +176,9 @@ public sealed partial class LibraryService
             Album = index.Tracks.GetValueOrDefault(song.Id),
             Playlists = [.. playlists[song.Id]],
             Favorite = index.FavoriteOf(LibraryEntity.Song, song.Id),
+            Lyrics = [.. index.LyricsOf(song.Id)],
+            Videos = [.. index.VideosOfSong(song.Id)],
+            Canvases = [.. index.CanvasesOf(song.Id)],
             DeletedAt = now,
         }).ToList();
 
@@ -167,6 +194,9 @@ public sealed partial class LibraryService
             Media = [.. library.Media.Where(asset => !ids.Contains(asset.SongId))],
             SongGenres = [.. library.SongGenres.Where(relation => !ids.Contains(relation.SongId))],
             PlaylistTracks = [.. library.PlaylistTracks.Where(track => !ids.Contains(track.SongId))],
+            Lyrics = [.. library.Lyrics.Where(lyrics => !ids.Contains(lyrics.SongId))],
+            SongVideos = [.. library.SongVideos.Where(relation => !ids.Contains(relation.SongId))],
+            Canvases = [.. library.Canvases.Where(canvas => !ids.Contains(canvas.SongId))],
         };
 
     private static (LibraryData, int) TrashArtists(LibraryData library, HashSet<Guid> ids, DateTimeOffset now)
@@ -249,6 +279,7 @@ public sealed partial class LibraryService
     private static (LibraryData, int Skipped) RestoreSong(LibraryData library, TrashedSong item, DateTimeOffset now)
     {
         var playlists = item.Playlists.Where(track => library.Playlists.Any(playlist => playlist.Id == track.PlaylistId)).ToList();
+        var videos = item.Videos.Where(relation => library.Videos.Any(video => video.Id == relation.VideoId)).ToList();
         var album = library.Albums.Any(album => album.Id == item.Album?.AlbumId) ? item.Album : null;
         library = library with
         {
@@ -257,13 +288,16 @@ public sealed partial class LibraryService
             Media = item.Media is null ? library.Media : [.. library.Media, item.Media],
             SongGenres = [.. library.SongGenres, .. item.Genres],
             PlaylistTracks = [.. library.PlaylistTracks, .. playlists],
+            Lyrics = [.. library.Lyrics, .. item.Lyrics],
+            SongVideos = [.. library.SongVideos, .. videos],
+            Canvases = [.. library.Canvases, .. item.Canvases],
             Favorites = WithFavorite(library, item.Favorite),
             Trash = [.. library.Trash.Where(other => other.Song.Id != item.Song.Id)],
         };
 
         // Albümü bu arada silindiyse şarkı bağımsız Single olur.
         return (album is null ? library : AlbumOrder.Reinsert(library, [album], now),
-            item.Playlists.Count - playlists.Count + (item.Album is not null && album is null ? 1 : 0));
+            item.Playlists.Count - playlists.Count + item.Videos.Count - videos.Count + (item.Album is not null && album is null ? 1 : 0));
     }
 
     private static LibraryData RestoreArtist(LibraryData library, TrashedArtist item, DateTimeOffset now)

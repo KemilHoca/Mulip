@@ -8,8 +8,9 @@ namespace Mulip.Infrastructure.Library;
 /// <summary>Kütüphaneyi tek JSON dosyasında tutar; böylece birden çok kaydı değiştiren işlem bölünmeden yazılır.</summary>
 public sealed class JsonLibraryRepository(MulipDataPaths paths) : ILibraryRepository
 {
-    /// <summary>2: müzik dosyası, albüm, tür (Aşama 6). 3: çalma listesi, favori, sanatçı profili, özel sıra (Aşama 8).</summary>
-    private const int CurrentSchemaVersion = 3;
+    /// <summary>2: müzik dosyası, albüm, tür (Aşama 6). 3: çalma listesi, favori, sanatçı profili, özel sıra (Aşama 8).
+    /// 4: söz, video, Canvas (Aşama 9).</summary>
+    private const int CurrentSchemaVersion = 4;
 
     /// <summary>Son okunan veya yazılan sağlam içerik; dışarıdan değişikliği fark etmek ve önceki sürümü saklamak için.</summary>
     private byte[]? _lastKnownContent;
@@ -183,6 +184,20 @@ public sealed class JsonLibraryRepository(MulipDataPaths paths) : ILibraryReposi
 
         public IReadOnlyList<TrashedImage>? TrashedImages { get; init; }
 
+        public IReadOnlyList<LyricsVersion>? Lyrics { get; init; }
+
+        public IReadOnlyList<Video>? Videos { get; init; }
+
+        public IReadOnlyList<SongVideo>? SongVideos { get; init; }
+
+        public IReadOnlyList<SongCanvas>? Canvases { get; init; }
+
+        public IReadOnlyList<TrashedVideo>? TrashedVideos { get; init; }
+
+        public IReadOnlyList<TrashedCanvas>? TrashedCanvases { get; init; }
+
+        public IReadOnlyList<TrashedLyrics>? TrashedLyrics { get; init; }
+
         public static LibraryDocument From(LibraryData data) => new()
         {
             SchemaVersion = CurrentSchemaVersion,
@@ -206,6 +221,13 @@ public sealed class JsonLibraryRepository(MulipDataPaths paths) : ILibraryReposi
             TrashedAlbums = data.TrashedAlbums,
             TrashedPlaylists = data.TrashedPlaylists,
             TrashedImages = data.TrashedImages,
+            Lyrics = data.Lyrics,
+            Videos = data.Videos,
+            SongVideos = data.SongVideos,
+            Canvases = data.Canvases,
+            TrashedVideos = data.TrashedVideos,
+            TrashedCanvases = data.TrashedCanvases,
+            TrashedLyrics = data.TrashedLyrics,
         };
 
         /// <returns>Kütüphane; sürümünde bulunması gereken bir bölüm eksikse veya listelerde boş kayıt varsa <c>null</c>.</returns>
@@ -219,6 +241,12 @@ public sealed class JsonLibraryRepository(MulipDataPaths paths) : ILibraryReposi
             if (SchemaVersion > 2 && (ArtistGenres is null || ArtistImages is null || Playlists is null || PlaylistTracks is null
                 || Favorites is null || Orders is null || TrashedArtists is null || TrashedAlbums is null
                 || TrashedPlaylists is null || TrashedImages is null))
+            {
+                return null;
+            }
+
+            if (SchemaVersion > 3 && (Lyrics is null || Videos is null || SongVideos is null || Canvases is null
+                || TrashedVideos is null || TrashedCanvases is null || TrashedLyrics is null))
             {
                 return null;
             }
@@ -245,6 +273,13 @@ public sealed class JsonLibraryRepository(MulipDataPaths paths) : ILibraryReposi
                 TrashedAlbums = TrashedAlbums ?? [],
                 TrashedPlaylists = TrashedPlaylists ?? [],
                 TrashedImages = TrashedImages ?? [],
+                Lyrics = Lyrics ?? [],
+                Videos = Videos ?? [],
+                SongVideos = SongVideos ?? [],
+                Canvases = Canvases ?? [],
+                TrashedVideos = TrashedVideos ?? [],
+                TrashedCanvases = TrashedCanvases ?? [],
+                TrashedLyrics = TrashedLyrics ?? [],
             };
             return LibraryNulls.Contains(data) ? null : data;
         }

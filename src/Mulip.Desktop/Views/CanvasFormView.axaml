@@ -1,0 +1,29 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mulip.Desktop.ViewModels"
+             xmlns:views="using:Mulip.Desktop.Views"
+             x:Class="Mulip.Desktop.Views.CanvasFormView"
+             x:DataType="vm:CanvasFormViewModel">
+  <StackPanel Width="440" Spacing="12">
+    <TextBlock Classes="h3" Text="{Binding Title}" />
+    <TextBlock Classes="muted" Text="{DynamicResource Str.Canvas_Hint}" />
+    <Border Height="260" Background="Black" CornerRadius="{DynamicResource Radius.Control}" ClipToBounds="True">
+      <views:VideoSurface HorizontalAlignment="Center" VerticalAlignment="Center" Session="{Binding Preview}" />
+    </Border>
+    <Grid ColumnDefinitions="96,*" RowDefinitions="Auto,Auto" IsEnabled="{Binding !IsSaving}">
+      <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str.Canvas_Start}" />
+      <Slider x:Name="CanvasStart" Grid.Column="1" Maximum="{Binding MaxStart}" SmallChange="0.1" LargeChange="1" Value="{Binding Start, Mode=TwoWay}"
+              IsEnabled="{Binding CanMove}" AutomationProperties.Name="{DynamicResource Str.Canvas_Start}" />
+      <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="{DynamicResource Str.Canvas_Length}" />
+      <Slider x:Name="CanvasLength" Grid.Row="1" Grid.Column="1" Minimum="{Binding MinLength}" Maximum="{Binding MaxLength}" SmallChange="0.1" LargeChange="1"
+              Value="{Binding Length, Mode=TwoWay}" IsEnabled="{Binding CanMove}" AutomationProperties.Name="{DynamicResource Str.Canvas_Length}" />
+    </Grid>
+    <TextBlock Classes="muted caption" Text="{Binding RangeText}" />
+    <ProgressBar Maximum="100" Value="{Binding Progress}" IsVisible="{Binding IsSaving}" AutomationProperties.Name="{DynamicResource Str.Canvas_Preparing}" />
+    <TextBlock Classes="error" Text="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{DynamicResource Space.S}">
+      <Button x:Name="CancelForm" Classes="action" IsCancel="True" Content="{DynamicResource Str.Common_Cancel}" Command="{Binding CancelCommand}" />
+      <Button x:Name="SaveForm" Classes="action primary initial-focus" IsDefault="True" Content="{DynamicResource Str.Canvas_Use}" Command="{Binding SaveCommand}" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

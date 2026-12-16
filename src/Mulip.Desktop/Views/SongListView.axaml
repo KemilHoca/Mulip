@@ -52,6 +52,9 @@
           <MenuItem Header="{DynamicResource Str.Menu_OpenAlbum}" Command="{Binding OpenAlbumCommand}" IsVisible="{Binding IsSelectionInAlbum}" />
           <Separator />
           <MenuItem Header="{DynamicResource Str.Library_Update}" Command="{Binding EditCommand}" />
+          <MenuItem x:Name="LyricsItem" Header="{DynamicResource Str.Menu_Lyrics}" Command="{Binding EditLyricsCommand}" IsVisible="{Binding !HasManySelected}" />
+          <MenuItem Header="{DynamicResource Str.Menu_OpenVideo}" ItemsSource="{Binding OpenVideoChoices}" IsVisible="{Binding HasVideos}" />
+          <MenuItem Header="{DynamicResource Str.Menu_AddVideo}" ItemsSource="{Binding VideoChoices}" />
           <MenuItem Header="{DynamicResource Str.Library_Delete}" Command="{Binding TrashCommand}" />
           <ContextMenu.Styles>
             <Style Selector="MenuItem MenuItem" x:DataType="vm:MenuChoice">

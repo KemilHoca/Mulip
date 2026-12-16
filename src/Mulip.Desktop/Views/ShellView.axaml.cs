@@ -15,6 +15,8 @@ public sealed partial class ShellView : UserControl
     private const double KeyboardResizeStep = 16;
 
     private PlayerViewModel? _player;
+    private VideoPlayerViewModel? _video;
+    private PictureInPictureWindow? _pictureInPicture;
     private Window? _window;
     private WindowState? _stateBeforeFullScreen;
 
@@ -34,6 +36,8 @@ public sealed partial class ShellView : UserControl
         _window = TopLevel.GetTopLevel(this) as Window;
         _player = ViewModel?.Player;
         _player?.PropertyChanged += OnPlayerChanged;
+        _video = ViewModel?.Video;
+        _video?.PropertyChanged += OnVideoChanged;
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
@@ -41,6 +45,9 @@ public sealed partial class ShellView : UserControl
         base.OnDetachedFromVisualTree(e);
         _player?.PropertyChanged -= OnPlayerChanged;
         _player = null;
+        _video?.PropertyChanged -= OnVideoChanged;
+        _video = null;
+        ShowPictureInPicture(null);
 
         // Hesap kilitlenince karşılama ekranı tam ekranda kalmasın.
         ShowFullScreen(false);
@@ -62,7 +69,12 @@ public sealed partial class ShellView : UserControl
             return;
         }
 
-        if (e.Key == Key.Escape && player.IsFullScreen)
+        if (e.Key == Key.Escape && _video is { IsFullScreen: true } video)
+        {
+            video.ToggleFullScreenCommand.Execute(null);
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Escape && player.IsFullScreen)
         {
             player.LeaveFullScreenCommand.Execute(null);
             e.Handled = true;
@@ -89,6 +101,14 @@ public sealed partial class ShellView : UserControl
 
     private void TogglePlay(KeyEventArgs e)
     {
+        // Açık video varken Boşluk onu yönetir.
+        if (_video is { IsOpen: true, PictureInPicture: null } video)
+        {
+            video.TogglePlayCommand.Execute(null);
+            e.Handled = true;
+            return;
+        }
+
         if (_player?.TogglePlayCommand.CanExecute(null) == true)
         {
             _player.TogglePlayCommand.Execute(null);
@@ -101,6 +121,43 @@ public sealed partial class ShellView : UserControl
         if (e.PropertyName == nameof(PlayerViewModel.IsFullScreen))
         {
             ShowFullScreen(_player!.IsFullScreen);
+        }
+    }
+
+    private void OnVideoChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(VideoPlayerViewModel.Mode) or nameof(VideoPlayerViewModel.Session) && _video is { } video)
+        {
+            // Müzik tam ekrandayken açılan video kapanınca ekran oraya döner.
+            ShowFullScreen(video.IsFullScreen || _player?.IsFullScreen == true);
+            ShowPictureInPicture(video.PictureInPicture);
+        }
+    }
+
+    private void ShowPictureInPicture(VideoPlayerViewModel? video)
+    {
+        if (video is null)
+        {
+            var window = _pictureInPicture;
+            _pictureInPicture = null;
+            window?.Close();
+        }
+        else if (_pictureInPicture is null && _window is { } owner)
+        {
+            var window = new PictureInPictureWindow { DataContext = video, FontFamily = owner.FontFamily };
+            window.PlaceNear(owner);
+            _pictureInPicture = window;
+
+            // Pencere başka yolla kapatılırsa (Alt+F4) video da kapanır.
+            window.Closed += (_, _) =>
+            {
+                if (_pictureInPicture == window)
+                {
+                    _pictureInPicture = null;
+                    video.CloseCommand.Execute(null);
+                }
+            };
+            window.Show();
         }
     }
 

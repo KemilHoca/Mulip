@@ -15,11 +15,11 @@
 | SkiaSharp / Skia | 3.119.4 | MIT / BSD 3-Clause | Kapakları JPG yapma |
 | Ülke adları (Unicode CLDR) | Windows ICU ile üretildi | Unicode License v3 | Sanatçı ülkesi |
 | Plus Jakarta Sans | - | SIL OFL 1.1 | Yazı tipi |
-| FFmpeg | n8.1.3-1018-g945159fc5b | LGPL 3.0 | Ses ve video dönüştürme |
+| FFmpeg | n8.1.3-1018-g945159fc5b | LGPL 3.0 | Ses ve video dönüştürme, video oynatma |
 
 ## Mulip'in kendi içeriği
 
-Demo'daki dört melodi ve kapakları `tools/demo-music/Generate.cs`, uygulama simgesini `tools/app-icon/Generate.cs` üretir. Hazır kayıt, örnekleme veya başka bir eser kullanılmaz.
+Demo'daki dört melodi ve kapakları `tools/demo-music/Generate.cs`, uygulama simgesini `tools/app-icon/Generate.cs` üretir. Örnek video ve Canvas'ları `tools/demo-video/Generate.cs` çizer; örnek sözler Mulip için yazıldı. Hazır kayıt, örnekleme veya başka bir eser kullanılmaz.
 
 ## Yalnız geliştirmede
 

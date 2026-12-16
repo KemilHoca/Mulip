@@ -529,14 +529,15 @@ public sealed class AccountTests : IDisposable
     [Theory]
     [InlineData(1)]
     [InlineData(2)]
-    public async Task Account_from_library_version_one_is_upgraded_on_first_save(int version)
+    [InlineData(3)]
+    public async Task Account_from_older_library_version_is_upgraded_on_first_save(int version)
     {
         var accounts = await StartAsync();
         var (id, _) = await CreateAsync(accounts, "Ada");
         var folder = accounts.Accounts[0].Folder;
         var header = AccountHeader.TryParse(await File.ReadAllBytesAsync(Path.Combine(folder, "header")))!;
 
-        // Aşama 5'in (sürüm 1) veya Aşama 6'nın (sürüm 2) yazdığı hesabı canlandır.
+        // Aşama 5'in (sürüm 1), 6'nın (2) veya 8'in (3) yazdığı hesabı canlandır.
         using (var key = header.TryUnlock(new(CredentialKind.Password, Password))!)
         {
             var old = Path.Combine(_root, "eski");
@@ -555,13 +556,22 @@ public sealed class AccountTests : IDisposable
                 [VaultDocuments.Profile] = VaultDocument<AccountProfile>.Serialize(
                     new AccountProfile { Name = "Ada", CreatedAt = now, LastModifiedAt = now }),
             };
-            if (version == 2)
+            if (version >= 2)
             {
                 documents[VaultDocuments.Media] = VaultDocument<IReadOnlyList<MediaAsset>>.Serialize([], version);
                 documents[VaultDocuments.Albums] = VaultDocument<IReadOnlyList<Album>>.Serialize([], version);
                 documents[VaultDocuments.AlbumTracks] = VaultDocument<IReadOnlyList<AlbumTrack>>.Serialize([], version);
                 documents[VaultDocuments.Genres] = VaultDocument<IReadOnlyList<Genre>>.Serialize([], version);
                 documents[VaultDocuments.SongGenres] = VaultDocument<IReadOnlyList<SongGenre>>.Serialize([], version);
+            }
+
+            if (version == 3)
+            {
+                // Boş listelerin türü dosyada yazmaz.
+                foreach (var name in VaultDocuments.Library.Where(name => VaultDocuments.IntroducedIn(name) == 3))
+                {
+                    documents[name] = VaultDocument<IReadOnlyList<string>>.Serialize([], version);
+                }
             }
 
             await AccountVault.CreateAsync(old, id, key, documents, _clock);
@@ -575,7 +585,7 @@ public sealed class AccountTests : IDisposable
             Assert.Equal(["Eski Şarkı"], library.Titles());
             Assert.False(Directory.Exists(Path.Combine(folder, "Recovery", $"version{version}")));
             await library.AddAsync("Yeni Şarkı");
-            Assert.Equal(version == 1 ? 6 : 11, Directory.GetFiles(Path.Combine(folder, "Recovery", $"version{version}")).Length);
+            Assert.Equal(version switch { 1 => 6, 2 => 11, _ => 21 }, Directory.GetFiles(Path.Combine(folder, "Recovery", $"version{version}")).Length);
             Assert.Empty(await session.Inspector.InspectAllAsync());
             Assert.Null(session.Media);
         }

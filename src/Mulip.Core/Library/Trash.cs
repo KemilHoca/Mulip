@@ -42,6 +42,12 @@ public sealed record TrashedSong : ITrashItem
 
     public Favorite? Favorite { get; init; }
 
+    public IReadOnlyList<LyricsVersion> Lyrics { get; init; } = [];
+
+    public IReadOnlyList<SongVideo> Videos { get; init; } = [];
+
+    public IReadOnlyList<SongCanvas> Canvases { get; init; } = [];
+
     public required DateTimeOffset DeletedAt { get; init; }
 
     Guid ITrashItem.Id => Song.Id;
@@ -89,6 +95,35 @@ public sealed record TrashedPlaylist : ITrashItem
     public required DateTimeOffset DeletedAt { get; init; }
 
     Guid ITrashItem.Id => Playlist.Id;
+}
+
+public sealed record TrashedVideo : ITrashItem
+{
+    public required Video Video { get; init; }
+
+    public required IReadOnlyList<SongVideo> Songs { get; init; }
+
+    public required DateTimeOffset DeletedAt { get; init; }
+
+    Guid ITrashItem.Id => Video.Id;
+}
+
+public sealed record TrashedCanvas : ITrashItem
+{
+    public required SongCanvas Canvas { get; init; }
+
+    public required DateTimeOffset DeletedAt { get; init; }
+
+    Guid ITrashItem.Id => Canvas.Id;
+}
+
+public sealed record TrashedLyrics : ITrashItem
+{
+    public required LyricsVersion Lyrics { get; init; }
+
+    public required DateTimeOffset DeletedAt { get; init; }
+
+    Guid ITrashItem.Id => Lyrics.Id;
 }
 
 /// <summary>Değiştirilen veya silinen kapak ya da sanatçı fotoğrafı.</summary>

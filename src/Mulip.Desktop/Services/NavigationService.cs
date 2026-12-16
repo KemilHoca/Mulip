@@ -7,6 +7,7 @@ public enum AppPage
     Albums,
     Playlists,
     Favorites,
+    Videos,
     Import,
     Trash,
     Settings,
