@@ -11,6 +11,9 @@
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="10.0.16" />
     <PackageVersion Include="NSec.Cryptography" Version="26.4.0" />
     <PackageVersion Include="System.Security.Cryptography.ProtectedData" Version="10.0.16" />
+    <!-- Avalonia 12.2.2'nin kullandığı SkiaSharp ile aynı sürüm olmalıdır. -->
+    <PackageVersion Include="SkiaSharp" Version="3.119.4" />
+    <PackageVersion Include="z440.atl.core" Version="7.23.0" />
   </ItemGroup>
   <ItemGroup Label="Test">
     <PackageVersion Include="Avalonia.Headless.XUnit" Version="$(AvaloniaVersion)" />

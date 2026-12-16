@@ -17,6 +17,11 @@
     <PackageReference Include="CommunityToolkit.Mvvm" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
   </ItemGroup>
+  <!-- Yayında FFmpeg uygulamanın yanına konur; geliştirmede doğrudan tools/ffmpeg/bin kullanılır. -->
+  <ItemGroup Condition="Exists('..\..\tools\ffmpeg\bin\ffmpeg.exe')">
+    <None Include="..\..\tools\ffmpeg\bin\*" Link="ffmpeg\%(Filename)%(Extension)"
+          CopyToOutputDirectory="Never" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
   <ItemGroup>
     <AvaloniaResource Include="Assets\**" />
   </ItemGroup>

@@ -37,6 +37,9 @@ public sealed class LocalizationService(CultureInfo systemCulture)
     /// <summary>Sanatçının ekranda görünecek adı; korumalı profil seçili dilde yazılır.</summary>
     public string NameOf(Artist artist) => artist.Id == Artist.Unknown.Id ? _texts["Artist_Unknown"] : artist.Name;
 
+    /// <summary>İngilizce karşılığı girilmemiş tür, İngilizce arayüzde de Türkçe gösterilir.</summary>
+    public string NameOf(Genre genre) => Language == UiLanguage.English ? genre.EnglishName ?? genre.Name : genre.Name;
+
     public void AttachTo(Avalonia.Application application)
     {
         if (!application.Resources.MergedDictionaries.Contains(_resources))

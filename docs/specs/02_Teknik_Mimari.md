@@ -164,6 +164,13 @@ Search index şifreli türetilmiş veridir; source of truth değildir. Index upd
 
 Başarılı media ve record birlikte commit edilmiş sayılır. Media oluştu ama JSON/manifest commit başarısızsa orphan recovery kaydı oluşturulur; yarım kayıt kütüphanede tamamlanmış gibi gösterilmez. İçe aktarma durdurma seçenekleri Belge 01'deki üç durumla aynıdır.
 
+**[TEKNİK KARAR — 16.12.2026, Aşama 6]**
+- Kütüphane biçimi sürüm 2'dir. Sürüm 1 dosya açılırken değişmez; ilk kayıttan önce kopyası ayrılır (`library.v1.json`, hesaplarda `Recovery/version1`).
+- Doğru durum kütüphanedir: oturum dosyası geride kalsa bile açılışta kütüphaneyle karşılaştırılır, kayda girmemiş kopyalar silinir.
+- Kayıplı kaynak 16 bit FLAC olur. Kayıpsız kaynağın çözülmüş sesi kaynakla karşılaştırılır. FLAC en çok 24 bit sakladığı için 32 bit kaynak 24 bite iner ve kayıtta "bit bit aynı değil" diye işaretlenir.
+- Gerçek hesapta `IWorkspace.Media` boştur; şifresiz müzik yazan bir kod yolu yoktur.
+- FFmpeg yalnız yerel dosya ve beklenen kapsayıcıları açar; PATH'teki başka bir FFmpeg kullanılmaz. Lisans ayrıntıları: `docs/licenses/THIRD_PARTY.md`.
+
 ## 10. Medya mimarisi
 
 ### 10.1 ATL.NET

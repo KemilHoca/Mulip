@@ -26,6 +26,7 @@ internal sealed partial class AccountVault : IDisposable
     private const string ManifestFile = "manifest.json.enc";
     private const string PreviousManifestFile = "manifest.previous.json.enc";
     private const string DamagedPrefix = "damaged-";
+    private const string VersionPrefix = "version";
 
     private static readonly string ManifestMirror = Path.Combine(RecoveryDirectory, ManifestFile);
     private static readonly string JournalFile = Path.Combine("Operations", "journal.json");
@@ -179,6 +180,36 @@ internal sealed partial class AccountVault : IDisposable
                     File.Copy(Full(file.Path()), Path.Combine(target, Path.GetFileName(file.Path())));
                 }
             }
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
+    /// <summary>Biçim değişmeden önce kütüphanenin geçerli şifreli dosyalarını ve manifesti kopyalar.</summary>
+    public async Task PreserveLibraryVersionAsync(string name)
+    {
+        await _gate.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            EnsureUsable();
+            var target = Path.Combine(_folder, RecoveryDirectory, name);
+            if (Directory.Exists(target))
+            {
+                return;
+            }
+
+            // Yan klasörde hazırlanır; yarım kopya tamamlanmış sanılmaz.
+            var work = $"{target}-{Guid.NewGuid():N}";
+            Directory.CreateDirectory(work);
+            foreach (var file in _manifest.Files.Where(file => VaultDocuments.Library.Contains(file.Name)))
+            {
+                File.Copy(Full(file.Path()), Path.Combine(work, Path.GetFileName(file.Path())));
+            }
+
+            File.Copy(Full(ManifestFile), Path.Combine(work, ManifestFile));
+            Directory.Move(work, target);
         }
         finally
         {
@@ -432,7 +463,8 @@ internal sealed partial class AccountVault : IDisposable
         return Directory.EnumerateFiles(_folder, "*", SearchOption.AllDirectories)
             .Select(path => Path.GetRelativePath(_folder, path))
             .Where(path => !known.Contains(path)
-                && !path.StartsWith(Path.Combine(RecoveryDirectory, DamagedPrefix), StringComparison.Ordinal))
+                && !path.StartsWith(Path.Combine(RecoveryDirectory, DamagedPrefix), StringComparison.Ordinal)
+                && !path.StartsWith(Path.Combine(RecoveryDirectory, VersionPrefix), StringComparison.Ordinal))
             .Select(path => new IntegrityFinding(IntegrityProblem.UnknownFile, IntegrityAction.LeftUntouched, path))
             .ToList();
     }

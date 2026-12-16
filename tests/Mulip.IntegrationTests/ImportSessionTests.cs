@@ -1,0 +1,506 @@
+using System.Security.Cryptography;
+using System.Text.Json.Nodes;
+using ATL;
+using Mulip.Application.Import;
+using Mulip.Application.Integrity;
+using Mulip.Application.Library;
+using Mulip.Core.Library;
+using Mulip.Infrastructure.Media;
+using Mulip.Infrastructure.Storage;
+using Mulip.Infrastructure.Workspaces;
+using Mulip.Tests.Shared;
+
+namespace Mulip.IntegrationTests;
+
+/// <summary>İçe aktarma oturumu: gerçek dosyalar, gerçek FFmpeg, demo'nun gerçek klasör düzeni.</summary>
+public sealed class ImportSessionTests : IDisposable
+{
+    private readonly string _root = Directory.CreateTempSubdirectory("mulip-test-").FullName;
+    private readonly ManualClock _clock = new() { Now = DateTimeOffset.UtcNow };
+    private readonly MulipDataPaths _paths;
+    private readonly string _music;
+
+    public ImportSessionTests()
+    {
+        MediaFixture.RequireFfmpeg();
+        _paths = new MulipDataPaths(Path.Combine(_root, "MulipData"));
+        _music = Path.Combine(_root, "Müziğim ğüşiöç");
+    }
+
+    private static CancellationToken Token => TestContext.Current.CancellationToken;
+
+    public void Dispose() => Directory.Delete(_root, recursive: true);
+
+    [Fact]
+    public async Task Folder_is_imported_in_order_with_artists_album_genre_and_artwork()
+    {
+        CreateAlbum("Gece", 3);
+        var before = Fingerprint(_music);
+        using var app = await OpenAsync();
+
+        await app.ImportAsync(_music);
+
+        Assert.Equal(ImportState.Finished, app.Import.State);
+        Assert.Equal(["Parça 1", "Parça 2", "Parça 3"], app.Library.Titles());
+        var library = app.Library.Current;
+        var album = Assert.Single(library.Albums);
+        Assert.Equal(("Gece", true), (album.Title, album.AlbumGain is not null));
+        Assert.Equal([1, 2, 3], library.AlbumTracks.OrderBy(track => track.TrackNumber).Select(track => track.TrackNumber));
+        Assert.Equal(["Pop", "Rock"], library.Genres.Select(genre => genre.Name).Order());
+        Assert.Equal(["Ana Sanatçı", "Konuk", "Unknown Artist"], library.Artists.Select(artist => artist.Name).Order());
+        Assert.Equal(3, library.SongArtists.Count(relation => relation.Role == ArtistRole.Guest));
+        Assert.All(library.Media, media =>
+        {
+            var file = _paths.DemoMusicDirectory + Path.DirectorySeparatorChar + $"{media.Id:D}.flac";
+            Assert.Equal(media.Sha256, Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(file))));
+            Assert.NotNull(media.TrackGain);
+        });
+        Assert.All(library.Songs, song => Assert.True(File.Exists(Path.Combine(_paths.DemoArtworkDirectory, $"{song.ArtworkId:D}.jpg"))));
+        Assert.Equal("2020", library.Songs[0].ReleaseDate.ToString());
+
+        Assert.Equal(before, Fingerprint(_music));
+        Assert.Empty(await app.Demo.InspectAllAsync(Token));
+        Assert.Empty(Directory.GetFiles(Path.Combine(_paths.DemoImportDirectory, "work")));
+
+        // Yeniden açılınca bütün bilgiler yerindedir.
+        app.Import.Close();
+        using var reopened = await OpenAsync();
+        Assert.Equal(library.Media.Select(media => media.Sha256), reopened.Library.Current.Media.Select(media => media.Sha256));
+        Assert.Equal(ImportState.Idle, reopened.Import.State);
+    }
+
+    [Fact]
+    public async Task Untagged_file_becomes_an_independent_single_with_default_values()
+    {
+        MediaFixture.CreateAudio(_music, "İsimsiz Kayıt.mp3", "libmp3lame");
+        using var app = await OpenAsync();
+
+        await app.ImportAsync(_music);
+
+        var library = app.Library.Current;
+        var song = Assert.Single(library.Songs);
+        Assert.Equal(("İsimsiz Kayıt", null, null), (song.Title, song.ReleaseDate, song.ArtworkId));
+        Assert.Equal(Artist.Unknown, app.Library.ArtistOf(song.Id));
+        Assert.Empty(library.Albums);
+        Assert.Equal("mp3", library.Media[0].Source.Codec);
+    }
+
+    [Fact]
+    public async Task Scan_keeps_folder_order_and_reports_only_single_unsupported_files()
+    {
+        MediaFixture.CreateAudio(_music, "10.flac", "flac", 0.5);
+        MediaFixture.CreateAudio(_music, "2.flac", "flac", 0.5);
+        MediaFixture.CreateAudio(Path.Combine(_music, "Alt"), "1.flac", "flac", 0.5);
+        File.WriteAllText(Path.Combine(_music, "kapak.jpg"), "x");
+        File.WriteAllText(Path.Combine(_music, "bozuk.mp3"), "x");
+        var scanner = new ImportScanner(new MediaReader(MediaFixture.Runner));
+
+        var result = await scanner.ScanAsync([_music, Path.Combine(_music, "kapak.jpg")], [], cancellationToken: Token);
+
+        Assert.Equal(["2", "10", "1"], result.Candidates.Select(candidate => candidate.Item.Fields.Title));
+        Assert.Equal(["kapak.jpg"], result.Unsupported.Select(Path.GetFileName));
+        Assert.Equal(["bozuk.mp3"], result.Unreadable.Select(Path.GetFileName));
+
+        var again = await scanner.ScanAsync(
+            [Path.Combine(_music, "2.flac")], [.. result.Candidates.Select(candidate => candidate.Item.SourcePath)], cancellationToken: Token);
+        Assert.Empty(again.Candidates);
+        Assert.Equal(["2.flac"], again.AlreadySelected.Select(Path.GetFileName));
+    }
+
+    [Fact]
+    public async Task Never_more_than_two_conversions_run_together()
+    {
+        CreateAlbum("A", 5);
+        var slow = new SlowConverter();
+        using var app = await OpenAsync(slow);
+
+        await app.ImportAsync(_music);
+
+        Assert.Equal(2, slow.MostParallel);
+        Assert.Equal(5, app.Library.Current.Songs.Count);
+    }
+
+    [Fact]
+    public async Task One_bad_file_does_not_stop_the_others_and_can_be_retried()
+    {
+        CreateAlbum("A", 3);
+        using var app = await OpenAsync();
+        var candidates = await app.ScanAsync(_music);
+        var changed = candidates[1].Item.SourcePath;
+        File.AppendAllText(changed, "değişti");
+
+        await app.RunAsync(candidates);
+
+        Assert.Equal(2, app.Library.Current.Songs.Count);
+        Assert.Equal(ImportError.SourceChanged, app.Import.Session!.Items.Single(item => item.Status == ImportItemStatus.Failed).Error);
+
+        await app.Import.RetryFailedAsync();
+        await app.WaitAsync(ImportState.Finished);
+        Assert.Equal(["Parça 1", "Parça 2", "Parça 3"], app.Library.Titles());
+        Assert.Single(app.Library.Current.Albums);
+    }
+
+    [Fact]
+    public async Task Stopped_session_can_resume()
+    {
+        CreateAlbum("A", 6);
+        using var app = await OpenAsync(new SlowConverter());
+        await app.StopAfterAsync(_music, 2);
+        var partial = app.Library.Current.Songs.Count;
+        Assert.InRange(partial, 2, 5);
+
+        app.Import.Resume();
+        await app.WaitAsync(ImportState.Finished);
+
+        Assert.Equal(Enumerable.Range(1, 6).Select(index => $"Parça {index}"), app.Library.Titles());
+        Assert.Single(app.Library.Current.Albums);
+    }
+
+    [Fact]
+    public async Task Stopped_session_can_be_rolled_back_completely()
+    {
+        using var app = await OpenAsync(new SlowConverter());
+        var own = await app.Library.AddAsync("Önceden Var", "Ana Sanatçı");
+        CreateAlbum("A", 5);
+        var sourceBefore = Fingerprint(_music);
+        await app.StopAfterAsync(_music, 2);
+
+        Assert.True(await app.Import.RollBackAsync());
+
+        Assert.Equal(ImportState.Idle, app.Import.State);
+        var library = app.Library.Current;
+        Assert.Equal(own, Assert.Single(library.Songs).Id);
+        Assert.Equal((0, 0, 0), (library.Albums.Count, library.Genres.Count, library.Media.Count));
+
+        // Başka şarkının kullandığı sanatçı kalır, yalnız oturumun eklediği konuk gider.
+        Assert.Equal(["Ana Sanatçı", "Unknown Artist"], library.Artists.Select(artist => artist.Name).Order());
+        Assert.Empty(Directory.GetFiles(_paths.DemoMusicDirectory));
+        Assert.Empty(Directory.GetFiles(_paths.DemoArtworkDirectory));
+        Assert.Equal(sourceBefore, Fingerprint(_music));
+    }
+
+    [Fact]
+    public async Task Stopped_session_can_finish_with_imported_songs()
+    {
+        CreateAlbum("A", 5);
+        using var app = await OpenAsync(new SlowConverter());
+        await app.StopAfterAsync(_music, 2);
+        var imported = app.Library.Current.Songs.Count;
+
+        await app.Import.FinishWithImportedAsync();
+        Assert.Equal(ImportState.Finished, app.Import.State);
+        app.Import.Close();
+
+        using var reopened = await OpenAsync();
+        Assert.Equal((imported, ImportState.Idle), (reopened.Library.Current.Songs.Count, reopened.Import.State));
+    }
+
+    [Theory]
+    [InlineData("convert")]
+    [InlineData("commit-audio")]
+    [InlineData("save-library")]
+    public async Task Crash_at_any_step_is_recovered_without_duplicates_or_leftovers(string step)
+    {
+        CreateAlbum("A", 3);
+        using (var app = await OpenAsync())
+        {
+            var candidates = await app.ScanAsync(_music);
+            await app.RunAsync([candidates[0]]);
+
+            // Çökmeyi canlandır: ikinci şarkı verilen adıma kadar ilerlemiş, oturum dosyası ise geride kalmış olsun.
+            var second = candidates[1].Item;
+            var session = app.Import.Session! with { Items = [app.Import.Session!.Items[0], second, candidates[2].Item] };
+            await app.Demo.Media.Sessions.SaveAsync(session, Token);
+            var work = app.Demo.Media.CreateWorkFile(".flac");
+            var converted = await new AudioConverter(MediaFixture.Runner).ConvertAsync(second.SourcePath, work, cancellationToken: Token);
+            if (step is "commit-audio" or "save-library")
+            {
+                app.Demo.Media.Commit(work, MediaKind.Audio, second.MediaId);
+            }
+
+            if (step == "save-library")
+            {
+                Assert.True((await app.Library.ImportSongAsync(new ImportedSong
+                {
+                    SongId = second.SongId,
+                    Fields = second.Fields,
+                    AdditionalMetadata = second.AdditionalMetadata,
+                    Duration = new SongDuration(2),
+                    AddedAt = session.StartedAt.AddMilliseconds(-1),
+                    AlbumId = session.Albums.Values.Single(),
+                    Media = new MediaAsset
+                    {
+                        Id = second.MediaId, SongId = second.SongId, Source = converted.Source, Archive = converted.Archive,
+                        Sha256 = converted.Sha256, IsBitExact = converted.IsBitExact, LastModifiedAt = _clock.Now,
+                    },
+                })).Succeeded);
+            }
+        }
+
+        using var reopened = await OpenAsync();
+        Assert.Equal(ImportState.Paused, reopened.Import.State);
+        Assert.Equal(step == "save-library" ? 2 : 1, reopened.Import.Session!.Count(ImportItemStatus.Completed));
+        Assert.Empty(await reopened.Demo.InspectAllAsync(Token));
+
+        reopened.Import.Resume();
+        await reopened.WaitAsync(ImportState.Finished);
+        Assert.Equal(["Parça 1", "Parça 2", "Parça 3"], reopened.Library.Titles());
+        Assert.Single(reopened.Library.Current.Albums);
+        Assert.Empty(await reopened.Demo.InspectAllAsync(Token));
+        Assert.Empty(Directory.GetFiles(Path.Combine(_paths.DemoImportDirectory, "work")));
+    }
+
+    [Fact]
+    public async Task Closing_the_app_during_conversion_keeps_the_session()
+    {
+        CreateAlbum("A", 4);
+        using (var app = await OpenAsync(new SlowConverter()))
+        {
+            Assert.Null(await app.Import.StartAsync(await app.ScanAsync(_music)));
+            await app.WaitAsync(() => app.Library.Current.Songs.Count >= 1);
+        }
+
+        using var reopened = await OpenAsync();
+        Assert.Equal(ImportState.Paused, reopened.Import.State);
+        reopened.Import.Resume();
+        await reopened.WaitAsync(ImportState.Finished);
+        Assert.Equal(4, reopened.Library.Current.Songs.Count);
+    }
+
+    [Fact]
+    public async Task Change_from_another_window_is_kept_while_importing()
+    {
+        CreateAlbum("A", 2);
+        using var app = await OpenAsync();
+        using var other = await OpenAsync();
+        await other.Library.AddAsync("Diğer pencereden");
+
+        await app.ImportAsync(_music);
+
+        Assert.Equal(["Diğer pencereden", "Parça 1", "Parça 2"], app.Library.Titles().Order());
+        Assert.Equal(0, app.Import.Session!.Count(ImportItemStatus.Failed));
+    }
+
+    [Fact]
+    public async Task Import_does_not_start_without_enough_space()
+    {
+        CreateAlbum("A", 1);
+        using var app = await OpenAsync();
+        var candidates = await app.ScanAsync(_music);
+
+        Assert.Equal(ImportError.NotEnoughSpace, await app.Import.StartAsync([candidates[0] with { EstimatedBytes = long.MaxValue / 2 }]));
+
+        Assert.Equal(ImportState.Idle, app.Import.State);
+        Assert.Empty(app.Library.Current.Songs);
+    }
+
+    [Fact]
+    public async Task Music_file_follows_the_song_through_trash_and_is_deleted_only_permanently()
+    {
+        CreateAlbum("A", 2);
+        using var app = await OpenAsync();
+        await app.ImportAsync(_music);
+        var song = app.Library.Current.Songs[0].Id;
+        var file = app.Demo.Media.PathOf(MediaKind.Audio, app.Library.Current.Media.Single(media => media.SongId == song).Id);
+
+        await app.Library.MoveToTrashAsync(song);
+        Assert.True(File.Exists(file));
+        Assert.Empty(await app.Demo.InspectAllAsync(Token));
+
+        await app.Library.RestoreAsync(song);
+        Assert.Contains(app.Library.Current.Media, media => media.SongId == song);
+        Assert.Contains(app.Library.Current.AlbumTracks, track => track.SongId == song);
+        Assert.Contains(app.Library.Current.SongGenres, relation => relation.SongId == song);
+
+        await app.Library.MoveToTrashAsync(song);
+        await app.Library.DeletePermanentlyAsync(song);
+        Assert.False(File.Exists(file));
+        Assert.Empty(await app.Demo.InspectAllAsync(Token));
+        Assert.Equal(2, Directory.GetFiles(_music).Length);
+    }
+
+    [Fact]
+    public async Task Missing_and_ownerless_files_are_reported_but_not_deleted()
+    {
+        CreateAlbum("A", 2);
+        using var app = await OpenAsync();
+        await app.ImportAsync(_music);
+        File.Delete(app.Demo.Media.PathOf(MediaKind.Audio, app.Library.Current.Media[0].Id));
+        var orphan = app.Demo.Media.PathOf(MediaKind.Audio, Guid.NewGuid());
+        File.WriteAllText(orphan, "x");
+
+        var findings = await app.Demo.InspectAllAsync(Token);
+
+        Assert.Equal([IntegrityProblem.MissingMedia, IntegrityProblem.OrphanedMedia], findings.Select(finding => finding.Problem));
+        Assert.True(findings[0].NeedsAttention());
+        Assert.False(findings[1].NeedsAttention());
+        Assert.True(File.Exists(orphan));
+    }
+
+    [Fact]
+    public async Task Same_album_title_of_another_artist_is_a_separate_album()
+    {
+        CreateAlbum("En İyiler", 2, "Birinci");
+        Directory.Move(_music, _music + "1");
+        CreateAlbum("En İyiler", 2, "İkinci");
+        using var app = await OpenAsync();
+        await app.ImportAsync(_music + "1");
+        app.Import.Close();
+        await app.ImportAsync(_music);
+        app.Import.Close();
+        Assert.Equal(2, app.Library.Current.Albums.Count);
+
+        // Aynı sanatçının aynı albümüne sonradan eklenen şarkı var olan albüme gider; dolu numara ezilmez.
+        await app.ImportAsync(_music);
+        Assert.Equal(2, app.Library.Current.Albums.Count);
+        Assert.Contains(app.Library.Current.AlbumTracks.GroupBy(track => track.AlbumId),
+            group => group.Select(track => track.TrackNumber).Order().SequenceEqual([1, 2, 3, 4]));
+    }
+
+    [Fact]
+    public async Task Version_one_library_is_upgraded_only_when_saved_and_a_copy_is_kept()
+    {
+        using (var app = await OpenAsync())
+        {
+            var kept = await app.Library.AddAsync("Eski Şarkı", "Eski Sanatçı");
+            await app.Library.MoveToTrashAsync(await app.Library.AddAsync("Çöpteki"));
+            Assert.NotEqual(Guid.Empty, kept);
+        }
+
+        var json = JsonNode.Parse(await File.ReadAllTextAsync(_paths.DemoLibraryFile, Token))!.AsObject();
+        json["schemaVersion"] = 1;
+        foreach (var name in new[] { "media", "albums", "albumTracks", "genres", "songGenres" })
+        {
+            json.Remove(name);
+        }
+
+        var version1 = json.ToJsonString();
+        await File.WriteAllTextAsync(_paths.DemoLibraryFile, version1, Token);
+        using (var app = await OpenAsync())
+        {
+            Assert.Equal(["Eski Şarkı"], app.Library.Titles());
+            Assert.Single(app.Library.Current.Trash);
+            Assert.Equal(version1, await File.ReadAllTextAsync(_paths.DemoLibraryFile, Token));
+            await app.Library.AddAsync("Yeni Şarkı");
+        }
+
+        Assert.Equal(version1, await File.ReadAllTextAsync(_paths.DemoVersion1LibraryFile, Token));
+        using var upgraded = await OpenAsync();
+        Assert.Equal(["Eski Şarkı", "Yeni Şarkı"], upgraded.Library.Titles().Order());
+        Assert.Equal(2, (int)JsonNode.Parse(await File.ReadAllTextAsync(_paths.DemoLibraryFile, Token))!["schemaVersion"]!);
+
+        // Sürüm 2 dosyasında bir bölüm eksikse bu eski sürüm değil, bozulmadır.
+        json["schemaVersion"] = 2;
+        await File.WriteAllTextAsync(_paths.DemoLibraryFile, json.ToJsonString(), Token);
+        Assert.Equal(LibraryState.Corrupt, (await OpenAsync()).Library.State);
+    }
+
+    private void CreateAlbum(string title, int count, string artist = "Ana Sanatçı")
+    {
+        var picture = Path.Combine(_root, "kapak.png");
+        MediaFixture.Run("-f", "lavfi", "-i", "color=c=teal:s=64x64", "-frames:v", "1", picture);
+        for (var index = 1; index <= count; index++)
+        {
+            var file = MediaFixture.CreateAudio(_music, $"{index:00}.flac", "flac", 1, 300 + (index * 50));
+            MediaFixture.Tag(file, track =>
+            {
+                track.Title = $"Parça {index}";
+                track.Artist = $"{artist}{Settings.DisplayValueSeparator}Konuk";
+                track.Album = title;
+                track.TrackNumber = index;
+                track.Year = 2020;
+                track.Genre = $"Rock{Settings.DisplayValueSeparator}Pop";
+                track.EmbeddedPictures.Add(PictureInfo.fromBinaryData(File.ReadAllBytes(picture), PictureInfo.PIC_TYPE.Front));
+            });
+        }
+    }
+
+    private async Task<TestApp> OpenAsync(IAudioConverter? converter = null)
+    {
+        var app = new TestApp(_paths, _clock, converter ?? new AudioConverter(MediaFixture.Runner));
+        await app.Library.LoadAsync(Token);
+        await app.Import.LoadAsync();
+        return app;
+    }
+
+    private static Dictionary<string, string> Fingerprint(string folder) =>
+        Directory.GetFiles(folder, "*", SearchOption.AllDirectories).ToDictionary(
+            file => file,
+            file => Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(file))) + File.GetLastWriteTimeUtc(file).Ticks);
+
+    /// <summary>Uygulamanın içe aktarmayla ilgili parçaları; <c>Dispose</c> uygulamanın kapanmasıdır.</summary>
+    private sealed class TestApp : IDisposable
+    {
+        private readonly ImportScanner _scanner = new(new MediaReader(MediaFixture.Runner));
+
+        public TestApp(MulipDataPaths paths, TimeProvider clock, IAudioConverter converter)
+        {
+            Demo = new DemoWorkspace(paths);
+            Library = new LibraryService(Demo.Library, clock, Demo.Media);
+            Import = new ImportService(
+                Demo, Library, converter, new LoudnessAnalyzer(MediaFixture.Runner), new ArtworkProcessor(),
+                new MediaReader(MediaFixture.Runner), MediaFixture.Location, clock);
+        }
+
+        public DemoWorkspace Demo { get; }
+
+        public LibraryService Library { get; }
+
+        public ImportService Import { get; }
+
+        public async Task<IReadOnlyList<ImportCandidate>> ScanAsync(string folder) =>
+            (await _scanner.ScanAsync([folder], [], cancellationToken: Token)).Candidates;
+
+        public async Task ImportAsync(string folder) => await RunAsync(await ScanAsync(folder));
+
+        public async Task RunAsync(IReadOnlyList<ImportCandidate> candidates)
+        {
+            Assert.Null(await Import.StartAsync(candidates));
+            await WaitAsync(ImportState.Finished);
+        }
+
+        public async Task StopAfterAsync(string folder, int count)
+        {
+            Assert.Null(await Import.StartAsync(await ScanAsync(folder)));
+            await WaitAsync(() => Library.Current.Media.Count >= count);
+            Import.Stop();
+            await WaitAsync(ImportState.Paused);
+        }
+
+        public Task WaitAsync(ImportState state) => WaitAsync(() => Import.State == state);
+
+        public async Task WaitAsync(Func<bool> condition)
+        {
+            for (var attempt = 0; !condition(); attempt++)
+            {
+                Assert.True(attempt < 3000, $"Beklenen durum oluşmadı. Şu an: {Import.State}");
+                await Task.Delay(10, Token);
+            }
+        }
+
+        public void Dispose() => Import.DisposeAsync().AsTask().Wait(Token);
+    }
+
+    private sealed class SlowConverter : IAudioConverter
+    {
+        private readonly AudioConverter _inner = new(MediaFixture.Runner);
+        private int _running;
+
+        public int MostParallel { get; private set; }
+
+        public async Task<ConvertedAudio> ConvertAsync(
+            string source, string target, IProgress<double>? progress = null, CancellationToken cancellationToken = default)
+        {
+            MostParallel = Math.Max(MostParallel, Interlocked.Increment(ref _running));
+            try
+            {
+                await Task.Delay(150, cancellationToken);
+                return await _inner.ConvertAsync(source, target, progress, cancellationToken);
+            }
+            finally
+            {
+                Interlocked.Decrement(ref _running);
+            }
+        }
+    }
+}

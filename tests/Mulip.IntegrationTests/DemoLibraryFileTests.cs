@@ -135,7 +135,7 @@ public sealed class DemoLibraryFileTests : IDisposable
     [Fact]
     public async Task File_from_a_newer_version_is_left_untouched()
     {
-        const string content = """{ "schemaVersion": 2, "unknown": true }""";
+        const string content = """{ "schemaVersion": 99, "unknown": true }""";
         Directory.CreateDirectory(_paths.DemoDirectory);
         await File.WriteAllTextAsync(_paths.DemoLibraryFile, content, Token);
 

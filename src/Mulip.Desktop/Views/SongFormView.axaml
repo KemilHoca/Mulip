@@ -45,9 +45,10 @@
         <TextBlock Classes="label" Text="{DynamicResource Str.Song_Duration}" />
         <TextBlock Classes="muted" Text="{DynamicResource Str.Form_Required}" />
       </StackPanel>
-      <TextBox x:Name="DurationBox" Text="{Binding Duration}"
+      <TextBox x:Name="DurationBox" Text="{Binding Duration}" IsEnabled="{Binding !HasMusicFile}"
                AutomationProperties.Name="{DynamicResource Str.Song_Duration}" />
-      <TextBlock Classes="muted caption" Text="{DynamicResource Str.Form_DurationHint}" />
+      <TextBlock Classes="muted caption" Text="{DynamicResource Str.Form_DurationHint}" IsVisible="{Binding !HasMusicFile}" />
+      <TextBlock Classes="muted caption" Text="{DynamicResource Str.Form_DurationFromFile}" IsVisible="{Binding HasMusicFile}" />
       <TextBlock Classes="error" Text="{Binding DurationError}"
                  IsVisible="{Binding DurationError, Converter={x:Static ObjectConverters.IsNotNull}}" />
     </StackPanel>

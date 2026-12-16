@@ -2,6 +2,7 @@ using System.Globalization;
 using Microsoft.Extensions.DependencyInjection;
 using Mulip.Application.Accounts;
 using Mulip.Application.Demo;
+using Mulip.Application.Import;
 using Mulip.Application.Integrity;
 using Mulip.Application.Library;
 using Mulip.Application.Preferences;
@@ -11,6 +12,7 @@ using Mulip.Desktop.Services;
 using Mulip.Desktop.ViewModels;
 using Mulip.Infrastructure.Accounts;
 using Mulip.Infrastructure.Demo;
+using Mulip.Infrastructure.Media;
 using Mulip.Infrastructure.Preferences;
 using Mulip.Infrastructure.Storage;
 using Mulip.Infrastructure.Workspaces;
@@ -37,6 +39,15 @@ public static class ServiceRegistration
         services.AddSingleton<AccountService>();
         services.AddSingleton(_ => new WelcomePreferences(
             new PreferencesService(new JsonPreferencesStore(paths.WelcomeSettingsFile))));
+        services.AddSingleton(_ => FfmpegLocation.Find(AppContext.BaseDirectory));
+        services.AddSingleton<IMediaToolchain>(provider => provider.GetRequiredService<FfmpegLocation>());
+        services.AddSingleton<FfmpegRunner>();
+        services.AddSingleton<IMediaReader, MediaReader>();
+        services.AddSingleton<IAudioConverter, AudioConverter>();
+        services.AddSingleton<ILoudnessAnalyzer, LoudnessAnalyzer>();
+        services.AddSingleton<IArtworkProcessor, ArtworkProcessor>();
+        services.AddSingleton<IVideoConverter, VideoConverter>();
+        services.AddSingleton<ImportScanner>();
         services.AddSingleton<Func<IWorkspace>>(_ => () => new DemoWorkspace(paths));
 
         services.AddSingleton(new LocalizationService(systemCulture));
@@ -55,12 +66,17 @@ public static class ServiceRegistration
         services.AddScoped<IPreferencesStore>(provider => provider.GetRequiredService<IWorkspace>().Preferences);
         services.AddScoped<IDemoWorkspaceMarker, DemoWorkspaceMarker>();
         services.AddScoped<PreferencesService>();
-        services.AddScoped<LibraryService>();
+        services.AddScoped(provider => new LibraryService(
+            provider.GetRequiredService<ILibraryRepository>(),
+            provider.GetRequiredService<TimeProvider>(),
+            provider.GetRequiredService<IWorkspace>().Media));
+        services.AddScoped<ImportService>();
         services.AddScoped<IntegrityService>();
         services.AddScoped<DemoWorkspaceService>();
         services.AddScoped<NavigationService>();
         services.AddScoped<DemoResetFlow>();
         services.AddScoped<LibraryViewModel>();
+        services.AddScoped<ImportViewModel>();
         services.AddScoped<TrashViewModel>();
         services.AddScoped<AccountSettingsViewModel>();
         services.AddScoped<IntegrityViewModel>();
@@ -81,6 +97,8 @@ public static class ServiceRegistration
         public ILibraryRepository Library => inner.Library;
 
         public IPreferencesStore Preferences => inner.Preferences;
+
+        public IMediaStore? Media => inner.Media;
 
         public IWorkspaceInspector Inspector => inner.Inspector;
 

@@ -18,6 +18,9 @@
     <DataTemplate DataType="vm:LibraryViewModel">
       <views:LibraryView />
     </DataTemplate>
+    <DataTemplate DataType="vm:ImportViewModel">
+      <views:ImportView />
+    </DataTemplate>
     <DataTemplate DataType="vm:TrashViewModel">
       <views:TrashView />
     </DataTemplate>

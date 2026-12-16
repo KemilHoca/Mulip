@@ -3,6 +3,7 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Threading;
+using Mulip.Desktop.Services;
 using Mulip.Desktop.ViewModels;
 using Mulip.Infrastructure.Storage;
 
@@ -222,7 +223,7 @@ public sealed class LibraryTests : IDisposable
             await shell.WaitAsync(() => shell.Trash.Items.Count == count);
         }
 
-        shell.ViewModel.SelectedNavigationItem = shell.ViewModel.NavigationItems[1];
+        shell.ViewModel.SelectedNavigationItem = shell.Page(AppPage.Trash);
         Assert.Contains("30 gün kaldı", shell.VisibleTexts());
         Assert.Equal(["İlk Işık", "Gece Yolu", "Gece Yolu"], shell.Trash.Items.Select(item => item.Title));
         shell.Capture("cop-kutusu");
@@ -249,7 +250,7 @@ public sealed class LibraryTests : IDisposable
         using var shell = await OpenAsync();
         await AddAsync(shell, "Geçici", "", "1:00");
         Assert.Equal("Bilinmeyen Sanatçı", shell.Library.SelectedSong!.Artist);
-        shell.ViewModel.SelectedNavigationItem = shell.ViewModel.NavigationItems[2];
+        shell.ViewModel.SelectedNavigationItem = shell.Page(AppPage.Settings);
         shell.VisibleTexts();
 
         shell.Click("ResetDemo");
@@ -322,10 +323,10 @@ public sealed class LibraryTests : IDisposable
     {
         using var shell = await OpenAsync();
 
-        shell.ViewModel.SelectedNavigationItem = shell.ViewModel.NavigationItems[2];
+        shell.ViewModel.SelectedNavigationItem = shell.Page(AppPage.Settings);
         shell.VisibleTexts();
         shell.Click(shell.Find<RadioButton>("EnglishLanguage"));
-        shell.ViewModel.SelectedNavigationItem = shell.ViewModel.NavigationItems[0];
+        shell.ViewModel.SelectedNavigationItem = shell.Page(AppPage.Library);
 
         Assert.Contains("12 songs", shell.VisibleTexts());
         Assert.Contains(shell.Library.Songs, song => song.Artist == "Unknown Artist");

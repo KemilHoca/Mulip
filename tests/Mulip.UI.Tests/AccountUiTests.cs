@@ -3,6 +3,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
 using Mulip.Application.Accounts;
+using Mulip.Desktop.Services;
 using Mulip.Desktop.ViewModels;
 using Mulip.Desktop.Views;
 using Mulip.Infrastructure.Storage;
@@ -292,12 +293,12 @@ public sealed class AccountUiTests : IDisposable
         await UnlockAsync(reopened, Password);
         Assert.Contains("Kütüphane dosyası okunamadı", reopened.VisibleTexts());
         Assert.Contains("Boş Kütüphaneyle Başla", reopened.VisibleTexts());
-        Assert.True(reopened.ViewModel.NavigationItems[2].HasBadge);
+        Assert.True(reopened.Page(AppPage.Settings).HasBadge);
         OpenSettings(reopened);
         Assert.Contains(reopened.VisibleTexts(), text => text.StartsWith("Çözülmemiş sorunlar:", StringComparison.Ordinal));
         reopened.Capture("butunluk-sorunu");
 
-        reopened.ViewModel.SelectedNavigationItem = reopened.ViewModel.NavigationItems[0];
+        reopened.ViewModel.SelectedNavigationItem = reopened.Page(AppPage.Library);
         reopened.Click("RestorePrevious");
         await reopened.WaitAsync(() => reopened.Library.IsReady);
         Assert.Equal("Bir", Assert.Single(reopened.Library.Songs).Title);
@@ -305,7 +306,7 @@ public sealed class AccountUiTests : IDisposable
         OpenSettings(reopened);
         reopened.ViewModel.Settings.Integrity.CheckCommand.Execute(null);
         await reopened.WaitAsync(() => !reopened.ViewModel.Settings.Integrity.CheckCommand.IsRunning);
-        Assert.False(reopened.ViewModel.NavigationItems[2].HasBadge);
+        Assert.False(reopened.Page(AppPage.Settings).HasBadge);
         Assert.Contains("Çözülmemiş sorun yok.", reopened.VisibleTexts());
     }
 
@@ -391,7 +392,7 @@ public sealed class AccountUiTests : IDisposable
 
     private static void OpenSettings(ShellFixture shell)
     {
-        shell.ViewModel.SelectedNavigationItem = shell.ViewModel.NavigationItems[2];
+        shell.ViewModel.SelectedNavigationItem = shell.Page(AppPage.Settings);
         shell.VisibleTexts();
         shell.Window.GetVisualDescendants().OfType<RadioButton>().Single(button => button.Name == "LightTheme").BringIntoView();
         shell.VisibleTexts();

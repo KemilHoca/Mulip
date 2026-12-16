@@ -1,0 +1,194 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mulip.Desktop.ViewModels"
+             x:Class="Mulip.Desktop.Views.ImportView"
+             x:Name="Root"
+             x:DataType="vm:ImportViewModel"
+             DragDrop.AllowDrop="True">
+  <Grid RowDefinitions="Auto,*" RowSpacing="16" Margin="{DynamicResource Padding.Page}">
+    <TextBlock Classes="h1" Text="{DynamicResource Str.Nav_Import}" />
+
+    <!-- Gerçek hesap -->
+    <StackPanel Grid.Row="1" MaxWidth="480" VerticalAlignment="Center" Spacing="{DynamicResource Space.S}"
+                IsVisible="{Binding IsUnsupported}">
+      <TextBlock Classes="h3" TextAlignment="Center" TextWrapping="Wrap" Text="{DynamicResource Str.Import_AccountTitle}" />
+      <TextBlock Classes="muted" TextAlignment="Center" Text="{DynamicResource Str.Import_AccountText}" />
+    </StackPanel>
+
+    <!-- FFmpeg yok -->
+    <StackPanel Grid.Row="1" MaxWidth="480" VerticalAlignment="Center" Spacing="{DynamicResource Space.S}"
+                IsVisible="{Binding IsToolchainMissing}">
+      <TextBlock Classes="h3" TextAlignment="Center" TextWrapping="Wrap" Text="{DynamicResource Str.Import_NoFfmpegTitle}" />
+      <TextBlock Classes="muted" TextAlignment="Center" Text="{DynamicResource Str.Import_NoFfmpegText}" />
+      <SelectableTextBlock TextAlignment="Center" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap"
+                           Text="powershell -ExecutionPolicy Bypass -File tools/ffmpeg/Get-FFmpeg.ps1" />
+    </StackPanel>
+
+    <!-- Seçim ve ön izleme -->
+    <Grid Grid.Row="1" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12" IsVisible="{Binding IsSelecting}">
+      <WrapPanel ItemSpacing="8" LineSpacing="8">
+        <Button x:Name="PickFiles" Classes="action" Classes.primary="{Binding IsEmpty}"
+                Content="{DynamicResource Str.Import_PickFiles}" Command="{Binding PickFilesCommand}" />
+        <Button x:Name="PickFolder" Classes="action" Content="{DynamicResource Str.Import_PickFolder}"
+                Command="{Binding PickFolderCommand}" />
+        <Button x:Name="ApproveAll" Classes="action" Content="{Binding ApproveAllText}"
+                Command="{Binding ToggleAllApprovedCommand}" IsVisible="{Binding HasRows}" />
+        <Button Classes="action quiet" Content="{DynamicResource Str.Import_Clear}" Command="{Binding ClearRowsCommand}"
+                IsVisible="{Binding HasRows}" />
+      </WrapPanel>
+      <TextBlock Grid.Row="1" TextWrapping="Wrap" Text="{Binding Message}" AutomationProperties.LiveSetting="Polite"
+                 IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+      <Border Grid.Row="2" Grid.RowSpan="2" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="2"
+              CornerRadius="{DynamicResource Radius.Panel}" IsVisible="{Binding IsEmpty}">
+        <StackPanel MaxWidth="420" VerticalAlignment="Center" Spacing="{DynamicResource Space.S}">
+          <TextBlock Classes="h3" TextAlignment="Center" TextWrapping="Wrap" Text="{DynamicResource Str.Import_DropTitle}" />
+          <TextBlock Classes="muted" TextAlignment="Center" Text="{DynamicResource Str.Import_DropText}" />
+        </StackPanel>
+      </Border>
+
+      <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="16" IsVisible="{Binding HasRows}">
+        <ListBox x:Name="ImportList" Classes="rows" SelectionMode="Multiple" ItemsSource="{Binding Rows}"
+                 SelectionChanged="OnSelectionChanged"
+                 AutomationProperties.Name="{DynamicResource Str.Nav_Import}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:ImportRowViewModel">
+              <Grid ColumnDefinitions="Auto,Auto,3*,2*,Auto,Auto" ColumnSpacing="8" Margin="0,4">
+                <Border Background="Transparent" Width="20" Height="32" VerticalAlignment="Center" Cursor="SizeNorthSouth"
+                        PointerPressed="OnHandlePressed" PointerMoved="OnHandleMoved" PointerReleased="OnHandleReleased"
+                        ToolTip.Tip="{DynamicResource Str.Import_Reorder}">
+                  <Path Classes="icon" Width="14" Height="14" Stretch="Uniform" Data="{DynamicResource Icon.Grip}" />
+                </Border>
+                <CheckBox Grid.Column="1" MinWidth="28" IsChecked="{Binding IsApproved}"
+                          AutomationProperties.Name="{DynamicResource Str.Import_Approve}" />
+                <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                  <TextBlock FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding Title}" />
+                  <TextBlock TextTrimming="CharacterEllipsis" Text="{Binding Artist}" />
+                  <TextBlock Classes="caption" Foreground="{DynamicResource Brush.Warning}" TextWrapping="Wrap"
+                             Text="{Binding Warning}" IsVisible="{Binding HasWarning}" />
+                </StackPanel>
+                <TextBlock Grid.Column="3" Classes="muted" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                           VerticalAlignment="Center" Text="{Binding Album}" />
+                <StackPanel Grid.Column="4" VerticalAlignment="Center" MinWidth="64">
+                  <TextBlock TextAlignment="Right" Text="{Binding Duration}" />
+                  <TextBlock Classes="muted caption" TextAlignment="Right" Text="{Binding Format}" />
+                </StackPanel>
+                <Button Grid.Column="5" Classes="icon" CommandParameter="{Binding}"
+                        Command="{Binding #Root.((vm:ImportViewModel)DataContext).RemoveRowCommand}"
+                        ToolTip.Tip="{DynamicResource Str.Import_RemoveRow}"
+                        AutomationProperties.Name="{DynamicResource Str.Import_RemoveRow}">
+                  <Path Classes="icon" Data="{DynamicResource Icon.Close}" />
+                </Button>
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+
+        <!-- Tekli ve toplu düzenleme -->
+        <Border Grid.Column="1" Classes="card" Width="270" IsVisible="{Binding HasEditor}">
+          <ScrollViewer>
+            <ContentControl Content="{Binding Editor}">
+              <ContentControl.ContentTemplate>
+                <DataTemplate x:DataType="vm:ImportEditorViewModel">
+                  <StackPanel Spacing="10" Margin="0,0,12,0">
+                    <TextBlock Classes="h3" TextTrimming="CharacterEllipsis" Text="{Binding Heading}" />
+                    <ItemsControl x:Name="EditorFields" ItemsSource="{Binding Fields}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ImportFieldViewModel">
+                          <StackPanel Margin="0,0,0,8" Spacing="2">
+                            <CheckBox Content="{Binding Label}" IsChecked="{Binding IsIncluded}" IsVisible="{Binding NeedsCheck}" />
+                            <TextBlock Classes="label" Text="{Binding Label}" IsVisible="{Binding !NeedsCheck}" />
+                            <TextBox Text="{Binding Value}" AutomationProperties.Name="{Binding Label}" />
+                            <TextBlock Classes="error" Text="{Binding Error}"
+                                       IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                          </StackPanel>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Classes="muted caption" Text="{DynamicResource Str.Import_SeparatorHint}" />
+                    <TextBlock Classes="label" Text="{DynamicResource Str.Import_Artwork}" />
+                    <TextBlock Classes="muted caption" Text="{Binding ArtworkText}" />
+                    <Button Classes="action" Content="{DynamicResource Str.Import_ChooseArtwork}" Command="{Binding ChooseArtworkCommand}" />
+                    <TextBlock Classes="muted caption" Text="{Binding EffectText}" IsVisible="{Binding !IsSingle}" />
+                    <Button x:Name="ApplyEdit" Classes="action primary" HorizontalAlignment="Stretch"
+                            Content="{DynamicResource Str.Import_Apply}" Command="{Binding ApplyCommand}" />
+                  </StackPanel>
+                </DataTemplate>
+              </ContentControl.ContentTemplate>
+            </ContentControl>
+          </ScrollViewer>
+        </Border>
+      </Grid>
+
+      <Border Grid.Row="3" Classes="card" Padding="16,12" IsVisible="{Binding HasRows}">
+        <DockPanel>
+          <Button x:Name="StartImport" DockPanel.Dock="Right" Classes="action primary"
+                  Content="{DynamicResource Str.Import_Start}" Command="{Binding StartCommand}" />
+          <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+            <TextBlock TextWrapping="Wrap" Text="{Binding ApprovedText}" />
+            <TextBlock Classes="muted caption" Text="{DynamicResource Str.Import_SourceSafe}" />
+          </StackPanel>
+        </DockPanel>
+      </Border>
+    </Grid>
+
+    <!-- İlerleme, durdurma ve sonuç -->
+    <ScrollViewer Grid.Row="1" IsVisible="{Binding HasSession}">
+      <StackPanel MaxWidth="680" HorizontalAlignment="Left" Spacing="{DynamicResource Space.M}">
+        <TextBlock Classes="h3" Text="{Binding StatusText}" IsVisible="{Binding IsRunning}" />
+        <TextBlock Classes="h3" Text="{DynamicResource Str.Import_PausedTitle}" IsVisible="{Binding IsPaused}" />
+        <TextBlock Classes="h3" Text="{DynamicResource Str.Import_FinishedTitle}" IsVisible="{Binding IsFinished}" />
+        <ProgressBar x:Name="TotalProgress" MinWidth="420" Height="8" Value="{Binding TotalPercent, Mode=OneWay}"
+                     IsVisible="{Binding !IsFinished}" AutomationProperties.Name="{DynamicResource Str.Nav_Import}" />
+        <TextBlock Text="{Binding CountsText}" AutomationProperties.LiveSetting="Polite" />
+
+        <ItemsControl ItemsSource="{Binding ActiveItems}" IsVisible="{Binding IsRunning}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:ActiveImportRow">
+              <StackPanel Margin="0,0,0,8" Spacing="4">
+                <DockPanel>
+                  <TextBlock DockPanel.Dock="Right" Classes="muted caption" Text="{Binding Stage}" />
+                  <TextBlock TextTrimming="CharacterEllipsis" Text="{Binding Title}" />
+                </DockPanel>
+                <ProgressBar Height="4" Value="{Binding Percent, Mode=OneWay}" />
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <Button x:Name="StopImport" Classes="action" Content="{DynamicResource Str.Import_Stop}" Command="{Binding StopCommand}"
+                IsVisible="{Binding IsRunning}" IsEnabled="{Binding CanStop}" />
+
+        <StackPanel Spacing="{DynamicResource Space.M}" IsVisible="{Binding IsPaused}">
+          <TextBlock Classes="muted" Text="{DynamicResource Str.Import_PausedText}" />
+          <WrapPanel ItemSpacing="8" LineSpacing="8">
+            <Button x:Name="ResumeImport" Classes="action primary" Content="{DynamicResource Str.Import_Resume}" Command="{Binding ResumeCommand}" />
+            <Button x:Name="FinishImport" Classes="action" Content="{DynamicResource Str.Import_Finish}" Command="{Binding FinishCommand}" />
+            <Button x:Name="RollBackImport" Classes="action danger" Content="{DynamicResource Str.Import_RollBack}" Command="{Binding RollBackCommand}" />
+          </WrapPanel>
+        </StackPanel>
+
+        <StackPanel Spacing="4" IsVisible="{Binding HasFailures}">
+          <TextBlock Classes="label" Text="{DynamicResource Str.Import_Failures}" />
+          <ItemsControl ItemsSource="{Binding Failures}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:ImportFailureRow">
+                <StackPanel Margin="0,4">
+                  <TextBlock TextWrapping="Wrap" Text="{Binding FileName}" />
+                  <TextBlock Classes="error" Text="{Binding Reason}" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+
+        <WrapPanel ItemSpacing="8" LineSpacing="8" IsVisible="{Binding IsFinished}">
+          <Button x:Name="GoToLibrary" Classes="action primary" Content="{DynamicResource Str.Import_GoToLibrary}" Command="{Binding GoToLibraryCommand}" />
+          <Button x:Name="RetryFailed" Classes="action" Content="{DynamicResource Str.Import_Retry}" Command="{Binding RetryFailedCommand}"
+                  IsVisible="{Binding HasFailures}" />
+          <Button x:Name="NewImport" Classes="action" Content="{DynamicResource Str.Import_New}" Command="{Binding NewImportCommand}" />
+        </WrapPanel>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

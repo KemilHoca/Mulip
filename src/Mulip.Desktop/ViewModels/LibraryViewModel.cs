@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Mulip.Application.Demo;
+using Mulip.Application.Import;
 using Mulip.Application.Integrity;
 using Mulip.Application.Library;
 using Mulip.Application.Workspaces;
@@ -10,7 +11,16 @@ using Mulip.Desktop.Services;
 namespace Mulip.Desktop.ViewModels;
 
 /// <summary>Listedeki ve ayrıntı kartındaki şarkı. Satırı tanımlayan, adı değil <see cref="Id"/> değeridir.</summary>
-public sealed record SongRow(Guid Id, string Title, string Artist, string Duration, string AddedAt, string ModifiedAt);
+public sealed record SongRow(Guid Id, string Title, string Artist, string Duration, string AddedAt, string ModifiedAt)
+{
+    public string? ArtworkPath { get; init; }
+
+    /// <summary>Albüm, yayın tarihi ve türler; hiçbiri yoksa boştur.</summary>
+    public string Profile { get; init; } = "";
+
+    /// <summary>Kaynak ve arşiv dosyasının teknik bilgisi; müzik dosyası yoksa bunu söyler.</summary>
+    public string Technical { get; init; } = "";
+}
 
 /// <summary><paramref name="ArtistId"/> boşsa "Tüm sanatçılar" seçeneğidir.</summary>
 public sealed record ArtistFilter(Guid? ArtistId, string Label);
@@ -24,6 +34,7 @@ public sealed partial class LibraryViewModel : PageViewModel, IDisposable
     private readonly IWorkspace _workspace;
     private readonly LibraryService _library;
     private readonly IntegrityService _integrity;
+    private readonly ImportService _import;
     private readonly DemoWorkspaceService _demo;
     private readonly DemoResetFlow _demoReset;
     private readonly DialogService _dialogs;
@@ -39,6 +50,7 @@ public sealed partial class LibraryViewModel : PageViewModel, IDisposable
         IWorkspace workspace,
         LibraryService library,
         IntegrityService integrity,
+        ImportService import,
         DemoWorkspaceService demo,
         DemoResetFlow demoReset,
         DialogService dialogs,
@@ -48,6 +60,7 @@ public sealed partial class LibraryViewModel : PageViewModel, IDisposable
         _workspace = workspace;
         _library = library;
         _integrity = integrity;
+        _import = import;
         _demo = demo;
         _demoReset = demoReset;
         _dialogs = dialogs;
@@ -155,6 +168,7 @@ public sealed partial class LibraryViewModel : PageViewModel, IDisposable
         var report = _workspace.IsDemo ? await _demo.OpenAsync() : await _library.LoadAsync();
         IsLoading = false;
         Refresh();
+        await _import.LoadAsync();
 
         var messages = new List<string>();
         if (report.ExpiredSongs > 0)
@@ -165,6 +179,11 @@ public sealed partial class LibraryViewModel : PageViewModel, IDisposable
         if (report.ReassignedSongs > 0)
         {
             messages.Add(_localization.Format("Message_Reassigned", report.ReassignedSongs));
+        }
+
+        if (_import.State == ImportState.Paused)
+        {
+            messages.Add(_localization["Import_InterruptedNotice"]);
         }
 
         // Tam kontrol sürerken de kütüphane kullanılabilir.
@@ -367,9 +386,10 @@ public sealed partial class LibraryViewModel : PageViewModel, IDisposable
                 .. artists.Select(summary => new ArtistFilter(
                     summary.Artist.Id, $"{_localization.NameOf(summary.Artist)} ({summary.SongCount})")),
             ];
+            var details = new SongDetails(_library.Current, _workspace.Media, _localization);
             Songs = [.. LibraryQueries
                 .FindSongs(_library.Current, new SongQuery(_appliedSearch, _artistFilterId))
-                .Select(ToRow)];
+                .Select(details.ToRow)];
 
             if (SelectedSong is null)
             {
@@ -395,12 +415,4 @@ public sealed partial class LibraryViewModel : PageViewModel, IDisposable
         UpdateCommand.NotifyCanExecuteChanged();
         DeleteCommand.NotifyCanExecuteChanged();
     }
-
-    private SongRow ToRow(SongSummary summary) => new(
-        summary.Song.Id,
-        summary.Song.Title,
-        _localization.NameOf(summary.Artist),
-        summary.Song.Duration.ToString(),
-        summary.Song.AddedAt.ToLocalTime().ToString("g"),
-        summary.Song.LastModifiedAt.ToLocalTime().ToString("g"));
 }

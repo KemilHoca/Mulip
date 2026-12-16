@@ -15,8 +15,19 @@ internal static class MulipJson
         RespectNullableAnnotations = true,
         // Türkçe harfler dosyada okunur kalsın.
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
-        Converters = { new JsonStringEnumConverter(allowIntegerValues: false), new SongDurationConverter() },
+        Converters = { new JsonStringEnumConverter(allowIntegerValues: false), new SongDurationConverter(), new PartialDateConverter() },
     };
+
+    private sealed class PartialDateConverter : JsonConverter<PartialDate>
+    {
+        public override PartialDate Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) =>
+            reader.TokenType == JsonTokenType.String && PartialDate.TryParse(reader.GetString(), out var date)
+                ? date
+                : throw new JsonException("Geçersiz tarih.");
+
+        public override void Write(Utf8JsonWriter writer, PartialDate value, JsonSerializerOptions options) =>
+            writer.WriteStringValue(value.ToString());
+    }
 
     private sealed class SongDurationConverter : JsonConverter<SongDuration>
     {

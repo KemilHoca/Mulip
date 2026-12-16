@@ -10,6 +10,12 @@ public sealed record TrashedSong
 
     public required IReadOnlyList<SongArtistRelation> Artists { get; init; }
 
+    public MediaAsset? Media { get; init; }
+
+    public IReadOnlyList<SongGenre> Genres { get; init; } = [];
+
+    public AlbumTrack? Album { get; init; }
+
     public required DateTimeOffset DeletedAt { get; init; }
 
     public bool IsExpired(DateTimeOffset now) => now >= DeletedAt + Retention;

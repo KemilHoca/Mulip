@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Mulip.Desktop.ViewModels"
+             xmlns:views="using:Mulip.Desktop.Views"
              x:Class="Mulip.Desktop.Views.LibraryView"
              x:DataType="vm:LibraryViewModel">
   <Grid RowDefinitions="Auto,*" RowSpacing="16" Margin="{DynamicResource Padding.Page}">
@@ -61,7 +62,7 @@
       <!-- Şarkı listesi -->
       <Grid Grid.Row="2" RowDefinitions="Auto,*" IsVisible="{Binding Songs.Count}">
         <Grid ColumnDefinitions="3*,2*,72" ColumnSpacing="12" Margin="12,0,12,6">
-          <TextBlock Grid.Column="0" Classes="muted caption" Text="{DynamicResource Str.Song_Title}" />
+          <TextBlock Grid.Column="0" Margin="48,0,0,0" Classes="muted caption" Text="{DynamicResource Str.Song_Title}" />
           <TextBlock Grid.Column="1" Classes="muted caption" Text="{DynamicResource Str.Song_Artist}" />
           <TextBlock Grid.Column="2" Classes="muted caption" TextAlignment="Right"
                      Text="{DynamicResource Str.Song_Duration}" />
@@ -71,10 +72,11 @@
                  AutomationProperties.Name="{DynamicResource Str.Nav_Library}">
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="vm:SongRow">
-              <Grid ColumnDefinitions="3*,2*,72" ColumnSpacing="12" VerticalAlignment="Center">
-                <TextBlock Grid.Column="0" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding Title}" />
-                <TextBlock Grid.Column="1" TextTrimming="CharacterEllipsis" Text="{Binding Artist}" />
-                <TextBlock Grid.Column="2" TextAlignment="Right" Text="{Binding Duration}" />
+              <Grid ColumnDefinitions="3*,2*,72" ColumnSpacing="12" VerticalAlignment="Center" Margin="0,4">
+                <views:ArtworkView Width="36" Height="36" HorizontalAlignment="Left" Path="{Binding ArtworkPath}" />
+                <TextBlock Grid.Column="0" Margin="48,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding Title}" />
+                <TextBlock Grid.Column="1" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{Binding Artist}" />
+                <TextBlock Grid.Column="2" VerticalAlignment="Center" TextAlignment="Right" Text="{Binding Duration}" />
               </Grid>
             </DataTemplate>
           </ListBox.ItemTemplate>
@@ -94,8 +96,10 @@
 
       <!-- Seçili şarkının ayrıntısı -->
       <Border Grid.Row="3" Classes="card">
-        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
-          <Panel>
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+          <views:ArtworkView Width="96" Height="96" DecodeWidth="240" VerticalAlignment="Center"
+                             Path="{Binding SelectedSong.ArtworkPath, FallbackValue={x:Null}}" IsVisible="{Binding HasSelection}" />
+          <Panel Grid.Column="1">
             <TextBlock Classes="muted" VerticalAlignment="Center" Text="{DynamicResource Str.Library_NoSelection}"
                        IsVisible="{Binding !HasSelection}" />
             <StackPanel x:Name="SongDetails" Spacing="{DynamicResource Space.S}" IsVisible="{Binding HasSelection}">
@@ -105,6 +109,9 @@
                 <Run Text=" · " />
                 <Run Text="{Binding SelectedSong.Duration, FallbackValue='', Mode=OneWay}" />
               </TextBlock>
+              <TextBlock Classes="muted" Text="{Binding SelectedSong.Profile, FallbackValue=''}"
+                         IsVisible="{Binding SelectedSong.Profile, Converter={x:Static StringConverters.IsNotNullOrEmpty}, FallbackValue=False}" />
+              <TextBlock Classes="muted caption" Text="{Binding SelectedSong.Technical, FallbackValue=''}" />
               <TextBlock Classes="muted caption">
                 <Run Text="{DynamicResource Str.Song_AddedAt}" /><Run Text=": " />
                 <Run Text="{Binding SelectedSong.AddedAt, FallbackValue='', Mode=OneWay}" />
@@ -118,7 +125,7 @@
               </TextBlock>
             </StackPanel>
           </Panel>
-          <StackPanel Grid.Column="1" Spacing="{DynamicResource Space.S}" VerticalAlignment="Center">
+          <StackPanel Grid.Column="2" Spacing="{DynamicResource Space.S}" VerticalAlignment="Center">
             <Button x:Name="UpdateSong" Classes="action" HorizontalAlignment="Stretch"
                     Content="{DynamicResource Str.Library_Update}" Command="{Binding UpdateCommand}"
                     ToolTip.Tip="{Binding SelectionHint}" ToolTip.ShowOnDisabled="True" />

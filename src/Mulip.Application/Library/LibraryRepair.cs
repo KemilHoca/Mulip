@@ -4,7 +4,7 @@ namespace Mulip.Application.Library;
 
 /// <summary>
 /// Belge 03 §11'in güvenli onarımı: sanatçısı bulunamayan şarkı Unknown Artist'e bağlanır,
-/// var olmayan şarkıya ait bağ kaldırılır. Şarkı kayıtlarına dokunmaz.
+/// var olmayan şarkı, albüm veya türe ait bağ kaldırılır. Şarkı kayıtlarına dokunmaz.
 /// </summary>
 public static class LibraryRepair
 {
@@ -28,6 +28,18 @@ public static class LibraryRepair
             .Select(song => SongArtistRelation.CreatePrimary(song.Id, Artist.Unknown.Id, now))
             .ToList();
 
-        return (library with { Artists = artists, SongArtists = [.. validRelations, .. reassigned] }, reassigned.Count);
+        var albumIds = library.Albums.Select(album => album.Id).ToHashSet();
+        var genreIds = library.Genres.Select(genre => genre.Id).ToHashSet();
+
+        return (library with
+        {
+            Artists = artists,
+            SongArtists = [.. validRelations, .. reassigned],
+            Media = [.. library.Media.Where(media => songIds.Contains(media.SongId))],
+            AlbumTracks = [.. library.AlbumTracks.Where(track =>
+                songIds.Contains(track.SongId) && albumIds.Contains(track.AlbumId))],
+            SongGenres = [.. library.SongGenres.Where(relation =>
+                songIds.Contains(relation.SongId) && genreIds.Contains(relation.GenreId))],
+        }, reassigned.Count);
     }
 }

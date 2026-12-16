@@ -23,6 +23,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         NavigationService navigation,
         LocalizationService localization,
         LibraryViewModel library,
+        ImportViewModel import,
         TrashViewModel trash,
         SettingsViewModel settings,
         NotificationService notifications,
@@ -32,6 +33,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         _navigation = navigation;
         _localization = localization;
         Library = library;
+        Import = import;
         Trash = trash;
         Settings = settings;
         _host = host;
@@ -70,11 +72,14 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     public IReadOnlyList<NavigationItemViewModel> NavigationItems { get; } =
     [
         new(AppPage.Library, "Nav_Library"),
+        new(AppPage.Import, "Nav_Import"),
         new(AppPage.Trash, "Nav_Trash"),
         new(AppPage.Settings, "Nav_Settings"),
     ];
 
     public LibraryViewModel Library { get; }
+
+    public ImportViewModel Import { get; }
 
     public TrashViewModel Trash { get; }
 
@@ -96,6 +101,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
 
     public PageViewModel CurrentPage => _navigation.CurrentPage switch
     {
+        AppPage.Import => Import,
         AppPage.Trash => Trash,
         AppPage.Settings => Settings,
         _ => Library,

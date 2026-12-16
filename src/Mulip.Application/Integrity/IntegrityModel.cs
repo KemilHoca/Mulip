@@ -10,6 +10,14 @@ public enum IntegrityProblem
     MissingArtist,
     UnreadableLibrary,
     UnknownFile,
+
+    /// <summary>Şarkı kaydı duruyor ama müzik dosyası yok veya boyutu farklı.</summary>
+    MissingMedia,
+
+    MissingArtwork,
+
+    /// <summary>Hiçbir şarkıya ait olmayan müzik veya kapak dosyası.</summary>
+    OrphanedMedia,
 }
 
 public enum IntegrityAction
@@ -40,8 +48,12 @@ public enum IntegrityTrigger
 /// <param name="Subject">Dosya adı veya kayıt sayısı gibi teknik konu; kullanıcı içeriği taşımaz.</param>
 public sealed record IntegrityFinding(IntegrityProblem Problem, IntegrityAction Action, string Subject)
 {
-    /// <summary>Tanınmayan dosya zararsızdır; silinmez ama çözülmesi gereken bir sorun da sayılmaz.</summary>
-    public bool NeedsAttention() => Action == IntegrityAction.LeftUntouched && Problem != IntegrityProblem.UnknownFile;
+    /// <summary>
+    /// Tanınmayan veya sahipsiz dosya zararsızdır, eksik kapak yerine varsayılan görsel gösterilir. Bildirilirler
+    /// ama çözülmesi gereken bir sorun sayılmazlar.
+    /// </summary>
+    public bool NeedsAttention() => Action == IntegrityAction.LeftUntouched && Problem is not
+        (IntegrityProblem.UnknownFile or IntegrityProblem.MissingArtwork or IntegrityProblem.OrphanedMedia);
 
     public bool ChangedData() => Action != IntegrityAction.LeftUntouched;
 }

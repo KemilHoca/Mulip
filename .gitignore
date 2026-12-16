@@ -7,3 +7,7 @@ TestResults/
 artifacts/
 # Yerel uygulama verisi depoya girmemeli
 MulipData/
+
+# İndirilen FFmpeg (tools/ffmpeg/Get-FFmpeg.ps1)
+tools/ffmpeg/bin/
+tools/ffmpeg/indirme-*/

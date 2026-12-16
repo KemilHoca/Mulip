@@ -95,6 +95,21 @@
         "resolved": "5.0.0",
         "contentHash": "dDoKi0PnDz31yAyETfRntsLArTlVAVzUzCIvvEDsDsucrl33Dl8pIJG06ePTJTI3tGpeyHS9Cq7Foc/s4EeKcg=="
       },
+      "SkiaSharp.NativeAssets.macOS": {
+        "type": "Transitive",
+        "resolved": "3.119.4",
+        "contentHash": "fgBOWEqbY012x7gMfJU4ezgz6dfhJb30Z6YdW35h85Zoe39+a8YNbAAwL29ihPfWoppg5AjvyKNzD1oCvlqWwA=="
+      },
+      "SkiaSharp.NativeAssets.Win32": {
+        "type": "Transitive",
+        "resolved": "3.119.4",
+        "contentHash": "XOpbx/4CReO2wYsq2s6rbvdauc6dntG4Zv499sHGTJ87bwZaFXszFkwql3+FIZMc8kUPeaj3Mx2ezIJmo8a1Kg=="
+      },
+      "Ude.NetStandard": {
+        "type": "Transitive",
+        "resolved": "1.2.0",
+        "contentHash": "zRWpPAxBg3lNdm4UiKixTe+DFPoNid9CILggTCy/0WR2WKETe17kTWhiiIpLB2k5IEgnvA0QLfKlvd6Tvu0pzA=="
+      },
       "xunit.analyzers": {
         "type": "Transitive",
         "resolved": "1.27.0",
@@ -175,7 +190,9 @@
         "type": "Project",
         "dependencies": {
           "Mulip.Application": "[1.0.0, )",
-          "NSec.Cryptography": "[26.4.0, )"
+          "NSec.Cryptography": "[26.4.0, )",
+          "SkiaSharp": "[3.119.4, )",
+          "z440.atl.core": "[7.23.0, )"
         }
       },
       "NSec.Cryptography": {
@@ -185,6 +202,25 @@
         "contentHash": "0vsCtY5f+YgQROiWNqzgWp+l2pddfk9FkWoGV/bEo0MuEYPKlJWuoA8aOfO6qp3f+EnObKE3zSJhn1PspJeJVg==",
         "dependencies": {
           "libsodium": "[1.0.22, 1.0.23)"
+        }
+      },
+      "SkiaSharp": {
+        "type": "CentralTransitive",
+        "requested": "[3.119.4, )",
+        "resolved": "3.119.4",
+        "contentHash": "53NOSUZ1Us+91Sm0uCkIivh/k7jOowRErZT2sIWwPFN9mLUvdxnE6rS4sWo4255+Rd2MWUSF+j0NMZHD6Cke+Q==",
+        "dependencies": {
+          "SkiaSharp.NativeAssets.Win32": "3.119.4",
+          "SkiaSharp.NativeAssets.macOS": "3.119.4"
+        }
+      },
+      "z440.atl.core": {
+        "type": "CentralTransitive",
+        "requested": "[7.23.0, )",
+        "resolved": "7.23.0",
+        "contentHash": "d/KLQtm1+lt7/i0u65AF31CUVUIYLpp+p2T7JOgdTPNr7uz79YBTp+qUAZahlIZ+hudoLMgksJ0UwC2prvp9/g==",
+        "dependencies": {
+          "Ude.NetStandard": "1.2.0"
         }
       }
     }

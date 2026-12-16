@@ -1,9 +1,12 @@
 using System.Text.Json;
+using Mulip.Application.Import;
 using Mulip.Application.Integrity;
 using Mulip.Application.Library;
 using Mulip.Application.Preferences;
 using Mulip.Application.Workspaces;
+using Mulip.Core.Library;
 using Mulip.Infrastructure.Library;
+using Mulip.Infrastructure.Media;
 using Mulip.Infrastructure.Preferences;
 using Mulip.Infrastructure.Storage;
 
@@ -17,9 +20,13 @@ public sealed class DemoWorkspace(MulipDataPaths paths) : IWorkspace, IWorkspace
 {
     public bool IsDemo => true;
 
+    IMediaStore? IWorkspace.Media => Media;
+
     public ILibraryRepository Library { get; } = new JsonLibraryRepository(paths);
 
     public IPreferencesStore Preferences { get; } = new JsonPreferencesStore(paths.DemoSettingsFile);
+
+    public IMediaStore Media { get; } = new DemoMediaStore(paths);
 
     public IWorkspaceInspector Inspector => this;
 
@@ -48,6 +55,38 @@ public sealed class DemoWorkspace(MulipDataPaths paths) : IWorkspace, IWorkspace
             findings.Add(Untouched(IntegrityProblem.DamagedFile, paths.DemoPreviousLibraryFile));
         }
 
+        if (library.Status == LibraryLoadStatus.Loaded)
+        {
+            findings.AddRange(await Task.Run(() => InspectMedia(library.Data), cancellationToken).ConfigureAwait(false));
+        }
+
+        return findings;
+    }
+
+    /// <summary>Müzik dosyalarının varlığını ve boyutunu kayıtla karşılaştırır. Hiçbir dosyayı silmez.</summary>
+    private List<IntegrityFinding> InspectMedia(LibraryData library)
+    {
+        var findings = new List<IntegrityFinding>();
+        foreach (var media in library.AllMedia())
+        {
+            var file = new FileInfo(Media.PathOf(MediaKind.Audio, media.Id));
+            if (!file.Exists || file.Length != media.Archive.SizeBytes)
+            {
+                findings.Add(Untouched(IntegrityProblem.MissingMedia, file.Name));
+            }
+        }
+
+        var artworkIds = library.AllArtworkIds().ToHashSet();
+        findings.AddRange(artworkIds
+            .Select(id => Media.PathOf(MediaKind.Artwork, id))
+            .Where(path => !File.Exists(path))
+            .Select(path => Untouched(IntegrityProblem.MissingArtwork, path)));
+
+        var audioIds = library.AllMedia().Select(media => media.Id).ToHashSet();
+        findings.AddRange(Media.List(MediaKind.Audio).Where(id => !audioIds.Contains(id))
+            .Select(id => Untouched(IntegrityProblem.OrphanedMedia, Media.PathOf(MediaKind.Audio, id))));
+        findings.AddRange(Media.List(MediaKind.Artwork).Where(id => !artworkIds.Contains(id))
+            .Select(id => Untouched(IntegrityProblem.OrphanedMedia, Media.PathOf(MediaKind.Artwork, id))));
         return findings;
     }
 

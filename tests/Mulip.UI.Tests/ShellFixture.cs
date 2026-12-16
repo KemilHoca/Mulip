@@ -8,6 +8,7 @@ using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Microsoft.Extensions.DependencyInjection;
+using Mulip.Application.Import;
 using Mulip.Application.Integrity;
 using Mulip.Application.Library;
 using Mulip.Application.Preferences;
@@ -56,6 +57,8 @@ internal sealed class ShellFixture : IDisposable
     public FakeFilePicker Files => (FakeFilePicker)_services.GetRequiredService<IFilePicker>();
 
     public ShellViewModel ViewModel => Host.Shell ?? throw new InvalidOperationException("Açık çalışma alanı yok.");
+
+    public NavigationItemViewModel Page(AppPage page) => ViewModel.NavigationItems.Single(item => item.Page == page);
 
     public LibraryViewModel Library => ViewModel.Library;
 
@@ -198,6 +201,15 @@ internal sealed class FakeFilePicker : IFilePicker
 
     public string? SavedText { get; private set; }
 
+    public IReadOnlyList<string> AudioFiles { get; set; } = [];
+
+    public string? Image { get; set; }
+
+    public Task<IReadOnlyList<string>> PickAudioAsync(string title, IReadOnlyCollection<string> extensions) =>
+        Task.FromResult(AudioFiles);
+
+    public Task<string?> PickImageAsync(string title) => Task.FromResult(Image);
+
     public Task<string?> PickFolderAsync(string title) => Task.FromResult(Folder);
 
     public Task<bool?> SaveTextAsync(string title, string suggestedName, string content)
@@ -214,6 +226,8 @@ internal sealed class DemoWithMemoryPreferences(DemoWorkspace demo, IPreferences
     public ILibraryRepository Library => demo.Library;
 
     public IPreferencesStore Preferences => preferences;
+
+    public IMediaStore? Media => demo.Media;
 
     public IWorkspaceInspector Inspector => demo.Inspector;
 

@@ -1,3 +1,4 @@
+using Mulip.Application.Import;
 using Mulip.Application.Integrity;
 using Mulip.Application.Library;
 using Mulip.Application.Preferences;
@@ -12,6 +13,9 @@ public interface IWorkspace
     ILibraryRepository Library { get; }
 
     IPreferencesStore Preferences { get; }
+
+    /// <summary>Müzik dosyaları. Gerçek hesaplarda şifreli medya biçimi gelene kadar <c>null</c>.</summary>
+    IMediaStore? Media { get; }
 
     IWorkspaceInspector Inspector { get; }
 

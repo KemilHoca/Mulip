@@ -1,5 +1,6 @@
 <Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="using:Mulip.Desktop.Views">
   <Style Selector="Window">
     <Setter Property="FontFamily" Value="{DynamicResource Font.Main}" />
     <Setter Property="FontSize" Value="{DynamicResource FontSize.Body}" />
@@ -31,6 +32,11 @@
     <Setter Property="StrokeThickness" Value="1.8" />
     <Setter Property="StrokeLineCap" Value="Round" />
     <Setter Property="StrokeJoin" Value="Round" />
+  </Style>
+
+  <Style Selector="views|ArtworkView">
+    <Setter Property="EmptyBackground" Value="{DynamicResource Brush.Button}" />
+    <Setter Property="EmptyForeground" Value="{DynamicResource Brush.TextMuted}" />
   </Style>
 
   <Style Selector="Border.badge">

@@ -1,3 +1,4 @@
+using Mulip.Application.Import;
 using Mulip.Core.Library;
 
 namespace Mulip.Application.Library;
@@ -34,6 +35,9 @@ public sealed record LibraryResult(LibraryError Error)
 
     /// <summary>Geri yüklenen şarkının sanatçısı artık yoktu; Unknown Artist'e bağlandı.</summary>
     public bool ArtistWasMissing { get; init; }
+
+    /// <summary>İşlemin oluşturduğu sanatçı, albüm ve tür profilleri.</summary>
+    public IReadOnlyList<Guid> CreatedProfiles { get; init; } = [];
 }
 
 public sealed record LibraryOpenReport(LibraryState State)
@@ -51,7 +55,7 @@ public sealed record LibraryOpenReport(LibraryState State)
 /// Şarkı işlemlerinin tek giriş noktası. Her işlem önce diske kaydedilir; kayıt başarısızsa
 /// ekrandaki kütüphane de değişmez, böylece ekran ile dosya birbirinden ayrılmaz.
 /// </summary>
-public sealed class LibraryService(ILibraryRepository repository, TimeProvider clock) : IDisposable
+public sealed partial class LibraryService(ILibraryRepository repository, TimeProvider clock, IMediaStore? media = null) : IDisposable
 {
     private readonly SemaphoreSlim _lock = new(1, 1);
 
@@ -137,9 +141,15 @@ public sealed class LibraryService(ILibraryRepository repository, TimeProvider c
 
     public Task<LibraryResult> UpdateSongAsync(Guid songId, SongDraft draft) => ChangeAsync((library, now) =>
     {
-        if (library.Songs.All(song => song.Id != songId))
+        if (library.Songs.FirstOrDefault(song => song.Id == songId) is not { } existing)
         {
             return Failed(LibraryError.NotFound);
+        }
+
+        // Müzik dosyası olan şarkının süresi dosyadan gelir, elle değiştirilemez.
+        if (library.Media.Any(asset => asset.SongId == songId))
+        {
+            draft = draft with { Duration = existing.Duration.ToString() };
         }
 
         if (SongValidator.Validate(draft, library) is { Count: > 0 } errors)
@@ -174,13 +184,14 @@ public sealed class LibraryService(ILibraryRepository repository, TimeProvider c
         {
             Song = song,
             Artists = [.. library.SongArtists.Where(relation => relation.SongId == songId)],
+            Media = library.Media.FirstOrDefault(asset => asset.SongId == songId),
+            Genres = [.. library.SongGenres.Where(relation => relation.SongId == songId)],
+            Album = library.AlbumTracks.FirstOrDefault(track => track.SongId == songId),
             DeletedAt = now,
         };
 
-        return (library with
+        return (WithoutSongs(library, [songId]) with
         {
-            Songs = [.. library.Songs.Where(other => other.Id != songId)],
-            SongArtists = [.. library.SongArtists.Where(relation => relation.SongId != songId)],
             Trash = [.. library.Trash, trashed],
         }, LibraryResult.Success with { SongId = songId });
     });
@@ -196,6 +207,11 @@ public sealed class LibraryService(ILibraryRepository repository, TimeProvider c
         {
             Songs = [.. library.Songs, trashed.Song with { LastModifiedAt = now }],
             SongArtists = [.. library.SongArtists, .. trashed.Artists],
+            Media = trashed.Media is null ? library.Media : [.. library.Media, trashed.Media],
+            SongGenres = [.. library.SongGenres, .. trashed.Genres],
+
+            // Albümü bu arada silindiyse onarım bağı kaldırır ve şarkı bağımsız Single olur.
+            AlbumTracks = trashed.Album is null ? library.AlbumTracks : [.. library.AlbumTracks, trashed.Album],
             Trash = [.. library.Trash.Where(item => item.Song.Id != songId)],
         };
         var (data, reassigned) = LibraryRepair.Apply(restored, now);
@@ -230,6 +246,7 @@ public sealed class LibraryService(ILibraryRepository repository, TimeProvider c
                 return new LibraryResult(error);
             }
 
+            DeleteUnusedFiles(Current, data);
             Current = data;
             State = LibraryState.Ready;
             PreviousVersion = null;
@@ -271,6 +288,7 @@ public sealed class LibraryService(ILibraryRepository repository, TimeProvider c
                 return new LibraryResult(error);
             }
 
+            DeleteUnusedFiles(Current, data);
             Current = data;
         }
         finally
@@ -298,6 +316,7 @@ public sealed class LibraryService(ILibraryRepository repository, TimeProvider c
             return 0;
         }
 
+        DeleteUnusedFiles(Current, cleaned);
         Current = cleaned;
         return count;
     }
@@ -318,6 +337,37 @@ public sealed class LibraryService(ILibraryRepository repository, TimeProvider c
             return LibraryError.SaveFailed;
         }
     }
+
+    /// <summary>
+    /// Kayıttan çıkan şarkıların Mulip'teki müzik ve kapak kopyalarını siler. Yalnız kayıt diske yazıldıktan sonra
+    /// çağrılır. Silinemeyen dosya bütünlük kontrolünde "sahipsiz" olarak bildirilir.
+    /// </summary>
+    private void DeleteUnusedFiles(LibraryData before, LibraryData after)
+    {
+        if (media is null)
+        {
+            return;
+        }
+
+        foreach (var id in before.AllMedia().Select(asset => asset.Id).Except(after.AllMedia().Select(asset => asset.Id)))
+        {
+            media.Delete(MediaKind.Audio, id);
+        }
+
+        foreach (var id in before.AllArtworkIds().Except(after.AllArtworkIds()))
+        {
+            media.Delete(MediaKind.Artwork, id);
+        }
+    }
+
+    private static LibraryData WithoutSongs(LibraryData library, HashSet<Guid> songIds) => library with
+    {
+        Songs = [.. library.Songs.Where(song => !songIds.Contains(song.Id))],
+        SongArtists = [.. library.SongArtists.Where(relation => !songIds.Contains(relation.SongId))],
+        Media = [.. library.Media.Where(asset => !songIds.Contains(asset.SongId))],
+        SongGenres = [.. library.SongGenres.Where(relation => !songIds.Contains(relation.SongId))],
+        AlbumTracks = [.. library.AlbumTracks.Where(track => !songIds.Contains(track.SongId))],
+    };
 
     private static LibraryData RemoveFromTrash(LibraryData library, Func<TrashedSong, bool> shouldRemove, DateTimeOffset now) =>
         library with

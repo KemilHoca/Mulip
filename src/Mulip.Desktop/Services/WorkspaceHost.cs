@@ -1,6 +1,7 @@
 using Avalonia.Threading;
 using Microsoft.Extensions.DependencyInjection;
 using Mulip.Application.Accounts;
+using Mulip.Application.Import;
 using Mulip.Application.Preferences;
 using Mulip.Application.Workspaces;
 using Mulip.Core.Preferences;
@@ -101,6 +102,9 @@ public sealed class WorkspaceHost(
     /// <summary>Uygulama normal kapanırken: oturumu hatırla, süren kaydı bitir, anahtarı bellekten sil.</summary>
     public void ShutDown()
     {
+        // Süren içe aktarma önce durdurulur; dosyaları "başarısız" değil, "bekliyor" olarak kalır.
+        _scope?.ServiceProvider.GetRequiredService<ImportService>().Dispose();
+
         if (Account is { } account)
         {
             account.RememberForNextStart();

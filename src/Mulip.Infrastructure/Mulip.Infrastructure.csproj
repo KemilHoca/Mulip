@@ -4,6 +4,8 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="NSec.Cryptography" />
+    <PackageReference Include="SkiaSharp" />
+    <PackageReference Include="z440.atl.core" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Mulip.SecurityTests" />

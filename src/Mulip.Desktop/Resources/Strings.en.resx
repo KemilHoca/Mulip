@@ -87,7 +87,7 @@
   <data name="Confirm_EmptyTitle" xml:space="preserve"><value>Empty the trash?</value></data>
   <data name="Confirm_EmptyText" xml:space="preserve"><value>{0} songs will be permanently deleted. This cannot be undone.</value></data>
   <data name="Confirm_ResetTitle" xml:space="preserve"><value>Reset demo data?</value></data>
-  <data name="Confirm_ResetText" xml:space="preserve"><value>All songs you added, changed or trashed will be removed and the sample songs will return. Your theme and language settings will not change.</value></data>
+  <data name="Confirm_ResetText" xml:space="preserve"><value>All songs you added, changed or trashed and their Mulip copies will be removed, and the sample songs will return. Your source files stay in place. Your theme and language settings will not change.</value></data>
   <data name="Confirm_ResetAction" xml:space="preserve"><value>Reset</value></data>
   <data name="Trash_Info" xml:space="preserve"><value>Songs are permanently removed 30 days after deletion.</value></data>
   <data name="Trash_Empty" xml:space="preserve"><value>The trash is empty</value></data>
@@ -245,4 +245,94 @@ This key opens your account without a password. Do not share it.</value></data>
   <data name="Problem_StartEmpty" xml:space="preserve"><value>Start with an Empty Library</value></data>
   <data name="Confirm_StartEmptyTitle" xml:space="preserve"><value>Start with an empty library?</value></data>
   <data name="Confirm_StartEmptyText" xml:space="preserve"><value>Copies of the unreadable files are kept in the account folder under Recovery, but your songs will not be shown.</value></data>
+  <data name="Nav_Import" xml:space="preserve"><value>Import</value></data>
+  <data name="Song_NoFile" xml:space="preserve"><value>This entry has no music file.</value></data>
+  <data name="Song_Technical" xml:space="preserve"><value>Source: {0} · Mulip copy: {1}</value></data>
+  <data name="Song_AlbumTrack" xml:space="preserve"><value>{0} (disc {1}, track {2})</value></data>
+  <data name="Form_DurationFromFile" xml:space="preserve"><value>The duration comes from the music file.</value></data>
+  <data name="Import_AccountTitle" xml:space="preserve"><value>Music files cannot be added to this account yet</value></data>
+  <data name="Import_AccountText" xml:space="preserve"><value>Your music files can only be stored encrypted here, and the encrypted music format is awaiting a security review. You can add song details in the Library and try file import in the demo.</value></data>
+  <data name="Import_NoFfmpegTitle" xml:space="preserve"><value>The conversion tool (FFmpeg) was not found</value></data>
+  <data name="Import_NoFfmpegText" xml:space="preserve"><value>Run this command once in the project folder, then restart the app:</value></data>
+  <data name="Import_PickFiles" xml:space="preserve"><value>Choose Files</value></data>
+  <data name="Import_PickFolder" xml:space="preserve"><value>Choose Folder</value></data>
+  <data name="Import_Clear" xml:space="preserve"><value>Clear List</value></data>
+  <data name="Import_DropTitle" xml:space="preserve"><value>Drop music files or folders here</value></data>
+  <data name="Import_DropText" xml:space="preserve"><value>MP3, WAV, FLAC, M4A, OGG and WMA. Mulip makes its own copy; your files are not changed, moved or deleted.</value></data>
+  <data name="Import_Scanning" xml:space="preserve"><value>Looking for files…</value></data>
+  <data name="Import_ScanProgress" xml:space="preserve"><value>Reading details: {0} / {1}</value></data>
+  <data name="Import_Single" xml:space="preserve"><value>Single</value></data>
+  <data name="Import_Approve" xml:space="preserve"><value>Approve for import</value></data>
+  <data name="Import_ApproveAll" xml:space="preserve"><value>Approve All</value></data>
+  <data name="Import_UnapproveAll" xml:space="preserve"><value>Remove Approvals</value></data>
+  <data name="Import_Reorder" xml:space="preserve"><value>Drag to reorder (Alt + Up/Down)</value></data>
+  <data name="Import_RemoveRow" xml:space="preserve"><value>Remove from list</value></data>
+  <data name="Import_AmbiguousArtist" xml:space="preserve"><value>Several artists have this name; the one with the most songs will be used.</value></data>
+  <data name="Import_Unsupported" xml:space="preserve"><value>Unsupported file not added: {0}.</value></data>
+  <data name="Import_AlreadySelected" xml:space="preserve"><value>Already in the list: {0}.</value></data>
+  <data name="Import_Unreadable" xml:space="preserve"><value>Could not be read: {0}.</value></data>
+  <data name="Import_NothingFound" xml:space="preserve"><value>No supported music files were found.</value></data>
+  <data name="Import_Approved" xml:space="preserve"><value>{0} of {1} files approved, about {2}</value></data>
+  <data name="Import_SourceSafe" xml:space="preserve"><value>Only approved files are imported. Your source files are not touched.</value></data>
+  <data name="Import_Start" xml:space="preserve"><value>Start Import</value></data>
+  <data name="Import_EditMany" xml:space="preserve"><value>Edit {0} songs</value></data>
+  <data name="Import_Guests" xml:space="preserve"><value>Guest artists</value></data>
+  <data name="Import_Album" xml:space="preserve"><value>Album</value></data>
+  <data name="Import_Disc" xml:space="preserve"><value>Disc number</value></data>
+  <data name="Import_Track" xml:space="preserve"><value>Track number</value></data>
+  <data name="Import_Genres" xml:space="preserve"><value>Genres</value></data>
+  <data name="Import_ReleaseDate" xml:space="preserve"><value>Release date</value></data>
+  <data name="Import_Description" xml:space="preserve"><value>Description</value></data>
+  <data name="Import_Notes" xml:space="preserve"><value>Personal note</value></data>
+  <data name="Import_Artwork" xml:space="preserve"><value>Artwork</value></data>
+  <data name="Import_ArtworkEmbedded" xml:space="preserve"><value>The artwork in the file is used, or the default image if there is none.</value></data>
+  <data name="Import_ChooseArtwork" xml:space="preserve"><value>Choose Artwork</value></data>
+  <data name="Import_SeparatorHint" xml:space="preserve"><value>Separate multiple values with semicolons. Date: 2019, 2019-05 or 2019-05-03.</value></data>
+  <data name="Import_EffectNone" xml:space="preserve"><value>Check the fields you want to change.</value></data>
+  <data name="Import_Effect" xml:space="preserve"><value>Will change in {0} songs: {1}</value></data>
+  <data name="Import_Apply" xml:space="preserve"><value>Apply</value></data>
+  <data name="Import_InvalidDate" xml:space="preserve"><value>Invalid date.</value></data>
+  <data name="Import_InvalidNumber" xml:space="preserve"><value>Enter a number between 1 and 9999.</value></data>
+  <data name="Import_Running" xml:space="preserve"><value>Importing music</value></data>
+  <data name="Import_Stopping" xml:space="preserve"><value>Finishing current items, then stopping</value></data>
+  <data name="Import_MeasuringAlbums" xml:space="preserve"><value>Measuring album loudness</value></data>
+  <data name="Import_Counts" xml:space="preserve"><value>{0} imported, {1} failed, {2} waiting</value></data>
+  <data name="Import_Stop" xml:space="preserve"><value>Stop</value></data>
+  <data name="Import_PausedTitle" xml:space="preserve"><value>The import is incomplete</value></data>
+  <data name="Import_PausedText" xml:space="preserve"><value>Imported songs are in your library. How would you like to continue?</value></data>
+  <data name="Import_Resume" xml:space="preserve"><value>Continue</value></data>
+  <data name="Import_Finish" xml:space="preserve"><value>Finish with Imported Songs</value></data>
+  <data name="Import_RollBack" xml:space="preserve"><value>Undo the Whole Import</value></data>
+  <data name="Import_FinishedTitle" xml:space="preserve"><value>Import finished</value></data>
+  <data name="Import_Failures" xml:space="preserve"><value>Files that could not be imported</value></data>
+  <data name="Import_GoToLibrary" xml:space="preserve"><value>Go to Library</value></data>
+  <data name="Import_Retry" xml:space="preserve"><value>Retry Failed Files</value></data>
+  <data name="Import_New" xml:space="preserve"><value>New Import</value></data>
+  <data name="Import_InterruptedNotice" xml:space="preserve"><value>An import is incomplete. You can continue it on the Import page.</value></data>
+  <data name="ImportStage_Converting" xml:space="preserve"><value>Converting</value></data>
+  <data name="ImportStage_Analyzing" xml:space="preserve"><value>Measuring loudness</value></data>
+  <data name="ImportStage_Saving" xml:space="preserve"><value>Saving</value></data>
+  <data name="ImportError_SourceMissing" xml:space="preserve"><value>The file is no longer there.</value></data>
+  <data name="ImportError_SourceChanged" xml:space="preserve"><value>The file changed after the preview.</value></data>
+  <data name="ImportError_SourceUnreadable" xml:space="preserve"><value>The file could not be read.</value></data>
+  <data name="ImportError_UnsupportedContent" xml:space="preserve"><value>The file contains no supported audio.</value></data>
+  <data name="ImportError_TooLong" xml:space="preserve"><value>Files longer than 24 hours are not supported.</value></data>
+  <data name="ImportError_ConversionFailed" xml:space="preserve"><value>Conversion failed. The file may be damaged.</value></data>
+  <data name="ImportError_VerificationFailed" xml:space="preserve"><value>The copy did not match the source and was not used.</value></data>
+  <data name="ImportError_NotEnoughSpace" xml:space="preserve"><value>There is not enough disk space. Free some space and try again.</value></data>
+  <data name="ImportError_StorageFailed" xml:space="preserve"><value>The Mulip folder could not be written to.</value></data>
+  <data name="Confirm_RollBackTitle" xml:space="preserve"><value>Undo this import?</value></data>
+  <data name="Confirm_RollBackText" xml:space="preserve"><value>{0} songs added in this session and their Mulip copies will be removed. Your source files stay in place.</value></data>
+  <data name="Message_ImportRolledBack" xml:space="preserve"><value>The import was undone.</value></data>
+  <data name="Integrity_MissingMedia" xml:space="preserve"><value>Music file missing or changed</value></data>
+  <data name="Integrity_MissingArtwork" xml:space="preserve"><value>Artwork file missing</value></data>
+  <data name="Integrity_OrphanedMedia" xml:space="preserve"><value>File without a song</value></data>
+  <data name="Settings_Licenses" xml:space="preserve"><value>Licenses</value></data>
+  <data name="Settings_LicensesText" xml:space="preserve"><value>Mulip uses libraries from the FFmpeg project under the LGPLv3. Source code: https://ffmpeg.org and https://github.com/FFmpeg-Builds/FFmpeg-Builds</value></data>
+  <data name="Settings_LicensesList" xml:space="preserve"><value>Avalonia, CommunityToolkit.Mvvm, .NET: MIT
+FFmpeg: LGPLv3
+NSec: MIT, libsodium: ISC
+ATL (z440.atl.core): MIT, Ude.NetStandard: MPL 1.1
+SkiaSharp: MIT, Skia: BSD 3-Clause
+Plus Jakarta Sans: SIL OFL 1.1</value></data>
 </root>

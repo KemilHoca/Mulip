@@ -36,12 +36,16 @@ public sealed partial class SongFormViewModel : DialogViewModel
         {
             SongTitle = edited.Song.Title;
             Duration = edited.Song.Duration.ToString();
+            HasMusicFile = library.Media.Any(media => media.SongId == edited.Song.Id);
             ArtistName = edited.Artist.Id == Artist.Unknown.Id ? "" : edited.Artist.Name;
             SelectedArtist = ArtistChoices.FirstOrDefault(choice => choice.Id == edited.Artist.Id);
         }
     }
 
     public IReadOnlyList<string> ArtistNames { get; }
+
+    /// <summary>Süre müzik dosyasından geliyorsa elle değiştirilemez.</summary>
+    public bool HasMusicFile { get; }
 
     [ObservableProperty]
     public partial string? SongTitle { get; set; } = "";

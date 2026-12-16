@@ -9,6 +9,7 @@ using Avalonia.Media;
 using Avalonia.Styling;
 using Mulip.Application.Preferences;
 using Mulip.Core.Preferences;
+using Mulip.Desktop.Services;
 using Mulip.Desktop.ViewModels;
 
 namespace Mulip.UI.Tests;
@@ -48,7 +49,7 @@ public sealed class ShellTests
             .Where(path => path.Classes.Contains("icon") && path.IsEffectivelyVisible)
             .ToList();
 
-        Assert.Equal(6, icons.Count);
+        Assert.Equal(7, icons.Count);
         Assert.All(icons, icon =>
         {
             Assert.NotNull(icon.Data);
@@ -63,7 +64,7 @@ public sealed class ShellTests
         using var shell = await ShellFixture.OpenAsync();
         var list = shell.Find<ListBox>("NavigationList");
 
-        shell.Click(list.ContainerFromIndex(2)!);
+        shell.Click(list.ContainerFromIndex(3)!);
 
         Assert.IsType<SettingsViewModel>(shell.ViewModel.CurrentPage);
         Assert.Contains("Tema", shell.VisibleTexts());
@@ -78,7 +79,7 @@ public sealed class ShellTests
 
         Assert.DoesNotContain("Ayarlar", shell.VisibleTexts());
         Assert.Equal(64, shell.Find<Border>("Navigation").Bounds.Width);
-        Assert.Equal("Ayarlar", ToolTip.GetTip(shell.Find<ListBox>("NavigationList").ContainerFromIndex(2)!));
+        Assert.Equal("Ayarlar", ToolTip.GetTip(shell.Find<ListBox>("NavigationList").ContainerFromIndex(3)!));
         Assert.False(shell.Store.Saved!.IsNavigationExpanded);
 
         shell.Click(shell.Find<Button>("NavigationToggle"));
@@ -102,7 +103,7 @@ public sealed class ShellTests
         Assert.False(shell.Find<RadioButton>("DarkTheme").IsChecked);
         shell.Capture("ayarlar-acik");
 
-        shell.ViewModel.SelectedNavigationItem = shell.ViewModel.NavigationItems[0];
+        shell.ViewModel.SelectedNavigationItem = shell.Page(AppPage.Library);
         shell.VisibleTexts();
         shell.Click(shell.Find<ListBox>("SongList").ContainerFromIndex(0)!);
         shell.Capture("kutuphane-acik");
@@ -200,7 +201,7 @@ public sealed class ShellTests
 
     private static void OpenSettings(ShellFixture shell)
     {
-        shell.ViewModel.SelectedNavigationItem = shell.ViewModel.NavigationItems[2];
+        shell.ViewModel.SelectedNavigationItem = shell.Page(AppPage.Settings);
         shell.VisibleTexts();
     }
 }

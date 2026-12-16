@@ -7,7 +7,7 @@
     <ProjectReference Include="..\..\src\Mulip.Infrastructure\Mulip.Infrastructure.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="..\Shared\*.cs" LinkBase="Shared" />
+    <Compile Include="..\Shared\*.cs" Exclude="..\Shared\MediaFixture.cs" LinkBase="Shared" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" />

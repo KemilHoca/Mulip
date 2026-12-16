@@ -127,6 +127,14 @@
                   Content="{DynamicResource Str.Settings_DemoReset}" Command="{Binding ResetDemoCommand}" />
         </StackPanel>
       </Border>
+
+      <Border Classes="card">
+        <StackPanel Spacing="{DynamicResource Space.S}">
+          <TextBlock Classes="h3" Text="{DynamicResource Str.Settings_Licenses}" />
+          <SelectableTextBlock TextWrapping="Wrap" Text="{DynamicResource Str.Settings_LicensesText}" />
+          <SelectableTextBlock TextWrapping="Wrap" LineHeight="20" Text="{DynamicResource Str.Settings_LicensesList}" />
+        </StackPanel>
+      </Border>
     </StackPanel>
   </ScrollViewer>
 </UserControl>

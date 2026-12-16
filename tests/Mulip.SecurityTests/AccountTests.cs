@@ -3,9 +3,11 @@ using Mulip.Application.Accounts;
 using Mulip.Application.Demo;
 using Mulip.Application.Integrity;
 using Mulip.Application.Library;
+using Mulip.Core.Library;
 using Mulip.Core.Preferences;
 using Mulip.Infrastructure.Accounts;
 using Mulip.Infrastructure.Demo;
+using Mulip.Infrastructure.Security;
 using Mulip.Infrastructure.Storage;
 using Mulip.Infrastructure.Workspaces;
 using Mulip.Tests.Shared;
@@ -524,10 +526,57 @@ public sealed class AccountTests : IDisposable
         Assert.Equal(4, (await session.IntegrityHistory.LoadAsync()).Reports.Count);
     }
 
+    [Fact]
+    public async Task Account_from_library_version_one_is_upgraded_on_first_save()
+    {
+        var accounts = await StartAsync();
+        var (id, _) = await CreateAsync(accounts, "Ada");
+        var folder = accounts.Accounts[0].Folder;
+        var header = AccountHeader.TryParse(await File.ReadAllBytesAsync(Path.Combine(folder, "header")))!;
+
+        // Aşama 5'in yazdığı hesabı canlandır: beş belge, sürüm 1.
+        using (var key = header.TryUnlock(new(CredentialKind.Password, Password))!)
+        {
+            var old = Path.Combine(_root, "eski");
+            Directory.CreateDirectory(old);
+            File.Copy(Path.Combine(folder, "header"), Path.Combine(old, "header"));
+            var now = _clock.Now;
+            var song = new Song { Id = Guid.NewGuid(), Title = "Eski Şarkı", Duration = new(60), AddedAt = now, LastModifiedAt = now };
+            var documents = new Dictionary<string, byte[]>
+            {
+                [VaultDocuments.Songs] = VaultDocument<IReadOnlyList<Song>>.Serialize([song]),
+                [VaultDocuments.Artists] = VaultDocument<IReadOnlyList<Artist>>.Serialize([Artist.Unknown]),
+                [VaultDocuments.SongArtists] = VaultDocument<IReadOnlyList<SongArtistRelation>>.Serialize(
+                    [SongArtistRelation.CreatePrimary(song.Id, Artist.Unknown.Id, now)]),
+                [VaultDocuments.Trash] = VaultDocument<IReadOnlyList<TrashedSong>>.Serialize([]),
+                [VaultDocuments.Tombstones] = VaultDocument<IReadOnlyList<Tombstone>>.Serialize([]),
+                [VaultDocuments.Profile] = VaultDocument<AccountProfile>.Serialize(
+                    new AccountProfile { Name = "Ada", CreatedAt = now, LastModifiedAt = now }),
+            };
+            await AccountVault.CreateAsync(old, id, key, documents, _clock);
+            Directory.Delete(folder, recursive: true);
+            Directory.Move(old, folder);
+        }
+
+        await using (var session = await OpenAsync(accounts, id, new(CredentialKind.Password, Password)))
+        {
+            var library = await LibraryOf(session);
+            Assert.Equal(["Eski Şarkı"], library.Titles());
+            Assert.False(Directory.Exists(Path.Combine(folder, "Recovery", "version1")));
+            await library.AddAsync("Yeni Şarkı");
+            Assert.Equal(6, Directory.GetFiles(Path.Combine(folder, "Recovery", "version1")).Length);
+            Assert.Empty(await session.Inspector.InspectAllAsync());
+            Assert.Null(session.Media);
+        }
+
+        await using var reopened = await OpenAsync(accounts, id, new(CredentialKind.Password, Password));
+        Assert.Equal(["Eski Şarkı", "Yeni Şarkı"], (await LibraryOf(reopened)).Titles().Order());
+    }
+
     private static NewAccount Request(string name) => new(name, Password, Backup, "");
 
     private static string RightFormatWrongValue(CredentialKind kind) => kind == CredentialKind.RecoveryKey
-        ? Infrastructure.Security.RecoveryKey.Format(new byte[32])
+        ? RecoveryKey.Format(new byte[32])
         : "yanlış parola";
 
     /// <summary>Uygulamanın baştan açılmasına karşılık gelir.</summary>

@@ -244,15 +244,6 @@
         "resolved": "5.0.0",
         "contentHash": "dDoKi0PnDz31yAyETfRntsLArTlVAVzUzCIvvEDsDsucrl33Dl8pIJG06ePTJTI3tGpeyHS9Cq7Foc/s4EeKcg=="
       },
-      "SkiaSharp": {
-        "type": "Transitive",
-        "resolved": "3.119.4",
-        "contentHash": "53NOSUZ1Us+91Sm0uCkIivh/k7jOowRErZT2sIWwPFN9mLUvdxnE6rS4sWo4255+Rd2MWUSF+j0NMZHD6Cke+Q==",
-        "dependencies": {
-          "SkiaSharp.NativeAssets.Win32": "3.119.4",
-          "SkiaSharp.NativeAssets.macOS": "3.119.4"
-        }
-      },
       "SkiaSharp.NativeAssets.Linux": {
         "type": "Transitive",
         "resolved": "3.119.4",
@@ -277,6 +268,11 @@
         "type": "Transitive",
         "resolved": "0.94.1",
         "contentHash": "11YMr7FnAbL83bQmVxlhbIKHvSLxjO81D12Ej0QMSGXMDTxNA9MTOa4MQxx43nv5el/efuPHwzyrj6a5ha2gug=="
+      },
+      "Ude.NetStandard": {
+        "type": "Transitive",
+        "resolved": "1.2.0",
+        "contentHash": "zRWpPAxBg3lNdm4UiKixTe+DFPoNid9CILggTCy/0WR2WKETe17kTWhiiIpLB2k5IEgnvA0QLfKlvd6Tvu0pzA=="
       },
       "xunit.analyzers": {
         "type": "Transitive",
@@ -371,7 +367,9 @@
         "type": "Project",
         "dependencies": {
           "Mulip.Application": "[1.0.0, )",
-          "NSec.Cryptography": "[26.4.0, )"
+          "NSec.Cryptography": "[26.4.0, )",
+          "SkiaSharp": "[3.119.4, )",
+          "z440.atl.core": "[7.23.0, )"
         }
       },
       "mulip.platform": {
@@ -439,11 +437,30 @@
           "libsodium": "[1.0.22, 1.0.23)"
         }
       },
+      "SkiaSharp": {
+        "type": "CentralTransitive",
+        "requested": "[3.119.4, )",
+        "resolved": "3.119.4",
+        "contentHash": "53NOSUZ1Us+91Sm0uCkIivh/k7jOowRErZT2sIWwPFN9mLUvdxnE6rS4sWo4255+Rd2MWUSF+j0NMZHD6Cke+Q==",
+        "dependencies": {
+          "SkiaSharp.NativeAssets.Win32": "3.119.4",
+          "SkiaSharp.NativeAssets.macOS": "3.119.4"
+        }
+      },
       "System.Security.Cryptography.ProtectedData": {
         "type": "CentralTransitive",
         "requested": "[10.0.16, )",
         "resolved": "10.0.16",
         "contentHash": "OQ//5KAkMYVd4qboo5sUKfYZW+BDprAgx7wzLNBkNXB1+hmh8u0GIglDwakZ2rEDUHpczbIipqlIfNscAPV2tw=="
+      },
+      "z440.atl.core": {
+        "type": "CentralTransitive",
+        "requested": "[7.23.0, )",
+        "resolved": "7.23.0",
+        "contentHash": "d/KLQtm1+lt7/i0u65AF31CUVUIYLpp+p2T7JOgdTPNr7uz79YBTp+qUAZahlIZ+hudoLMgksJ0UwC2prvp9/g==",
+        "dependencies": {
+          "Ude.NetStandard": "1.2.0"
+        }
       }
     }
   }

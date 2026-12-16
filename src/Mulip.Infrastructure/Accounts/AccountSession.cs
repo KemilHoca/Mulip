@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text.Json;
 using Mulip.Application.Accounts;
+using Mulip.Application.Import;
 using Mulip.Application.Integrity;
 using Mulip.Application.Library;
 using Mulip.Application.Preferences;
@@ -53,6 +54,9 @@ internal sealed class AccountSession : IAccountSession, IWorkspaceInspector
     public ILibraryRepository Library { get; }
 
     public IPreferencesStore Preferences { get; }
+
+    /// <summary>Şifresiz müzik yazılmasın diye, şifreli medya biçimi incelenene kadar yoktur.</summary>
+    public IMediaStore? Media => null;
 
     public IIntegrityStore IntegrityHistory { get; }
 

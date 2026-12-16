@@ -11,13 +11,30 @@ public sealed record LibraryData
 
     public IReadOnlyList<SongArtistRelation> SongArtists { get; init; } = [];
 
+    public IReadOnlyList<MediaAsset> Media { get; init; } = [];
+
+    public IReadOnlyList<Album> Albums { get; init; } = [];
+
+    public IReadOnlyList<AlbumTrack> AlbumTracks { get; init; } = [];
+
+    public IReadOnlyList<Genre> Genres { get; init; } = [];
+
+    public IReadOnlyList<SongGenre> SongGenres { get; init; } = [];
+
     public IReadOnlyList<TrashedSong> Trash { get; init; } = [];
 
     public IReadOnlyList<Tombstone> Tombstones { get; init; } = [];
 
+    /// <summary>Çöptekiler dahil bütün müzik kopyaları.</summary>
+    public IEnumerable<MediaAsset> AllMedia() => Media.Concat(Trash.Select(item => item.Media).OfType<MediaAsset>());
+
+    /// <summary>Çöptekiler dahil kullanılan bütün kapaklar.</summary>
+    public IEnumerable<Guid> AllArtworkIds() =>
+        Songs.Concat(Trash.Select(item => item.Song)).Select(song => song.ArtworkId).OfType<Guid>().Distinct();
+
     /// <summary>
     /// Tahmin yürütmeden düzeltilemeyecek durumları arar: yinelenen UUID, boş ad veya bir şarkıda
-    /// birden çok birincil sanatçı. Kopuk sanatçı bağı güvenle onarılabildiği için burada hata sayılmaz.
+    /// birden çok birincil sanatçı, müzik dosyası veya albüm. Kopuk sanatçı bağı güvenle onarılabildiği için burada hata sayılmaz.
     /// </summary>
     public bool IsConsistent()
     {
@@ -28,6 +45,15 @@ public sealed record LibraryData
             && AreUnique(Artists.Select(artist => artist.Id))
             && AreUnique(relations.Select(relation => relation.Id))
             && AreUnique(relations.Where(relation => relation.Role == ArtistRole.Primary).Select(relation => relation.SongId))
+            && AreUnique(AllMedia().Select(media => media.Id))
+            && AreUnique(AllMedia().Select(media => media.SongId))
+            && AreUnique(Albums.Select(album => album.Id))
+            && AreUnique(AlbumTracks.Select(track => track.Id))
+            && AreUnique(AlbumTracks.Select(track => track.SongId))
+            && AreUnique(Genres.Select(genre => genre.Id))
+            && AreUnique(SongGenres.Select(relation => relation.Id))
+            && Albums.All(album => !string.IsNullOrWhiteSpace(album.Title))
+            && Genres.All(genre => !string.IsNullOrWhiteSpace(genre.Name))
             && songs.All(song => !string.IsNullOrWhiteSpace(song.Title) && song.Duration.TotalSeconds > 0)
             && Artists.All(artist => !string.IsNullOrWhiteSpace(artist.Name));
     }

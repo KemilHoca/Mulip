@@ -2,7 +2,7 @@
 
 Mulip (Music Library), kendi müzik koleksiyonunu bilgisayarında düzenlemek isteyenler için C# ve Avalonia ile geliştirilen, internetsiz çalışan bir masaüstü müzik kütüphanesidir.
 
-> **Durum:** Şarkı kütüphanesi ve şifreli hesaplar çalışıyor. Uygulama şimdilik şarkı **bilgilerini** yönetir; müzik dosyası içe aktarmaz ve çalmaz.
+> **Durum:** Şarkı kütüphanesi, şifreli hesaplar ve müzik içe aktarma çalışıyor. Müzik dosyası şimdilik yalnız demo alanına eklenir. Uygulama henüz müzik **çalmaz.**
 >
 > Şifreleme bağımsız bir güvenlik incelemesinden geçmedi. Tek kopyası Mulip'te olan önemli veri saklamayın.
 
@@ -16,13 +16,15 @@ Mulip (Music Library), kendi müzik koleksiyonunu bilgisayarında düzenlemek is
 - Alan yanında hata mesajları: zorunlu şarkı adı, geçerli süre (`3:45` veya `1:02:30`)
 - Türkçe karaktere duyarsız arama (`sarki` → `Şarkı`), sanatçı filtresi ve tek düğmeyle temizleme
 - Çöp Kutusu: geri yükleme, kalıcı silme, 30 gün sonra kendiliğinden temizleme
+- Müzik dosyası veya klasörü içe aktarma (MP3, WAV, FLAC, M4A, OGG, WMA): ön izleme, toplu düzenleme, durdurma, devam ve geri alma
+- Kapak, albüm, tür ve teknik dosya bilgisi
 - Her değişikliğin JSON dosyasına kaydı ve yeniden açılışta yüklenmesi
 - Koyu/açık/sistem teması, Türkçe ve İngilizce arayüz
 
 **Planlananlar**
 - Çöp Kutusu'nda arama, toplu seçim ve saklama süresi ayarı; geri al/yinele
 - Albüm, çalma listesi ve favoriler
-- Yedekleme, medya içe aktarma, oynatıcı ve `docs/specs` içindeki diğer özellikler
+- Oynatıcı, gerçek hesaplarda şifreli müzik, yedekleme ve `docs/specs` içindeki diğer özellikler
 
 ### Kısa kullanım örneği
 
@@ -41,6 +43,14 @@ Mulip (Music Library), kendi müzik koleksiyonunu bilgisayarında düzenlemek is
 ```powershell
 dotnet run --project src/Mulip.Desktop
 ```
+
+4. Müzik içe aktarmak için FFmpeg'i bir kez indirin (Windows, yaklaşık 82 MB; proje klasöründe kalır, sisteme kurulmaz):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools/ffmpeg/Get-FFmpeg.ps1
+```
+
+Bu adımı atlarsanız uygulama yine çalışır; yalnız içe aktarma kullanılamaz ve ona ait testler atlanır.
 
 İlk çalıştırmada paketler NuGet'ten indirilir; bunun için internet gerekir. Visual Studio ile çalışmak için `Mulip.sln` dosyasını açıp başlangıç projesi olarak `Mulip.Desktop` seçin.
 
@@ -64,6 +74,15 @@ Karşılama ekranının altındaki **Demo'yu aç** bağlantısına tıklayın; p
 
 **Üç sırrın üçü de kaybolursa hesabı kimse açamaz.** Uygulamayı normal kapatıp açınca parola sorulmaz; bilgisayar yeniden başlarsa, uygulama çökerse veya hesabı siz kilitlerseniz sorulur.
 
+## Müzik içe aktarma
+
+1. Demo'da **İçe Aktar** sayfasını açın; dosya veya klasör seçin ya da sürükleyip bırakın.
+2. Listeden şarkı seçip bilgilerini düzenleyin. Birden çok şarkı seçerseniz yalnız işaretlediğiniz alanlar değişir.
+3. Aktarmak istediklerinizi onaylayın ve başlatın. En çok iki dosya aynı anda dönüştürülür.
+4. Durdurursanız veya uygulama kapanırsa kaldığınız yerden devam edebilir, aktarılanlarla bitirebilir ya da oturumu geri alabilirsiniz.
+
+Mulip kendi FLAC kopyasını oluşturur; **kaynak dosyalarınız değişmez, taşınmaz ve silinmez.** MP3 gibi kayıplı bir dosyayı FLAC yapmak kaliteyi artırmaz, kopya genelde kaynaktan büyük olur.
+
 ## Veriler nerede?
 
 Gerçek hesaplar `%LOCALAPPDATA%\Mulip\MulipData\Accounts` altında veya sizin seçtiğiniz klasörde, şifreli dosyalardadır. Dosya düzeni ve korumanın sınırları: [docs/security](docs/security/Hesap_ve_Sifreli_Depolama_Notlari.md).
@@ -75,6 +94,9 @@ Klasör: `%LOCALAPPDATA%\Mulip\MulipData\Demo`
 | Dosya | İçerik |
 |---|---|
 | `library.json` | **Şarkılar**, sanatçılar, aralarındaki bağlar ve Çöp Kutusu |
+| `library.v1.json` | Aşama 6'dan önceki kütüphanenin kopyası (varsa) |
+| `Music/`, `Artwork/` | Mulip'in FLAC ve kapak kopyaları |
+| `Import/` | Yarım kalan içe aktarmanın durumu |
 | `library.previous.json` | Son kayıttan bir önceki sağlam sürüm |
 | `demo.json` | Örnek verinin bir kez oluşturulduğunu belirten işaret |
 | `settings.json` | Tema, dil, menü ve panel tercihleri |
@@ -146,6 +168,8 @@ Bağımlılık yönü: `Desktop → Application → Core`. `Infrastructure` ve `
 | `src/Mulip.Application/Library/SongValidator.cs` | Girdi doğrulama |
 | `src/Mulip.Application/Library/LibraryQueries.cs` | Arama, filtre ve sıralama |
 | `src/Mulip.Application/Accounts/AccountService.cs` | Hesap listesi, oluşturma ve açma |
+| `src/Mulip.Application/Import/ImportService.cs` | İçe aktarma oturumu, durdurma ve çökme kurtarma |
+| `src/Mulip.Infrastructure/Media/AudioConverter.cs` | FLAC'a dönüştürme ve doğrulama |
 | `src/Mulip.Infrastructure/Security/KeyEnvelope.cs` | Parolayla korunan anahtar zarfı |
 | `src/Mulip.Infrastructure/Accounts/AccountVault.cs` | Çökmeye dayanıklı şifreli dosyalar |
 | `src/Mulip.Application/Demo/DemoSeed.cs` | Örnek şarkılar |
@@ -166,11 +190,16 @@ Hedef: .NET 10 (`net10.0`), geliştirmede SDK 10.0.401. Sürümler `Directory.Pa
 | Microsoft.Extensions.DependencyInjection | 10.0.16 | MIT |
 | NSec.Cryptography (libsodium ile) | 26.4.0 | MIT (libsodium: ISC) |
 | System.Security.Cryptography.ProtectedData | 10.0.16 | MIT |
+| z440.atl.core (Ude.NetStandard ile) | 7.23.0 | MIT (Ude: MPL 1.1) |
+| SkiaSharp | 3.119.4 | MIT |
+| FFmpeg (ayrı program) | n8.1.3-1018 | LGPL 3.0 |
 | Avalonia.Headless.XUnit (test) | 12.2.2 | MIT |
 | xunit.v3 (test) | 3.2.2 | Apache-2.0 |
 | xunit.runner.visualstudio (test) | 3.1.5 | Apache-2.0 |
 | Microsoft.NET.Test.Sdk (test) | 18.13.0 | MIT |
 
 `Avalonia.Headless.XUnit` 12.2.2, xUnit v3'ün 4.0 altındaki sürümlerini istediği için xUnit 3.2.2'de tutulur.
+
+Bütün bileşenler ve dağıtım öncesi yapılacaklar: [docs/licenses/THIRD_PARTY.md](docs/licenses/THIRD_PARTY.md).
 
 Yazı tipi: [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans), SIL Open Font License 1.1 (`src/Mulip.Desktop/Assets/Fonts/OFL.txt`).

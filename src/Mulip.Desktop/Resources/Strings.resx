@@ -87,7 +87,7 @@
   <data name="Confirm_EmptyTitle" xml:space="preserve"><value>Çöp Kutusu boşaltılsın mı?</value></data>
   <data name="Confirm_EmptyText" xml:space="preserve"><value>{0} şarkı kalıcı olarak silinecek. Bu işlem geri alınamaz.</value></data>
   <data name="Confirm_ResetTitle" xml:space="preserve"><value>Demo verileri sıfırlansın mı?</value></data>
-  <data name="Confirm_ResetText" xml:space="preserve"><value>Eklediğiniz, değiştirdiğiniz ve çöpe attığınız bütün şarkılar kaldırılacak, örnek şarkılar geri gelecek. Tema ve dil ayarlarınız değişmez.</value></data>
+  <data name="Confirm_ResetText" xml:space="preserve"><value>Eklediğiniz, değiştirdiğiniz ve çöpe attığınız bütün şarkılar ve Mulip'teki müzik kopyaları kaldırılacak, örnek şarkılar geri gelecek. Kaynak dosyalarınız yerinde kalır. Tema ve dil ayarlarınız değişmez.</value></data>
   <data name="Confirm_ResetAction" xml:space="preserve"><value>Sıfırla</value></data>
   <data name="Trash_Info" xml:space="preserve"><value>Şarkılar silindikten 30 gün sonra kalıcı olarak kaldırılır.</value></data>
   <data name="Trash_Empty" xml:space="preserve"><value>Çöp Kutusu boş</value></data>
@@ -245,4 +245,94 @@ Bu anahtar hesabınızı parola olmadan açar. Kimseyle paylaşmayın.</value></
   <data name="Problem_StartEmpty" xml:space="preserve"><value>Boş Kütüphaneyle Başla</value></data>
   <data name="Confirm_StartEmptyTitle" xml:space="preserve"><value>Boş kütüphaneyle başlansın mı?</value></data>
   <data name="Confirm_StartEmptyText" xml:space="preserve"><value>Okunamayan dosyaların kopyası hesap klasöründeki Recovery bölümünde saklanır, ama bu ekranda şarkılarınız görünmez.</value></data>
+  <data name="Nav_Import" xml:space="preserve"><value>İçe Aktar</value></data>
+  <data name="Song_NoFile" xml:space="preserve"><value>Bu kaydın müzik dosyası yok.</value></data>
+  <data name="Song_Technical" xml:space="preserve"><value>Kaynak: {0} · Mulip kopyası: {1}</value></data>
+  <data name="Song_AlbumTrack" xml:space="preserve"><value>{0} (disk {1}, parça {2})</value></data>
+  <data name="Form_DurationFromFile" xml:space="preserve"><value>Süre müzik dosyasından gelir.</value></data>
+  <data name="Import_AccountTitle" xml:space="preserve"><value>Bu hesaba henüz müzik dosyası eklenemiyor</value></data>
+  <data name="Import_AccountText" xml:space="preserve"><value>Müzik dosyalarınız burada yalnız şifreli saklanabilir. Şifreli müzik biçimi güvenlik incelemesini bekliyor. Şarkı bilgilerini Kütüphane'den ekleyebilir, dosya aktarmayı demo alanında deneyebilirsiniz.</value></data>
+  <data name="Import_NoFfmpegTitle" xml:space="preserve"><value>Dönüştürme aracı (FFmpeg) bulunamadı</value></data>
+  <data name="Import_NoFfmpegText" xml:space="preserve"><value>Proje klasöründe şu komutu bir kez çalıştırın, sonra uygulamayı yeniden açın:</value></data>
+  <data name="Import_PickFiles" xml:space="preserve"><value>Dosya Seç</value></data>
+  <data name="Import_PickFolder" xml:space="preserve"><value>Klasör Seç</value></data>
+  <data name="Import_Clear" xml:space="preserve"><value>Listeyi Temizle</value></data>
+  <data name="Import_DropTitle" xml:space="preserve"><value>Müzik dosyalarını veya klasörleri buraya bırakın</value></data>
+  <data name="Import_DropText" xml:space="preserve"><value>MP3, WAV, FLAC, M4A, OGG ve WMA. Mulip kendi kopyasını oluşturur; dosyalarınız değişmez, taşınmaz ve silinmez.</value></data>
+  <data name="Import_Scanning" xml:space="preserve"><value>Dosyalar aranıyor…</value></data>
+  <data name="Import_ScanProgress" xml:space="preserve"><value>Bilgiler okunuyor: {0} / {1}</value></data>
+  <data name="Import_Single" xml:space="preserve"><value>Single</value></data>
+  <data name="Import_Approve" xml:space="preserve"><value>Aktarmayı onayla</value></data>
+  <data name="Import_ApproveAll" xml:space="preserve"><value>Tümünü Onayla</value></data>
+  <data name="Import_UnapproveAll" xml:space="preserve"><value>Onayları Kaldır</value></data>
+  <data name="Import_Reorder" xml:space="preserve"><value>Sıralamak için sürükleyin (Alt + Yukarı/Aşağı)</value></data>
+  <data name="Import_RemoveRow" xml:space="preserve"><value>Listeden çıkar</value></data>
+  <data name="Import_AmbiguousArtist" xml:space="preserve"><value>Bu adla birden çok sanatçı var; en çok şarkısı olana bağlanacak.</value></data>
+  <data name="Import_Unsupported" xml:space="preserve"><value>Desteklenmeyen dosya eklenmedi: {0}.</value></data>
+  <data name="Import_AlreadySelected" xml:space="preserve"><value>Zaten listede: {0}.</value></data>
+  <data name="Import_Unreadable" xml:space="preserve"><value>Okunamadı: {0}.</value></data>
+  <data name="Import_NothingFound" xml:space="preserve"><value>Desteklenen müzik dosyası bulunamadı.</value></data>
+  <data name="Import_Approved" xml:space="preserve"><value>{1} dosyadan {0} tanesi onaylı, yaklaşık {2}</value></data>
+  <data name="Import_SourceSafe" xml:space="preserve"><value>Yalnız onaylı dosyalar aktarılır. Kaynak dosyalarınıza dokunulmaz.</value></data>
+  <data name="Import_Start" xml:space="preserve"><value>İçe Aktarmayı Başlat</value></data>
+  <data name="Import_EditMany" xml:space="preserve"><value>{0} şarkıyı düzenle</value></data>
+  <data name="Import_Guests" xml:space="preserve"><value>Konuk sanatçılar</value></data>
+  <data name="Import_Album" xml:space="preserve"><value>Albüm</value></data>
+  <data name="Import_Disc" xml:space="preserve"><value>Disk no</value></data>
+  <data name="Import_Track" xml:space="preserve"><value>Parça no</value></data>
+  <data name="Import_Genres" xml:space="preserve"><value>Türler</value></data>
+  <data name="Import_ReleaseDate" xml:space="preserve"><value>Yayın tarihi</value></data>
+  <data name="Import_Description" xml:space="preserve"><value>Açıklama</value></data>
+  <data name="Import_Notes" xml:space="preserve"><value>Kişisel not</value></data>
+  <data name="Import_Artwork" xml:space="preserve"><value>Kapak</value></data>
+  <data name="Import_ArtworkEmbedded" xml:space="preserve"><value>Dosyadaki kapak kullanılır; yoksa varsayılan görsel.</value></data>
+  <data name="Import_ChooseArtwork" xml:space="preserve"><value>Kapak Seç</value></data>
+  <data name="Import_SeparatorHint" xml:space="preserve"><value>Birden çok değeri noktalı virgülle ayırın. Tarih: 2019, 2019-05 veya 2019-05-03.</value></data>
+  <data name="Import_EffectNone" xml:space="preserve"><value>Değiştirmek istediğiniz alanları işaretleyin.</value></data>
+  <data name="Import_Effect" xml:space="preserve"><value>{0} şarkıda değişecek: {1}</value></data>
+  <data name="Import_Apply" xml:space="preserve"><value>Uygula</value></data>
+  <data name="Import_InvalidDate" xml:space="preserve"><value>Tarih geçersiz.</value></data>
+  <data name="Import_InvalidNumber" xml:space="preserve"><value>1 ile 9999 arasında bir sayı yazın.</value></data>
+  <data name="Import_Running" xml:space="preserve"><value>Müzikler aktarılıyor</value></data>
+  <data name="Import_Stopping" xml:space="preserve"><value>Süren işler tamamlanıyor, sonra durulacak</value></data>
+  <data name="Import_MeasuringAlbums" xml:space="preserve"><value>Albüm ses düzeyleri ölçülüyor</value></data>
+  <data name="Import_Counts" xml:space="preserve"><value>{0} başarılı, {1} başarısız, {2} bekliyor</value></data>
+  <data name="Import_Stop" xml:space="preserve"><value>Durdur</value></data>
+  <data name="Import_PausedTitle" xml:space="preserve"><value>İçe aktarma yarıda kaldı</value></data>
+  <data name="Import_PausedText" xml:space="preserve"><value>Aktarılan şarkılar kütüphanenizde. Nasıl devam edelim?</value></data>
+  <data name="Import_Resume" xml:space="preserve"><value>Kaldığı Yerden Devam Et</value></data>
+  <data name="Import_Finish" xml:space="preserve"><value>Aktarılanlarla Bitir</value></data>
+  <data name="Import_RollBack" xml:space="preserve"><value>Bütün Oturumu Geri Al</value></data>
+  <data name="Import_FinishedTitle" xml:space="preserve"><value>İçe aktarma bitti</value></data>
+  <data name="Import_Failures" xml:space="preserve"><value>Aktarılamayan dosyalar</value></data>
+  <data name="Import_GoToLibrary" xml:space="preserve"><value>Kütüphaneye Git</value></data>
+  <data name="Import_Retry" xml:space="preserve"><value>Başarısızları Yeniden Dene</value></data>
+  <data name="Import_New" xml:space="preserve"><value>Yeni İçe Aktarma</value></data>
+  <data name="Import_InterruptedNotice" xml:space="preserve"><value>Yarıda kalan bir içe aktarma var. İçe Aktar sayfasından devam edebilirsiniz.</value></data>
+  <data name="ImportStage_Converting" xml:space="preserve"><value>Dönüştürülüyor</value></data>
+  <data name="ImportStage_Analyzing" xml:space="preserve"><value>Ses düzeyi ölçülüyor</value></data>
+  <data name="ImportStage_Saving" xml:space="preserve"><value>Kaydediliyor</value></data>
+  <data name="ImportError_SourceMissing" xml:space="preserve"><value>Dosya artık yerinde değil.</value></data>
+  <data name="ImportError_SourceChanged" xml:space="preserve"><value>Dosya ön izlemeden sonra değişmiş.</value></data>
+  <data name="ImportError_SourceUnreadable" xml:space="preserve"><value>Dosya okunamadı.</value></data>
+  <data name="ImportError_UnsupportedContent" xml:space="preserve"><value>Dosyanın içinde desteklenen bir ses yok.</value></data>
+  <data name="ImportError_TooLong" xml:space="preserve"><value>24 saatten uzun dosyalar desteklenmiyor.</value></data>
+  <data name="ImportError_ConversionFailed" xml:space="preserve"><value>Dönüştürülemedi. Dosya bozuk olabilir.</value></data>
+  <data name="ImportError_VerificationFailed" xml:space="preserve"><value>Oluşturulan kopya kaynakla uyuşmadı ve kullanılmadı.</value></data>
+  <data name="ImportError_NotEnoughSpace" xml:space="preserve"><value>Diskte yeterli yer yok. Yer açıp yeniden deneyin.</value></data>
+  <data name="ImportError_StorageFailed" xml:space="preserve"><value>Mulip klasörüne yazılamadı.</value></data>
+  <data name="Confirm_RollBackTitle" xml:space="preserve"><value>İçe aktarma geri alınsın mı?</value></data>
+  <data name="Confirm_RollBackText" xml:space="preserve"><value>Bu oturumda eklenen {0} şarkı ve Mulip'teki kopyaları kaldırılacak. Kaynak dosyalarınız yerinde kalır.</value></data>
+  <data name="Message_ImportRolledBack" xml:space="preserve"><value>İçe aktarma geri alındı.</value></data>
+  <data name="Integrity_MissingMedia" xml:space="preserve"><value>Müzik dosyası eksik veya değişmiş</value></data>
+  <data name="Integrity_MissingArtwork" xml:space="preserve"><value>Kapak dosyası eksik</value></data>
+  <data name="Integrity_OrphanedMedia" xml:space="preserve"><value>Şarkısı olmayan dosya</value></data>
+  <data name="Settings_Licenses" xml:space="preserve"><value>Lisanslar</value></data>
+  <data name="Settings_LicensesText" xml:space="preserve"><value>Mulip, FFmpeg projesinin kitaplıklarını LGPLv3 lisansıyla kullanır. Kaynak kodu: https://ffmpeg.org ve https://github.com/FFmpeg-Builds/FFmpeg-Builds</value></data>
+  <data name="Settings_LicensesList" xml:space="preserve"><value>Avalonia, CommunityToolkit.Mvvm, .NET: MIT
+FFmpeg: LGPLv3
+NSec: MIT, libsodium: ISC
+ATL (z440.atl.core): MIT, Ude.NetStandard: MPL 1.1
+SkiaSharp: MIT, Skia: BSD 3-Clause
+Plus Jakarta Sans: SIL OFL 1.1</value></data>
 </root>
