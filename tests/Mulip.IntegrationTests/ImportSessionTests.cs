@@ -46,7 +46,7 @@ public sealed class ImportSessionTests : IDisposable
         var album = Assert.Single(library.Albums);
         Assert.Equal(("Gece", true), (album.Title, album.AlbumGain is not null));
         Assert.Equal([1, 2, 3], library.AlbumTracks.OrderBy(track => track.TrackNumber).Select(track => track.TrackNumber));
-        Assert.Equal(["Pop", "Rock"], library.Genres.Select(genre => genre.Name).Order());
+        Assert.Equal(["Pop", "Rock"], LibraryIndex.Of(library).GenresOfAlbum(album.Id).Select(genre => genre.Name).Order());
         Assert.Equal(["Ana Sanatçı", "Konuk", "Unknown Artist"], library.Artists.Select(artist => artist.Name).Order());
         Assert.Equal(3, library.SongArtists.Count(relation => relation.Role == ArtistRole.Guest));
         Assert.All(library.Media, media =>
@@ -170,7 +170,7 @@ public sealed class ImportSessionTests : IDisposable
         Assert.Equal(ImportState.Idle, app.Import.State);
         var library = app.Library.Current;
         Assert.Equal(own, Assert.Single(library.Songs).Id);
-        Assert.Equal((0, 0, 0), (library.Albums.Count, library.Genres.Count, library.Media.Count));
+        Assert.Equal((0, GenreCatalog.All.Count, 0), (library.Albums.Count, library.Genres.Count, library.Media.Count));
 
         // Başka şarkının kullandığı sanatçı kalır, yalnız oturumun eklediği konuk gider.
         Assert.Equal(["Ana Sanatçı", "Unknown Artist"], library.Artists.Select(artist => artist.Name).Order());
@@ -215,7 +215,7 @@ public sealed class ImportSessionTests : IDisposable
             var converted = await new AudioConverter(MediaFixture.Runner).ConvertAsync(second.SourcePath, work, cancellationToken: Token);
             if (step is "commit-audio" or "save-library")
             {
-                app.Demo.Media.Commit(work, MediaKind.Audio, second.MediaId);
+                app.Demo.Media.Commit(work, second.MediaId);
             }
 
             if (step == "save-library")
@@ -301,7 +301,7 @@ public sealed class ImportSessionTests : IDisposable
         using var app = await OpenAsync();
         await app.ImportAsync(_music);
         var song = app.Library.Current.Songs[0].Id;
-        var file = app.Demo.Media.PathOf(MediaKind.Audio, app.Library.Current.Media.Single(media => media.SongId == song).Id);
+        var file = app.Demo.Media.PathOf(app.Library.Current.Media.Single(media => media.SongId == song).Id);
 
         await app.Library.MoveToTrashAsync(song);
         Assert.True(File.Exists(file));
@@ -325,8 +325,8 @@ public sealed class ImportSessionTests : IDisposable
         CreateAlbum("A", 2);
         using var app = await OpenAsync();
         await app.ImportAsync(_music);
-        File.Delete(app.Demo.Media.PathOf(MediaKind.Audio, app.Library.Current.Media[0].Id));
-        var orphan = app.Demo.Media.PathOf(MediaKind.Audio, Guid.NewGuid());
+        File.Delete(app.Demo.Media.PathOf(app.Library.Current.Media[0].Id));
+        var orphan = app.Demo.Media.PathOf(Guid.NewGuid());
         File.WriteAllText(orphan, "x");
 
         var findings = await app.Demo.InspectAllAsync(Token);
@@ -357,42 +357,85 @@ public sealed class ImportSessionTests : IDisposable
             group => group.Select(track => track.TrackNumber).Order().SequenceEqual([1, 2, 3, 4]));
     }
 
-    [Fact]
-    public async Task Version_one_library_is_upgraded_only_when_saved_and_a_copy_is_kept()
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public async Task Older_library_is_upgraded_only_when_saved_and_a_copy_is_kept(int version)
     {
         using (var app = await OpenAsync())
         {
-            var kept = await app.Library.AddAsync("Eski Şarkı", "Eski Sanatçı");
+            await app.Library.AddAsync("Eski Şarkı", "Eski Sanatçı");
             await app.Library.MoveToTrashAsync(await app.Library.AddAsync("Çöpteki"));
-            Assert.NotEqual(Guid.Empty, kept);
         }
 
         var json = JsonNode.Parse(await File.ReadAllTextAsync(_paths.DemoLibraryFile, Token))!.AsObject();
-        json["schemaVersion"] = 1;
-        foreach (var name in new[] { "media", "albums", "albumTracks", "genres", "songGenres" })
+        json["schemaVersion"] = version;
+        string[] addedInVersion3 =
+        [
+            "artistGenres", "artistImages", "playlists", "playlistTracks", "favorites", "orders",
+            "trashedArtists", "trashedAlbums", "trashedPlaylists", "trashedImages",
+        ];
+        foreach (var name in version == 1 ? [.. addedInVersion3, "media", "albums", "albumTracks", "genres", "songGenres"] : addedInVersion3)
         {
-            json.Remove(name);
+            Assert.True(json.Remove(name));
         }
 
-        var version1 = json.ToJsonString();
-        await File.WriteAllTextAsync(_paths.DemoLibraryFile, version1, Token);
+        // Aşama 7'nin yazdığı dosyada yerleşik türler ve çöpteki şarkının yeni alanları da yoktur.
+        if (version == 2)
+        {
+            json["genres"] = new JsonArray();
+        }
+
+        json["trash"]![0]!.AsObject().Remove("playlists");
+        json["trash"]![0]!.AsObject().Remove("favorite");
+
+        var old = json.ToJsonString();
+        await File.WriteAllTextAsync(_paths.DemoLibraryFile, old, Token);
         using (var app = await OpenAsync())
         {
             Assert.Equal(["Eski Şarkı"], app.Library.Titles());
             Assert.Single(app.Library.Current.Trash);
-            Assert.Equal(version1, await File.ReadAllTextAsync(_paths.DemoLibraryFile, Token));
+            Assert.Equal(GenreCatalog.All.Count, app.Library.Current.Genres.Count);
+            Assert.Equal(old, await File.ReadAllTextAsync(_paths.DemoLibraryFile, Token));
             await app.Library.AddAsync("Yeni Şarkı");
+            await app.Library.AddPlaylistAsync(new("Liste"), [app.Library.Current.Songs[0].Id]);
         }
 
-        Assert.Equal(version1, await File.ReadAllTextAsync(_paths.DemoVersion1LibraryFile, Token));
+        Assert.Equal(old, await File.ReadAllTextAsync(_paths.DemoOldLibraryFile(version), Token));
         using var upgraded = await OpenAsync();
         Assert.Equal(["Eski Şarkı", "Yeni Şarkı"], upgraded.Library.Titles().Order());
-        Assert.Equal(2, (int)JsonNode.Parse(await File.ReadAllTextAsync(_paths.DemoLibraryFile, Token))!["schemaVersion"]!);
+        Assert.Single(upgraded.Library.Current.PlaylistTracks);
+        Assert.Equal(3, (int)JsonNode.Parse(await File.ReadAllTextAsync(_paths.DemoLibraryFile, Token))!["schemaVersion"]!);
 
-        // Sürüm 2 dosyasında bir bölüm eksikse bu eski sürüm değil, bozulmadır.
-        json["schemaVersion"] = 2;
+        // Sürümünde bulunması gereken bir bölüm eksikse bu eski sürüm değil, bozulmadır.
+        json["schemaVersion"] = version + 1;
         await File.WriteAllTextAsync(_paths.DemoLibraryFile, json.ToJsonString(), Token);
         Assert.Equal(LibraryState.Corrupt, (await OpenAsync()).Library.State);
+    }
+
+    [Fact]
+    public async Task Album_gain_is_measured_again_when_songs_leave_or_join()
+    {
+        CreateAlbum("Gece", 2);
+        using var app = await OpenAsync();
+        var gains = new AlbumGainService(app.Demo, app.Library, app.Import, new LoudnessAnalyzer(MediaFixture.Runner));
+        await app.ImportAsync(_music);
+        var album = Assert.Single(app.Library.Current.Albums);
+        Assert.NotNull(album.AlbumGain);
+        Assert.True(gains.Completion.IsCompleted);
+
+        // Bütün şarkılar çıkınca ölçüm boşalır, biri dönünce yeniden hesaplanır.
+        var songs = app.Library.Current.Songs.Select(song => song.Id).ToList();
+        await app.Library.RemoveFromAlbumAsync(songs);
+        await gains.Completion;
+        Assert.Null(Assert.Single(app.Library.Current.Albums).AlbumGain);
+        await app.Library.AddToAlbumAsync(album.Id, [songs[0]]);
+        await gains.Completion;
+        Assert.NotNull(Assert.Single(app.Library.Current.Albums).AlbumGain);
+
+        // Arka plandaki ölçüm geri alma adımı oluşturmaz.
+        Assert.Equal(LibraryOperation.AlbumTracks, app.Library.NextUndo);
+        await gains.DisposeAsync();
     }
 
     private void CreateAlbum(string title, int count, string artist = "Ana Sanatçı")
@@ -436,7 +479,7 @@ public sealed class ImportSessionTests : IDisposable
         public TestApp(MulipDataPaths paths, TimeProvider clock, IAudioConverter converter)
         {
             Demo = new DemoWorkspace(paths);
-            Library = new LibraryService(Demo.Library, clock, Demo.Media);
+            Library = new LibraryService(Demo.Library, clock, Demo.Media, Demo.Artwork);
             Import = new ImportService(
                 Demo, Library, converter, new LoudnessAnalyzer(MediaFixture.Runner), new ArtworkProcessor(),
                 new MediaReader(MediaFixture.Runner), MediaFixture.Location, clock);

@@ -18,6 +18,9 @@ public interface IWorkspace
     /// <summary>Müzik dosyaları. Gerçek hesaplarda şifreli medya biçimi gelene kadar <c>null</c>.</summary>
     IMediaStore? Media { get; }
 
+    /// <summary>Kapak ve fotoğraflar; hesaplarda şifrelidir.</summary>
+    IArtworkStore Artwork { get; }
+
     /// <summary>Son kuyruk, konum ve ses düzeyi.</summary>
     IPlaybackStateStore PlaybackState { get; }
 

@@ -3,6 +3,7 @@ using Avalonia.Animation;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using Mulip.Desktop.Services;
 
 namespace Mulip.Desktop.Views;
 
@@ -12,8 +13,8 @@ namespace Mulip.Desktop.Views;
 /// </summary>
 public sealed class ArtworkBackground : Control
 {
-    public static readonly StyledProperty<string?> PathProperty =
-        AvaloniaProperty.Register<ArtworkBackground, string?>(nameof(Path));
+    public static readonly StyledProperty<ArtworkSource?> SourceProperty =
+        AvaloniaProperty.Register<ArtworkBackground, ArtworkSource?>(nameof(Source));
 
     public static readonly StyledProperty<bool> ReducesMotionProperty =
         AvaloniaProperty.Register<ArtworkBackground, bool>(nameof(ReducesMotion));
@@ -32,10 +33,10 @@ public sealed class ArtworkBackground : Control
 
     static ArtworkBackground() => AffectsRender<ArtworkBackground>(CoverProperty, BlendProperty);
 
-    public string? Path
+    public ArtworkSource? Source
     {
-        get => GetValue(PathProperty);
-        set => SetValue(PathProperty, value);
+        get => GetValue(SourceProperty);
+        set => SetValue(SourceProperty, value);
     }
 
     public bool ReducesMotion
@@ -72,9 +73,9 @@ public sealed class ArtworkBackground : Control
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == PathProperty)
+        if (change.Property == SourceProperty)
         {
-            _ = LoadAsync(Path);
+            _ = LoadAsync(Source);
         }
     }
 
@@ -95,10 +96,10 @@ public sealed class ArtworkBackground : Control
         }
     }
 
-    private async Task LoadAsync(string? path)
+    private async Task LoadAsync(ArtworkSource? source)
     {
-        var bitmap = path is null ? null : await Task.Run(() => ArtworkView.TryDecode(path, DecodeWidth));
-        if (path != Path)
+        var bitmap = source is null ? null : await Task.Run(() => ArtworkView.TryDecode(source, DecodeWidth));
+        if (source != Source)
         {
             return;
         }

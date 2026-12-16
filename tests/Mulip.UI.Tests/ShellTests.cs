@@ -64,7 +64,7 @@ public sealed class ShellTests
         using var shell = await ShellFixture.OpenAsync();
         var list = shell.Find<ListBox>("NavigationList");
 
-        shell.Click(list.ContainerFromIndex(3)!);
+        shell.Click(list.ContainerFromIndex(list.ItemCount - 1)!);
 
         Assert.IsType<SettingsViewModel>(shell.ViewModel.CurrentPage);
         Assert.Contains("Tema", shell.VisibleTexts());
@@ -79,7 +79,7 @@ public sealed class ShellTests
 
         Assert.DoesNotContain("Ayarlar", shell.VisibleTexts());
         Assert.Equal(64, shell.Find<Border>("Navigation").Bounds.Width);
-        Assert.Equal("Ayarlar", ToolTip.GetTip(shell.Find<ListBox>("NavigationList").ContainerFromIndex(3)!));
+        Assert.Equal("Ayarlar", ToolTip.GetTip(shell.Find<ListBox>("NavigationList").ContainerFromIndex(7)!));
         Assert.False(shell.Store.Saved!.IsNavigationExpanded);
 
         shell.Click(shell.Find<Button>("NavigationToggle"));

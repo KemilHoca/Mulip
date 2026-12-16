@@ -172,6 +172,14 @@ Başarılı media ve record birlikte commit edilmiş sayılır. Media oluştu am
 - Gerçek hesapta `IWorkspace.Media` boştur; şifresiz müzik yazan bir kod yolu yoktur.
 - FFmpeg yalnız yerel dosya ve beklenen kapsayıcıları açar; PATH'teki başka bir FFmpeg kullanılmaz. Lisans ayrıntıları: `docs/licenses/THIRD_PARTY.md`.
 
+**[TEKNİK KARAR — 16.12.2026, Aşama 8]**
+- Kütüphane biçimi sürüm 3'tür: çalma listesi, favori, sanatçı profili ve galerisi, özel sıra, bütün türler için Çöp Kutusu. Sürüm 1 ve 2 dosya açılırken değişmez; ilk kayıttan önce kopyası ayrılır (`library.v2.json`, hesaplarda `Recovery/version2`).
+- Türetilen bilgiler (`LibraryIndex`) bellekte hesaplanır, dosyaya yazılmaz.
+- Her kayıttan önce eski ve yeni kütüphane karşılaştırılır; artık hiçbir yerde bulunmayan kayıt ve bağlar için tombstone bırakılır (`LibraryDiff`). Aşama 11'deki birleştirme buna dayanır.
+- Geri alma, işlemin kayıt düzeyindeki farkını tersine uygular; arada içe aktarılan şarkılar gibi ilgisiz değişiklikler korunur. Son 20 işlem yalnız bellektedir. Kalıcı silme yığını boşaltır.
+- Görseller `IArtworkStore`, müzik `IMediaStore` arkasındadır. Ekranlar görseli dosya yolundan değil akıştan okur.
+- Ülke adları uygulamayla gelir (Unicode CLDR); .NET adları seçilen dilde vermiyor.
+
 ## 10. Medya mimarisi
 
 ### 10.1 ATL.NET

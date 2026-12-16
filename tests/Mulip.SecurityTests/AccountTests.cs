@@ -526,15 +526,17 @@ public sealed class AccountTests : IDisposable
         Assert.Equal(4, (await session.IntegrityHistory.LoadAsync()).Reports.Count);
     }
 
-    [Fact]
-    public async Task Account_from_library_version_one_is_upgraded_on_first_save()
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public async Task Account_from_library_version_one_is_upgraded_on_first_save(int version)
     {
         var accounts = await StartAsync();
         var (id, _) = await CreateAsync(accounts, "Ada");
         var folder = accounts.Accounts[0].Folder;
         var header = AccountHeader.TryParse(await File.ReadAllBytesAsync(Path.Combine(folder, "header")))!;
 
-        // Aşama 5'in yazdığı hesabı canlandır: beş belge, sürüm 1.
+        // Aşama 5'in (sürüm 1) veya Aşama 6'nın (sürüm 2) yazdığı hesabı canlandır.
         using (var key = header.TryUnlock(new(CredentialKind.Password, Password))!)
         {
             var old = Path.Combine(_root, "eski");
@@ -544,15 +546,24 @@ public sealed class AccountTests : IDisposable
             var song = new Song { Id = Guid.NewGuid(), Title = "Eski Şarkı", Duration = new(60), AddedAt = now, LastModifiedAt = now };
             var documents = new Dictionary<string, byte[]>
             {
-                [VaultDocuments.Songs] = VaultDocument<IReadOnlyList<Song>>.Serialize([song]),
-                [VaultDocuments.Artists] = VaultDocument<IReadOnlyList<Artist>>.Serialize([Artist.Unknown]),
+                [VaultDocuments.Songs] = VaultDocument<IReadOnlyList<Song>>.Serialize([song], version),
+                [VaultDocuments.Artists] = VaultDocument<IReadOnlyList<Artist>>.Serialize([Artist.Unknown], version),
                 [VaultDocuments.SongArtists] = VaultDocument<IReadOnlyList<SongArtistRelation>>.Serialize(
-                    [SongArtistRelation.CreatePrimary(song.Id, Artist.Unknown.Id, now)]),
-                [VaultDocuments.Trash] = VaultDocument<IReadOnlyList<TrashedSong>>.Serialize([]),
-                [VaultDocuments.Tombstones] = VaultDocument<IReadOnlyList<Tombstone>>.Serialize([]),
+                    [SongArtistRelation.CreatePrimary(song.Id, Artist.Unknown.Id, now)], version),
+                [VaultDocuments.Trash] = VaultDocument<IReadOnlyList<TrashedSong>>.Serialize([], version),
+                [VaultDocuments.Tombstones] = VaultDocument<IReadOnlyList<Tombstone>>.Serialize([], version),
                 [VaultDocuments.Profile] = VaultDocument<AccountProfile>.Serialize(
                     new AccountProfile { Name = "Ada", CreatedAt = now, LastModifiedAt = now }),
             };
+            if (version == 2)
+            {
+                documents[VaultDocuments.Media] = VaultDocument<IReadOnlyList<MediaAsset>>.Serialize([], version);
+                documents[VaultDocuments.Albums] = VaultDocument<IReadOnlyList<Album>>.Serialize([], version);
+                documents[VaultDocuments.AlbumTracks] = VaultDocument<IReadOnlyList<AlbumTrack>>.Serialize([], version);
+                documents[VaultDocuments.Genres] = VaultDocument<IReadOnlyList<Genre>>.Serialize([], version);
+                documents[VaultDocuments.SongGenres] = VaultDocument<IReadOnlyList<SongGenre>>.Serialize([], version);
+            }
+
             await AccountVault.CreateAsync(old, id, key, documents, _clock);
             Directory.Delete(folder, recursive: true);
             Directory.Move(old, folder);
@@ -562,9 +573,9 @@ public sealed class AccountTests : IDisposable
         {
             var library = await LibraryOf(session);
             Assert.Equal(["Eski Şarkı"], library.Titles());
-            Assert.False(Directory.Exists(Path.Combine(folder, "Recovery", "version1")));
+            Assert.False(Directory.Exists(Path.Combine(folder, "Recovery", $"version{version}")));
             await library.AddAsync("Yeni Şarkı");
-            Assert.Equal(6, Directory.GetFiles(Path.Combine(folder, "Recovery", "version1")).Length);
+            Assert.Equal(version == 1 ? 6 : 11, Directory.GetFiles(Path.Combine(folder, "Recovery", $"version{version}")).Length);
             Assert.Empty(await session.Inspector.InspectAllAsync());
             Assert.Null(session.Media);
         }

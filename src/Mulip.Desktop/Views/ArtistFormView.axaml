@@ -1,0 +1,44 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mulip.Desktop.ViewModels"
+             xmlns:views="using:Mulip.Desktop.Views"
+             x:Class="Mulip.Desktop.Views.ArtistFormView"
+             x:DataType="vm:ArtistFormViewModel">
+  <StackPanel MinWidth="400" Spacing="14">
+    <TextBlock Classes="h3" Text="{Binding Title}" />
+    <StackPanel Spacing="4">
+      <StackPanel Orientation="Horizontal" Spacing="4">
+        <TextBlock Classes="label" Text="{DynamicResource Str.Form_Name}" />
+        <TextBlock Classes="muted" Text="{DynamicResource Str.Form_Required}" />
+      </StackPanel>
+      <TextBox Classes="initial-focus" x:Name="NameBox" Text="{Binding Name}" AutomationProperties.Name="{DynamicResource Str.Form_Name}" />
+    </StackPanel>
+    <StackPanel Spacing="4">
+      <TextBlock Classes="label" Text="{DynamicResource Str.Artist_Biography}" />
+      <TextBox x:Name="BiographyBox" Text="{Binding Biography}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="90" MaxHeight="160" AutomationProperties.Name="{DynamicResource Str.Artist_Biography}" />
+    </StackPanel>
+    <StackPanel Spacing="4">
+      <TextBlock Classes="label" Text="{DynamicResource Str.Artist_BornLabel}" />
+      <TextBox x:Name="BornBox" Text="{Binding BornOrFormedOn}" AutomationProperties.Name="{DynamicResource Str.Artist_BornLabel}" />
+      <TextBlock Classes="muted caption" Text="{DynamicResource Str.Form_DateHint}" />
+    </StackPanel>
+    <StackPanel Spacing="4">
+      <TextBlock Classes="label" Text="{DynamicResource Str.Artist_Country}" />
+      <ComboBox x:Name="CountryBox" HorizontalAlignment="Stretch" IsTextSearchEnabled="True" ItemsSource="{Binding Countries}" SelectedItem="{Binding Country}"
+                DisplayMemberBinding="{Binding Label, DataType={x:Type vm:IChoice}}" AutomationProperties.Name="{DynamicResource Str.Artist_Country}" />
+    </StackPanel>
+    <StackPanel Spacing="4">
+      <TextBlock Classes="label" Text="{DynamicResource Str.Import_Genres}" />
+      <views:ProfilePicker x:Name="GenrePicker" DataContext="{Binding Genres}" />
+    </StackPanel>
+    <StackPanel Spacing="4">
+      <TextBlock Classes="label" Text="{DynamicResource Str.Import_Notes}" />
+      <TextBox x:Name="NotesBox" Text="{Binding Notes}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="64" MaxHeight="160" AutomationProperties.Name="{DynamicResource Str.Import_Notes}" />
+    </StackPanel>
+    <TextBlock Classes="error" Text="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{DynamicResource Space.S}">
+      <Button x:Name="CancelForm" Classes="action" IsCancel="True" Content="{DynamicResource Str.Common_Cancel}" Command="{Binding CancelCommand}" />
+      <Button x:Name="SaveForm" Classes="action primary" IsDefault="True" Content="{DynamicResource Str.Form_Save}" Command="{Binding SaveCommand}" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

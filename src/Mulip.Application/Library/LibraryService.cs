@@ -20,6 +20,18 @@ public enum LibraryError
     NotReady,
     SaveFailed,
     ChangedOutside,
+    NameRequired,
+    InvalidDate,
+    GenreExists,
+
+    /// <summary>Seçilen dosya okunabilir bir görsel değil veya kaydedilemedi.</summary>
+    InvalidImage,
+
+    /// <summary>Korumalı profil (Unknown Artist) veya yerleşik tür değiştirilemez.</summary>
+    Protected,
+
+    /// <summary>Sonradan yapılan başka bir değişiklik yüzünden geri alınamıyor.</summary>
+    CannotUndo,
 }
 
 public sealed record LibraryResult(LibraryError Error)
@@ -30,11 +42,17 @@ public sealed record LibraryResult(LibraryError Error)
 
     public IReadOnlyList<SongFieldError> FieldErrors { get; init; } = [];
 
-    /// <summary>Eklenen, güncellenen veya geri yüklenen şarkının kimliği.</summary>
-    public Guid? SongId { get; init; }
+    /// <summary>Eklenen, güncellenen veya geri yüklenen kaydın kimliği.</summary>
+    public Guid? Id { get; init; }
+
+    /// <summary>İşlemden etkilenen kayıt sayısı.</summary>
+    public int Count { get; init; }
 
     /// <summary>Geri yüklenen şarkının sanatçısı artık yoktu; Unknown Artist'e bağlandı.</summary>
     public bool ArtistWasMissing { get; init; }
+
+    /// <summary>Uygulanamayan bağ sayısı (ör. bu arada başka albüme konmuş şarkılar).</summary>
+    public int Skipped { get; init; }
 
     /// <summary>İşlemin oluşturduğu sanatçı, albüm ve tür profilleri.</summary>
     public IReadOnlyList<Guid> CreatedProfiles { get; init; } = [];
@@ -44,20 +62,30 @@ public sealed record LibraryOpenReport(LibraryState State)
 {
     public bool FileFound { get; init; }
 
-    /// <summary>30 günü dolduğu için bu açılışta kalıcı silinen şarkı sayısı.</summary>
-    public int ExpiredSongs { get; init; }
+    /// <summary>Saklama süresi dolduğu için bu açılışta kalıcı silinen öğe sayısı.</summary>
+    public int ExpiredItems { get; init; }
 
     /// <summary>Sanatçısı bulunamadığı için Unknown Artist'e bağlanan şarkı sayısı.</summary>
     public int ReassignedSongs { get; init; }
 }
 
 /// <summary>
-/// Şarkı işlemlerinin tek giriş noktası. Her işlem önce diske kaydedilir; kayıt başarısızsa
+/// Kütüphane işlemlerinin tek giriş noktası. Her işlem önce diske kaydedilir; kayıt başarısızsa
 /// ekrandaki kütüphane de değişmez, böylece ekran ile dosya birbirinden ayrılmaz.
 /// </summary>
-public sealed partial class LibraryService(ILibraryRepository repository, TimeProvider clock, IMediaStore? media = null) : IDisposable
+/// <param name="retentionDays">Çöp Kutusu'nun geçerli saklama süresi; 0 sınırsız.</param>
+public sealed partial class LibraryService(
+    ILibraryRepository repository,
+    TimeProvider clock,
+    IMediaStore? media = null,
+    IArtworkStore? artwork = null,
+    Func<int>? retentionDays = null) : IDisposable
 {
     private readonly SemaphoreSlim _lock = new(1, 1);
+    private readonly LibraryHistory _history = new();
+
+    /// <summary>Kayıttan çıkmış ama geri alma için henüz silinmemiş görseller.</summary>
+    private readonly HashSet<Guid> _unusedArtwork = [];
 
     public LibraryData Current { get; private set; } = LibraryData.Empty;
 
@@ -66,11 +94,22 @@ public sealed partial class LibraryService(ILibraryRepository repository, TimePr
     /// <summary>Dosya bozuksa geri dönülebilecek önceki sağlam sürüm.</summary>
     public LibraryData? PreviousVersion { get; private set; }
 
+    public LibraryOperation? NextUndo => _history.NextUndo?.Operation;
+
+    /// <summary>Geri alınacak adımın kendisi; mesajdaki düğmenin hâlâ o işleme ait olup olmadığı bununla anlaşılır.</summary>
+    public object? UndoStep => _history.NextUndo;
+
+    public LibraryOperation? NextRedo => _history.NextRedo?.Operation;
+
+    public int RetentionDays => retentionDays?.Invoke() ?? TrashRules.DefaultRetentionDays;
+
     public event EventHandler? Changed;
 
     /// <summary>Hesap kapanınca çözülmüş kayıtlar bellekte tutulmaz.</summary>
     public void Dispose()
     {
+        _history.Clear();
+        DeleteUnusedArtwork();
         Current = LibraryData.Empty;
         PreviousVersion = null;
         State = LibraryState.NotLoaded;
@@ -82,6 +121,7 @@ public sealed partial class LibraryService(ILibraryRepository repository, TimePr
         await _lock.WaitAsync(cancellationToken);
         try
         {
+            _history.Clear();
             var result = await repository.LoadAsync(cancellationToken);
             State = result.Status switch
             {
@@ -100,7 +140,7 @@ public sealed partial class LibraryService(ILibraryRepository repository, TimePr
             {
                 FileFound = result.Status != LibraryLoadStatus.NotFound,
                 ReassignedSongs = reassigned,
-                ExpiredSongs = State == LibraryState.Ready ? await RemoveExpiredAsync(cancellationToken) : 0,
+                ExpiredItems = State == LibraryState.Ready ? await RemoveExpiredAsync(cancellationToken) : 0,
             };
         }
         finally
@@ -112,122 +152,7 @@ public sealed partial class LibraryService(ILibraryRepository repository, TimePr
         return report;
     }
 
-    public Task<LibraryResult> AddSongAsync(SongDraft draft) => ChangeAsync((library, now) =>
-    {
-        if (SongValidator.Validate(draft, library) is { Count: > 0 } errors)
-        {
-            return Invalid(errors);
-        }
-
-        var (artists, artistId) = ResolveArtist(library, draft, now);
-        SongDuration.TryParse(draft.Duration, out var duration);
-        var song = new Song
-        {
-            Id = Guid.NewGuid(),
-            Title = draft.Title!.Trim(),
-            Duration = duration,
-            AddedAt = now,
-            LastModifiedAt = now,
-        };
-        var relation = SongArtistRelation.CreatePrimary(song.Id, artistId, now);
-
-        return (library with
-        {
-            Songs = [.. library.Songs, song],
-            Artists = artists,
-            SongArtists = [.. library.SongArtists, relation],
-        }, LibraryResult.Success with { SongId = song.Id });
-    });
-
-    public Task<LibraryResult> UpdateSongAsync(Guid songId, SongDraft draft) => ChangeAsync((library, now) =>
-    {
-        if (library.Songs.FirstOrDefault(song => song.Id == songId) is not { } existing)
-        {
-            return Failed(LibraryError.NotFound);
-        }
-
-        // Müzik dosyası olan şarkının süresi dosyadan gelir, elle değiştirilemez.
-        if (library.Media.Any(asset => asset.SongId == songId))
-        {
-            draft = draft with { Duration = existing.Duration.ToString() };
-        }
-
-        if (SongValidator.Validate(draft, library) is { Count: > 0 } errors)
-        {
-            return Invalid(errors);
-        }
-
-        var (artists, artistId) = ResolveArtist(library, draft, now);
-        SongDuration.TryParse(draft.Duration, out var duration);
-
-        return (library with
-        {
-            Songs = [.. library.Songs.Select(song => song.Id == songId
-                ? song with { Title = draft.Title!.Trim(), Duration = duration, LastModifiedAt = now }
-                : song)],
-            Artists = artists,
-            SongArtists = [.. library.SongArtists.Select(relation =>
-                relation.SongId == songId && relation.Role == ArtistRole.Primary && relation.ArtistId != artistId
-                    ? relation with { ArtistId = artistId, LastModifiedAt = now }
-                    : relation)],
-        }, LibraryResult.Success with { SongId = songId });
-    });
-
-    public Task<LibraryResult> MoveToTrashAsync(Guid songId) => ChangeAsync((library, now) =>
-    {
-        if (library.Songs.FirstOrDefault(song => song.Id == songId) is not { } song)
-        {
-            return Failed(LibraryError.NotFound);
-        }
-
-        var trashed = new TrashedSong
-        {
-            Song = song,
-            Artists = [.. library.SongArtists.Where(relation => relation.SongId == songId)],
-            Media = library.Media.FirstOrDefault(asset => asset.SongId == songId),
-            Genres = [.. library.SongGenres.Where(relation => relation.SongId == songId)],
-            Album = library.AlbumTracks.FirstOrDefault(track => track.SongId == songId),
-            DeletedAt = now,
-        };
-
-        return (WithoutSongs(library, [songId]) with
-        {
-            Trash = [.. library.Trash, trashed],
-        }, LibraryResult.Success with { SongId = songId });
-    });
-
-    public Task<LibraryResult> RestoreAsync(Guid songId) => ChangeAsync((library, now) =>
-    {
-        if (library.Trash.FirstOrDefault(item => item.Song.Id == songId) is not { } trashed)
-        {
-            return Failed(LibraryError.NotFound);
-        }
-
-        var restored = library with
-        {
-            Songs = [.. library.Songs, trashed.Song with { LastModifiedAt = now }],
-            SongArtists = [.. library.SongArtists, .. trashed.Artists],
-            Media = trashed.Media is null ? library.Media : [.. library.Media, trashed.Media],
-            SongGenres = [.. library.SongGenres, .. trashed.Genres],
-
-            // Albümü bu arada silindiyse onarım bağı kaldırır ve şarkı bağımsız Single olur.
-            AlbumTracks = trashed.Album is null ? library.AlbumTracks : [.. library.AlbumTracks, trashed.Album],
-            Trash = [.. library.Trash.Where(item => item.Song.Id != songId)],
-        };
-        var (data, reassigned) = LibraryRepair.Apply(restored, now);
-
-        return (data, LibraryResult.Success with { SongId = songId, ArtistWasMissing = reassigned > 0 });
-    });
-
-    public Task<LibraryResult> DeletePermanentlyAsync(Guid songId) => ChangeAsync((library, now) =>
-        library.Trash.Any(item => item.Song.Id == songId)
-            ? (RemoveFromTrash(library, item => item.Song.Id == songId, now), LibraryResult.Success)
-            : Failed(LibraryError.NotFound));
-
-    public Task<LibraryResult> EmptyTrashAsync() => ChangeAsync((library, now) =>
-        (RemoveFromTrash(library, _ => true, now), LibraryResult.Success));
-
-    /// <summary>Bütün kütüphaneyi değiştirir. Dosya bozuksa önce onun kopyası saklanır.</summary>
+    /// <summary>Bütün kütüphaneyi değiştirir. Dosya bozuksa önce onun kopyası saklanır. Geri alınamaz.</summary>
     public async Task<LibraryResult> ReplaceAllAsync(LibraryData data)
     {
         await _lock.WaitAsync();
@@ -246,8 +171,10 @@ public sealed partial class LibraryService(ILibraryRepository repository, TimePr
                 return new LibraryResult(error);
             }
 
-            DeleteUnusedFiles(Current, data);
+            _history.Clear();
+            var before = Current;
             Current = data;
+            DeleteUnusedFiles(before);
             State = LibraryState.Ready;
             PreviousVersion = null;
         }
@@ -264,8 +191,39 @@ public sealed partial class LibraryService(ILibraryRepository repository, TimePr
         ? ReplaceAllAsync(LibraryRepair.Apply(previous, clock.GetUtcNow()).Data)
         : Task.FromResult(new LibraryResult(LibraryError.NotFound));
 
+    /// <summary>Son işlemi geri alır; arada içe aktarılan şarkılar gibi ilgisiz değişiklikler korunur.</summary>
+    public Task<LibraryResult> UndoAsync() => StepAsync(isUndo: true);
+
+    public Task<LibraryResult> RedoAsync() => StepAsync(isUndo: false);
+
+    private Task<LibraryResult> StepAsync(bool isUndo) => ChangeAsync((library, now) =>
+    {
+        if ((isUndo ? _history.NextUndo : _history.NextRedo) is not { } step)
+        {
+            return Failed(LibraryError.NotFound);
+        }
+
+        var (from, to) = isUndo ? (step.After, step.Before) : (step.Before, step.After);
+        var changed = LibraryRepair.Apply(LibraryDiff.Apply(library, from, to, now), now).Data;
+        return changed.IsConsistent() ? Done(changed) : Failed(LibraryError.CannotUndo);
+    }, saved: isUndo ? _history.MoveToRedo : _history.MoveToUndo);
+
+    /// <summary>Geri alınabilen işlem.</summary>
+    private Task<LibraryResult> ChangeAsync(
+        LibraryOperation operation, Func<LibraryData, DateTimeOffset, (LibraryData? Data, LibraryResult Result)> change)
+    {
+        LibraryData? before = null;
+        return ChangeAsync(
+            (library, now) =>
+            {
+                before = library;
+                return change(library, now);
+            },
+            saved: () => _history.Add(new LibraryStep(operation, before!, Current)));
+    }
+
     private async Task<LibraryResult> ChangeAsync(
-        Func<LibraryData, DateTimeOffset, (LibraryData? Data, LibraryResult Result)> change)
+        Func<LibraryData, DateTimeOffset, (LibraryData? Data, LibraryResult Result)> change, Action? saved = null)
     {
         LibraryResult result;
         await _lock.WaitAsync();
@@ -276,20 +234,24 @@ public sealed partial class LibraryService(ILibraryRepository repository, TimePr
                 return new LibraryResult(LibraryError.NotReady);
             }
 
-            (var data, result) = change(Current, clock.GetUtcNow());
-            if (data is null)
+            var now = clock.GetUtcNow();
+            (var data, result) = change(Current, now);
+            if (data is null || ReferenceEquals(data, Current))
             {
                 return result;
             }
 
+            data = LibraryDiff.WithTombstones(Current, data, now);
             var error = await TrySaveAsync(() => repository.SaveAsync(data));
             if (error != LibraryError.None)
             {
                 return new LibraryResult(error);
             }
 
-            DeleteUnusedFiles(Current, data);
+            var before = Current;
             Current = data;
+            saved?.Invoke();
+            DeleteUnusedFiles(before);
         }
         finally
         {
@@ -298,27 +260,6 @@ public sealed partial class LibraryService(ILibraryRepository repository, TimePr
 
         Changed?.Invoke(this, EventArgs.Empty);
         return result;
-    }
-
-    private async Task<int> RemoveExpiredAsync(CancellationToken cancellationToken)
-    {
-        var now = clock.GetUtcNow();
-        var count = Current.Trash.Count(item => item.IsExpired(now));
-        if (count == 0)
-        {
-            return 0;
-        }
-
-        var cleaned = RemoveFromTrash(Current, item => item.IsExpired(now), now);
-        if (await TrySaveAsync(() => repository.SaveAsync(cleaned, cancellationToken)) != LibraryError.None)
-        {
-            // Kaydedilemeyen temizlik yapılmamış sayılır; sonraki açılışta yeniden denenir.
-            return 0;
-        }
-
-        DeleteUnusedFiles(Current, cleaned);
-        Current = cleaned;
-        return count;
     }
 
     private static async Task<LibraryError> TrySaveAsync(Func<Task> save)
@@ -339,63 +280,37 @@ public sealed partial class LibraryService(ILibraryRepository repository, TimePr
     }
 
     /// <summary>
-    /// Kayıttan çıkan şarkıların Mulip'teki müzik ve kapak kopyalarını siler. Yalnız kayıt diske yazıldıktan sonra
-    /// çağrılır. Silinemeyen dosya bütünlük kontrolünde "sahipsiz" olarak bildirilir.
+    /// Kayıttan çıkan müzik ve görsel kopyalarını siler. Yalnız kayıt diske yazıldıktan sonra çağrılır. Geri alınabilecek
+    /// görseller bekletilir. Silinemeyen dosya bütünlük kontrolünde "sahipsiz" olarak bildirilir.
     /// </summary>
-    private void DeleteUnusedFiles(LibraryData before, LibraryData after)
+    private void DeleteUnusedFiles(LibraryData before)
     {
-        if (media is null)
+        foreach (var id in before.AllMedia().Select(asset => asset.Id).Except(Current.AllMedia().Select(asset => asset.Id)))
+        {
+            media?.Delete(id);
+        }
+
+        _unusedArtwork.UnionWith(before.AllArtworkIds().Except(Current.AllArtworkIds()));
+        DeleteUnusedArtwork();
+    }
+
+    private void DeleteUnusedArtwork()
+    {
+        if (_unusedArtwork.Count == 0)
         {
             return;
         }
 
-        foreach (var id in before.AllMedia().Select(asset => asset.Id).Except(after.AllMedia().Select(asset => asset.Id)))
+        _unusedArtwork.ExceptWith(Current.AllArtworkIds());
+        foreach (var id in _unusedArtwork.Except(_history.ArtworkIds()).ToList())
         {
-            media.Delete(MediaKind.Audio, id);
-        }
-
-        foreach (var id in before.AllArtworkIds().Except(after.AllArtworkIds()))
-        {
-            media.Delete(MediaKind.Artwork, id);
+            artwork?.Delete(id);
+            _unusedArtwork.Remove(id);
         }
     }
 
-    private static LibraryData WithoutSongs(LibraryData library, HashSet<Guid> songIds) => library with
-    {
-        Songs = [.. library.Songs.Where(song => !songIds.Contains(song.Id))],
-        SongArtists = [.. library.SongArtists.Where(relation => !songIds.Contains(relation.SongId))],
-        Media = [.. library.Media.Where(asset => !songIds.Contains(asset.SongId))],
-        SongGenres = [.. library.SongGenres.Where(relation => !songIds.Contains(relation.SongId))],
-        AlbumTracks = [.. library.AlbumTracks.Where(track => !songIds.Contains(track.SongId))],
-    };
-
-    private static LibraryData RemoveFromTrash(LibraryData library, Func<TrashedSong, bool> shouldRemove, DateTimeOffset now) =>
-        library with
-        {
-            Trash = [.. library.Trash.Where(item => !shouldRemove(item))],
-            Tombstones = [.. library.Tombstones, .. library.Trash.Where(shouldRemove).Select(item => new Tombstone
-            {
-                Id = Guid.NewGuid(),
-                EntityId = item.Song.Id,
-                EntityType = TombstoneEntity.Song,
-                DeletedAt = now,
-            })],
-        };
-
-    /// <summary>Doğrulanmış taslağın sanatçısını bulur; yoksa yeni profil ekler.</summary>
-    private static (IReadOnlyList<Artist> Artists, Guid ArtistId) ResolveArtist(
-        LibraryData library, SongDraft draft, DateTimeOffset now)
-    {
-        var existing = LibraryQueries.FindArtistsByName(library, draft.ArtistName);
-        var isUnknown = existing.Any(artist => artist.Id == Artist.Unknown.Id);
-        if (isUnknown || (existing.Count > 0 && !draft.CreateNewArtist))
-        {
-            return (library.Artists, draft.ArtistId ?? existing[0].Id);
-        }
-
-        var artist = new Artist { Id = Guid.NewGuid(), Name = draft.ArtistName!.Trim(), LastModifiedAt = now };
-        return ([.. library.Artists, artist], artist.Id);
-    }
+    private static (LibraryData?, LibraryResult) Done(LibraryData library, Guid? id = null, int count = 1) =>
+        (library, LibraryResult.Success with { Id = id, Count = count });
 
     private static (LibraryData?, LibraryResult) Failed(LibraryError error) => (null, new LibraryResult(error));
 

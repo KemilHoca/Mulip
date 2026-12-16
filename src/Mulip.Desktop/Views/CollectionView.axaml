@@ -1,0 +1,45 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mulip.Desktop.ViewModels"
+             xmlns:views="using:Mulip.Desktop.Views"
+             x:Class="Mulip.Desktop.Views.CollectionView"
+             x:DataType="vm:CollectionViewModel">
+  <Grid RowDefinitions="Auto,Auto,*" RowSpacing="16" Margin="{DynamicResource Padding.Page}">
+      <DockPanel>
+        <Button x:Name="Back" Classes="icon" DockPanel.Dock="Left" VerticalAlignment="Top" Margin="-8,0,8,0" Command="{Binding BackCommand}"
+                ToolTip.Tip="{DynamicResource Str.Nav_Back}" AutomationProperties.Name="{DynamicResource Str.Nav_Back}">
+          <Path Classes="icon" Data="{DynamicResource Icon.Back}" />
+        </Button>
+        <views:ArtworkView DockPanel.Dock="Left" Width="148" Height="148" DecodeWidth="320" Source="{Binding Card.Artwork, FallbackValue={x:Null}}" />
+        <StackPanel Margin="20,0,0,0" VerticalAlignment="Center" Spacing="6">
+          <TextBlock Classes="muted caption" Text="{Binding KindText}" />
+          <TextBlock x:Name="DetailTitle" Classes="h1" TextWrapping="Wrap" Text="{Binding Card.Title, FallbackValue=''}" />
+          <TextBlock Classes="muted" Text="{Binding Facts}" IsVisible="{Binding Facts, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          <TextBlock TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" Text="{Binding Description}" ToolTip.Tip="{Binding Description}"
+                     IsVisible="{Binding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          <WrapPanel ItemSpacing="8" LineSpacing="8" Margin="0,4,0,0">
+            <Button x:Name="PlayAll" Classes="action primary" Content="{DynamicResource Str.Player_Play}" Command="{Binding PlayAllCommand}" IsEnabled="{Binding HasSongs}" />
+            <Button x:Name="ShuffleAll" Classes="action" Content="{DynamicResource Str.Collection_Shuffle}" Command="{Binding ShuffleAllCommand}" IsEnabled="{Binding HasSongs}" />
+            <Button x:Name="FavoriteDetail" Classes="icon heart-button" Classes.active="{Binding Card.IsFavorite, FallbackValue=False}"
+                    Command="{Binding Actions.ToggleFavoriteCommand}" CommandParameter="{Binding Card}"
+                    ToolTip.Tip="{Binding FavoriteText}" AutomationProperties.Name="{Binding FavoriteText}">
+              <Path Classes="icon" Data="{DynamicResource Icon.Heart}" />
+            </Button>
+            <Button x:Name="EditDetail" Classes="action" Content="{DynamicResource Str.Library_Update}" Command="{Binding Actions.EditCommand}"
+                    CommandParameter="{Binding Card}" IsVisible="{Binding CanEdit}" />
+            
+            <Button x:Name="DeleteDetail" Classes="action danger" Content="{DynamicResource Str.Library_Delete}" Command="{Binding Actions.DeleteCommand}"
+                    CommandParameter="{Binding Card}" IsVisible="{Binding CanEdit}" />
+          </WrapPanel>
+        </StackPanel>
+      </DockPanel>
+    <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="12" IsVisible="{Binding HasSongs}">
+      <ComboBox x:Name="PlaylistSort" Width="180" ItemsSource="{Binding Sorts}" SelectedItem="{Binding SelectedSort}" IsVisible="{Binding IsPlaylist}"
+                DisplayMemberBinding="{Binding Label, DataType={x:Type vm:IChoice}}" AutomationProperties.Name="{DynamicResource Str.Sort_Label}" />
+      <TextBlock Classes="muted caption" VerticalAlignment="Center" Text="{DynamicResource Str.Sort_CustomHint}" IsVisible="{Binding List.CanArrange}" />
+    </StackPanel>
+    <views:SongListView Grid.Row="2" DataContext="{Binding List}" IsVisible="{Binding $parent[views:CollectionView].((vm:CollectionViewModel)DataContext).HasSongs}" />
+    <TextBlock Grid.Row="2" Classes="muted" MaxWidth="420" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center"
+               Text="{Binding EmptyText}" IsVisible="{Binding !HasSongs}" />
+  </Grid>
+</UserControl>

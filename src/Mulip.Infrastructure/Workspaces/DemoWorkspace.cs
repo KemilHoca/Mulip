@@ -30,6 +30,8 @@ public sealed class DemoWorkspace(MulipDataPaths paths) : IWorkspace, IWorkspace
 
     public IMediaStore Media { get; } = new DemoMediaStore(paths);
 
+    public IArtworkStore Artwork { get; } = new DemoArtworkStore(paths);
+
     public IPlaybackStateStore PlaybackState { get; } = new JsonPlaybackStateStore(paths.DemoPlaybackFile);
 
     public IWorkspaceInspector Inspector => this;
@@ -73,24 +75,17 @@ public sealed class DemoWorkspace(MulipDataPaths paths) : IWorkspace, IWorkspace
         var findings = new List<IntegrityFinding>();
         foreach (var media in library.AllMedia())
         {
-            var file = new FileInfo(Media.PathOf(MediaKind.Audio, media.Id));
+            var file = new FileInfo(Media.PathOf(media.Id));
             if (!file.Exists || file.Length != media.Archive.SizeBytes)
             {
                 findings.Add(Untouched(IntegrityProblem.MissingMedia, file.Name));
             }
         }
 
-        var artworkIds = library.AllArtworkIds().ToHashSet();
-        findings.AddRange(artworkIds
-            .Select(id => Media.PathOf(MediaKind.Artwork, id))
-            .Where(path => !File.Exists(path))
-            .Select(path => Untouched(IntegrityProblem.MissingArtwork, path)));
-
         var audioIds = library.AllMedia().Select(media => media.Id).ToHashSet();
-        findings.AddRange(Media.List(MediaKind.Audio).Where(id => !audioIds.Contains(id))
-            .Select(id => Untouched(IntegrityProblem.OrphanedMedia, Media.PathOf(MediaKind.Audio, id))));
-        findings.AddRange(Media.List(MediaKind.Artwork).Where(id => !artworkIds.Contains(id))
-            .Select(id => Untouched(IntegrityProblem.OrphanedMedia, Media.PathOf(MediaKind.Artwork, id))));
+        findings.AddRange(Media.List().Where(id => !audioIds.Contains(id))
+            .Select(id => Untouched(IntegrityProblem.OrphanedMedia, Media.PathOf(id))));
+        findings.AddRange(ArtworkInspector.Inspect(Artwork, library));
         return findings;
     }
 

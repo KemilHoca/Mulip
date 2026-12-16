@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Mulip.Desktop.ViewModels"
+             xmlns:views="using:Mulip.Desktop.Views"
              x:Class="Mulip.Desktop.Views.SongFormView"
              x:DataType="vm:SongFormViewModel">
   <StackPanel MinWidth="380" Spacing="16">
@@ -52,6 +53,50 @@
       <TextBlock Classes="error" Text="{Binding DurationError}"
                  IsVisible="{Binding DurationError, Converter={x:Static ObjectConverters.IsNotNull}}" />
     </StackPanel>
+
+    <Expander x:Name="MoreFields" Header="{DynamicResource Str.Form_More}" HorizontalAlignment="Stretch">
+      <StackPanel Spacing="14">
+    <StackPanel Spacing="4">
+      <TextBlock Classes="label" Text="{DynamicResource Str.Import_Guests}" />
+      <views:ProfilePicker x:Name="GuestPicker" DataContext="{Binding Guests}" />
+    </StackPanel>
+    <StackPanel Spacing="4">
+      <TextBlock Classes="label" Text="{DynamicResource Str.Import_Album}" />
+      <views:ProfilePicker x:Name="AlbumPicker" DataContext="{Binding Album}" />
+    </StackPanel>
+    <StackPanel Spacing="4">
+      <TextBlock Classes="label" Text="{DynamicResource Str.Import_Genres}" />
+      <views:ProfilePicker x:Name="GenrePicker" DataContext="{Binding Genres}" />
+    </StackPanel>
+    <StackPanel Spacing="4">
+      <TextBlock Classes="label" Text="{DynamicResource Str.Import_ReleaseDate}" />
+      <TextBox x:Name="ReleaseDateBox" Text="{Binding ReleaseDate}" AutomationProperties.Name="{DynamicResource Str.Import_ReleaseDate}" />
+      <TextBlock Classes="muted caption" Text="{DynamicResource Str.Form_DateHint}" />
+      <TextBlock Classes="error" Text="{Binding ReleaseDateError}" IsVisible="{Binding ReleaseDateError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    </StackPanel>
+    <StackPanel Spacing="4">
+      <TextBlock Classes="label" Text="{DynamicResource Str.Import_Artwork}" />
+      <StackPanel Orientation="Horizontal" Spacing="12" DataContext="{Binding Image}" x:DataType="vm:ImageFieldViewModel">
+        <views:ArtworkView Width="56" Height="56" DecodeWidth="120" Source="{Binding Shown}" />
+        <StackPanel VerticalAlignment="Center" Spacing="4">
+          <TextBlock Classes="muted caption" MaxWidth="280" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Text="{Binding Text}" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button x:Name="ChooseImage" Classes="action" Content="{DynamicResource Str.Import_ChooseArtwork}" Command="{Binding ChooseCommand}" />
+            <Button x:Name="RemoveImage" Classes="action quiet" Content="{DynamicResource Str.Image_Remove}" Command="{Binding RemoveCommand}" IsVisible="{Binding CanRemove}" />
+          </StackPanel>
+        </StackPanel>
+      </StackPanel>
+    </StackPanel>
+    <StackPanel Spacing="4">
+      <TextBlock Classes="label" Text="{DynamicResource Str.Import_Description}" />
+      <TextBox x:Name="DescriptionBox" Text="{Binding Description}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="64" MaxHeight="160" AutomationProperties.Name="{DynamicResource Str.Import_Description}" />
+    </StackPanel>
+    <StackPanel Spacing="4">
+      <TextBlock Classes="label" Text="{DynamicResource Str.Import_Notes}" />
+      <TextBox x:Name="NotesBox" Text="{Binding Notes}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="64" MaxHeight="160" AutomationProperties.Name="{DynamicResource Str.Import_Notes}" />
+    </StackPanel>
+      </StackPanel>
+    </Expander>
 
     <TextBlock Classes="error" Text="{Binding GeneralError}"
                IsVisible="{Binding GeneralError, Converter={x:Static ObjectConverters.IsNotNull}}" />

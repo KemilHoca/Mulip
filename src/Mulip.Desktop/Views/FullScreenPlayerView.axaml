@@ -5,7 +5,7 @@
              x:Class="Mulip.Desktop.Views.FullScreenPlayerView"
              x:DataType="vm:PlayerViewModel">
   <Panel>
-    <views:ArtworkBackground Cover="{DynamicResource Brush.Background}" Path="{Binding BackgroundArtwork}" ReducesMotion="{Binding ReducesMotion}" />
+    <views:ArtworkBackground Cover="{DynamicResource Brush.Background}" Source="{Binding BackgroundArtwork}" ReducesMotion="{Binding ReducesMotion}" />
     <Grid RowDefinitions="Auto,*,Auto" Margin="32,20,32,28">
       <Button x:Name="LeaveFullScreen" Classes="icon" HorizontalAlignment="Right" Command="{Binding LeaveFullScreenCommand}"
               ToolTip.Tip="{DynamicResource Str.Player_FullScreenExit}" AutomationProperties.Name="{DynamicResource Str.Player_FullScreenExit}">
@@ -15,12 +15,12 @@
       <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="24" Margin="0,8,0,20">
         <Grid RowDefinitions="*,Auto" RowSpacing="20">
           <Viewbox Stretch="Uniform" MaxHeight="560">
-            <views:ArtworkView Width="480" Height="480" DecodeWidth="1000" Path="{Binding Song.ArtworkPath, FallbackValue={x:Null}}" />
+            <views:ArtworkView Width="480" Height="480" DecodeWidth="1000" Source="{Binding Song.Artwork, FallbackValue={x:Null}}" />
           </Viewbox>
           <StackPanel Grid.Row="1" Spacing="4" HorizontalAlignment="Center">
             <TextBlock Classes="h1" TextAlignment="Center" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"
                        Text="{Binding Song.Title, FallbackValue=''}" />
-            <TextBlock FontSize="{DynamicResource FontSize.H3}" TextAlignment="Center" TextWrapping="Wrap" Text="{Binding Song.Artist, FallbackValue=''}" />
+            <TextBlock FontSize="{DynamicResource FontSize.H3}" TextAlignment="Center" TextWrapping="Wrap" Text="{Binding Song.AllArtists, FallbackValue=''}" />
             <TextBlock TextAlignment="Center" TextWrapping="Wrap" Text="{Binding Song.Profile, FallbackValue=''}"
                        IsVisible="{Binding Song.Profile, Converter={x:Static StringConverters.IsNotNullOrEmpty}, FallbackValue=False}" />
           </StackPanel>
@@ -77,6 +77,10 @@
             </Button>
             <Slider Width="88" VerticalAlignment="Center" Maximum="100" SmallChange="5" LargeChange="10"
                     Value="{Binding Volume, Mode=TwoWay}" AutomationProperties.Name="{DynamicResource Str.Player_Volume}" />
+            <Button x:Name="FullScreenFavorite" Classes="icon" Classes.active="{Binding Song.IsFavorite, FallbackValue=False}" Command="{Binding ToggleFavoriteCommand}"
+                ToolTip.Tip="{Binding FavoriteText}" AutomationProperties.Name="{Binding FavoriteText}">
+          <Path Classes="icon" Data="{DynamicResource Icon.Heart}" />
+        </Button>
             <Button x:Name="FullScreenQueue" Classes="icon" Classes.active="{Binding IsFullScreenQueueOpen}" Command="{Binding ToggleFullScreenQueueCommand}"
                     ToolTip.Tip="{DynamicResource Str.Player_QueueToggle}" AutomationProperties.Name="{DynamicResource Str.Player_QueueToggle}">
               <Path Classes="icon" Data="{DynamicResource Icon.Queue}" />

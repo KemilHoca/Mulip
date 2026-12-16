@@ -1,4 +1,3 @@
-using Mulip.Application.Import;
 using Mulip.Application.Library;
 using Mulip.Application.Workspaces;
 
@@ -72,13 +71,21 @@ public sealed class DemoWorkspaceService(
             {
                 var files = new DemoMediaFiles(track, Guid.NewGuid(), Guid.NewGuid(), SizeBytes: 0);
                 installed[track.Name] = files;
-                await using (var artwork = media.OpenArtwork(track))
+                using (var artwork = new MemoryStream())
                 {
-                    await CopyAsync(artwork, MediaKind.Artwork, files.ArtworkId, ".jpg");
+                    await using var source = media.OpenArtwork(track);
+                    await source.CopyToAsync(artwork, cancellationToken);
+                    workspace.Artwork.Save(files.ArtworkId, artwork.ToArray());
                 }
 
                 await using var audio = media.OpenAudio(track);
-                await CopyAsync(audio, MediaKind.Audio, files.AudioId, ".flac");
+                var workFile = store.CreateWorkFile(".flac");
+                await using (var target = File.Create(workFile))
+                {
+                    await audio.CopyToAsync(target, cancellationToken);
+                }
+
+                store.Commit(workFile, files.AudioId);
                 installed[track.Name] = files with { SizeBytes = audio.Length };
             }
 
@@ -90,25 +97,14 @@ public sealed class DemoWorkspaceService(
             Delete(installed.Values);
             return new Dictionary<string, DemoMediaFiles>();
         }
-
-        async Task CopyAsync(Stream source, MediaKind kind, Guid id, string extension)
-        {
-            var workFile = store.CreateWorkFile(extension);
-            await using (var target = File.Create(workFile))
-            {
-                await source.CopyToAsync(target, cancellationToken);
-            }
-
-            store.Commit(workFile, kind, id);
-        }
     }
 
     private void Delete(IEnumerable<DemoMediaFiles> files)
     {
         foreach (var file in files)
         {
-            workspace.Media?.Delete(MediaKind.Audio, file.AudioId);
-            workspace.Media?.Delete(MediaKind.Artwork, file.ArtworkId);
+            workspace.Media?.Delete(file.AudioId);
+            workspace.Artwork.Delete(file.ArtworkId);
         }
     }
 

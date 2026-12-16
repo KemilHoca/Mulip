@@ -77,6 +77,17 @@
                        Text="{Binding WorkspaceName}" IsVisible="{Binding IsNavigationExpanded}" />
           </DockPanel>
 
+          <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" IsVisible="{Binding IsNavigationExpanded}">
+            <Button x:Name="Undo" Classes="icon" Command="{Binding UndoCommand}" ToolTip.Tip="{Binding UndoText}" ToolTip.ShowOnDisabled="True"
+                    AutomationProperties.Name="{Binding UndoText}">
+              <Path Classes="icon" Data="{DynamicResource Icon.Undo}" />
+            </Button>
+            <Button x:Name="Redo" Classes="icon" Command="{Binding RedoCommand}" ToolTip.Tip="{Binding RedoText}" ToolTip.ShowOnDisabled="True"
+                    AutomationProperties.Name="{Binding RedoText}">
+              <Path Classes="icon" Data="{DynamicResource Icon.Redo}" />
+            </Button>
+          </StackPanel>
+
           <ListBox x:Name="NavigationList" Classes="navigation"
                    ItemsSource="{Binding NavigationItems}"
                    SelectedItem="{Binding SelectedNavigationItem}"

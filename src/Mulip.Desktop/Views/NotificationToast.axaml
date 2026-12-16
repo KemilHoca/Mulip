@@ -18,7 +18,7 @@
           Background="{DynamicResource Brush.SurfaceHover}" BorderThickness="1"
           CornerRadius="{DynamicResource Radius.Panel}"
           Classes.failed="{Binding Current.IsError, FallbackValue=False}">
-    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+    <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12">
       <Panel Grid.Column="0" VerticalAlignment="Center">
         <Path Classes="icon" Data="{DynamicResource Icon.Done}"
               IsVisible="{Binding !Current.IsError, FallbackValue=False}" />
@@ -27,7 +27,9 @@
       </Panel>
       <TextBlock Grid.Column="1" Margin="0,8" Text="{Binding Current.Text, FallbackValue=''}" TextWrapping="Wrap"
                  VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
-      <Button Grid.Column="2" Classes="icon" Command="{Binding DismissCommand}"
+      <Button x:Name="UndoLast" Grid.Column="2" Classes="link" VerticalAlignment="Center" Content="{DynamicResource Str.Undo_Undo}" Command="{Binding UndoCommand}"
+              IsVisible="{Binding Current.CanUndo, FallbackValue=False}" />
+      <Button Grid.Column="3" Classes="icon" Command="{Binding DismissCommand}"
               ToolTip.Tip="{DynamicResource Str.Notice_Dismiss}"
               AutomationProperties.Name="{DynamicResource Str.Notice_Dismiss}">
         <Path Classes="icon" Data="{DynamicResource Icon.Close}" />

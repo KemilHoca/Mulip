@@ -48,7 +48,7 @@
       </Border>
 
       <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="16" IsVisible="{Binding HasRows}">
-        <ListBox x:Name="ImportList" Classes="rows" SelectionMode="Multiple" ItemsSource="{Binding Rows}"
+        <ListBox x:Name="ImportList" Classes="rows space-selects" SelectionMode="Multiple" ItemsSource="{Binding Rows}"
                  SelectionChanged="OnSelectionChanged"
                  AutomationProperties.Name="{DynamicResource Str.Nav_Import}">
           <ListBox.ItemTemplate>

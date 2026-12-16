@@ -13,6 +13,7 @@
 | Ude.NetStandard (ATL'nin bağımlılığı) | 1.2.0 | MPL 1.1, GPL 2.0 veya LGPL 2.1; **MPL 1.1 seçildi** | Yazı kodlaması tanıma |
 | SoundFlow / miniaudio | 1.4.2 / pakette gelen | MIT / MIT veya Unlicense (MIT seçildi) | FLAC çözme ve ses aygıtı |
 | SkiaSharp / Skia | 3.119.4 | MIT / BSD 3-Clause | Kapakları JPG yapma |
+| Ülke adları (Unicode CLDR) | Windows ICU ile üretildi | Unicode License v3 | Sanatçı ülkesi |
 | Plus Jakarta Sans | - | SIL OFL 1.1 | Yazı tipi |
 | FFmpeg | n8.1.3-1018-g945159fc5b | LGPL 3.0 | Ses ve video dönüştürme |
 

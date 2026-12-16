@@ -1,0 +1,28 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mulip.Desktop.ViewModels"
+             xmlns:views="using:Mulip.Desktop.Views"
+             x:Class="Mulip.Desktop.Views.ImageViewerView"
+             x:DataType="vm:ImageViewerViewModel">
+  <StackPanel Spacing="12">
+    <DockPanel>
+      <Button DockPanel.Dock="Right" Classes="icon initial-focus" IsCancel="True" Command="{Binding CancelCommand}"
+              ToolTip.Tip="{DynamicResource Str.Notice_Dismiss}" AutomationProperties.Name="{DynamicResource Str.Notice_Dismiss}">
+        <Path Classes="icon" Data="{DynamicResource Icon.Close}" />
+      </Button>
+      <TextBlock Classes="h3" VerticalAlignment="Center" Text="{Binding Title}" />
+    </DockPanel>
+    <views:ArtworkView Width="420" Height="420" DecodeWidth="900" IsWhole="True" Source="{Binding Current}" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="12" IsVisible="{Binding HasMany}">
+      <Button x:Name="PreviousImage" Classes="icon" Command="{Binding PreviousCommand}" HotKey="Left"
+              ToolTip.Tip="{DynamicResource Str.Image_Previous}" AutomationProperties.Name="{DynamicResource Str.Image_Previous}">
+        <Path Classes="icon filled" Data="{DynamicResource Icon.Previous}" />
+      </Button>
+      <TextBlock VerticalAlignment="Center" Text="{Binding PositionText}" />
+      <Button x:Name="NextImage" Classes="icon" Command="{Binding NextCommand}" HotKey="Right"
+              ToolTip.Tip="{DynamicResource Str.Image_Next}" AutomationProperties.Name="{DynamicResource Str.Image_Next}">
+        <Path Classes="icon filled" Data="{DynamicResource Icon.Next}" />
+      </Button>
+    </StackPanel>
+  </StackPanel>
+</UserControl>

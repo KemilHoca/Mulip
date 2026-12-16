@@ -1,0 +1,28 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mulip.Desktop.ViewModels"
+             xmlns:views="using:Mulip.Desktop.Views"
+             x:Class="Mulip.Desktop.Views.FavoritesView"
+             x:DataType="vm:FavoritesViewModel">
+  <Grid RowDefinitions="Auto,Auto,*" RowSpacing="12" Margin="{DynamicResource Padding.Page}">
+    <DockPanel>
+      <Button DockPanel.Dock="Right" Classes="action primary" Content="{DynamicResource Str.Collection_PlayAll}" Command="{Binding PlayAllCommand}"
+              IsVisible="{Binding ShowsSongs}" />
+      <TextBlock Classes="h1" VerticalAlignment="Center" Text="{DynamicResource Str.Nav_Favorites}" />
+    </DockPanel>
+    <DockPanel Grid.Row="1">
+      <ComboBox x:Name="FavoriteSort" DockPanel.Dock="Right" Width="190" ItemsSource="{Binding Sorts}" SelectedItem="{Binding SelectedSort}"
+                DisplayMemberBinding="{Binding Label, DataType={x:Type vm:IChoice}}" AutomationProperties.Name="{DynamicResource Str.Sort_Label}" />
+      <TabStrip x:Name="FavoriteTabs" Classes="panel" SelectedIndex="{Binding Tab}">
+        <TabStripItem Content="{DynamicResource Str.Favorite_Songs}" />
+        <TabStripItem Content="{DynamicResource Str.Nav_Artists}" />
+        <TabStripItem Content="{DynamicResource Str.Nav_Albums}" />
+        <TabStripItem Content="{DynamicResource Str.Nav_Playlists}" />
+      </TabStrip>
+    </DockPanel>
+    <views:SongListView Grid.Row="2" DataContext="{Binding List}" IsVisible="{Binding $parent[views:FavoritesView].((vm:FavoritesViewModel)DataContext).ShowsSongs}" />
+    <views:CardGridView Grid.Row="2" Cards="{Binding Cards}" Actions="{Binding Actions}" CanArrange="{Binding CanArrange}" IsVisible="{Binding ShowsCards}" />
+    <TextBlock Grid.Row="2" Classes="muted" MaxWidth="420" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center"
+               Text="{Binding EmptyText}" IsVisible="{Binding IsEmpty}" />
+  </Grid>
+</UserControl>

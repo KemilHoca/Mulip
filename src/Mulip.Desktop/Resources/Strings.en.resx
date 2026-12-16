@@ -73,20 +73,20 @@
   <data name="Message_RestoredUnknown" xml:space="preserve"><value>“{0}” was restored. Its artist no longer exists, so it was linked to Unknown Artist.</value></data>
   <data name="Message_Deleted" xml:space="preserve"><value>“{0}” was permanently deleted.</value></data>
   <data name="Message_TrashEmptied" xml:space="preserve"><value>The trash was emptied.</value></data>
-  <data name="Message_Expired" xml:space="preserve"><value>{0} songs past their retention period were permanently deleted from the trash.</value></data>
+  <data name="Message_Expired" xml:space="preserve"><value>{0} expired items were permanently deleted from Trash.</value></data>
   <data name="Message_Reassigned" xml:space="preserve"><value>{0} songs with a missing artist record were linked to Unknown Artist.</value></data>
   <data name="Message_DemoReset" xml:space="preserve"><value>Demo data was reset to its initial state.</value></data>
   <data name="Message_PreviousRestored" xml:space="preserve"><value>The previous valid version was opened. A copy of the corrupt file was kept.</value></data>
   <data name="Confirm_TrashTitle" xml:space="preserve"><value>Delete this song?</value></data>
-  <data name="Confirm_TrashText" xml:space="preserve"><value>“{0}” ({1}) will be moved to the trash. You can restore it within 30 days.</value></data>
+  <data name="Confirm_TrashText" xml:space="preserve"><value>“{0}” ({1}) will be moved to Trash. You can restore it from there.</value></data>
   <data name="Confirm_DeleteTitle" xml:space="preserve"><value>Delete permanently?</value></data>
   <data name="Confirm_DeleteText" xml:space="preserve"><value>“{0}” will be permanently deleted. This cannot be undone.</value></data>
   <data name="Confirm_EmptyTitle" xml:space="preserve"><value>Empty the trash?</value></data>
-  <data name="Confirm_EmptyText" xml:space="preserve"><value>{0} songs will be permanently deleted. This cannot be undone.</value></data>
+  <data name="Confirm_EmptyText" xml:space="preserve"><value>{0} items will be permanently deleted. This cannot be undone.</value></data>
   <data name="Confirm_ResetTitle" xml:space="preserve"><value>Reset demo data?</value></data>
   <data name="Confirm_ResetText" xml:space="preserve"><value>All songs you added, changed or trashed and their Mulip copies will be removed, and the sample songs will return. Your source files stay in place. Your theme and language settings will not change.</value></data>
   <data name="Confirm_ResetAction" xml:space="preserve"><value>Reset</value></data>
-  <data name="Trash_Info" xml:space="preserve"><value>Songs are permanently removed 30 days after deletion.</value></data>
+  <data name="Trash_Info" xml:space="preserve"><value>Items are permanently removed {0} days after deletion.</value></data>
   <data name="Trash_Empty" xml:space="preserve"><value>The trash is empty</value></data>
   <data name="Trash_EmptyAll" xml:space="preserve"><value>Empty Trash</value></data>
   <data name="Trash_Restore" xml:space="preserve"><value>Restore</value></data>
@@ -332,6 +332,7 @@ NSec: MIT, libsodium: ISC
 SoundFlow: MIT, miniaudio: MIT
 ATL (z440.atl.core): MIT, Ude.NetStandard: MPL 1.1
 SkiaSharp: MIT, Skia: BSD 3-Clause
+Country names: Unicode CLDR (Unicode License v3)
 Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Panel_NowPlaying" xml:space="preserve"><value>Now Playing</value></data>
   <data name="Panel_Queue" xml:space="preserve"><value>Queue</value></data>
@@ -410,4 +411,229 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Settings_CloseToTray" xml:space="preserve"><value>Close button (X) minimizes Mulip to the system tray</value></data>
   <data name="Settings_CloseToTrayHint" xml:space="preserve"><value>Music keeps playing. To quit, right-click the tray icon and choose Exit.</value></data>
   <data name="Playback_AccountNoFile" xml:space="preserve"><value>Adding music files to accounts is off until the encrypted music format is reviewed. You can try the player in the demo.</value></data>
+  <data name="Nav_Artists" xml:space="preserve"><value>Artists</value></data>
+  <data name="Nav_Albums" xml:space="preserve"><value>Albums</value></data>
+  <data name="Nav_Playlists" xml:space="preserve"><value>Playlists</value></data>
+  <data name="Nav_Favorites" xml:space="preserve"><value>Favorites</value></data>
+  <data name="Nav_Artist" xml:space="preserve"><value>Artist</value></data>
+  <data name="Nav_Album" xml:space="preserve"><value>Album</value></data>
+  <data name="Nav_Playlist" xml:space="preserve"><value>Playlist</value></data>
+  <data name="Nav_Back" xml:space="preserve"><value>Back</value></data>
+  <data name="Error_NameRequired" xml:space="preserve"><value>Enter a name.</value></data>
+  <data name="Error_InvalidDate" xml:space="preserve"><value>Enter the date as 2019, 2019-05 or 2019-05-03.</value></data>
+  <data name="Error_GenreExists" xml:space="preserve"><value>A genre with this name already exists.</value></data>
+  <data name="Error_InvalidImage" xml:space="preserve"><value>The image could not be added. The file may be damaged or unsupported.</value></data>
+  <data name="Error_Protected" xml:space="preserve"><value>This entry belongs to Mulip and cannot be changed or deleted.</value></data>
+  <data name="Error_CannotUndo" xml:space="preserve"><value>This cannot be undone because of later changes.</value></data>
+  <data name="Confirm_TrashManyTitle" xml:space="preserve"><value>Delete {0} songs?</value></data>
+  <data name="Confirm_TrashManyText" xml:space="preserve"><value>The selected songs will be moved to Trash. You can restore them from there.</value></data>
+  <data name="Confirm_DeleteArtistTitle" xml:space="preserve"><value>Delete this artist?</value></data>
+  <data name="Confirm_DeleteArtistText" xml:space="preserve"><value>“{0}” will be moved to Trash. Its {1} related songs are kept; songs where it is the main artist will be linked to Unknown Artist.</value></data>
+  <data name="Confirm_DeleteAlbumTitle" xml:space="preserve"><value>Delete this album?</value></data>
+  <data name="Confirm_DeleteAlbumText" xml:space="preserve"><value>“{0}” will be moved to Trash. Its {1} songs are kept and become singles.</value></data>
+  <data name="Confirm_DeletePlaylistTitle" xml:space="preserve"><value>Delete this playlist?</value></data>
+  <data name="Confirm_DeletePlaylistText" xml:space="preserve"><value>“{0}” will be moved to Trash. Its {1} songs stay in your library.</value></data>
+  <data name="Confirm_ResetArtistTitle" xml:space="preserve"><value>Reset this artist profile?</value></data>
+  <data name="Confirm_ResetArtistText" xml:space="preserve"><value>The name “{0}” and its songs are kept. Biography, date, country, genres and notes are cleared; images go to Trash.</value></data>
+  <data name="Confirm_DeleteManyTitle" xml:space="preserve"><value>Permanently delete the selected items?</value></data>
+  <data name="Confirm_DeleteManyText" xml:space="preserve"><value>{0} items will be permanently deleted. This cannot be undone.</value></data>
+  <data name="Confirm_DeleteGenreTitle" xml:space="preserve"><value>Delete this genre?</value></data>
+  <data name="Confirm_DeleteGenreText" xml:space="preserve"><value>The genre “{0}” will be removed from songs and artists. No songs are deleted.</value></data>
+  <data name="Message_PlayNextMany" xml:space="preserve"><value>{0} songs will play next.</value></data>
+  <data name="Message_EnqueuedMany" xml:space="preserve"><value>{0} songs were added to the queue.</value></data>
+  <data name="Message_FavoriteAdded" xml:space="preserve"><value>Added to favorites.</value></data>
+  <data name="Message_FavoriteRemoved" xml:space="preserve"><value>Removed from favorites.</value></data>
+  <data name="Message_UpdatedMany" xml:space="preserve"><value>{0} songs updated.</value></data>
+  <data name="Message_TrashedMany" xml:space="preserve"><value>{0} songs moved to Trash.</value></data>
+  <data name="Message_AddedToCollection" xml:space="preserve"><value>{0} songs added to “{1}”.</value></data>
+  <data name="Message_AddedToPlaylistSkipped" xml:space="preserve"><value>{0} songs added to “{1}”; {2} were already in it.</value></data>
+  <data name="Message_RemovedFromCollection" xml:space="preserve"><value>{0} songs removed.</value></data>
+  <data name="Message_Created" xml:space="preserve"><value>“{0}” created.</value></data>
+  <data name="Message_PhotoChanged" xml:space="preserve"><value>Photo changed.</value></data>
+  <data name="Message_ImageAdded" xml:space="preserve"><value>Image added to the gallery.</value></data>
+  <data name="Message_ImageTrashed" xml:space="preserve"><value>Image moved to Trash.</value></data>
+  <data name="Message_RestoredMany" xml:space="preserve"><value>{0} items restored.</value></data>
+  <data name="Message_RestoreSkipped" xml:space="preserve"><value>{0} links could not be put back because their place was deleted or changed.</value></data>
+  <data name="Message_DeletedMany" xml:space="preserve"><value>{0} items permanently deleted.</value></data>
+  <data name="Message_Undone" xml:space="preserve"><value>Undone: {0}</value></data>
+  <data name="Message_Redone" xml:space="preserve"><value>Redone: {0}</value></data>
+  <data name="Undo_Undo" xml:space="preserve"><value>Undo</value></data>
+  <data name="Undo_Redo" xml:space="preserve"><value>Redo</value></data>
+  <data name="Undo_UndoTip" xml:space="preserve"><value>Undo: {0} (Ctrl+Z)</value></data>
+  <data name="Undo_RedoTip" xml:space="preserve"><value>Redo: {0} (Ctrl+Y)</value></data>
+  <data name="Undo_NothingToUndo" xml:space="preserve"><value>Nothing to undo</value></data>
+  <data name="Undo_NothingToRedo" xml:space="preserve"><value>Nothing to redo</value></data>
+  <data name="Operation_AddSong" xml:space="preserve"><value>adding a song</value></data>
+  <data name="Operation_EditSongs" xml:space="preserve"><value>editing songs</value></data>
+  <data name="Operation_MoveToTrash" xml:space="preserve"><value>deleting</value></data>
+  <data name="Operation_Restore" xml:space="preserve"><value>restoring</value></data>
+  <data name="Operation_AddArtist" xml:space="preserve"><value>adding an artist</value></data>
+  <data name="Operation_EditArtist" xml:space="preserve"><value>editing an artist</value></data>
+  <data name="Operation_ResetArtist" xml:space="preserve"><value>resetting a profile</value></data>
+  <data name="Operation_AddAlbum" xml:space="preserve"><value>creating an album</value></data>
+  <data name="Operation_EditAlbum" xml:space="preserve"><value>editing an album</value></data>
+  <data name="Operation_AlbumTracks" xml:space="preserve"><value>album songs</value></data>
+  <data name="Operation_AddPlaylist" xml:space="preserve"><value>creating a playlist</value></data>
+  <data name="Operation_EditPlaylist" xml:space="preserve"><value>editing a playlist</value></data>
+  <data name="Operation_PlaylistTracks" xml:space="preserve"><value>playlist songs</value></data>
+  <data name="Operation_Favorite" xml:space="preserve"><value>changing favorites</value></data>
+  <data name="Operation_Reorder" xml:space="preserve"><value>reordering</value></data>
+  <data name="Operation_EditGenres" xml:space="preserve"><value>editing genres</value></data>
+  <data name="Operation_EditImages" xml:space="preserve"><value>changing images</value></data>
+  <data name="Library_AllAlbums" xml:space="preserve"><value>All albums</value></data>
+  <data name="Library_AllGenres" xml:space="preserve"><value>All genres</value></data>
+  <data name="Library_Filters" xml:space="preserve"><value>Filters</value></data>
+  <data name="Library_Singles" xml:space="preserve"><value>Singles</value></data>
+  <data name="Library_SelectedCount" xml:space="preserve"><value>{0} selected</value></data>
+  <data name="Library_BulkHint" xml:space="preserve"><value>Use “Update” to edit them together; right-click for more actions.</value></data>
+  <data name="Filter_Genre" xml:space="preserve"><value>Genre</value></data>
+  <data name="Filter_Membership" xml:space="preserve"><value>Album status</value></data>
+  <data name="Filter_OnlyFavorites" xml:space="preserve"><value>Favorites only</value></data>
+  <data name="Duration_All" xml:space="preserve"><value>Any duration</value></data>
+  <data name="Duration_Short" xml:space="preserve"><value>Under 3 minutes</value></data>
+  <data name="Duration_Medium" xml:space="preserve"><value>3–6 minutes</value></data>
+  <data name="Duration_Long" xml:space="preserve"><value>6 minutes or longer</value></data>
+  <data name="Membership_All" xml:space="preserve"><value>All</value></data>
+  <data name="Membership_InAlbum" xml:space="preserve"><value>In an album</value></data>
+  <data name="Membership_Single" xml:space="preserve"><value>Singles</value></data>
+  <data name="Added_0" xml:space="preserve"><value>Any time</value></data>
+  <data name="Added_7" xml:space="preserve"><value>Last 7 days</value></data>
+  <data name="Added_30" xml:space="preserve"><value>Last 30 days</value></data>
+  <data name="Added_365" xml:space="preserve"><value>Last year</value></data>
+  <data name="Sort_Label" xml:space="preserve"><value>Sort</value></data>
+  <data name="Sort_Added" xml:space="preserve"><value>Recently added</value></data>
+  <data name="Sort_Title" xml:space="preserve"><value>Title</value></data>
+  <data name="Sort_Artist" xml:space="preserve"><value>Artist</value></data>
+  <data name="Sort_Album" xml:space="preserve"><value>Album</value></data>
+  <data name="Sort_Duration" xml:space="preserve"><value>Duration</value></data>
+  <data name="Sort_ReleaseDate" xml:space="preserve"><value>Release date</value></data>
+  <data name="Sort_Custom" xml:space="preserve"><value>Custom order</value></data>
+  <data name="Sort_Reverse" xml:space="preserve"><value>Reverse order</value></data>
+  <data name="Sort_CustomHint" xml:space="preserve"><value>Drag to reorder (Alt + arrow keys)</value></data>
+  <data name="Sort_Reset" xml:space="preserve"><value>Reset order</value></data>
+  <data name="View_Options" xml:space="preserve"><value>View</value></data>
+  <data name="View_Layout" xml:space="preserve"><value>Layout</value></data>
+  <data name="View_Grouping" xml:space="preserve"><value>Grouping</value></data>
+  <data name="View_Columns" xml:space="preserve"><value>Extra columns</value></data>
+  <data name="Layout_List" xml:space="preserve"><value>List with covers</value></data>
+  <data name="Layout_Compact" xml:space="preserve"><value>Compact list</value></data>
+  <data name="Layout_Grid" xml:space="preserve"><value>Grid</value></data>
+  <data name="Grouping_None" xml:space="preserve"><value>No grouping</value></data>
+  <data name="Grouping_Artist" xml:space="preserve"><value>By artist</value></data>
+  <data name="Grouping_Album" xml:space="preserve"><value>By album</value></data>
+  <data name="Favorite_Add" xml:space="preserve"><value>Add to favorites</value></data>
+  <data name="Favorite_Remove" xml:space="preserve"><value>Remove from favorites</value></data>
+  <data name="Favorite_Songs" xml:space="preserve"><value>Songs</value></data>
+  <data name="Favorite_SortAdded" xml:space="preserve"><value>Recently favorited</value></data>
+  <data name="Favorite_EmptySong" xml:space="preserve"><value>No favorite songs yet. Click the heart next to a song.</value></data>
+  <data name="Favorite_EmptyArtist" xml:space="preserve"><value>No favorite artists yet.</value></data>
+  <data name="Favorite_EmptyAlbum" xml:space="preserve"><value>No favorite albums yet.</value></data>
+  <data name="Favorite_EmptyPlaylist" xml:space="preserve"><value>No favorite playlists yet.</value></data>
+  <data name="Menu_NewPlaylist" xml:space="preserve"><value>New playlist…</value></data>
+  <data name="Menu_NewAlbum" xml:space="preserve"><value>New album…</value></data>
+  <data name="Menu_AddToPlaylist" xml:space="preserve"><value>Add to playlist</value></data>
+  <data name="Menu_AddToAlbum" xml:space="preserve"><value>Add to album</value></data>
+  <data name="Menu_MoveToDisc" xml:space="preserve"><value>Move to disc</value></data>
+  <data name="Menu_RemoveFromPlaylist" xml:space="preserve"><value>Remove from this playlist</value></data>
+  <data name="Menu_RemoveFromAlbum" xml:space="preserve"><value>Remove from album</value></data>
+  <data name="Menu_OpenArtist" xml:space="preserve"><value>Go to artist</value></data>
+  <data name="Menu_OpenAlbum" xml:space="preserve"><value>Go to album</value></data>
+  <data name="Menu_Open" xml:space="preserve"><value>Open</value></data>
+  <data name="Menu_ToggleFavorite" xml:space="preserve"><value>Toggle favorite</value></data>
+  <data name="Collection_AddArtists" xml:space="preserve"><value>Add Artist</value></data>
+  <data name="Collection_AddAlbums" xml:space="preserve"><value>Create Album</value></data>
+  <data name="Collection_AddPlaylists" xml:space="preserve"><value>Create Playlist</value></data>
+  <data name="Collection_EmptyArtists" xml:space="preserve"><value>No artists yet. They appear here as you add songs; you can also add one yourself.</value></data>
+  <data name="Collection_EmptyAlbums" xml:space="preserve"><value>No albums yet. Create one and add your songs.</value></data>
+  <data name="Collection_EmptyPlaylists" xml:space="preserve"><value>No playlists yet. Create one and add your songs.</value></data>
+  <data name="Collection_EmptyAlbum" xml:space="preserve"><value>This album is empty. Select songs in your library, right-click and choose “Add to album”.</value></data>
+  <data name="Collection_EmptyPlaylist" xml:space="preserve"><value>This playlist is empty. Select songs in your library, right-click and choose “Add to playlist”.</value></data>
+  <data name="Collection_NoSongs" xml:space="preserve"><value>No songs here.</value></data>
+  <data name="Collection_Search" xml:space="preserve"><value>Search by name</value></data>
+  <data name="Collection_Count" xml:space="preserve"><value>{0} items</value></data>
+  <data name="Collection_Length" xml:space="preserve"><value>{0} songs, {1} min</value></data>
+  <data name="Collection_SortName" xml:space="preserve"><value>By name</value></data>
+  <data name="Collection_SortNewest" xml:space="preserve"><value>Newest</value></data>
+  <data name="Collection_SortSongCount" xml:space="preserve"><value>Song count</value></data>
+  <data name="Collection_SortCustom" xml:space="preserve"><value>Custom order</value></data>
+  <data name="Collection_PlayAll" xml:space="preserve"><value>Play all</value></data>
+  <data name="Collection_Shuffle" xml:space="preserve"><value>Shuffle</value></data>
+  <data name="Collection_EmptyPlay" xml:space="preserve"><value>There are no songs to play here.</value></data>
+  <data name="Collection_NoFiles" xml:space="preserve"><value>The songs here have no music files.</value></data>
+  <data name="Album_Disc" xml:space="preserve"><value>Disc {0}</value></data>
+  <data name="Form_NewAlbum" xml:space="preserve"><value>Create album</value></data>
+  <data name="Form_EditAlbum" xml:space="preserve"><value>Update album</value></data>
+  <data name="Form_NewPlaylist" xml:space="preserve"><value>Create playlist</value></data>
+  <data name="Form_EditPlaylist" xml:space="preserve"><value>Update playlist</value></data>
+  <data name="Form_NewArtistTitle" xml:space="preserve"><value>Add artist</value></data>
+  <data name="Form_EditArtist" xml:space="preserve"><value>Update artist</value></data>
+  <data name="Form_Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Form_DateHint" xml:space="preserve"><value>Example: 2019, 2019-05 or 2019-05-03</value></data>
+  <data name="Form_More" xml:space="preserve"><value>Guests, album, genre, cover and more</value></data>
+  <data name="Picker_Hint" xml:space="preserve"><value>Type and choose</value></data>
+  <data name="Picker_New" xml:space="preserve"><value>Create new: {0}</value></data>
+  <data name="Picker_Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="Image_None" xml:space="preserve"><value>No cover</value></data>
+  <data name="Image_Current" xml:space="preserve"><value>Current cover</value></data>
+  <data name="Image_New" xml:space="preserve"><value>New cover: {0}</value></data>
+  <data name="Image_Removed" xml:space="preserve"><value>The cover will be removed</value></data>
+  <data name="Image_Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="Image_Previous" xml:space="preserve"><value>Previous image</value></data>
+  <data name="Image_Next" xml:space="preserve"><value>Next image</value></data>
+  <data name="Bulk_Hint" xml:space="preserve"><value>Only checked fields change. A checked but empty field is cleared.</value></data>
+  <data name="Bulk_Clear" xml:space="preserve"><value>(will be cleared)</value></data>
+  <data name="Bulk_Nothing" xml:space="preserve"><value>You have not chosen any field to change.</value></data>
+  <data name="Bulk_Effect" xml:space="preserve"><value>Will change in {0} songs:
+{1}</value></data>
+  <data name="Bulk_Favorite" xml:space="preserve"><value>Favorite</value></data>
+  <data name="Bulk_FavoriteKeep" xml:space="preserve"><value>Keep as is</value></data>
+  <data name="Artist_NoCountry" xml:space="preserve"><value>Not specified</value></data>
+  <data name="Artist_Born" xml:space="preserve"><value>Born/formed: {0}</value></data>
+  <data name="Artist_FirstRelease" xml:space="preserve"><value>First release: {0}</value></data>
+  <data name="Artist_BornLabel" xml:space="preserve"><value>Born or formed on</value></data>
+  <data name="Artist_Country" xml:space="preserve"><value>Country</value></data>
+  <data name="Artist_Biography" xml:space="preserve"><value>Biography</value></data>
+  <data name="Artist_AllSongs" xml:space="preserve"><value>All</value></data>
+  <data name="Artist_PrimarySongs" xml:space="preserve"><value>Main artist</value></data>
+  <data name="Artist_GuestSongs" xml:space="preserve"><value>Guest</value></data>
+  <data name="Artist_Reset" xml:space="preserve"><value>Reset Profile</value></data>
+  <data name="Artist_ChooseImage" xml:space="preserve"><value>Choose image</value></data>
+  <data name="Artist_ChangePhoto" xml:space="preserve"><value>Change photo</value></data>
+  <data name="Artist_About" xml:space="preserve"><value>About and gallery</value></data>
+  <data name="Artist_NoBiography" xml:space="preserve"><value>No biography yet. Use “Update” to write one.</value></data>
+  <data name="Artist_Gallery" xml:space="preserve"><value>Gallery</value></data>
+  <data name="Artist_AddImage" xml:space="preserve"><value>Add Image</value></data>
+  <data name="Artist_GalleryHint" xml:space="preserve"><value>Double-click to enlarge, drag to reorder, right-click for more.</value></data>
+  <data name="Artist_MakeMain" xml:space="preserve"><value>Make main photo</value></data>
+  <data name="Artist_Main" xml:space="preserve"><value>Main</value></data>
+  <data name="Trash_InfoUnlimited" xml:space="preserve"><value>Deleted items stay here until you remove them.</value></data>
+  <data name="Trash_AllKinds" xml:space="preserve"><value>All kinds</value></data>
+  <data name="Trash_KindSong" xml:space="preserve"><value>Song</value></data>
+  <data name="Trash_KindArtist" xml:space="preserve"><value>Artist</value></data>
+  <data name="Trash_KindAlbum" xml:space="preserve"><value>Album</value></data>
+  <data name="Trash_KindPlaylist" xml:space="preserve"><value>Playlist</value></data>
+  <data name="Trash_KindImage" xml:space="preserve"><value>Image</value></data>
+  <data name="Trash_SortNewest" xml:space="preserve"><value>Recently deleted</value></data>
+  <data name="Trash_SortOldest" xml:space="preserve"><value>Oldest first</value></data>
+  <data name="Trash_SortName" xml:space="preserve"><value>By name</value></data>
+  <data name="Trash_Search" xml:space="preserve"><value>Search in Trash</value></data>
+  <data name="Trash_CheckAll" xml:space="preserve"><value>Select all</value></data>
+  <data name="Trash_NoLimit" xml:space="preserve"><value>No time limit</value></data>
+  <data name="Trash_ImageSong" xml:space="preserve"><value>Song cover</value></data>
+  <data name="Trash_ImageArtist" xml:space="preserve"><value>Artist image</value></data>
+  <data name="Trash_ImageAlbum" xml:space="preserve"><value>Album cover</value></data>
+  <data name="Trash_ImagePlaylist" xml:space="preserve"><value>Playlist cover</value></data>
+  <data name="Trash_OwnerMissing" xml:space="preserve"><value>Its entry was deleted</value></data>
+  <data name="Settings_Trash" xml:space="preserve"><value>Trash</value></data>
+  <data name="Settings_Retention" xml:space="preserve"><value>Keep deleted items for</value></data>
+  <data name="Settings_RetentionHint" xml:space="preserve"><value>Expired items are permanently deleted at the next start. A shorter time also applies to older items.</value></data>
+  <data name="Settings_RetentionDays" xml:space="preserve"><value>{0} days</value></data>
+  <data name="Settings_RetentionUnlimited" xml:space="preserve"><value>Unlimited</value></data>
+  <data name="Settings_Genres" xml:space="preserve"><value>Custom genres</value></data>
+  <data name="Settings_GenresHint" xml:space="preserve"><value>Mulip's 48 built-in genres cannot be changed. You can add your own here.</value></data>
+  <data name="Settings_GenreName" xml:space="preserve"><value>Turkish name</value></data>
+  <data name="Settings_GenreEnglish" xml:space="preserve"><value>English name (optional)</value></data>
+  <data name="Settings_GenreAdd" xml:space="preserve"><value>Add Genre</value></data>
+  <data name="Settings_GenreSave" xml:space="preserve"><value>Save</value></data>
+  <data name="View_ColumnsHint" xml:space="preserve"><value>Columns that do not fit in the window stay hidden.</value></data>
 </root>

@@ -5,8 +5,10 @@ using Mulip.Application.Import;
 using Mulip.Application.Integrity;
 using Mulip.Application.Library;
 using Mulip.Application.Playback;
+using Mulip.Application.Preferences;
 using Mulip.Application.Workspaces;
 using Mulip.Core.Library;
+using Mulip.Core.Preferences;
 using Mulip.Desktop.Services;
 
 namespace Mulip.Desktop.ViewModels;
@@ -14,11 +16,14 @@ namespace Mulip.Desktop.ViewModels;
 /// <summary><paramref name="ArtistId"/> boşsa "Tüm sanatçılar" seçeneğidir.</summary>
 public sealed record ArtistFilter(Guid? ArtistId, string Label);
 
-/// <summary>Şarkı listesi: ekleme, ayrıntı, güncelleme, silme, arama ve filtre.</summary>
+/// <summary>Kütüphane sayfası: arama, filtreler, sıralama, görünüm ve şarkı ekleme.</summary>
 public sealed partial class LibraryViewModel : PageViewModel, IDisposable
 {
     /// <summary>Her tuşta değil, yazma durunca aranır (Belge 01 §13).</summary>
     private static readonly TimeSpan SearchDelay = TimeSpan.FromMilliseconds(250);
+
+    /// <summary>"Eklenme tarihi" filtresinin gün seçenekleri; 0 hepsi.</summary>
+    private static readonly int[] AddedDays = [0, 7, 30, 365];
 
     private readonly IWorkspace _workspace;
     private readonly LibraryService _library;
@@ -27,13 +32,16 @@ public sealed partial class LibraryViewModel : PageViewModel, IDisposable
     private readonly ImportService _import;
     private readonly DemoWorkspaceService _demo;
     private readonly DemoResetFlow _demoReset;
+    private readonly PreferencesService _preferences;
+    private readonly SongActions _actions;
     private readonly DialogService _dialogs;
     private readonly NotificationService _notifications;
     private readonly LocalizationService _localization;
+    private readonly TimeProvider _clock;
     private CancellationTokenSource? _pendingSearch;
     private string _appliedSearch = "";
-    private Guid? _selectedSongId;
-    private Guid? _artistFilterId;
+    private SongQuery _filters = new();
+    private int _addedDays;
     private bool _isRefreshing;
 
     public LibraryViewModel(
@@ -44,9 +52,12 @@ public sealed partial class LibraryViewModel : PageViewModel, IDisposable
         ImportService import,
         DemoWorkspaceService demo,
         DemoResetFlow demoReset,
+        PreferencesService preferences,
+        SongActions actions,
         DialogService dialogs,
         NotificationService notifications,
-        LocalizationService localization)
+        LocalizationService localization,
+        TimeProvider clock)
     {
         _workspace = workspace;
         _library = library;
@@ -55,28 +66,31 @@ public sealed partial class LibraryViewModel : PageViewModel, IDisposable
         _import = import;
         _demo = demo;
         _demoReset = demoReset;
+        _preferences = preferences;
+        _actions = actions;
         _dialogs = dialogs;
         _notifications = notifications;
         _localization = localization;
+        _clock = clock;
+        List = new SongListViewModel(actions, localization) { View = View };
+        List.PropertyChanged += (_, _) => NotifySelectionChanged();
 
         _library.Changed += (_, _) => Refresh();
-        _playback.Changed += OnPlaybackChanged;
         _localization.LanguageChanged += OnLanguageChanged;
     }
 
     public void Dispose()
     {
         _pendingSearch?.Cancel();
-        _playback.Changed -= OnPlaybackChanged;
         _localization.LanguageChanged -= OnLanguageChanged;
+        List.Dispose();
     }
 
     private void OnLanguageChanged(object? sender, EventArgs e) => Refresh();
 
-    private void OnPlaybackChanged(object? sender, EventArgs e) => CurrentSongId = _playback.Queue.Current()?.SongId;
+    public SongListViewModel List { get; }
 
-    [ObservableProperty]
-    public partial IReadOnlyList<SongRow> Songs { get; private set; } = [];
+    public IReadOnlyList<SongRow> Songs => List.Songs;
 
     [ObservableProperty]
     public partial IReadOnlyList<ArtistFilter> ArtistFilters { get; private set; } = [];
@@ -87,49 +101,190 @@ public sealed partial class LibraryViewModel : PageViewModel, IDisposable
     [ObservableProperty]
     public partial bool IsLoading { get; private set; } = true;
 
-    /// <summary>
-    /// Seçim satır numarasıyla değil UUID ile saklanır. Liste arama veya filtreyle değişse de aynı
-    /// şarkı seçili kalır; şarkı artık görünmüyorsa seçim kalkar ve yanlış kayıt silinemez.
-    /// </summary>
-    public SongRow? SelectedSong
-    {
-        get => Songs.FirstOrDefault(row => row.Id == _selectedSongId);
-        set
-        {
-            if (!_isRefreshing && value?.Id != _selectedSongId)
-            {
-                _selectedSongId = value?.Id;
-                NotifySelectionChanged();
-            }
-        }
-    }
+    public SongRow? SelectedSong => List.SelectedSong;
 
-    public bool HasSelection => SelectedSong is not null;
+    public bool HasSelection => List.HasSelection;
 
-    /// <summary>Oynatıcıdaki şarkı; listede işaretlenir.</summary>
-    [ObservableProperty]
-    public partial Guid? CurrentSongId { get; private set; }
-
-    public bool CanPlaySelected => SelectedSong?.CanPlay == true;
-
-    public string? PlayHint => SelectionHint ?? SelectedSong?.Hint;
+    public bool HasOneSelected => HasSelection && !List.HasManySelected;
 
     public string? SelectionHint => HasSelection ? null : _localization["Library_SelectFirst"];
 
+    public string? PlayHint => SelectionHint ?? (List.CanPlaySelected ? null : SelectedSong?.Hint);
+
     public ArtistFilter? SelectedArtistFilter
     {
-        get => ArtistFilters.FirstOrDefault(filter => filter.ArtistId == _artistFilterId);
+        get => ArtistFilters.FirstOrDefault(filter => filter.ArtistId == _filters.ArtistId);
         set
         {
-            if (!_isRefreshing && value is not null && value.ArtistId != _artistFilterId)
+            if (value is not null)
             {
-                _artistFilterId = value.ArtistId;
-                Refresh();
+                SetFilter(_filters with { ArtistId = value.ArtistId });
             }
         }
     }
 
-    public bool HasActiveFilter => _appliedSearch.Length > 0 || _artistFilterId is not null;
+    public IReadOnlyList<Choice<Guid?>> AlbumFilters { get; private set; } = [];
+
+    public Choice<Guid?>? SelectedAlbum
+    {
+        get => AlbumFilters.FirstOrDefault(choice => choice.Value == _filters.AlbumId);
+        set
+        {
+            if (value is not null)
+            {
+                SetFilter(_filters with { AlbumId = value.Value });
+            }
+        }
+    }
+
+    /// <summary>Yalnız en az bir şarkıda kullanılan türler.</summary>
+    public IReadOnlyList<Choice<Guid?>> GenreFilters { get; private set; } = [];
+
+    public Choice<Guid?>? SelectedGenre
+    {
+        get => GenreFilters.FirstOrDefault(choice => choice.Value == _filters.GenreId);
+        set
+        {
+            if (value is not null)
+            {
+                SetFilter(_filters with { GenreId = value.Value });
+            }
+        }
+    }
+
+    public bool OnlyFavorites
+    {
+        get => _filters.OnlyFavorites;
+        set => SetFilter(_filters with { OnlyFavorites = value });
+    }
+
+    public IReadOnlyList<Choice<DurationRange>> DurationFilters => Choices<DurationRange>("Duration");
+
+    public Choice<DurationRange>? SelectedDuration
+    {
+        get => DurationFilters.First(choice => choice.Value == _filters.Duration);
+        set
+        {
+            if (value is not null)
+            {
+                SetFilter(_filters with { Duration = value.Value });
+            }
+        }
+    }
+
+    public IReadOnlyList<Choice<AlbumMembership>> MembershipFilters => Choices<AlbumMembership>("Membership");
+
+    public Choice<AlbumMembership>? SelectedMembership
+    {
+        get => MembershipFilters.First(choice => choice.Value == _filters.Membership);
+        set
+        {
+            if (value is not null)
+            {
+                SetFilter(_filters with { Membership = value.Value });
+            }
+        }
+    }
+
+    public IReadOnlyList<Choice<int>> AddedFilters => [.. AddedDays.Select(days => new Choice<int>(days, _localization[$"Added_{days}"]))];
+
+    public Choice<int>? SelectedAdded
+    {
+        get => AddedFilters.First(choice => choice.Value == _addedDays);
+        set
+        {
+            if (value is not null && !_isRefreshing && value.Value != _addedDays)
+            {
+                _addedDays = value.Value;
+                SetFilter(_filters with { AddedAfter = _addedDays == 0 ? null : _clock.GetUtcNow().AddDays(-_addedDays) });
+            }
+        }
+    }
+
+    /// <summary>Filtre düğmesinin yanındaki sayı; sanatçı filtresi ayrıca göründüğü için sayılmaz.</summary>
+    public int MoreFilterCount => new[]
+    {
+        _filters.AlbumId is not null, _filters.GenreId is not null, _filters.OnlyFavorites, _filters.AddedAfter is not null,
+        _filters.Duration != DurationRange.All, _filters.Membership != AlbumMembership.All,
+    }.Count(isActive => isActive);
+
+    public string FilterText => MoreFilterCount == 0 ? _localization["Library_Filters"] : $"{_localization["Library_Filters"]} ({MoreFilterCount})";
+
+    public bool HasActiveFilter => _appliedSearch.Length > 0 || _filters != new SongQuery();
+
+    public IReadOnlyList<Choice<SongSort>> Sorts => Choices<SongSort>("Sort");
+
+    public Choice<SongSort>? SelectedSort
+    {
+        get => Sorts.First(choice => choice.Value == View.Sort);
+        set
+        {
+            if (value is not null)
+            {
+                SetView(View with { Sort = value.Value, IsReversed = value.Value == View.Sort && View.IsReversed });
+            }
+        }
+    }
+
+    public bool IsReversed
+    {
+        get => View.IsReversed;
+        set => SetView(View with { IsReversed = value });
+    }
+
+    public bool IsCustomSort => View.Sort == SongSort.Custom;
+
+    public IReadOnlyList<Choice<SongLayout>> Layouts => Choices<SongLayout>("Layout");
+
+    public Choice<SongLayout>? SelectedLayout
+    {
+        get => Layouts.First(choice => choice.Value == View.Layout);
+        set
+        {
+            if (value is not null)
+            {
+                SetView(View with { Layout = value.Value });
+            }
+        }
+    }
+
+    public IReadOnlyList<Choice<SongGrouping>> Groupings => Choices<SongGrouping>("Grouping");
+
+    public Choice<SongGrouping>? SelectedGrouping
+    {
+        get => Groupings.First(choice => choice.Value == View.Grouping);
+        set
+        {
+            if (value is not null)
+            {
+                SetView(View with { Grouping = value.Value });
+            }
+        }
+    }
+
+    public bool ShowsAlbum
+    {
+        get => View.ShowsAlbum;
+        set => SetView(View with { ShowsAlbum = value });
+    }
+
+    public bool ShowsGenres
+    {
+        get => View.ShowsGenres;
+        set => SetView(View with { ShowsGenres = value });
+    }
+
+    public bool ShowsReleaseDate
+    {
+        get => View.ShowsReleaseDate;
+        set => SetView(View with { ShowsReleaseDate = value });
+    }
+
+    public bool ShowsAddedAt
+    {
+        get => View.ShowsAddedAt;
+        set => SetView(View with { ShowsAddedAt = value });
+    }
 
     public bool IsReady => !IsLoading && _library.State == LibraryState.Ready;
 
@@ -156,6 +311,8 @@ public sealed partial class LibraryViewModel : PageViewModel, IDisposable
     public string RestorePreviousText =>
         _localization.Format("Problem_RestorePrevious", _library.PreviousVersion?.Songs.Count ?? 0);
 
+    private LibraryViewSettings View => _preferences.Current.LibraryView;
+
     private string ProblemName => _library.State switch
     {
         LibraryState.Corrupt => "Corrupt",
@@ -176,9 +333,9 @@ public sealed partial class LibraryViewModel : PageViewModel, IDisposable
         await _import.LoadAsync();
 
         var messages = new List<string>();
-        if (report.ExpiredSongs > 0)
+        if (report.ExpiredItems > 0)
         {
-            messages.Add(_localization.Format("Message_Expired", report.ExpiredSongs));
+            messages.Add(_localization.Format("Message_Expired", report.ExpiredItems));
         }
 
         if (report.ReassignedSongs > 0)
@@ -209,107 +366,38 @@ public sealed partial class LibraryViewModel : PageViewModel, IDisposable
         }
     }
 
-    /// <summary>Seçili şarkıdan başlar; kuyruk, ekranda görünen listenin sırasıyla kurulur.</summary>
-    [RelayCommand(CanExecute = nameof(CanPlaySelected))]
-    private void Play() => PlayRow(SelectedSong);
-
-    [RelayCommand]
-    private void PlayRow(SongRow? row)
-    {
-        if (row is not null)
-        {
-            _playback.PlayFrom([.. Songs.Select(song => song.Id)], row.Id);
-        }
-    }
-
-    [RelayCommand(CanExecute = nameof(CanPlaySelected))]
-    private void PlayNext()
-    {
-        if (SelectedSong is { } song && _playback.PlayNext(song.Id))
-        {
-            _notifications.ShowInfo(_localization.Format("Message_PlayNext", song.Title));
-        }
-    }
-
-    [RelayCommand(CanExecute = nameof(CanPlaySelected))]
-    private void Enqueue()
-    {
-        if (SelectedSong is { } song && _playback.Enqueue(song.Id))
-        {
-            _notifications.ShowInfo(_localization.Format("Message_Enqueued", song.Title));
-        }
-    }
-
     [RelayCommand(CanExecute = nameof(IsReady))]
     private async Task AddAsync()
     {
-        Guid? addedId = null;
-        var form = new SongFormViewModel(_library.Current, edited: null, _localization, async draft =>
-        {
-            var result = await SaveAsync(() => _library.AddSongAsync(draft));
-            addedId = result.SongId;
-            return result;
-        });
-
-        if (await _dialogs.ShowAsync(form) && addedId is { } id)
-        {
-            Select(id);
-            ShowResult("Message_Added", id);
-        }
-    }
-
-    [RelayCommand(CanExecute = nameof(HasSelection))]
-    private async Task UpdateAsync()
-    {
-        if (SelectedSong is not { Id: var id } || LibraryQueries.FindSong(_library.Current, id) is not { } edited)
+        if (await _actions.AddAsync() is not { } id)
         {
             return;
         }
 
-        var form = new SongFormViewModel(_library.Current, edited, _localization,
-            draft => SaveAsync(() => _library.UpdateSongAsync(id, draft)));
-        if (await _dialogs.ShowAsync(form))
+        // Yeni şarkı etkin filtreye uymuyorsa kaybolmuş gibi görünmesin.
+        if (Songs.All(song => song.Id != id))
         {
-            ShowResult("Message_Updated", id);
-        }
-    }
-
-    [RelayCommand(CanExecute = nameof(HasSelection))]
-    private async Task DeleteAsync()
-    {
-        // Onaylanan ve silinen kayıt aynı olsun diye satır, onaydan önce UUID'siyle birlikte alınır.
-        if (SelectedSong is not { } song)
-        {
-            return;
+            ClearFilters();
         }
 
-        var confirmed = await _dialogs.ShowAsync(new ConfirmDialogViewModel(
-            _localization["Confirm_TrashTitle"],
-            _localization.Format("Confirm_TrashText", song.Title, song.Artist),
-            _localization["Library_Delete"]));
-        if (!confirmed)
+        List.Select(id);
+        if (LibraryQueries.FindSong(_library.Current, id) is { } saved)
         {
-            return;
-        }
-
-        var result = await SaveAsync(() => _library.MoveToTrashAsync(song.Id));
-        if (result.Succeeded)
-        {
-            _notifications.ShowInfo(_localization.Format("Message_Trashed", song.Title));
-        }
-        else
-        {
-            _notifications.ShowError(_localization[$"Error_{result.Error}"]);
+            _notifications.ShowUndo(_localization.Format("Message_Added", saved.Song.Title));
         }
     }
 
     [RelayCommand]
     private void ClearFilters()
     {
-        _artistFilterId = null;
+        _filters = new();
+        _addedDays = 0;
         SearchText = "";
         ApplySearch();
     }
+
+    [RelayCommand]
+    private Task ResetOrderAsync() => _library.ArrangeAsync(LibraryEntity.Song, []);
 
     [RelayCommand]
     private Task ResetDemoAsync() => _demoReset.RunAsync();
@@ -371,38 +459,33 @@ public sealed partial class LibraryViewModel : PageViewModel, IDisposable
         Refresh();
     }
 
-    /// <summary>Dosya dışarıda değiştiyse güncel hâli yüklenir; işlem tekrarlanmaz, kullanıcıya bildirilir.</summary>
-    private async Task<LibraryResult> SaveAsync(Func<Task<LibraryResult>> change)
+    private void SetFilter(SongQuery filters)
     {
-        var result = await change();
-        if (result.Error == LibraryError.ChangedOutside)
+        if (!_isRefreshing && filters != _filters)
         {
-            await _library.LoadAsync();
-        }
-
-        return result;
-    }
-
-    private void Select(Guid songId)
-    {
-        _selectedSongId = songId;
-        // Yeni şarkı etkin filtreye uymuyorsa kaybolmuş gibi görünmesin.
-        if (SelectedSong is null)
-        {
-            ClearFilters();
-            _selectedSongId = songId;
-        }
-
-        NotifySelectionChanged();
-    }
-
-    private void ShowResult(string messageKey, Guid songId)
-    {
-        if (LibraryQueries.FindSong(_library.Current, songId) is { } saved)
-        {
-            _notifications.ShowInfo(_localization.Format(messageKey, saved.Song.Title));
+            _filters = filters;
+            Refresh();
         }
     }
+
+    private void SetView(LibraryViewSettings view)
+    {
+        if (!_isRefreshing && view != View)
+        {
+            _ = _preferences.UpdateAsync(current => current with { LibraryView = view });
+            Refresh();
+        }
+    }
+
+    /// <summary>
+    /// Özel sıra yalnız bütün şarkılar görünürken değiştirilebilir; filtreli listede "nereye" belirsiz kalırdı.
+    /// </summary>
+    private async Task ArrangeAsync(IReadOnlyList<SongRow> songs) =>
+        await _library.ArrangeAsync(LibraryEntity.Song, [.. songs.Select(song => song.Id)]);
+
+    private IReadOnlyList<Choice<T>> Choices<T>(string prefix)
+        where T : struct, Enum =>
+        [.. Enum.GetValues<T>().Select(value => new Choice<T>(value, _localization[$"{prefix}_{value}"]))];
 
     private void Refresh()
     {
@@ -410,50 +493,67 @@ public sealed partial class LibraryViewModel : PageViewModel, IDisposable
         _isRefreshing = true;
         try
         {
-            var artists = LibraryQueries.ArtistsWithSongs(_library.Current);
-            if (artists.All(summary => summary.Artist.Id != _artistFilterId))
-            {
-                _artistFilterId = null;
-            }
-
+            var library = _library.Current;
+            var index = LibraryIndex.Of(library);
+            var artists = LibraryQueries.ArtistsWithSongs(library);
+            RemoveMissingFilters(index, artists);
             ArtistFilters =
             [
                 new ArtistFilter(null, _localization["Library_AllArtists"]),
                 .. artists.Select(summary => new ArtistFilter(
                     summary.Artist.Id, $"{_localization.NameOf(summary.Artist)} ({summary.SongCount})")),
             ];
-            var details = new SongDetails(_library.Current, _workspace.Media, _localization);
-            Songs = [.. LibraryQueries
-                .FindSongs(_library.Current, new SongQuery(_appliedSearch, _artistFilterId))
-                .Select(details.ToRow)];
+            AlbumFilters =
+            [
+                new(null, _localization["Library_AllAlbums"]),
+                .. library.Albums.OrderBy(album => album.Title, StringComparer.CurrentCultureIgnoreCase)
+                    .Select(album => new Choice<Guid?>(album.Id, album.Title)),
+            ];
+            GenreFilters =
+            [
+                new(null, _localization["Library_AllGenres"]),
+                .. library.SongGenres.Select(relation => relation.GenreId).Distinct().Select(id => index.Genres[id])
+                    .Select(genre => new Choice<Guid?>(genre.Id, _localization.NameOf(genre)))
+                    .OrderBy(choice => choice.Label, StringComparer.CurrentCultureIgnoreCase),
+            ];
 
-            if (SelectedSong is null)
+            var details = new SongDetails(library, _workspace.Artwork, _localization);
+            var songs = LibraryQueries.FindSongs(library, _filters with { Title = _appliedSearch }, View.Sort, View.IsReversed);
+            List.View = View;
+            List.Context = new SongListContext { Arrange = IsCustomSort && !HasActiveFilter && !IsReversed ? ArrangeAsync : null };
+            List.Show(songs.Select(details.ToRow), View.Grouping switch
             {
-                _selectedSongId = null;
-            }
+                SongGrouping.Artist => song => song.Artist,
+                SongGrouping.Album => song => song.HasAlbum ? song.Album : _localization["Library_Singles"],
+                _ => null,
+            });
+
+            // Boş ad, bütün hesaplanan özelliklerin yeniden okunmasını ister. Açılır kutular bu sırada eski seçimi
+            // geri yazabildiği için bildirim de korumanın içindedir.
+            OnPropertyChanged(string.Empty);
         }
         finally
         {
             _isRefreshing = false;
         }
 
-        // Boş ad, bütün hesaplanan özelliklerin yeniden okunmasını ister.
-        OnPropertyChanged(string.Empty);
         AddCommand.NotifyCanExecuteChanged();
-        NotifySelectionChanged();
     }
+
+    /// <summary>Silinen sanatçı, albüm veya türün filtresi açık kalıp listeyi boş göstermesin.</summary>
+    private void RemoveMissingFilters(LibraryIndex index, IReadOnlyList<ArtistSummary> artists) => _filters = _filters with
+    {
+        ArtistId = artists.Any(summary => summary.Artist.Id == _filters.ArtistId) ? _filters.ArtistId : null,
+        AlbumId = _filters.AlbumId is { } album && index.Albums.ContainsKey(album) ? album : null,
+        GenreId = _filters.GenreId is { } genre && index.Genres.ContainsKey(genre) ? genre : null,
+    };
 
     private void NotifySelectionChanged()
     {
-        OnPropertyChanged(nameof(SelectedSong));
-        OnPropertyChanged(nameof(HasSelection));
-        OnPropertyChanged(nameof(SelectionHint));
-        OnPropertyChanged(nameof(CanPlaySelected));
-        OnPropertyChanged(nameof(PlayHint));
-        PlayCommand.NotifyCanExecuteChanged();
-        PlayNextCommand.NotifyCanExecuteChanged();
-        EnqueueCommand.NotifyCanExecuteChanged();
-        UpdateCommand.NotifyCanExecuteChanged();
-        DeleteCommand.NotifyCanExecuteChanged();
+        foreach (var name in (string[])
+            [nameof(SelectedSong), nameof(HasSelection), nameof(HasOneSelected), nameof(SelectionHint), nameof(PlayHint)])
+        {
+            OnPropertyChanged(name);
+        }
     }
 }

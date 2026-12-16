@@ -20,7 +20,7 @@ public sealed class AccountUiTests : IDisposable
     private readonly string _root = Directory.CreateTempSubdirectory("mulip-test-").FullName;
     private readonly FakeSecureKeyStore _keys = new();
 
-    public void Dispose() => Directory.Delete(_root, recursive: true);
+    public void Dispose() => ShellFixture.DeleteFolder(_root);
 
     [AvaloniaFact]
     public async Task First_launch_shows_choices_and_a_discreet_demo_link()

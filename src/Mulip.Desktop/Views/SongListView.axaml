@@ -1,0 +1,140 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mulip.Desktop.ViewModels"
+             xmlns:views="using:Mulip.Desktop.Views"
+             x:Class="Mulip.Desktop.Views.SongListView"
+             x:DataType="vm:SongListViewModel">
+  <UserControl.Resources>
+    <views:FavoriteTipConverter x:Key="FavoriteTip" />
+  </UserControl.Resources>
+  <UserControl.Styles>
+    <Style Selector="ListBox.compact ListBoxItem">
+      <Setter Property="MinHeight" Value="30" />
+    </Style>
+    <Style Selector="ListBoxItem.group">
+      <Setter Property="Focusable" Value="False" />
+      <Setter Property="IsHitTestVisible" Value="False" />
+    </Style>
+  </UserControl.Styles>
+  <Grid RowDefinitions="Auto,*">
+    <!-- Sütun başlıkları -->
+    <views:SongColumnsPanel IsVisible="{Binding !IsGrid}" Margin="12,0,12,6" ShowsTrack="{Binding ShowsTrackNumber}" ShowsAlbum="{Binding ShowsAlbum}"
+                            ShowsGenres="{Binding ShowsGenres}" ShowsReleaseDate="{Binding ShowsReleaseDate}" ShowsAddedAt="{Binding ShowsAddedAt}">
+      <TextBlock Classes="muted caption" Text="#" />
+      <TextBlock Classes="muted caption" Text="{DynamicResource Str.Song_Title}" />
+      <TextBlock Classes="muted caption" Text="{DynamicResource Str.Song_Artist}" />
+      <TextBlock Classes="muted caption" Text="{DynamicResource Str.Import_Album}" />
+      <TextBlock Classes="muted caption" Text="{DynamicResource Str.Import_Genres}" />
+      <TextBlock Classes="muted caption" Text="{DynamicResource Str.Import_ReleaseDate}" />
+      <TextBlock Classes="muted caption" Text="{DynamicResource Str.Song_AddedAt}" />
+      <Panel />
+      <TextBlock Classes="muted caption" TextAlignment="Right" Text="{DynamicResource Str.Song_Duration}" />
+    </views:SongColumnsPanel>
+
+    <ListBox x:Name="SongList" Grid.Row="1" Classes="rows" Classes.compact="{Binding IsCompact}" Classes.tiles="{Binding IsGrid}"
+             SelectionMode="Multiple" ItemsSource="{Binding Items}" SelectionChanged="OnSelectionChanged" DoubleTapped="OnDoubleTapped"
+             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+             AutomationProperties.Name="{DynamicResource Str.Nav_Library}">
+      <ListBox.ContextMenu>
+        <ContextMenu x:Name="SongMenu">
+          <MenuItem Header="{DynamicResource Str.Library_Play}" Command="{Binding PlayCommand}" IsVisible="{Binding CanPlaySelected}" />
+          <MenuItem Header="{DynamicResource Str.Library_PlayNext}" Command="{Binding PlayNextCommand}" IsVisible="{Binding CanPlaySelected}" />
+          <MenuItem Header="{DynamicResource Str.Library_Enqueue}" Command="{Binding EnqueueCommand}" IsVisible="{Binding CanPlaySelected}" />
+          <Separator IsVisible="{Binding CanPlaySelected}" />
+          <MenuItem Header="{Binding FavoriteText}" Command="{Binding ToggleFavoriteCommand}" />
+          <MenuItem Header="{DynamicResource Str.Menu_AddToPlaylist}" ItemsSource="{Binding PlaylistChoices}" />
+          <MenuItem Header="{DynamicResource Str.Menu_AddToAlbum}" ItemsSource="{Binding AlbumChoices}" />
+          <MenuItem Header="{DynamicResource Str.Menu_MoveToDisc}" ItemsSource="{Binding DiscChoices}" IsVisible="{Binding CanMoveToDisc}" />
+          <MenuItem Header="{DynamicResource Str.Menu_RemoveFromPlaylist}" Command="{Binding RemoveFromPlaylistCommand}" IsVisible="{Binding IsInPlaylist}" />
+          <MenuItem Header="{DynamicResource Str.Menu_RemoveFromAlbum}" Command="{Binding RemoveFromAlbumCommand}" IsVisible="{Binding IsSelectionInAlbum}" />
+          <Separator />
+          <MenuItem Header="{DynamicResource Str.Menu_OpenArtist}" Command="{Binding OpenArtistCommand}" IsVisible="{Binding !HasManySelected}" />
+          <MenuItem Header="{DynamicResource Str.Menu_OpenAlbum}" Command="{Binding OpenAlbumCommand}" IsVisible="{Binding IsSelectionInAlbum}" />
+          <Separator />
+          <MenuItem Header="{DynamicResource Str.Library_Update}" Command="{Binding EditCommand}" />
+          <MenuItem Header="{DynamicResource Str.Library_Delete}" Command="{Binding TrashCommand}" />
+          <ContextMenu.Styles>
+            <Style Selector="MenuItem MenuItem" x:DataType="vm:MenuChoice">
+              <Setter Property="Header" Value="{Binding Label}" />
+              <Setter Property="Command" Value="{Binding Command}" />
+            </Style>
+          </ContextMenu.Styles>
+        </ContextMenu>
+      </ListBox.ContextMenu>
+      <ListBox.DataTemplates>
+        <views:SongTemplateSelector>
+          <views:SongTemplateSelector.Group>
+            <DataTemplate x:DataType="vm:SongGroup">
+              <TextBlock Classes="h3" Margin="0,14,0,4" Text="{Binding Title}" />
+            </DataTemplate>
+          </views:SongTemplateSelector.Group>
+          <views:SongTemplateSelector.Row>
+            <DataTemplate x:DataType="vm:SongRow">
+              <views:SongColumnsPanel Background="Transparent" Classes="song" Classes.no-file="{Binding !CanPlay}" ToolTip.Tip="{Binding Hint}"
+                                      ShowsTrack="{Binding $parent[ListBox].((vm:SongListViewModel)DataContext).ShowsTrackNumber}"
+                                      ShowsAlbum="{Binding $parent[ListBox].((vm:SongListViewModel)DataContext).ShowsAlbum}"
+                                      ShowsGenres="{Binding $parent[ListBox].((vm:SongListViewModel)DataContext).ShowsGenres}"
+                                      ShowsReleaseDate="{Binding $parent[ListBox].((vm:SongListViewModel)DataContext).ShowsReleaseDate}"
+                                      ShowsAddedAt="{Binding $parent[ListBox].((vm:SongListViewModel)DataContext).ShowsAddedAt}">
+                <Classes.current>
+                  <MultiBinding Converter="{x:Static views:Converters.AreEqual}">
+                    <Binding Path="Id" />
+                    <Binding Path="$parent[ListBox].((vm:SongListViewModel)DataContext).CurrentSongId" />
+                  </MultiBinding>
+                </Classes.current>
+                <TextBlock Classes="caption" VerticalAlignment="Center" Text="{Binding TrackNumber}" />
+                <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="8" VerticalAlignment="Center">
+                  <Panel Width="36" Height="36" Margin="0,4,4,4"
+                         IsVisible="{Binding $parent[ListBox].((vm:SongListViewModel)DataContext).ShowsArtwork}">
+                    <views:ArtworkView Source="{Binding Artwork}" />
+                    <Button Classes="row-play" IsVisible="{Binding CanPlay}" Focusable="False" CommandParameter="{Binding}"
+                            Command="{Binding $parent[ListBox].((vm:SongListViewModel)DataContext).PlayRowCommand}"
+                            AutomationProperties.Name="{DynamicResource Str.Library_Play}">
+                      <Path Classes="icon filled" Width="18" Height="18" Stretch="Uniform" Data="{DynamicResource Icon.Play}" />
+                    </Button>
+                  </Panel>
+                  <Path Grid.Column="1" Classes="icon playing" Width="14" Height="14" Stretch="Uniform" Data="{DynamicResource Icon.Volume}" />
+                  <TextBlock Grid.Column="2" VerticalAlignment="Center" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding Title}" />
+                </Grid>
+                <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{Binding AllArtists}" />
+                <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{Binding Album}" />
+                <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{Binding Genres}" />
+                <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{Binding ReleaseDate}" />
+                <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{Binding AddedAt}" />
+                <Button Classes="heart" Classes.on="{Binding IsFavorite}" Focusable="False" CommandParameter="{Binding}"
+                        Command="{Binding $parent[ListBox].((vm:SongListViewModel)DataContext).ToggleRowFavoriteCommand}"
+                        ToolTip.Tip="{Binding IsFavorite, Converter={StaticResource FavoriteTip}}"
+                        AutomationProperties.Name="{Binding IsFavorite, Converter={StaticResource FavoriteTip}}">
+                  <Path Classes="icon" Width="16" Height="16" Stretch="Uniform" Data="{DynamicResource Icon.Heart}" />
+                </Button>
+                <TextBlock VerticalAlignment="Center" TextAlignment="Right" Text="{Binding Duration}" />
+              </views:SongColumnsPanel>
+            </DataTemplate>
+          </views:SongTemplateSelector.Row>
+          <views:SongTemplateSelector.Tile>
+            <DataTemplate x:DataType="vm:SongRow">
+              <StackPanel Classes="song" Classes.no-file="{Binding !CanPlay}" ToolTip.Tip="{Binding Hint}" Background="Transparent" Margin="0,10" Spacing="4">
+                <Classes.current>
+                  <MultiBinding Converter="{x:Static views:Converters.AreEqual}">
+                    <Binding Path="Id" />
+                    <Binding Path="$parent[ListBox].((vm:SongListViewModel)DataContext).CurrentSongId" />
+                  </MultiBinding>
+                </Classes.current>
+                <Panel HorizontalAlignment="Left">
+                  <views:ArtworkView Width="136" Height="136" DecodeWidth="280" Source="{Binding Artwork}" />
+                  <Button Classes="row-play" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="6" IsVisible="{Binding CanPlay}" Focusable="False"
+                          CommandParameter="{Binding}" Command="{Binding $parent[ListBox].((vm:SongListViewModel)DataContext).PlayRowCommand}"
+                          AutomationProperties.Name="{DynamicResource Str.Library_Play}">
+                    <Path Classes="icon filled" Width="18" Height="18" Stretch="Uniform" Data="{DynamicResource Icon.Play}" />
+                  </Button>
+                </Panel>
+                <TextBlock FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding Title}" />
+                <TextBlock Classes="muted caption" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Text="{Binding AllArtists}" />
+              </StackPanel>
+            </DataTemplate>
+          </views:SongTemplateSelector.Tile>
+        </views:SongTemplateSelector>
+      </ListBox.DataTemplates>
+    </ListBox>
+  </Grid>
+</UserControl>

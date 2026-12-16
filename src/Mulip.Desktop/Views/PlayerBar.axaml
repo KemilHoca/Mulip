@@ -8,12 +8,20 @@
     <!-- Şarkı -->
     <Panel VerticalAlignment="Center">
       <TextBlock Classes="muted caption" VerticalAlignment="Center" Text="{DynamicResource Str.Player_Empty}" IsVisible="{Binding !Player.HasSong}" />
-      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" IsVisible="{Binding Player.HasSong}">
-        <views:ArtworkView Width="48" Height="48" Path="{Binding Player.Song.ArtworkPath, FallbackValue={x:Null}}" />
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" IsVisible="{Binding Player.HasSong}">
+        <views:ArtworkView Width="48" Height="48" Source="{Binding Player.Song.Artwork, FallbackValue={x:Null}}" />
         <StackPanel Grid.Column="1" VerticalAlignment="Center">
-          <TextBlock x:Name="PlayerTitle" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding Player.Song.Title, FallbackValue=''}" />
-          <TextBlock Classes="muted caption" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Text="{Binding Player.Song.Artist, FallbackValue=''}" />
+          <Button x:Name="OpenPlayingAlbum" Classes="text" Command="{Binding Player.OpenAlbumCommand}">
+            <TextBlock x:Name="PlayerTitle" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding Player.Song.Title, FallbackValue=''}" />
+          </Button>
+          <Button x:Name="OpenPlayingArtist" Classes="text" Command="{Binding Player.OpenArtistCommand}">
+            <TextBlock Classes="muted caption" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Text="{Binding Player.Song.AllArtists, FallbackValue=''}" />
+          </Button>
         </StackPanel>
+        <Button Grid.Column="2" VerticalAlignment="Center" x:Name="PlayerFavorite" IsVisible="{Binding HasRoomForSidePanel}" Classes="icon" Classes.active="{Binding Player.Song.IsFavorite, FallbackValue=False}" Command="{Binding Player.ToggleFavoriteCommand}"
+                ToolTip.Tip="{Binding Player.FavoriteText}" AutomationProperties.Name="{Binding Player.FavoriteText}">
+          <Path Classes="icon" Data="{DynamicResource Icon.Heart}" />
+        </Button>
       </Grid>
     </Panel>
 

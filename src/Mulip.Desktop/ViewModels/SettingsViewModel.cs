@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.Input;
 using Mulip.Application.Preferences;
 using Mulip.Application.Workspaces;
+using Mulip.Core.Library;
 using Mulip.Core.Playback;
 using Mulip.Core.Preferences;
 using Mulip.Desktop.Services;
@@ -13,7 +14,10 @@ public interface IChoice
 }
 
 /// <summary>Açılır listedeki seçenek. Dil değişince yalnız metni değişir.</summary>
-public sealed record Choice<T>(T Value, string Label) : IChoice;
+public sealed record Choice<T>(T Value, string Label) : IChoice
+{
+    public override string ToString() => Label;
+}
 
 public sealed partial class SettingsViewModel : PageViewModel, IDisposable
 {
@@ -27,11 +31,13 @@ public sealed partial class SettingsViewModel : PageViewModel, IDisposable
         LocalizationService localization,
         DemoResetFlow demoReset,
         AccountSettingsViewModel account,
-        IntegrityViewModel integrity)
+        IntegrityViewModel integrity,
+        GenreSettingsViewModel genres)
     {
         IsDemo = workspace.IsDemo;
         Account = account;
         Integrity = integrity;
+        Genres = genres;
         _preferences = preferences;
         _localization = localization;
         _demoReset = demoReset;
@@ -45,6 +51,24 @@ public sealed partial class SettingsViewModel : PageViewModel, IDisposable
     public AccountSettingsViewModel Account { get; }
 
     public IntegrityViewModel Integrity { get; }
+
+    public GenreSettingsViewModel Genres { get; }
+
+    public IReadOnlyList<Choice<int>> Retentions => [.. TrashRules.RetentionChoices.Select(days => new Choice<int>(
+        days, days == 0 ? _localization["Settings_RetentionUnlimited"] : _localization.Format("Settings_RetentionDays", days)))];
+
+    public Choice<int>? Retention
+    {
+        get => Retentions.First(choice => choice.Value == _preferences.Current.TrashRetentionDays);
+        set
+        {
+            if (value is not null && value.Value != _preferences.Current.TrashRetentionDays)
+            {
+                _ = _preferences.UpdateAsync(current => current with { TrashRetentionDays = value.Value });
+                OnPropertyChanged();
+            }
+        }
+    }
 
     [RelayCommand]
     private Task ResetDemoAsync() => _demoReset.RunAsync();
@@ -196,6 +220,8 @@ public sealed partial class SettingsViewModel : PageViewModel, IDisposable
 
     private void OnLanguageChanged(object? sender, EventArgs e)
     {
+        OnPropertyChanged(nameof(Retentions));
+        OnPropertyChanged(nameof(Retention));
         OnPropertyChanged(nameof(Presets));
         OnPropertyChanged(nameof(Preset));
         OnPropertyChanged(nameof(Normalizations));

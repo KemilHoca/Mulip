@@ -36,6 +36,7 @@ public sealed partial class PlayerViewModel : ObservableObject, IDisposable
     private readonly PlaybackService _playback;
     private readonly LibraryService _library;
     private readonly IWorkspace _workspace;
+    private readonly SongActions _songs;
     private readonly PreferencesService _preferences;
     private readonly NotificationService _notifications;
     private readonly DialogService _dialogs;
@@ -49,6 +50,7 @@ public sealed partial class PlayerViewModel : ObservableObject, IDisposable
         PlaybackService playback,
         LibraryService library,
         IWorkspace workspace,
+        SongActions songs,
         PreferencesService preferences,
         NotificationService notifications,
         DialogService dialogs,
@@ -58,6 +60,7 @@ public sealed partial class PlayerViewModel : ObservableObject, IDisposable
         _playback = playback;
         _library = library;
         _workspace = workspace;
+        _songs = songs;
         _preferences = preferences;
         _notifications = notifications;
         _dialogs = dialogs;
@@ -137,6 +140,8 @@ public sealed partial class PlayerViewModel : ObservableObject, IDisposable
         _ => _localization["Player_SleepAtEnd"],
     };
 
+    public string FavoriteText => _localization[Song?.IsFavorite == true ? "Favorite_Remove" : "Favorite_Add"];
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(FullScreen))]
     public partial bool IsFullScreen { get; private set; }
@@ -149,7 +154,7 @@ public sealed partial class PlayerViewModel : ObservableObject, IDisposable
 
     public NotificationService Notifications => _notifications;
 
-    public string? BackgroundArtwork => _preferences.Current.UsesArtworkBackground ? Song?.ArtworkPath : null;
+    public ArtworkSource? BackgroundArtwork => _preferences.Current.UsesArtworkBackground ? Song?.Artwork : null;
 
     public bool ReducesMotion => _preferences.Current.ReduceMotion;
 
@@ -258,6 +263,30 @@ public sealed partial class PlayerViewModel : ObservableObject, IDisposable
     }
 
     [RelayCommand(CanExecute = nameof(HasSong))]
+    private Task ToggleFavoriteAsync() => _songs.SetFavoriteAsync(LibraryEntity.Song, [Song!.Id], !Song.IsFavorite);
+
+    [RelayCommand(CanExecute = nameof(HasSong))]
+    private void OpenArtist()
+    {
+        IsFullScreen = false;
+        _songs.OpenArtist(Song!.Id);
+    }
+
+    /// <summary>Albümü varsa albümün, yoksa sanatçının sayfasını açar.</summary>
+    [RelayCommand(CanExecute = nameof(HasSong))]
+    private void OpenAlbum()
+    {
+        if (!Song!.HasAlbum)
+        {
+            OpenArtist();
+            return;
+        }
+
+        IsFullScreen = false;
+        _songs.OpenAlbum(Song.Id);
+    }
+
+    [RelayCommand(CanExecute = nameof(HasSong))]
     private void EnterFullScreen() => IsFullScreen = true;
 
     [RelayCommand]
@@ -273,10 +302,10 @@ public sealed partial class PlayerViewModel : ObservableObject, IDisposable
         var library = _library.Current;
         var current = _playback.CurrentSong;
         var language = _localization.Language.ToString();
-        if (_shownSong != (library, current?.Song.Id, language))
+        if (!ReferenceEquals(_shownSong.Library, library) || (_shownSong.SongId, _shownSong.Language) != (current?.Song.Id, language))
         {
             _shownSong = (library, current?.Song.Id, language);
-            Song = current is null ? null : new SongDetails(library, _workspace.Media, _localization).ToRow(current);
+            Song = current is null ? null : new SongDetails(library, _workspace.Artwork, _localization).ToRow(current);
         }
 
         RefreshQueue(library, language);
@@ -288,6 +317,9 @@ public sealed partial class PlayerViewModel : ObservableObject, IDisposable
         NextCommand.NotifyCanExecuteChanged();
         PreviousCommand.NotifyCanExecuteChanged();
         EnterFullScreenCommand.NotifyCanExecuteChanged();
+        ToggleFavoriteCommand.NotifyCanExecuteChanged();
+        OpenArtistCommand.NotifyCanExecuteChanged();
+        OpenAlbumCommand.NotifyCanExecuteChanged();
         if (!HasSong)
         {
             IsFullScreen = false;
@@ -297,7 +329,7 @@ public sealed partial class PlayerViewModel : ObservableObject, IDisposable
     private void RefreshQueue(LibraryData library, string language)
     {
         var queue = _playback.Queue;
-        if (_shownQueue != (library, language) || !Queue.Select(row => row.Id).SequenceEqual(queue.Items.Select(item => item.Id)))
+        if (!ReferenceEquals(_shownQueue.Library, library) || _shownQueue.Language != language || !Queue.Select(row => row.Id).SequenceEqual(queue.Items.Select(item => item.Id)))
         {
             _shownQueue = (library, language);
             var songs = LibraryQueries.FindSongs(library, new SongQuery()).ToDictionary(summary => summary.Song.Id);

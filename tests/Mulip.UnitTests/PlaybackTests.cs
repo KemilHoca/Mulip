@@ -437,6 +437,8 @@ public sealed class PlaybackTests
 
         public IMediaStore Media => this;
 
+        public IArtworkStore Artwork => throw new NotSupportedException();
+
         public IPlaybackStateStore PlaybackState => this;
 
         public IWorkspaceInspector Inspector => throw new NotSupportedException();
@@ -449,15 +451,15 @@ public sealed class PlaybackTests
 
         public string CreateWorkFile(string extension) => throw new NotSupportedException();
 
-        public void Commit(string workFile, MediaKind kind, Guid id) => throw new NotSupportedException();
+        public void Commit(string workFile, Guid id) => throw new NotSupportedException();
 
-        public string PathOf(MediaKind kind, Guid id) => throw new NotSupportedException();
+        public string PathOf(Guid id) => throw new NotSupportedException();
 
         public Stream OpenAudio(Guid id) => throw new NotSupportedException();
 
-        public bool Delete(MediaKind kind, Guid id) => true;
+        public bool Delete(Guid id) => true;
 
-        public IReadOnlyList<Guid> List(MediaKind kind) => [];
+        public IReadOnlyList<Guid> List() => [];
 
         public void ClearWorkFiles()
         {

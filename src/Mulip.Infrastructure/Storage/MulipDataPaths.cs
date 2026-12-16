@@ -36,7 +36,7 @@ public sealed class MulipDataPaths(string rootDirectory)
     public string DemoIntegrityFile => Path.Combine(DemoDirectory, "integrity.json");
 
     /// <summary>Sürüm 2'ye geçmeden önceki kütüphanenin kalıcı kopyası.</summary>
-    public string DemoVersion1LibraryFile => Path.Combine(DemoDirectory, "library.v1.json");
+    public string DemoOldLibraryFile(int version) => Path.Combine(DemoDirectory, $"library.v{version}.json");
 
     /// <summary>Demo alanının kurulduğunu belirten işaret.</summary>
     public string DemoMarkerFile => Path.Combine(DemoDirectory, "demo.json");

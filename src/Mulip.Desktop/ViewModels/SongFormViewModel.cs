@@ -9,17 +9,51 @@ namespace Mulip.Desktop.ViewModels;
 /// <summary><paramref name="Id"/> boşsa "aynı adla yeni sanatçı oluştur" seçeneğidir.</summary>
 public sealed record ArtistChoice(Guid? Id, string Label);
 
+/// <summary>Formdaki kapak alanı. Seçilen dosya yalnız form kaydedilince kopyalanır.</summary>
+public sealed partial class ImageFieldViewModel(
+    ArtworkSource? current, string titleKey, IFilePicker files, LocalizationService localization) : ObservableObject
+{
+    public ArtworkSource? Shown => NewPath is null && !IsRemoved ? current : null;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Shown), nameof(Text), nameof(CanRemove))]
+    public partial string? NewPath { get; private set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Shown), nameof(Text), nameof(CanRemove))]
+    public partial bool IsRemoved { get; private set; }
+
+    public bool CanRemove => NewPath is not null || (current is not null && !IsRemoved);
+
+    public string Text => NewPath is { } path ? localization.Format("Image_New", Path.GetFileName(path))
+        : IsRemoved ? localization["Image_Removed"]
+        : localization[current is null ? "Image_None" : "Image_Current"];
+
+    [RelayCommand]
+    private async Task ChooseAsync()
+    {
+        if (await files.PickImageAsync(localization[titleKey]) is { } path)
+        {
+            (NewPath, IsRemoved) = (path, false);
+        }
+    }
+
+    [RelayCommand]
+    private void Remove() => (NewPath, IsRemoved) = (null, current is not null);
+}
+
 /// <summary>Şarkı ekleme ve güncelleme formu. Kurallar burada değil, <see cref="SongValidator"/> içindedir.</summary>
 public sealed partial class SongFormViewModel : DialogViewModel
 {
     private readonly LibraryData _library;
     private readonly LocalizationService _localization;
-    private readonly Func<SongDraft, Task<LibraryResult>> _save;
+    private readonly Func<SongDraft, string?, Task<LibraryResult>> _save;
 
     /// <param name="edited">Boşsa yeni kayıt eklenir.</param>
-    /// <param name="save">Kaydı yapan işlem; başarısız olursa form açık kalır.</param>
+    /// <param name="save">Kaydı yapan işlem: taslak ve varsa yeni kapak dosyası. Başarısız olursa form açık kalır.</param>
     public SongFormViewModel(
-        LibraryData library, SongSummary? edited, LocalizationService localization, Func<SongDraft, Task<LibraryResult>> save)
+        LibraryData library, SongSummary? edited, ArtworkService artwork, IFilePicker files, LocalizationService localization,
+        Func<SongDraft, string?, Task<LibraryResult>> save)
         : base(localization[edited is null ? "Form_AddTitle" : "Form_EditTitle"])
     {
         _library = library;
@@ -32,6 +66,21 @@ public sealed partial class SongFormViewModel : DialogViewModel
             .Distinct(StringComparer.CurrentCultureIgnoreCase)
             .Order(StringComparer.CurrentCultureIgnoreCase)];
 
+        var index = LibraryIndex.Of(library);
+        var artists = ProfileOptions.Artists(index, localization);
+        var albums = ProfileOptions.Albums(index, localization);
+        var song = edited?.Song;
+        Guests = new(localization["Import_Guests"], artists,
+            song is null ? [] : index.GuestsOf(song.Id).Select(guest => artists.First(option => option.Profile.Id == guest.Id)),
+            localization, isMultiple: true);
+        Album = new(localization["Import_Album"], albums,
+            song is not null && index.AlbumOf(song.Id) is { } album ? [albums.First(option => option.Profile.Id == album.Id)] : [],
+            localization, isMultiple: false);
+        Genres = new(localization["Import_Genres"], ProfileOptions.Genres(index, localization),
+            song is null ? [] : index.GenresOfSong(song.Id).Select(genre => ProfileOptions.ToOption(genre, localization)),
+            localization, isMultiple: true);
+        Image = new(ArtworkSource.From(artwork.Store, song?.ArtworkId), "Import_ChooseArtwork", files, localization);
+
         if (edited is not null)
         {
             SongTitle = edited.Song.Title;
@@ -39,10 +88,21 @@ public sealed partial class SongFormViewModel : DialogViewModel
             HasMusicFile = library.Media.Any(media => media.SongId == edited.Song.Id);
             ArtistName = edited.Artist.Id == Artist.Unknown.Id ? "" : edited.Artist.Name;
             SelectedArtist = ArtistChoices.FirstOrDefault(choice => choice.Id == edited.Artist.Id);
+            ReleaseDate = edited.Song.ReleaseDate?.ToString() ?? "";
+            Description = edited.Song.Description;
+            Notes = edited.Song.Notes;
         }
     }
 
     public IReadOnlyList<string> ArtistNames { get; }
+
+    public ProfilePickerViewModel Guests { get; }
+
+    public ProfilePickerViewModel Album { get; }
+
+    public ProfilePickerViewModel Genres { get; }
+
+    public ImageFieldViewModel Image { get; }
 
     /// <summary>Süre müzik dosyasından geliyorsa elle değiştirilemez.</summary>
     public bool HasMusicFile { get; }
@@ -55,6 +115,15 @@ public sealed partial class SongFormViewModel : DialogViewModel
 
     [ObservableProperty]
     public partial string? Duration { get; set; } = "";
+
+    [ObservableProperty]
+    public partial string? ReleaseDate { get; set; } = "";
+
+    [ObservableProperty]
+    public partial string? Description { get; set; } = "";
+
+    [ObservableProperty]
+    public partial string? Notes { get; set; } = "";
 
     /// <summary>Yazılan adla kayıtlı sanatçılar; ad yeniyse boştur.</summary>
     [ObservableProperty]
@@ -74,6 +143,9 @@ public sealed partial class SongFormViewModel : DialogViewModel
 
     [ObservableProperty]
     public partial string? DurationError { get; private set; }
+
+    [ObservableProperty]
+    public partial string? ReleaseDateError { get; private set; }
 
     [ObservableProperty]
     public partial string? GeneralError { get; private set; }
@@ -101,11 +173,33 @@ public sealed partial class SongFormViewModel : DialogViewModel
     [RelayCommand]
     private async Task SaveAsync()
     {
+        PartialDate? date = PartialDate.TryParse(ReleaseDate, out var parsed) ? parsed : null;
+        ReleaseDateError = date is null && !string.IsNullOrWhiteSpace(ReleaseDate) ? _localization["Error_InvalidDate"] : null;
+        if (ReleaseDateError is not null)
+        {
+            return;
+        }
+
+        foreach (var picker in (ProfilePickerViewModel[])[Guests, Album, Genres])
+        {
+            picker.Commit();
+        }
+
         var result = await _save(new SongDraft(SongTitle, EnteredArtistName, Duration)
         {
             ArtistId = SelectedArtist?.Id,
             CreateNewArtist = SelectedArtist is { Id: null },
-        });
+            Details = new SongChanges
+            {
+                Guests = Guests.Profiles,
+                Album = new(Album.Single),
+                Genres = Genres.Profiles,
+                ReleaseDate = new(date),
+                Description = Description ?? "",
+                Notes = Notes ?? "",
+                Artwork = Image.IsRemoved ? new(null) : null,
+            },
+        }, Image.NewPath);
 
         TitleError = ErrorText(SongFieldError.TitleRequired);
         ArtistError = ErrorText(SongFieldError.ArtistChoiceRequired);

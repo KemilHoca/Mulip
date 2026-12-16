@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using Mulip.Desktop.Services;
 
 namespace Mulip.Desktop.Views;
 
@@ -11,7 +12,11 @@ namespace Mulip.Desktop.Views;
 /// </summary>
 public sealed class ArtworkView : Control
 {
-    public static readonly StyledProperty<string?> PathProperty = AvaloniaProperty.Register<ArtworkView, string?>(nameof(Path));
+    public static readonly StyledProperty<ArtworkSource?> SourceProperty = AvaloniaProperty.Register<ArtworkView, ArtworkSource?>(nameof(Source));
+
+    public static readonly StyledProperty<bool> IsRoundProperty = AvaloniaProperty.Register<ArtworkView, bool>(nameof(IsRound));
+
+    public static readonly StyledProperty<bool> IsWholeProperty = AvaloniaProperty.Register<ArtworkView, bool>(nameof(IsWhole));
 
     public static readonly StyledProperty<int> DecodeWidthProperty =
         AvaloniaProperty.Register<ArtworkView, int>(nameof(DecodeWidth), 96);
@@ -23,16 +28,30 @@ public sealed class ArtworkView : Control
         AvaloniaProperty.Register<ArtworkView, IBrush?>(nameof(EmptyForeground));
 
     /// <summary>Kaydırırken aynı kapak yeniden çözülmez; kullanılmayan görseller bellekten atılabilir.</summary>
-    private static readonly ConcurrentDictionary<(string Path, int Width), WeakReference<Bitmap>> Cache = [];
+    private static readonly ConcurrentDictionary<(ArtworkSource Source, int Width), WeakReference<Bitmap>> Cache = [];
 
     private Bitmap? _bitmap;
 
-    static ArtworkView() => AffectsRender<ArtworkView>(EmptyBackgroundProperty, EmptyForegroundProperty);
+    static ArtworkView() => AffectsRender<ArtworkView>(EmptyBackgroundProperty, EmptyForegroundProperty, IsRoundProperty, IsWholeProperty);
 
-    public string? Path
+    public ArtworkSource? Source
     {
-        get => GetValue(PathProperty);
-        set => SetValue(PathProperty, value);
+        get => GetValue(SourceProperty);
+        set => SetValue(SourceProperty, value);
+    }
+
+    /// <summary>Sanatçı fotoğrafı daire içinde gösterilir.</summary>
+    public bool IsRound
+    {
+        get => GetValue(IsRoundProperty);
+        set => SetValue(IsRoundProperty, value);
+    }
+
+    /// <summary>Galeri görüntüleyicide görselin tamamı gösterilir, kenarı kesilmez.</summary>
+    public bool IsWhole
+    {
+        get => GetValue(IsWholeProperty);
+        set => SetValue(IsWholeProperty, value);
     }
 
     public int DecodeWidth
@@ -58,9 +77,17 @@ public sealed class ArtworkView : Control
     public override void Render(DrawingContext context)
     {
         var bounds = new Rect(Bounds.Size);
-        using var clip = context.PushClip(new RoundedRect(bounds, 6));
+        using var clip = context.PushClip(new RoundedRect(bounds, IsRound ? bounds.Width / 2 : 6));
         if (_bitmap is { } bitmap)
         {
+            if (IsWhole)
+            {
+                var scale = Math.Min(bounds.Width / bitmap.Size.Width, bounds.Height / bitmap.Size.Height);
+                var size = bitmap.Size * scale;
+                context.DrawImage(bitmap, new Rect(bounds.Center - new Point(size.Width / 2, size.Height / 2), size));
+                return;
+            }
+
             // Kare olmayan görselin ortası gösterilir; oran bozulmaz.
             var side = Math.Min(bitmap.Size.Width, bitmap.Size.Height);
             context.DrawImage(bitmap,
@@ -79,31 +106,31 @@ public sealed class ArtworkView : Control
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == PathProperty || change.Property == DecodeWidthProperty)
+        if (change.Property == SourceProperty || change.Property == DecodeWidthProperty)
         {
-            _ = LoadAsync(Path, DecodeWidth);
+            _ = LoadAsync(Source, DecodeWidth);
         }
     }
 
-    private async Task LoadAsync(string? path, int width)
+    private async Task LoadAsync(ArtworkSource? source, int width)
     {
         SetBitmap(null);
-        if (path is null)
+        if (source is null)
         {
             return;
         }
 
-        if (!Cache.TryGetValue((path, width), out var reference) || !reference.TryGetTarget(out var bitmap))
+        if (!Cache.TryGetValue((source, width), out var reference) || !reference.TryGetTarget(out var bitmap))
         {
-            bitmap = await Task.Run(() => TryDecode(path, width));
+            bitmap = await Task.Run(() => TryDecode(source, width));
             if (bitmap is not null)
             {
-                Cache[(path, width)] = new WeakReference<Bitmap>(bitmap);
+                Cache[(source, width)] = new WeakReference<Bitmap>(bitmap);
             }
         }
 
         // Satır bu arada başka bir şarkı için kullanılmaya başlamış olabilir.
-        if (path == Path && width == DecodeWidth)
+        if (source == Source && width == DecodeWidth)
         {
             SetBitmap(bitmap);
         }
@@ -115,14 +142,17 @@ public sealed class ArtworkView : Control
         InvalidateVisual();
     }
 
-    internal static Bitmap? TryDecode(string path, int width)
+    /// <summary>Hesap kilitlenince çözülmüş görseller bellekten bırakılır.</summary>
+    public static void ClearCache() => Cache.Clear();
+
+    internal static Bitmap? TryDecode(ArtworkSource source, int width)
     {
         try
         {
-            using var stream = File.OpenRead(path);
+            using var stream = source.Open();
             return Bitmap.DecodeToWidth(stream, width);
         }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException)
+        catch (Exception exception) when (exception is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException or InvalidOperationException)
         {
             return null;
         }

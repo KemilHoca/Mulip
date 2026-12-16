@@ -72,3 +72,10 @@ Hesabın görünen adı ve klasörü, parola girmeden listelenebilmesi için `Ac
 ## Ölçüm
 
 Geliştirme bilgisayarında, 10.000 şarkıyla, Release derlemede tek çalıştırma: parolayla açma 105–141 ms, kütüphaneyi yükleme 138–159 ms, şarkı ekleme 208–217 ms, arama 16–56 ms, tam kontrol 73 ms. Yalnız fikir verir; referans donanımda ölçülmedi.
+
+## Görseller (Aşama 8)
+
+- `Artwork/{UUID}.jpg.enc`, JSON dosyalarıyla aynı `EncryptedBlob` biçimindedir (tür: `artwork`). Hesabın ve görselin kimliğine bağlıdır; dosyalar birbirinin veya başka hesabın yerine geçemez.
+- Görsel sayısı, yaklaşık boyutu ve değişme zamanı görünür.
+- Manifestte yer almaz ve yedek kopyası yoktur. Eksik, bozuk veya sahipsiz görseli haftalık kontrol bildirir.
+- Geri alma için bekletilen görsel, hesap kapanırken silinir. Uygulama çökerse dosya "sahipsiz" olarak bildirilir; kendiliğinden silinmez.

@@ -239,30 +239,32 @@ public sealed class DemoLibraryFileTests : IDisposable
         var (library, _) = await OpenAsync();
         using var audio = new SoundFlowAudio();
         var store = new DemoMediaStore(_paths);
+        var artwork = new DemoArtworkStore(_paths);
         Assert.Equal(4, library.Current.Media.Count);
         foreach (var media in library.Current.Media)
         {
-            var path = store.PathOf(MediaKind.Audio, media.Id);
+            var path = store.PathOf(media.Id);
             Assert.Equal(media.Sha256, Convert.ToHexStringLower(SHA256.HashData(await File.ReadAllBytesAsync(path, Token))));
             Assert.Equal(media.Archive.SizeBytes, new FileInfo(path).Length);
             using var stream = store.OpenAudio(media.Id);
             using var decoder = audio.Open(stream);
             var song = library.Current.Songs.Single(song => song.Id == media.SongId);
             Assert.Equal(song.Duration.TotalSeconds, decoder.LengthFrames / (double)decoder.SampleRate, 0.5);
-            Assert.True(File.Exists(store.PathOf(MediaKind.Artwork, song.ArtworkId!.Value)));
+            using var cover = artwork.Open(song.ArtworkId!.Value);
+            Assert.True(cover.Length > 1000);
         }
 
         // Sıfırlama, çalan (açık) dosyaya rağmen eskileri kaldırır; artık dosya birikmez.
         using (store.OpenAudio(library.Current.Media[0].Id))
         {
-            var reset = new LibraryService(new JsonLibraryRepository(_paths), _clock, store);
+            var reset = new LibraryService(new JsonLibraryRepository(_paths), _clock, store, artwork);
             await reset.LoadAsync(Token);
             Assert.True((await Demo(reset).ResetAsync()).Succeeded);
             library = reset;
         }
 
-        Assert.Equal(library.Current.Media.Select(media => media.Id).Order(), store.List(MediaKind.Audio).Order());
-        Assert.Equal(4, store.List(MediaKind.Artwork).Count);
+        Assert.Equal(library.Current.Media.Select(media => media.Id).Order(), store.List().Order());
+        Assert.Equal(library.Current.AllArtworkIds().Order(), artwork.List().Order());
     }
 
     /// <summary>Uygulamanın kapatılıp yeniden açılmasına karşılık gelir: bütün nesneler baştan kurulur.</summary>

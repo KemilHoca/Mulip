@@ -7,11 +7,14 @@
              Container.Name="library" Container.Sizing="WidthAndHeight">
   <UserControl.Styles>
     <!-- Alçak pencerede liste kaybolmasın diye ayrıntı kartı gizlenir; komutlar sağ tık menüsünde kalır. -->
-    <ContainerQuery Name="library" Query="max-height:460">
+    <ContainerQuery Name="library" Query="max-height:480">
       <Style Selector="Border#DetailCard">
         <Setter Property="IsVisible" Value="False" />
       </Style>
     </ContainerQuery>
+    <Style Selector="StackPanel.options ComboBox">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
   </UserControl.Styles>
   <Grid RowDefinitions="Auto,*" RowSpacing="16" Margin="{DynamicResource Padding.Page}">
     <DockPanel Grid.Row="0">
@@ -46,13 +49,13 @@
     </ScrollViewer>
 
     <Grid Grid.Row="1" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12" IsVisible="{Binding IsReady}">
-      <!-- Arama ve filtre -->
+      <!-- Arama, filtre, sıralama ve görünüm -->
       <WrapPanel Grid.Row="0" ItemSpacing="8" LineSpacing="8">
-        <TextBox x:Name="SearchBox" Width="240" MinHeight="{DynamicResource Density.ControlHeight}"
+        <TextBox x:Name="SearchBox" Width="160" MinHeight="{DynamicResource Density.ControlHeight}"
                  VerticalContentAlignment="Center" CornerRadius="{DynamicResource Radius.Control}"
                  PlaceholderText="{DynamicResource Str.Library_Search}" Text="{Binding SearchText}"
                  AutomationProperties.Name="{DynamicResource Str.Library_Search}" />
-        <ComboBox x:Name="ArtistFilter" Width="220" MinHeight="{DynamicResource Density.ControlHeight}"
+        <ComboBox x:Name="ArtistFilter" Width="140" MinHeight="{DynamicResource Density.ControlHeight}"
                   CornerRadius="{DynamicResource Radius.Control}"
                   ItemsSource="{Binding ArtistFilters}" SelectedItem="{Binding SelectedArtistFilter}"
                   AutomationProperties.Name="{DynamicResource Str.Library_ArtistFilter}">
@@ -62,68 +65,60 @@
             </DataTemplate>
           </ComboBox.ItemTemplate>
         </ComboBox>
+        <Button x:Name="MoreFilters" Classes="action" Content="{Binding FilterText}">
+          <Button.Flyout>
+            <Flyout Placement="BottomEdgeAlignedLeft">
+              <StackPanel Classes="options" Width="260" Spacing="{DynamicResource Space.S}">
+                <TextBlock Classes="label" Text="{DynamicResource Str.Import_Album}" />
+                <ComboBox x:Name="AlbumFilter" ItemsSource="{Binding AlbumFilters}" SelectedItem="{Binding SelectedAlbum}" />
+                <TextBlock Classes="label" Text="{DynamicResource Str.Filter_Genre}" />
+                <ComboBox x:Name="GenreFilter" ItemsSource="{Binding GenreFilters}" SelectedItem="{Binding SelectedGenre}" />
+                <TextBlock Classes="label" Text="{DynamicResource Str.Song_AddedAt}" />
+                <ComboBox x:Name="AddedFilter" ItemsSource="{Binding AddedFilters}" SelectedItem="{Binding SelectedAdded}" />
+                <TextBlock Classes="label" Text="{DynamicResource Str.Song_Duration}" />
+                <ComboBox x:Name="DurationFilter" ItemsSource="{Binding DurationFilters}" SelectedItem="{Binding SelectedDuration}" />
+                <TextBlock Classes="label" Text="{DynamicResource Str.Filter_Membership}" />
+                <ComboBox x:Name="MembershipFilter" ItemsSource="{Binding MembershipFilters}" SelectedItem="{Binding SelectedMembership}" />
+                <CheckBox x:Name="OnlyFavorites" Content="{DynamicResource Str.Filter_OnlyFavorites}" IsChecked="{Binding OnlyFavorites}" />
+              </StackPanel>
+            </Flyout>
+          </Button.Flyout>
+        </Button>
+        <ComboBox x:Name="SongSort" Width="126" MinHeight="{DynamicResource Density.ControlHeight}" CornerRadius="{DynamicResource Radius.Control}"
+                  ItemsSource="{Binding Sorts}" SelectedItem="{Binding SelectedSort}"
+                  DisplayMemberBinding="{Binding Label, DataType={x:Type vm:IChoice}}"
+                  ToolTip.Tip="{DynamicResource Str.Sort_Label}" AutomationProperties.Name="{DynamicResource Str.Sort_Label}" />
+        <Button x:Name="ViewOptions" Classes="action" Content="{DynamicResource Str.View_Options}">
+          <Button.Flyout>
+            <Flyout Placement="BottomEdgeAlignedLeft">
+              <StackPanel Classes="options" Width="260" Spacing="{DynamicResource Space.S}">
+                <TextBlock Classes="label" Text="{DynamicResource Str.View_Layout}" />
+                <ComboBox x:Name="SongLayout" ItemsSource="{Binding Layouts}" SelectedItem="{Binding SelectedLayout}" />
+                <TextBlock Classes="label" Text="{DynamicResource Str.View_Grouping}" />
+                <ComboBox x:Name="SongGrouping" ItemsSource="{Binding Groupings}" SelectedItem="{Binding SelectedGrouping}" />
+                <CheckBox x:Name="ReverseSort" Content="{DynamicResource Str.Sort_Reverse}" IsChecked="{Binding IsReversed}" />
+                <TextBlock Classes="label" Text="{DynamicResource Str.View_Columns}" />
+                <CheckBox Content="{DynamicResource Str.Import_Album}" IsChecked="{Binding ShowsAlbum}" />
+                <CheckBox x:Name="GenreColumn" Content="{DynamicResource Str.Import_Genres}" IsChecked="{Binding ShowsGenres}" />
+                <CheckBox x:Name="DateColumn" Content="{DynamicResource Str.Import_ReleaseDate}" IsChecked="{Binding ShowsReleaseDate}" />
+                <CheckBox Content="{DynamicResource Str.Song_AddedAt}" IsChecked="{Binding ShowsAddedAt}" />
+                <TextBlock Classes="muted caption" Text="{DynamicResource Str.View_ColumnsHint}" />
+              </StackPanel>
+            </Flyout>
+          </Button.Flyout>
+        </Button>
         <Button x:Name="ClearFilters" Classes="action" Content="{DynamicResource Str.Library_ClearFilters}"
                 Command="{Binding ClearFiltersCommand}" IsVisible="{Binding HasActiveFilter}" />
       </WrapPanel>
 
-      <TextBlock Grid.Row="1" Classes="muted caption" Text="{Binding CountText}" />
+      <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="12">
+        <TextBlock Classes="muted caption" VerticalAlignment="Center" Text="{Binding CountText}" />
+        <TextBlock Classes="muted caption" VerticalAlignment="Center" Text="{DynamicResource Str.Sort_CustomHint}" IsVisible="{Binding List.CanArrange}" />
+        <Button x:Name="ResetOrder" Classes="link" Content="{DynamicResource Str.Sort_Reset}" Command="{Binding ResetOrderCommand}"
+                IsVisible="{Binding IsCustomSort}" />
+      </StackPanel>
 
-      <!-- Şarkı listesi -->
-      <Grid Grid.Row="2" RowDefinitions="Auto,*" IsVisible="{Binding Songs.Count}">
-        <Grid ColumnDefinitions="3*,2*,72" ColumnSpacing="12" Margin="12,0,12,6">
-          <TextBlock Grid.Column="0" Margin="48,0,0,0" Classes="muted caption" Text="{DynamicResource Str.Song_Title}" />
-          <TextBlock Grid.Column="1" Classes="muted caption" Text="{DynamicResource Str.Song_Artist}" />
-          <TextBlock Grid.Column="2" Classes="muted caption" TextAlignment="Right"
-                     Text="{DynamicResource Str.Song_Duration}" />
-        </Grid>
-        <ListBox x:Name="SongList" Grid.Row="1" Classes="rows"
-                 ItemsSource="{Binding Songs}" SelectedItem="{Binding SelectedSong}"
-                 DoubleTapped="OnSongDoubleTapped" AutomationProperties.Name="{DynamicResource Str.Nav_Library}">
-          <ListBox.ContextMenu>
-            <ContextMenu>
-              <MenuItem x:Name="MenuPlay" Header="{DynamicResource Str.Library_Play}" Command="{Binding PlayCommand}" IsVisible="{Binding CanPlaySelected}" />
-              <MenuItem Header="{DynamicResource Str.Library_PlayNext}" Command="{Binding PlayNextCommand}" IsVisible="{Binding CanPlaySelected}" />
-              <MenuItem Header="{DynamicResource Str.Library_Enqueue}" Command="{Binding EnqueueCommand}" IsVisible="{Binding CanPlaySelected}" />
-              <Separator IsVisible="{Binding CanPlaySelected}" />
-              <MenuItem Header="{DynamicResource Str.Library_Update}" Command="{Binding UpdateCommand}" />
-              <MenuItem Header="{DynamicResource Str.Library_Delete}" Command="{Binding DeleteCommand}" />
-            </ContextMenu>
-          </ListBox.ContextMenu>
-          <ListBox.ItemTemplate>
-            <DataTemplate x:DataType="vm:SongRow">
-              <Grid ColumnDefinitions="3*,2*,72" ColumnSpacing="12" VerticalAlignment="Center" Margin="0,4" Background="Transparent"
-                    Classes="song" Classes.no-file="{Binding !CanPlay}" ToolTip.Tip="{Binding Hint}">
-                <Classes.current>
-                  <MultiBinding Converter="{x:Static views:Converters.AreEqual}">
-                    <Binding Path="Id" />
-                    <Binding Path="$parent[ListBox].((vm:LibraryViewModel)DataContext).CurrentSongId" />
-                  </MultiBinding>
-                </Classes.current>
-                <views:ArtworkView Width="36" Height="36" HorizontalAlignment="Left" Path="{Binding ArtworkPath}" />
-                <Button Classes="row-play" HorizontalAlignment="Left" IsVisible="{Binding CanPlay}" Focusable="False"
-                        CommandParameter="{Binding}"
-                        Command="{Binding $parent[ListBox].((vm:LibraryViewModel)DataContext).PlayRowCommand}"
-                        AutomationProperties.Name="{DynamicResource Str.Library_Play}">
-                  <Path Classes="icon filled" Width="18" Height="18" Stretch="Uniform" Data="{DynamicResource Icon.Play}" />
-                </Button>
-                <StackPanel Grid.Column="0" Orientation="Horizontal" Margin="48,0,0,0" Spacing="6" VerticalAlignment="Center">
-                  <Path Classes="icon" Width="14" Height="14" Stretch="Uniform" Data="{DynamicResource Icon.Volume}">
-                    <Path.IsVisible>
-                      <MultiBinding Converter="{x:Static views:Converters.AreEqual}">
-                        <Binding Path="Id" />
-                        <Binding Path="$parent[ListBox].((vm:LibraryViewModel)DataContext).CurrentSongId" />
-                      </MultiBinding>
-                    </Path.IsVisible>
-                  </Path>
-                  <TextBlock FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding Title}" />
-                </StackPanel>
-                <TextBlock Grid.Column="1" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{Binding Artist}" />
-                <TextBlock Grid.Column="2" VerticalAlignment="Center" TextAlignment="Right" Text="{Binding Duration}" />
-              </Grid>
-            </DataTemplate>
-          </ListBox.ItemTemplate>
-        </ListBox>
-      </Grid>
+      <views:SongListView Grid.Row="2" DataContext="{Binding List}" IsVisible="{Binding $parent[views:LibraryView].((vm:LibraryViewModel)DataContext).Songs.Count}" />
 
       <StackPanel Grid.Row="2" MaxWidth="420" HorizontalAlignment="Center" VerticalAlignment="Center"
                   Spacing="{DynamicResource Space.S}" IsVisible="{Binding IsLibraryEmpty}">
@@ -136,24 +131,29 @@
         <TextBlock Classes="muted" TextAlignment="Center" Text="{DynamicResource Str.Library_NoResultsText}" />
       </StackPanel>
 
-      <!-- Seçili şarkının ayrıntısı -->
-      <Border x:Name="DetailCard" Grid.Row="3" Classes="card">
+      <!-- Seçili şarkının ayrıntısı veya toplu işlem -->
+      <Border x:Name="DetailCard" Grid.Row="3" Classes="card" Padding="16,12">
         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
           <views:ArtworkView Width="96" Height="96" DecodeWidth="240" VerticalAlignment="Center"
-                             Path="{Binding SelectedSong.ArtworkPath, FallbackValue={x:Null}}" IsVisible="{Binding HasSelection}" />
+                             Source="{Binding SelectedSong.Artwork, FallbackValue={x:Null}}" IsVisible="{Binding HasOneSelected}" />
           <Panel Grid.Column="1">
             <TextBlock Classes="muted" VerticalAlignment="Center" Text="{DynamicResource Str.Library_NoSelection}"
                        IsVisible="{Binding !HasSelection}" />
-            <StackPanel x:Name="SongDetails" Spacing="{DynamicResource Space.S}" IsVisible="{Binding HasSelection}">
+            <StackPanel VerticalAlignment="Center" Spacing="{DynamicResource Space.S}" IsVisible="{Binding List.HasManySelected}">
+              <TextBlock Classes="h3" Text="{Binding List.SelectionText}" />
+              <TextBlock Classes="muted" Text="{DynamicResource Str.Library_BulkHint}" />
+            </StackPanel>
+            <StackPanel x:Name="SongDetails" Spacing="4" IsVisible="{Binding HasOneSelected}">
               <TextBlock Classes="h3" TextWrapping="Wrap" Text="{Binding SelectedSong.Title, FallbackValue=''}" />
               <TextBlock TextWrapping="Wrap">
-                <Run Text="{Binding SelectedSong.Artist, FallbackValue='', Mode=OneWay}" />
+                <Run Text="{Binding SelectedSong.AllArtists, FallbackValue='', Mode=OneWay}" />
                 <Run Text=" · " />
                 <Run Text="{Binding SelectedSong.Duration, FallbackValue='', Mode=OneWay}" />
               </TextBlock>
               <TextBlock Classes="muted" Text="{Binding SelectedSong.Profile, FallbackValue=''}"
                          IsVisible="{Binding SelectedSong.Profile, Converter={x:Static StringConverters.IsNotNullOrEmpty}, FallbackValue=False}" />
-              <TextBlock Classes="muted caption" Text="{Binding SelectedSong.Technical, FallbackValue=''}" />
+              <TextBlock Classes="muted caption" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Text="{Binding SelectedSong.Technical, FallbackValue=''}"
+                         ToolTip.Tip="{Binding SelectedSong.Technical, FallbackValue=''}" />
               <TextBlock Classes="muted caption">
                 <Run Text="{DynamicResource Str.Song_AddedAt}" /><Run Text=": " />
                 <Run Text="{Binding SelectedSong.AddedAt, FallbackValue='', Mode=OneWay}" />
@@ -169,13 +169,13 @@
           </Panel>
           <StackPanel Grid.Column="2" Spacing="{DynamicResource Space.S}" VerticalAlignment="Center">
             <Button x:Name="PlaySong" Classes="action primary" HorizontalAlignment="Stretch"
-                    Content="{DynamicResource Str.Library_Play}" Command="{Binding PlayCommand}"
+                    Content="{DynamicResource Str.Library_Play}" Command="{Binding List.PlayCommand}"
                     ToolTip.Tip="{Binding PlayHint}" ToolTip.ShowOnDisabled="True" />
             <Button x:Name="UpdateSong" Classes="action" HorizontalAlignment="Stretch"
-                    Content="{DynamicResource Str.Library_Update}" Command="{Binding UpdateCommand}"
+                    Content="{DynamicResource Str.Library_Update}" Command="{Binding List.EditCommand}"
                     ToolTip.Tip="{Binding SelectionHint}" ToolTip.ShowOnDisabled="True" />
             <Button x:Name="DeleteSong" Classes="action danger" HorizontalAlignment="Stretch"
-                    Content="{DynamicResource Str.Library_Delete}" Command="{Binding DeleteCommand}"
+                    Content="{DynamicResource Str.Library_Delete}" Command="{Binding List.TrashCommand}"
                     ToolTip.Tip="{Binding SelectionHint}" ToolTip.ShowOnDisabled="True" />
           </StackPanel>
         </Grid>

@@ -73,20 +73,20 @@
   <data name="Message_RestoredUnknown" xml:space="preserve"><value>“{0}” geri yüklendi. Sanatçısı artık kayıtlı olmadığı için Bilinmeyen Sanatçı'ya bağlandı.</value></data>
   <data name="Message_Deleted" xml:space="preserve"><value>“{0}” kalıcı olarak silindi.</value></data>
   <data name="Message_TrashEmptied" xml:space="preserve"><value>Çöp Kutusu boşaltıldı.</value></data>
-  <data name="Message_Expired" xml:space="preserve"><value>Saklama süresi dolan {0} şarkı Çöp Kutusu'ndan kalıcı olarak silindi.</value></data>
+  <data name="Message_Expired" xml:space="preserve"><value>Saklama süresi dolan {0} öğe Çöp Kutusu'ndan kalıcı olarak silindi.</value></data>
   <data name="Message_Reassigned" xml:space="preserve"><value>Sanatçı kaydı bulunamayan {0} şarkı Bilinmeyen Sanatçı'ya bağlandı.</value></data>
   <data name="Message_DemoReset" xml:space="preserve"><value>Demo verileri başlangıç durumuna döndü.</value></data>
   <data name="Message_PreviousRestored" xml:space="preserve"><value>Önceki sağlam sürüm açıldı. Bozuk dosyanın kopyası saklandı.</value></data>
   <data name="Confirm_TrashTitle" xml:space="preserve"><value>Şarkı silinsin mi?</value></data>
-  <data name="Confirm_TrashText" xml:space="preserve"><value>“{0}” ({1}) Çöp Kutusu'na taşınacak. 30 gün içinde geri yükleyebilirsiniz.</value></data>
+  <data name="Confirm_TrashText" xml:space="preserve"><value>“{0}” ({1}) Çöp Kutusu'na taşınacak. Oradan geri yükleyebilirsiniz.</value></data>
   <data name="Confirm_DeleteTitle" xml:space="preserve"><value>Kalıcı olarak silinsin mi?</value></data>
   <data name="Confirm_DeleteText" xml:space="preserve"><value>“{0}” kalıcı olarak silinecek. Bu işlem geri alınamaz.</value></data>
   <data name="Confirm_EmptyTitle" xml:space="preserve"><value>Çöp Kutusu boşaltılsın mı?</value></data>
-  <data name="Confirm_EmptyText" xml:space="preserve"><value>{0} şarkı kalıcı olarak silinecek. Bu işlem geri alınamaz.</value></data>
+  <data name="Confirm_EmptyText" xml:space="preserve"><value>{0} öğe kalıcı olarak silinecek. Bu işlem geri alınamaz.</value></data>
   <data name="Confirm_ResetTitle" xml:space="preserve"><value>Demo verileri sıfırlansın mı?</value></data>
   <data name="Confirm_ResetText" xml:space="preserve"><value>Eklediğiniz, değiştirdiğiniz ve çöpe attığınız bütün şarkılar ve Mulip'teki müzik kopyaları kaldırılacak, örnek şarkılar geri gelecek. Kaynak dosyalarınız yerinde kalır. Tema ve dil ayarlarınız değişmez.</value></data>
   <data name="Confirm_ResetAction" xml:space="preserve"><value>Sıfırla</value></data>
-  <data name="Trash_Info" xml:space="preserve"><value>Şarkılar silindikten 30 gün sonra kalıcı olarak kaldırılır.</value></data>
+  <data name="Trash_Info" xml:space="preserve"><value>Öğeler silindikten {0} gün sonra kalıcı olarak kaldırılır.</value></data>
   <data name="Trash_Empty" xml:space="preserve"><value>Çöp Kutusu boş</value></data>
   <data name="Trash_EmptyAll" xml:space="preserve"><value>Çöp Kutusunu Boşalt</value></data>
   <data name="Trash_Restore" xml:space="preserve"><value>Geri Yükle</value></data>
@@ -332,6 +332,7 @@ NSec: MIT, libsodium: ISC
 SoundFlow: MIT, miniaudio: MIT
 ATL (z440.atl.core): MIT, Ude.NetStandard: MPL 1.1
 SkiaSharp: MIT, Skia: BSD 3-Clause
+Ülke adları: Unicode CLDR (Unicode License v3)
 Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Panel_NowPlaying" xml:space="preserve"><value>Şimdi Çalıyor</value></data>
   <data name="Panel_Queue" xml:space="preserve"><value>Kuyruk</value></data>
@@ -410,4 +411,229 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Settings_CloseToTray" xml:space="preserve"><value>Kapatma düğmesi (X) Mulip'i sistem tepsisine küçültsün</value></data>
   <data name="Settings_CloseToTrayHint" xml:space="preserve"><value>Müzik çalmaya devam eder. Tamamen çıkmak için tepsideki simgeye sağ tıklayıp Çıkış'ı seçin.</value></data>
   <data name="Playback_AccountNoFile" xml:space="preserve"><value>Hesaplara müzik dosyası eklemek, şifreli müzik biçimi incelenene kadar kapalı. Oynatıcıyı demo alanında deneyebilirsiniz.</value></data>
+  <data name="Nav_Artists" xml:space="preserve"><value>Sanatçılar</value></data>
+  <data name="Nav_Albums" xml:space="preserve"><value>Albümler</value></data>
+  <data name="Nav_Playlists" xml:space="preserve"><value>Çalma Listeleri</value></data>
+  <data name="Nav_Favorites" xml:space="preserve"><value>Favoriler</value></data>
+  <data name="Nav_Artist" xml:space="preserve"><value>Sanatçı</value></data>
+  <data name="Nav_Album" xml:space="preserve"><value>Albüm</value></data>
+  <data name="Nav_Playlist" xml:space="preserve"><value>Çalma listesi</value></data>
+  <data name="Nav_Back" xml:space="preserve"><value>Geri</value></data>
+  <data name="Error_NameRequired" xml:space="preserve"><value>Bir ad yazın.</value></data>
+  <data name="Error_InvalidDate" xml:space="preserve"><value>Tarihi 2019, 2019-05 veya 2019-05-03 biçiminde yazın.</value></data>
+  <data name="Error_GenreExists" xml:space="preserve"><value>Bu adda bir tür zaten var.</value></data>
+  <data name="Error_InvalidImage" xml:space="preserve"><value>Görsel eklenemedi. Dosya bozuk veya desteklenmiyor olabilir.</value></data>
+  <data name="Error_Protected" xml:space="preserve"><value>Bu kayıt Mulip'e aittir; değiştirilemez ve silinemez.</value></data>
+  <data name="Error_CannotUndo" xml:space="preserve"><value>Sonradan yapılan değişiklikler yüzünden bu işlem geri alınamıyor.</value></data>
+  <data name="Confirm_TrashManyTitle" xml:space="preserve"><value>{0} şarkı silinsin mi?</value></data>
+  <data name="Confirm_TrashManyText" xml:space="preserve"><value>Seçili şarkılar Çöp Kutusu'na taşınacak. Oradan geri yükleyebilirsiniz.</value></data>
+  <data name="Confirm_DeleteArtistTitle" xml:space="preserve"><value>Sanatçı silinsin mi?</value></data>
+  <data name="Confirm_DeleteArtistText" xml:space="preserve"><value>“{0}” Çöp Kutusu'na taşınacak. İlişkili {1} şarkı silinmez; birincil sanatçısı olduğu şarkılar Bilinmeyen Sanatçı'ya bağlanır.</value></data>
+  <data name="Confirm_DeleteAlbumTitle" xml:space="preserve"><value>Albüm silinsin mi?</value></data>
+  <data name="Confirm_DeleteAlbumText" xml:space="preserve"><value>“{0}” Çöp Kutusu'na taşınacak. İçindeki {1} şarkı silinmez, albümsüz (Single) olur.</value></data>
+  <data name="Confirm_DeletePlaylistTitle" xml:space="preserve"><value>Çalma listesi silinsin mi?</value></data>
+  <data name="Confirm_DeletePlaylistText" xml:space="preserve"><value>“{0}” Çöp Kutusu'na taşınacak. İçindeki {1} şarkı kütüphanenizde kalır.</value></data>
+  <data name="Confirm_ResetArtistTitle" xml:space="preserve"><value>Sanatçı profili sıfırlansın mı?</value></data>
+  <data name="Confirm_ResetArtistText" xml:space="preserve"><value>“{0}” adı ve şarkı bağları kalır. Biyografi, tarih, ülke, türler ve notlar temizlenir; görseller Çöp Kutusu'na gider.</value></data>
+  <data name="Confirm_DeleteManyTitle" xml:space="preserve"><value>Seçili öğeler kalıcı olarak silinsin mi?</value></data>
+  <data name="Confirm_DeleteManyText" xml:space="preserve"><value>{0} öğe kalıcı olarak silinecek. Bu işlem geri alınamaz.</value></data>
+  <data name="Confirm_DeleteGenreTitle" xml:space="preserve"><value>Tür silinsin mi?</value></data>
+  <data name="Confirm_DeleteGenreText" xml:space="preserve"><value>“{0}” türü şarkılardan ve sanatçılardan kaldırılacak. Şarkılar silinmez.</value></data>
+  <data name="Message_PlayNextMany" xml:space="preserve"><value>{0} şarkı sıradaki oldu.</value></data>
+  <data name="Message_EnqueuedMany" xml:space="preserve"><value>{0} şarkı kuyruğa eklendi.</value></data>
+  <data name="Message_FavoriteAdded" xml:space="preserve"><value>Favorilere eklendi.</value></data>
+  <data name="Message_FavoriteRemoved" xml:space="preserve"><value>Favorilerden çıkarıldı.</value></data>
+  <data name="Message_UpdatedMany" xml:space="preserve"><value>{0} şarkı güncellendi.</value></data>
+  <data name="Message_TrashedMany" xml:space="preserve"><value>{0} şarkı Çöp Kutusu'na taşındı.</value></data>
+  <data name="Message_AddedToCollection" xml:space="preserve"><value>{0} şarkı “{1}” içine eklendi.</value></data>
+  <data name="Message_AddedToPlaylistSkipped" xml:space="preserve"><value>{0} şarkı “{1}” içine eklendi; {2} şarkı zaten listedeydi.</value></data>
+  <data name="Message_RemovedFromCollection" xml:space="preserve"><value>{0} şarkı çıkarıldı.</value></data>
+  <data name="Message_Created" xml:space="preserve"><value>“{0}” oluşturuldu.</value></data>
+  <data name="Message_PhotoChanged" xml:space="preserve"><value>Fotoğraf değişti.</value></data>
+  <data name="Message_ImageAdded" xml:space="preserve"><value>Görsel galeriye eklendi.</value></data>
+  <data name="Message_ImageTrashed" xml:space="preserve"><value>Görsel Çöp Kutusu'na taşındı.</value></data>
+  <data name="Message_RestoredMany" xml:space="preserve"><value>{0} öğe geri yüklendi.</value></data>
+  <data name="Message_RestoreSkipped" xml:space="preserve"><value>{0} bağ eski yerine konamadı, çünkü yeri silinmiş veya değişmişti.</value></data>
+  <data name="Message_DeletedMany" xml:space="preserve"><value>{0} öğe kalıcı olarak silindi.</value></data>
+  <data name="Message_Undone" xml:space="preserve"><value>Geri alındı: {0}</value></data>
+  <data name="Message_Redone" xml:space="preserve"><value>Yinelendi: {0}</value></data>
+  <data name="Undo_Undo" xml:space="preserve"><value>Geri al</value></data>
+  <data name="Undo_Redo" xml:space="preserve"><value>Yinele</value></data>
+  <data name="Undo_UndoTip" xml:space="preserve"><value>Geri al: {0} (Ctrl+Z)</value></data>
+  <data name="Undo_RedoTip" xml:space="preserve"><value>Yinele: {0} (Ctrl+Y)</value></data>
+  <data name="Undo_NothingToUndo" xml:space="preserve"><value>Geri alınacak işlem yok</value></data>
+  <data name="Undo_NothingToRedo" xml:space="preserve"><value>Yinelenecek işlem yok</value></data>
+  <data name="Operation_AddSong" xml:space="preserve"><value>şarkı ekleme</value></data>
+  <data name="Operation_EditSongs" xml:space="preserve"><value>şarkı düzenleme</value></data>
+  <data name="Operation_MoveToTrash" xml:space="preserve"><value>silme</value></data>
+  <data name="Operation_Restore" xml:space="preserve"><value>geri yükleme</value></data>
+  <data name="Operation_AddArtist" xml:space="preserve"><value>sanatçı ekleme</value></data>
+  <data name="Operation_EditArtist" xml:space="preserve"><value>sanatçı düzenleme</value></data>
+  <data name="Operation_ResetArtist" xml:space="preserve"><value>profil sıfırlama</value></data>
+  <data name="Operation_AddAlbum" xml:space="preserve"><value>albüm oluşturma</value></data>
+  <data name="Operation_EditAlbum" xml:space="preserve"><value>albüm düzenleme</value></data>
+  <data name="Operation_AlbumTracks" xml:space="preserve"><value>albüm şarkıları</value></data>
+  <data name="Operation_AddPlaylist" xml:space="preserve"><value>liste oluşturma</value></data>
+  <data name="Operation_EditPlaylist" xml:space="preserve"><value>liste düzenleme</value></data>
+  <data name="Operation_PlaylistTracks" xml:space="preserve"><value>liste şarkıları</value></data>
+  <data name="Operation_Favorite" xml:space="preserve"><value>favori değişikliği</value></data>
+  <data name="Operation_Reorder" xml:space="preserve"><value>sıralama</value></data>
+  <data name="Operation_EditGenres" xml:space="preserve"><value>tür düzenleme</value></data>
+  <data name="Operation_EditImages" xml:space="preserve"><value>görsel değişikliği</value></data>
+  <data name="Library_AllAlbums" xml:space="preserve"><value>Tüm albümler</value></data>
+  <data name="Library_AllGenres" xml:space="preserve"><value>Tüm türler</value></data>
+  <data name="Library_Filters" xml:space="preserve"><value>Filtreler</value></data>
+  <data name="Library_Singles" xml:space="preserve"><value>Albümsüz (Single)</value></data>
+  <data name="Library_SelectedCount" xml:space="preserve"><value>{0} öğe seçili</value></data>
+  <data name="Library_BulkHint" xml:space="preserve"><value>“Güncelle” ile birlikte düzenleyin; diğer işlemler sağ tık menüsünde.</value></data>
+  <data name="Filter_Genre" xml:space="preserve"><value>Tür</value></data>
+  <data name="Filter_Membership" xml:space="preserve"><value>Albüm durumu</value></data>
+  <data name="Filter_OnlyFavorites" xml:space="preserve"><value>Yalnız favoriler</value></data>
+  <data name="Duration_All" xml:space="preserve"><value>Tüm süreler</value></data>
+  <data name="Duration_Short" xml:space="preserve"><value>3 dakikadan kısa</value></data>
+  <data name="Duration_Medium" xml:space="preserve"><value>3–6 dakika</value></data>
+  <data name="Duration_Long" xml:space="preserve"><value>6 dakika ve üzeri</value></data>
+  <data name="Membership_All" xml:space="preserve"><value>Hepsi</value></data>
+  <data name="Membership_InAlbum" xml:space="preserve"><value>Albümde</value></data>
+  <data name="Membership_Single" xml:space="preserve"><value>Albümsüz (Single)</value></data>
+  <data name="Added_0" xml:space="preserve"><value>Her zaman</value></data>
+  <data name="Added_7" xml:space="preserve"><value>Son 7 gün</value></data>
+  <data name="Added_30" xml:space="preserve"><value>Son 30 gün</value></data>
+  <data name="Added_365" xml:space="preserve"><value>Son 1 yıl</value></data>
+  <data name="Sort_Label" xml:space="preserve"><value>Sıralama</value></data>
+  <data name="Sort_Added" xml:space="preserve"><value>Son eklenen</value></data>
+  <data name="Sort_Title" xml:space="preserve"><value>Şarkı adı</value></data>
+  <data name="Sort_Artist" xml:space="preserve"><value>Sanatçı</value></data>
+  <data name="Sort_Album" xml:space="preserve"><value>Albüm</value></data>
+  <data name="Sort_Duration" xml:space="preserve"><value>Süre</value></data>
+  <data name="Sort_ReleaseDate" xml:space="preserve"><value>Yayın tarihi</value></data>
+  <data name="Sort_Custom" xml:space="preserve"><value>Özel sıra</value></data>
+  <data name="Sort_Reverse" xml:space="preserve"><value>Ters sırala</value></data>
+  <data name="Sort_CustomHint" xml:space="preserve"><value>Sürükleyerek sıralayın (Alt + ok tuşları)</value></data>
+  <data name="Sort_Reset" xml:space="preserve"><value>Varsayılan sıraya dön</value></data>
+  <data name="View_Options" xml:space="preserve"><value>Görünüm</value></data>
+  <data name="View_Layout" xml:space="preserve"><value>Yerleşim</value></data>
+  <data name="View_Grouping" xml:space="preserve"><value>Gruplama</value></data>
+  <data name="View_Columns" xml:space="preserve"><value>Ek sütunlar</value></data>
+  <data name="Layout_List" xml:space="preserve"><value>Kapaklı liste</value></data>
+  <data name="Layout_Compact" xml:space="preserve"><value>Kompakt liste</value></data>
+  <data name="Layout_Grid" xml:space="preserve"><value>Izgara</value></data>
+  <data name="Grouping_None" xml:space="preserve"><value>Gruplama yok</value></data>
+  <data name="Grouping_Artist" xml:space="preserve"><value>Sanatçıya göre</value></data>
+  <data name="Grouping_Album" xml:space="preserve"><value>Albüme göre</value></data>
+  <data name="Favorite_Add" xml:space="preserve"><value>Favorilere ekle</value></data>
+  <data name="Favorite_Remove" xml:space="preserve"><value>Favorilerden çıkar</value></data>
+  <data name="Favorite_Songs" xml:space="preserve"><value>Şarkılar</value></data>
+  <data name="Favorite_SortAdded" xml:space="preserve"><value>Favoriye eklenme</value></data>
+  <data name="Favorite_EmptySong" xml:space="preserve"><value>Henüz favori şarkı yok. Bir şarkının yanındaki kalbe tıklayın.</value></data>
+  <data name="Favorite_EmptyArtist" xml:space="preserve"><value>Henüz favori sanatçı yok.</value></data>
+  <data name="Favorite_EmptyAlbum" xml:space="preserve"><value>Henüz favori albüm yok.</value></data>
+  <data name="Favorite_EmptyPlaylist" xml:space="preserve"><value>Henüz favori çalma listesi yok.</value></data>
+  <data name="Menu_NewPlaylist" xml:space="preserve"><value>Yeni çalma listesi…</value></data>
+  <data name="Menu_NewAlbum" xml:space="preserve"><value>Yeni albüm…</value></data>
+  <data name="Menu_AddToPlaylist" xml:space="preserve"><value>Çalma listesine ekle</value></data>
+  <data name="Menu_AddToAlbum" xml:space="preserve"><value>Albüme ekle</value></data>
+  <data name="Menu_MoveToDisc" xml:space="preserve"><value>Diske taşı</value></data>
+  <data name="Menu_RemoveFromPlaylist" xml:space="preserve"><value>Bu listeden çıkar</value></data>
+  <data name="Menu_RemoveFromAlbum" xml:space="preserve"><value>Albümden çıkar</value></data>
+  <data name="Menu_OpenArtist" xml:space="preserve"><value>Sanatçıya git</value></data>
+  <data name="Menu_OpenAlbum" xml:space="preserve"><value>Albüme git</value></data>
+  <data name="Menu_Open" xml:space="preserve"><value>Aç</value></data>
+  <data name="Menu_ToggleFavorite" xml:space="preserve"><value>Favoriyi değiştir</value></data>
+  <data name="Collection_AddArtists" xml:space="preserve"><value>Sanatçı Ekle</value></data>
+  <data name="Collection_AddAlbums" xml:space="preserve"><value>Albüm Oluştur</value></data>
+  <data name="Collection_AddPlaylists" xml:space="preserve"><value>Liste Oluştur</value></data>
+  <data name="Collection_EmptyArtists" xml:space="preserve"><value>Henüz sanatçı yok. Şarkı ekledikçe burada görünürler; elle de ekleyebilirsiniz.</value></data>
+  <data name="Collection_EmptyAlbums" xml:space="preserve"><value>Henüz albüm yok. Oluşturup şarkılarınızı içine ekleyin.</value></data>
+  <data name="Collection_EmptyPlaylists" xml:space="preserve"><value>Henüz çalma listesi yok. Oluşturup şarkılarınızı içine ekleyin.</value></data>
+  <data name="Collection_EmptyAlbum" xml:space="preserve"><value>Bu albüm boş. Kütüphanede şarkıları seçip sağ tıklayın ve “Albüme ekle” deyin.</value></data>
+  <data name="Collection_EmptyPlaylist" xml:space="preserve"><value>Bu liste boş. Kütüphanede şarkıları seçip sağ tıklayın ve “Çalma listesine ekle” deyin.</value></data>
+  <data name="Collection_NoSongs" xml:space="preserve"><value>Burada şarkı yok.</value></data>
+  <data name="Collection_Search" xml:space="preserve"><value>Ada göre ara</value></data>
+  <data name="Collection_Count" xml:space="preserve"><value>{0} kayıt</value></data>
+  <data name="Collection_Length" xml:space="preserve"><value>{0} şarkı, {1} dk</value></data>
+  <data name="Collection_SortName" xml:space="preserve"><value>Ada göre</value></data>
+  <data name="Collection_SortNewest" xml:space="preserve"><value>En yeni</value></data>
+  <data name="Collection_SortSongCount" xml:space="preserve"><value>Şarkı sayısı</value></data>
+  <data name="Collection_SortCustom" xml:space="preserve"><value>Özel sıra</value></data>
+  <data name="Collection_PlayAll" xml:space="preserve"><value>Tümünü çal</value></data>
+  <data name="Collection_Shuffle" xml:space="preserve"><value>Karıştır</value></data>
+  <data name="Collection_EmptyPlay" xml:space="preserve"><value>Burada çalınacak şarkı yok.</value></data>
+  <data name="Collection_NoFiles" xml:space="preserve"><value>Buradaki şarkıların müzik dosyası yok.</value></data>
+  <data name="Album_Disc" xml:space="preserve"><value>Disk {0}</value></data>
+  <data name="Form_NewAlbum" xml:space="preserve"><value>Albüm oluştur</value></data>
+  <data name="Form_EditAlbum" xml:space="preserve"><value>Albümü güncelle</value></data>
+  <data name="Form_NewPlaylist" xml:space="preserve"><value>Çalma listesi oluştur</value></data>
+  <data name="Form_EditPlaylist" xml:space="preserve"><value>Çalma listesini güncelle</value></data>
+  <data name="Form_NewArtistTitle" xml:space="preserve"><value>Sanatçı ekle</value></data>
+  <data name="Form_EditArtist" xml:space="preserve"><value>Sanatçıyı güncelle</value></data>
+  <data name="Form_Name" xml:space="preserve"><value>Ad</value></data>
+  <data name="Form_DateHint" xml:space="preserve"><value>Örnek: 2019, 2019-05 veya 2019-05-03</value></data>
+  <data name="Form_More" xml:space="preserve"><value>Konuk, albüm, tür, kapak ve diğer bilgiler</value></data>
+  <data name="Picker_Hint" xml:space="preserve"><value>Yazıp seçin</value></data>
+  <data name="Picker_New" xml:space="preserve"><value>Yeni oluştur: {0}</value></data>
+  <data name="Picker_Remove" xml:space="preserve"><value>Kaldır</value></data>
+  <data name="Image_None" xml:space="preserve"><value>Kapak yok</value></data>
+  <data name="Image_Current" xml:space="preserve"><value>Geçerli kapak</value></data>
+  <data name="Image_New" xml:space="preserve"><value>Yeni kapak: {0}</value></data>
+  <data name="Image_Removed" xml:space="preserve"><value>Kapak kaldırılacak</value></data>
+  <data name="Image_Remove" xml:space="preserve"><value>Kaldır</value></data>
+  <data name="Image_Previous" xml:space="preserve"><value>Önceki görsel</value></data>
+  <data name="Image_Next" xml:space="preserve"><value>Sonraki görsel</value></data>
+  <data name="Bulk_Hint" xml:space="preserve"><value>Yalnız işaretlediğiniz alanlar değişir. İşaretli ama boş alan temizlenir.</value></data>
+  <data name="Bulk_Clear" xml:space="preserve"><value>(temizlenecek)</value></data>
+  <data name="Bulk_Nothing" xml:space="preserve"><value>Henüz değişecek bir alan seçmediniz.</value></data>
+  <data name="Bulk_Effect" xml:space="preserve"><value>{0} şarkıda değişecek:
+{1}</value></data>
+  <data name="Bulk_Favorite" xml:space="preserve"><value>Favori</value></data>
+  <data name="Bulk_FavoriteKeep" xml:space="preserve"><value>Değiştirme</value></data>
+  <data name="Artist_NoCountry" xml:space="preserve"><value>Belirtilmedi</value></data>
+  <data name="Artist_Born" xml:space="preserve"><value>Doğum/kuruluş: {0}</value></data>
+  <data name="Artist_FirstRelease" xml:space="preserve"><value>İlk yayın: {0}</value></data>
+  <data name="Artist_BornLabel" xml:space="preserve"><value>Doğum veya kuruluş tarihi</value></data>
+  <data name="Artist_Country" xml:space="preserve"><value>Ülke</value></data>
+  <data name="Artist_Biography" xml:space="preserve"><value>Biyografi</value></data>
+  <data name="Artist_AllSongs" xml:space="preserve"><value>Tümü</value></data>
+  <data name="Artist_PrimarySongs" xml:space="preserve"><value>Birincil</value></data>
+  <data name="Artist_GuestSongs" xml:space="preserve"><value>Konuk</value></data>
+  <data name="Artist_Reset" xml:space="preserve"><value>Profili Sıfırla</value></data>
+  <data name="Artist_ChooseImage" xml:space="preserve"><value>Görsel seç</value></data>
+  <data name="Artist_ChangePhoto" xml:space="preserve"><value>Fotoğrafı değiştir</value></data>
+  <data name="Artist_About" xml:space="preserve"><value>Hakkında ve galeri</value></data>
+  <data name="Artist_NoBiography" xml:space="preserve"><value>Biyografi eklenmemiş. “Güncelle” ile yazabilirsiniz.</value></data>
+  <data name="Artist_Gallery" xml:space="preserve"><value>Galeri</value></data>
+  <data name="Artist_AddImage" xml:space="preserve"><value>Görsel Ekle</value></data>
+  <data name="Artist_GalleryHint" xml:space="preserve"><value>Büyütmek için çift tıklayın, sıralamak için sürükleyin, diğer işlemler için sağ tıklayın.</value></data>
+  <data name="Artist_MakeMain" xml:space="preserve"><value>Ana fotoğraf yap</value></data>
+  <data name="Artist_Main" xml:space="preserve"><value>Ana</value></data>
+  <data name="Trash_InfoUnlimited" xml:space="preserve"><value>Silinen öğeler siz kaldırana kadar burada kalır.</value></data>
+  <data name="Trash_AllKinds" xml:space="preserve"><value>Tüm türler</value></data>
+  <data name="Trash_KindSong" xml:space="preserve"><value>Şarkı</value></data>
+  <data name="Trash_KindArtist" xml:space="preserve"><value>Sanatçı</value></data>
+  <data name="Trash_KindAlbum" xml:space="preserve"><value>Albüm</value></data>
+  <data name="Trash_KindPlaylist" xml:space="preserve"><value>Çalma listesi</value></data>
+  <data name="Trash_KindImage" xml:space="preserve"><value>Görsel</value></data>
+  <data name="Trash_SortNewest" xml:space="preserve"><value>En yeni silinen</value></data>
+  <data name="Trash_SortOldest" xml:space="preserve"><value>En eski silinen</value></data>
+  <data name="Trash_SortName" xml:space="preserve"><value>Ada göre</value></data>
+  <data name="Trash_Search" xml:space="preserve"><value>Çöp Kutusu'nda ara</value></data>
+  <data name="Trash_CheckAll" xml:space="preserve"><value>Tümünü seç</value></data>
+  <data name="Trash_NoLimit" xml:space="preserve"><value>Süre sınırı yok</value></data>
+  <data name="Trash_ImageSong" xml:space="preserve"><value>Şarkı kapağı</value></data>
+  <data name="Trash_ImageArtist" xml:space="preserve"><value>Sanatçı görseli</value></data>
+  <data name="Trash_ImageAlbum" xml:space="preserve"><value>Albüm kapağı</value></data>
+  <data name="Trash_ImagePlaylist" xml:space="preserve"><value>Liste kapağı</value></data>
+  <data name="Trash_OwnerMissing" xml:space="preserve"><value>Ait olduğu kayıt silinmiş</value></data>
+  <data name="Settings_Trash" xml:space="preserve"><value>Çöp Kutusu</value></data>
+  <data name="Settings_Retention" xml:space="preserve"><value>Silinen öğelerin saklanma süresi</value></data>
+  <data name="Settings_RetentionHint" xml:space="preserve"><value>Süresi dolan öğeler bir sonraki açılışta kalıcı olarak silinir. Süreyi kısaltmak, daha eski öğeleri de kapsar.</value></data>
+  <data name="Settings_RetentionDays" xml:space="preserve"><value>{0} gün</value></data>
+  <data name="Settings_RetentionUnlimited" xml:space="preserve"><value>Sınırsız</value></data>
+  <data name="Settings_Genres" xml:space="preserve"><value>Özel türler</value></data>
+  <data name="Settings_GenresHint" xml:space="preserve"><value>Mulip'in 48 yerleşik türü değiştirilemez. Buradan kendi türlerinizi ekleyebilirsiniz.</value></data>
+  <data name="Settings_GenreName" xml:space="preserve"><value>Türkçe ad</value></data>
+  <data name="Settings_GenreEnglish" xml:space="preserve"><value>İngilizce ad (isteğe bağlı)</value></data>
+  <data name="Settings_GenreAdd" xml:space="preserve"><value>Tür Ekle</value></data>
+  <data name="Settings_GenreSave" xml:space="preserve"><value>Kaydet</value></data>
+  <data name="View_ColumnsHint" xml:space="preserve"><value>Pencereye sığmayan sütunlar gizli kalır.</value></data>
 </root>

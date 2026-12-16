@@ -1,3 +1,4 @@
+using Mulip.Application.Library;
 using Mulip.Core.Library;
 
 namespace Mulip.Application.Demo;
@@ -51,15 +52,65 @@ public static class DemoSeed
             return (Song: song, Media: files?.ToAsset(song.Id, addedAt), Relation: SongArtistRelation.CreatePrimary(song.Id, entry.Artist.Id, addedAt));
         }).ToList();
 
-        return new LibraryData
+        var library = new LibraryData
         {
             Songs = [.. entries.Select(entry => entry.Song)],
             Media = [.. entries.Select(entry => entry.Media).OfType<MediaAsset>()],
             Artists = [Artist.Unknown, lantern, workshop, otherWorkshop, map, paper],
             SongArtists = [.. entries.Select(entry => entry.Relation)],
+            Genres = GenreCatalog.All,
         };
+        return Organize(library, [.. entries.Select(entry => entry.Song.Id)], lantern.Id, now);
 
         Artist NewArtist(string name) => new() { Id = Guid.NewGuid(), Name = name, LastModifiedAt = now };
+    }
+
+    /// <summary>Albüm, liste, favori ve profil örnekleri; uygulamanın kendi kurallarıyla kurulur.</summary>
+    /// <param name="songs">Yukarıdaki sırayla şarkı kimlikleri.</param>
+    private static LibraryData Organize(LibraryData library, IReadOnlyList<Guid> songs, Guid lantern, DateTimeOffset now)
+    {
+        var cover = library.Songs.First(song => song.Id == songs[2]).ArtworkId;
+        var lights = new Album
+        {
+            Id = Guid.NewGuid(), Title = "Kuzey Işıkları", Description = "Gece yürüyüşleri için yazılmış üç parça.", ArtworkId = cover, LastModifiedAt = now,
+        };
+        var city = new Album { Id = Guid.NewGuid(), Title = "Şehir Defteri", LastModifiedAt = now };
+        var evening = new Playlist
+        {
+            Id = Guid.NewGuid(), Name = "Akşam Listesi", Description = "Günün sonunda dinlenecekler.", CreatedAt = now, LastModifiedAt = now,
+        };
+        library = library with
+        {
+            Albums = [lights, city],
+            Playlists = [evening],
+            PlaylistTracks = [.. new[] { songs[1], songs[2], songs[3], songs[7] }.Select((song, index) => new PlaylistTrack
+            {
+                Id = Guid.NewGuid(), PlaylistId = evening.Id, SongId = song, Order = index + 1, AddedAt = now, LastModifiedAt = now,
+            })],
+            Artists = [.. library.Artists.Select(artist => artist.Id == lantern
+                ? artist with
+                {
+                    Biography = "Uydurma bir topluluk. Mulip'in örnek verisi için kurgulandı.\n\nŞarkılarını gece yürüyüşlerinde yazdıkları söylenir.",
+                    CountryCode = "TR",
+                    BornOrFormedOn = Date("2015"),
+                }
+                : artist)],
+        };
+
+        library = Edit([songs[2], songs[0], songs[9]], new() { Album = new(Ref(lights.Id)), ReleaseDate = new(Date("2021-03")), Genres = [Genre("Indie"), Genre("Ambient")] });
+        library = Edit([songs[3], songs[4]], new() { Album = new(Ref(city.Id)), ReleaseDate = new(Date("2023")), Genres = [Genre("Funk")] });
+        library = Edit([songs[1]], new() { Guests = [Ref(lantern)], Genres = [Genre("Ambient")], ReleaseDate = new(Date("2019-11-08")) });
+        library = FavoriteMarks.Set(library, LibraryEntity.Song, [songs[2], songs[1]], isFavorite: true, now);
+        library = FavoriteMarks.Set(library, LibraryEntity.Artist, [lantern], isFavorite: true, now);
+        return FavoriteMarks.Set(library, LibraryEntity.Album, [lights.Id], isFavorite: true, now);
+
+        LibraryData Edit(IReadOnlyList<Guid> ids, SongChanges changes) => SongEditor.Apply(library, ids, changes, now);
+
+        static ProfileRef Ref(Guid id) => new(id, "");
+
+        static ProfileRef Genre(string name) => Ref(GenreCatalog.All.Single(genre => genre.Name == name).Id);
+
+        static PartialDate? Date(string text) => PartialDate.TryParse(text, out var date) ? date : null;
     }
 }
 

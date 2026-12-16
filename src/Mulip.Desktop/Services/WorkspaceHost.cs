@@ -2,11 +2,13 @@ using Avalonia.Threading;
 using Microsoft.Extensions.DependencyInjection;
 using Mulip.Application.Accounts;
 using Mulip.Application.Import;
+using Mulip.Application.Library;
 using Mulip.Application.Playback;
 using Mulip.Application.Preferences;
 using Mulip.Application.Workspaces;
 using Mulip.Core.Preferences;
 using Mulip.Desktop.ViewModels;
+using Mulip.Desktop.Views;
 
 namespace Mulip.Desktop.Services;
 
@@ -84,6 +86,8 @@ public sealed class WorkspaceHost(
             }
         }
 
+        // Ekranı yoktur; albüm değişikliklerini kendisi izler.
+        scope.ServiceProvider.GetRequiredService<AlbumGainService>();
         Shell = scope.ServiceProvider.GetRequiredService<ShellViewModel>();
         Changed?.Invoke(this, EventArgs.Empty);
 
@@ -109,7 +113,7 @@ public sealed class WorkspaceHost(
     public void ShutDown()
     {
         // Süren içe aktarma önce durdurulur; dosyaları "başarısız" değil, "bekliyor" olarak kalır.
-        _scope?.ServiceProvider.GetRequiredService<ImportService>().Dispose();
+        StopBackgroundWork();
 
         // Konum ve kuyruk, hesabın anahtarı silinmeden önce kaydedilir.
         _scope?.ServiceProvider.GetRequiredService<PlaybackService>().DisposeAsync().AsTask().Wait(TimeSpan.FromSeconds(5));
@@ -121,6 +125,12 @@ public sealed class WorkspaceHost(
         }
     }
 
+    public void StopBackgroundWork()
+    {
+        _scope?.ServiceProvider.GetRequiredService<ImportService>().Dispose();
+        _scope?.ServiceProvider.GetRequiredService<AlbumGainService>().Stop();
+    }
+
     private async Task CloseScopeAsync()
     {
         dialogs.CloseCurrent();
@@ -130,7 +140,7 @@ public sealed class WorkspaceHost(
             account.StorageLost -= OnStorageLost;
             if (_scope is { } accountScope)
             {
-                _lastPages[account.Id] = accountScope.ServiceProvider.GetRequiredService<NavigationService>().CurrentPage;
+                _lastPages[account.Id] = accountScope.ServiceProvider.GetRequiredService<NavigationService>().MenuPage;
             }
         }
 
@@ -144,6 +154,7 @@ public sealed class WorkspaceHost(
         if (scope is not null)
         {
             await scope.Value.DisposeAsync();
+            ArtworkView.ClearCache();
         }
     }
 

@@ -1,0 +1,35 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mulip.Desktop.ViewModels"
+             xmlns:views="using:Mulip.Desktop.Views"
+             x:Class="Mulip.Desktop.Views.BulkEditView"
+             x:DataType="vm:BulkEditViewModel">
+  <StackPanel MinWidth="420" Spacing="14">
+    <TextBlock Classes="h3" Text="{Binding Title}" />
+    <TextBlock Classes="muted" Text="{DynamicResource Str.Bulk_Hint}" />
+    <ItemsControl ItemsSource="{Binding Fields}">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="vm:BulkFieldViewModel">
+          <Grid ColumnDefinitions="150,*" ColumnSpacing="12" Margin="0,4">
+            <CheckBox VerticalAlignment="Top" Content="{Binding Label}" IsChecked="{Binding IsIncluded}" />
+            <views:ProfilePicker Grid.Column="1" DataContext="{Binding Picker}" IsVisible="{Binding $parent[Grid].((vm:BulkFieldViewModel)DataContext).Picker, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <TextBox Grid.Column="1" Text="{Binding Text}" IsVisible="{Binding IsText}" AutomationProperties.Name="{Binding Label}" />
+          </Grid>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+    <Grid ColumnDefinitions="150,*" ColumnSpacing="12">
+      <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str.Bulk_Favorite}" />
+      <ComboBox x:Name="BulkFavorite" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding FavoriteChoices}" SelectedIndex="{Binding FavoriteIndex}"
+                DisplayMemberBinding="{Binding Label, DataType={x:Type vm:IChoice}}" AutomationProperties.Name="{DynamicResource Str.Bulk_Favorite}" />
+    </Grid>
+    <Border x:Name="BulkEffect" Classes="chip" CornerRadius="{DynamicResource Radius.Control}" Padding="12,8">
+      <TextBlock TextWrapping="Wrap" Text="{Binding EffectText}" />
+    </Border>
+    <TextBlock Classes="error" Text="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{DynamicResource Space.S}">
+      <Button x:Name="CancelForm" Classes="action" IsCancel="True" Content="{DynamicResource Str.Common_Cancel}" Command="{Binding CancelCommand}" />
+      <Button x:Name="SaveForm" Classes="action primary" IsDefault="True" Content="{DynamicResource Str.Form_Save}" Command="{Binding SaveCommand}" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

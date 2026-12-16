@@ -8,8 +8,8 @@ namespace Mulip.Infrastructure.Library;
 /// <summary>Kütüphaneyi tek JSON dosyasında tutar; böylece birden çok kaydı değiştiren işlem bölünmeden yazılır.</summary>
 public sealed class JsonLibraryRepository(MulipDataPaths paths) : ILibraryRepository
 {
-    /// <summary>2: müzik dosyası, albüm, tür ve ek şarkı bilgileri (Aşama 6).</summary>
-    private const int CurrentSchemaVersion = 2;
+    /// <summary>2: müzik dosyası, albüm, tür (Aşama 6). 3: çalma listesi, favori, sanatçı profili, özel sıra (Aşama 8).</summary>
+    private const int CurrentSchemaVersion = 3;
 
     /// <summary>Son okunan veya yazılan sağlam içerik; dışarıdan değişikliği fark etmek ve önceki sürümü saklamak için.</summary>
     private byte[]? _lastKnownContent;
@@ -53,11 +53,10 @@ public sealed class JsonLibraryRepository(MulipDataPaths paths) : ILibraryReposi
             await AtomicFileWriter.WriteAsync(paths.DemoPreviousLibraryFile, _lastKnownContent, cancellationToken)
                 .ConfigureAwait(false);
 
-            // Sürüm 1 dosyası açılırken değiştirilmez; ilk kayıttan önce kalıcı bir kopyası ayrılır.
-            if (VersionOf(_lastKnownContent) == 1 && !File.Exists(paths.DemoVersion1LibraryFile))
+            // Eski sürüm dosya açılırken değiştirilmez; ilk kayıttan önce kalıcı bir kopyası ayrılır.
+            if (VersionOf(_lastKnownContent) is { } version and < CurrentSchemaVersion && paths.DemoOldLibraryFile(version) is var copy && !File.Exists(copy))
             {
-                await AtomicFileWriter.WriteAsync(paths.DemoVersion1LibraryFile, _lastKnownContent, cancellationToken)
-                    .ConfigureAwait(false);
+                await AtomicFileWriter.WriteAsync(copy, _lastKnownContent, cancellationToken).ConfigureAwait(false);
             }
         }
 
@@ -100,7 +99,7 @@ public sealed class JsonLibraryRepository(MulipDataPaths paths) : ILibraryReposi
                 return new(LibraryLoadStatus.NewerVersion, LibraryData.Empty);
             }
 
-            // Sürüm 1'de yeni listeler yoktur; boş kabul edilir, var olan kayıtlar aynen okunur.
+            // Eski sürümde yeni listeler yoktur; boş kabul edilir, var olan kayıtlar aynen okunur.
             if (version is >= 1 and <= CurrentSchemaVersion
                 && JsonSerializer.Deserialize<LibraryDocument>(content, MulipJson.Options)?.ToData() is { } data
                 && data.IsConsistent())
@@ -164,6 +163,26 @@ public sealed class JsonLibraryRepository(MulipDataPaths paths) : ILibraryReposi
 
         public IReadOnlyList<SongGenre>? SongGenres { get; init; }
 
+        public IReadOnlyList<ArtistGenre>? ArtistGenres { get; init; }
+
+        public IReadOnlyList<ArtistImage>? ArtistImages { get; init; }
+
+        public IReadOnlyList<Playlist>? Playlists { get; init; }
+
+        public IReadOnlyList<PlaylistTrack>? PlaylistTracks { get; init; }
+
+        public IReadOnlyList<Favorite>? Favorites { get; init; }
+
+        public IReadOnlyList<CustomOrder>? Orders { get; init; }
+
+        public IReadOnlyList<TrashedArtist>? TrashedArtists { get; init; }
+
+        public IReadOnlyList<TrashedAlbum>? TrashedAlbums { get; init; }
+
+        public IReadOnlyList<TrashedPlaylist>? TrashedPlaylists { get; init; }
+
+        public IReadOnlyList<TrashedImage>? TrashedImages { get; init; }
+
         public static LibraryDocument From(LibraryData data) => new()
         {
             SchemaVersion = CurrentSchemaVersion,
@@ -177,12 +196,29 @@ public sealed class JsonLibraryRepository(MulipDataPaths paths) : ILibraryReposi
             AlbumTracks = data.AlbumTracks,
             Genres = data.Genres,
             SongGenres = data.SongGenres,
+            ArtistGenres = data.ArtistGenres,
+            ArtistImages = data.ArtistImages,
+            Playlists = data.Playlists,
+            PlaylistTracks = data.PlaylistTracks,
+            Favorites = data.Favorites,
+            Orders = data.Orders,
+            TrashedArtists = data.TrashedArtists,
+            TrashedAlbums = data.TrashedAlbums,
+            TrashedPlaylists = data.TrashedPlaylists,
+            TrashedImages = data.TrashedImages,
         };
 
-        /// <returns>Kütüphane; sürüm 2'de bir bölüm eksikse veya listelerde boş kayıt varsa <c>null</c>.</returns>
+        /// <returns>Kütüphane; sürümünde bulunması gereken bir bölüm eksikse veya listelerde boş kayıt varsa <c>null</c>.</returns>
         public LibraryData? ToData()
         {
             if (SchemaVersion > 1 && (Media is null || Albums is null || AlbumTracks is null || Genres is null || SongGenres is null))
+            {
+                return null;
+            }
+
+            if (SchemaVersion > 2 && (ArtistGenres is null || ArtistImages is null || Playlists is null || PlaylistTracks is null
+                || Favorites is null || Orders is null || TrashedArtists is null || TrashedAlbums is null
+                || TrashedPlaylists is null || TrashedImages is null))
             {
                 return null;
             }
@@ -199,6 +235,16 @@ public sealed class JsonLibraryRepository(MulipDataPaths paths) : ILibraryReposi
                 AlbumTracks = AlbumTracks ?? [],
                 Genres = Genres ?? [],
                 SongGenres = SongGenres ?? [],
+                ArtistGenres = ArtistGenres ?? [],
+                ArtistImages = ArtistImages ?? [],
+                Playlists = Playlists ?? [],
+                PlaylistTracks = PlaylistTracks ?? [],
+                Favorites = Favorites ?? [],
+                Orders = Orders ?? [],
+                TrashedArtists = TrashedArtists ?? [],
+                TrashedAlbums = TrashedAlbums ?? [],
+                TrashedPlaylists = TrashedPlaylists ?? [],
+                TrashedImages = TrashedImages ?? [],
             };
             return LibraryNulls.Contains(data) ? null : data;
         }

@@ -9,10 +9,10 @@
       <TextBlock Classes="muted" Text="{DynamicResource Str.Panel_Empty}" IsVisible="{Binding !HasSong}" />
       <StackPanel Spacing="{DynamicResource Space.S}" IsVisible="{Binding HasSong}">
         <Viewbox Stretch="Uniform" Margin="0,0,0,8">
-          <views:ArtworkView Width="260" Height="260" DecodeWidth="600" Path="{Binding Song.ArtworkPath, FallbackValue={x:Null}}" />
+          <views:ArtworkView Width="260" Height="260" DecodeWidth="600" Source="{Binding Song.Artwork, FallbackValue={x:Null}}" />
         </Viewbox>
         <TextBlock Classes="h3" TextWrapping="Wrap" Text="{Binding Song.Title, FallbackValue=''}" />
-        <TextBlock TextWrapping="Wrap" Text="{Binding Song.Artist, FallbackValue=''}" />
+        <TextBlock TextWrapping="Wrap" Text="{Binding Song.AllArtists, FallbackValue=''}" />
         <TextBlock Classes="muted" Text="{Binding Song.Profile, FallbackValue=''}"
                    IsVisible="{Binding Song.Profile, Converter={x:Static StringConverters.IsNotNullOrEmpty}, FallbackValue=False}" />
         <TextBlock Classes="muted caption" Text="{Binding Song.Technical, FallbackValue=''}" />

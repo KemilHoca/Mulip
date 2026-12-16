@@ -1,0 +1,50 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mulip.Desktop.ViewModels"
+             xmlns:views="using:Mulip.Desktop.Views"
+             x:Class="Mulip.Desktop.Views.CardGridView"
+             x:Name="Root">
+  <ListBox x:Name="CardList" Classes="rows tiles" ItemsSource="{Binding #Root.Cards}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+    <ListBox.ItemsPanel>
+      <ItemsPanelTemplate>
+        <views:VirtualizingTilePanel TileWidth="270" TileHeight="104" />
+      </ItemsPanelTemplate>
+    </ListBox.ItemsPanel>
+    <ListBox.Styles>
+      <Style Selector="ListBoxItem" x:DataType="vm:CollectionCard">
+        <Setter Property="AutomationProperties.Name" Value="{Binding Title}" />
+      </Style>
+    </ListBox.Styles>
+    <ListBox.ContextMenu>
+      <ContextMenu>
+        <MenuItem x:Name="OpenItem" Header="{DynamicResource Str.Menu_Open}" Click="OnOpenClick" />
+        <MenuItem Header="{DynamicResource Str.Library_Play}" Click="OnPlayClick" />
+        <MenuItem Header="{DynamicResource Str.Menu_ToggleFavorite}" Click="OnFavoriteClick" />
+        <Separator />
+        <MenuItem x:Name="EditItem" Header="{DynamicResource Str.Library_Update}" Click="OnEditClick" />
+        <MenuItem x:Name="DeleteItem" Header="{DynamicResource Str.Library_Delete}" Click="OnDeleteClick" />
+      </ContextMenu>
+    </ListBox.ContextMenu>
+    <ListBox.ItemTemplate>
+      <DataTemplate x:DataType="vm:CollectionCard">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" Background="Transparent">
+          <Panel Width="80" Height="80" VerticalAlignment="Center">
+            <views:ArtworkView IsRound="{Binding IsArtist}" DecodeWidth="180" Source="{Binding Artwork}" />
+            <Button Classes="row-play" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="4" Focusable="False"
+                    IsVisible="{Binding SongCount}" CommandParameter="{Binding}" Click="OnCardPlayClick"
+                    AutomationProperties.Name="{DynamicResource Str.Library_Play}">
+              <Path Classes="icon filled" Width="18" Height="18" Stretch="Uniform" Data="{DynamicResource Icon.Play}" />
+            </Button>
+          </Panel>
+          <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock FontWeight="SemiBold" MaxWidth="140" TextTrimming="CharacterEllipsis" Text="{Binding Title}" />
+              <Path Classes="icon filled" Width="12" Height="12" Stretch="Uniform" Data="{DynamicResource Icon.Heart}" IsVisible="{Binding IsFavorite}" />
+            </StackPanel>
+            <TextBlock Classes="muted caption" MaxLines="2" TextTrimming="CharacterEllipsis" Text="{Binding Subtitle}" />
+          </StackPanel>
+        </Grid>
+      </DataTemplate>
+    </ListBox.ItemTemplate>
+  </ListBox>
+</UserControl>

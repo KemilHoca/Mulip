@@ -50,6 +50,8 @@ Bu bir dosya formatı/protokol tasarımıdır; kodlama aracı kendi başına kri
 
 Libsodium SecretStream, sıralı ve doğrulanmış yedekleme akışı için adaydır; rastgele erişimli müzik/video kapsayıcısı yerine kullanılmaz. Her mesaj/parça doğrulanır; yedekleme biçiminde son etiket ve akışın kesilme kontrolü kullanılır.
 
+**[TEKNİK KARAR] (Aşama 8, kullanıcı onaylı):** Gerçek hesaplardaki kapak ve fotoğraflar, hesap kayıtlarını koruyan mevcut `EncryptedBlob` biçimiyle `Artwork/{UUID}.jpg.enc` dosyalarında saklanır; hesaba ve görselin kimliğine bağlıdır. Çözülmüş görsel diske yazılmaz, hesap kilitlenince önbellekten bırakılır ve Windows medya kutusuna verilmez. Görsellerin ikinci kopyası tutulmaz; bozulan görsel onarılamaz, yalnız bildirilir. Müzik dosyaları bu kararın dışındadır.
+
 ## 6. Kurtarma anahtarı
 
 Hesap oluşturulurken yüksek entropili rastgele kurtarma anahtarı zorunlu olarak üretilir ve kullanıcıya bir kez gösterilir. İsteğe bağlı olarak ayrı bir kurtarma dosyasına aktarılabilir. Anahtar hesap klasöründe düz metin tutulmaz. Anahtar yenilenirken yeni anahtarın çalıştığı doğrulanmadan eski anahtar geçersiz kılınmaz. Kurtarma anahtarının kaybedilmesinin sonuçları kullanıcıya açıkça anlatılır.

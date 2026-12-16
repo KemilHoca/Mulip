@@ -27,7 +27,7 @@ public sealed class ImportUiTests : IDisposable
         _music = Path.Combine(_root, "Müzik");
     }
 
-    public void Dispose() => Directory.Delete(_root, recursive: true);
+    public void Dispose() => ShellFixture.DeleteFolder(_root);
 
     [AvaloniaFact]
     public async Task Folder_is_previewed_approved_imported_and_shown_in_the_library()

@@ -2,7 +2,7 @@
 
 Mulip (Music Library), kendi müzik koleksiyonunu bilgisayarında düzenlemek isteyenler için C# ve Avalonia ile geliştirilen, internetsiz çalışan bir masaüstü müzik kütüphanesidir.
 
-> **Durum:** Şarkı kütüphanesi, şifreli hesaplar ve müzik içe aktarma ve oynatıcı çalışıyor. Müzik dosyası şimdilik yalnız demo alanına eklenir ve orada çalınır.
+> **Durum:** Şarkı, sanatçı, albüm ve çalma listesi yönetimi, şifreli hesaplar, müzik içe aktarma ve oynatıcı çalışıyor. Müzik dosyası şimdilik yalnız demo alanına eklenir ve orada çalınır.
 >
 > Şifreleme bağımsız bir güvenlik incelemesinden geçmedi. Tek kopyası Mulip'te olan önemli veri saklamayın.
 
@@ -15,7 +15,10 @@ Mulip (Music Library), kendi müzik koleksiyonunu bilgisayarında düzenlemek is
 - Şarkı ekleme, listeleme, ayrıntı görme, güncelleme ve onaylı silme
 - Alan yanında hata mesajları: zorunlu şarkı adı, geçerli süre (`3:45` veya `1:02:30`)
 - Türkçe karaktere duyarsız arama (`sarki` → `Şarkı`), sanatçı filtresi ve tek düğmeyle temizleme
-- Çöp Kutusu: geri yükleme, kalıcı silme, 30 gün sonra kendiliğinden temizleme
+- Sanatçı, albüm, çalma listesi ve favori sayfaları; konuk sanatçı, 48 yerleşik tür ve özel türler
+- Çoklu seçim ve toplu düzenleme (önce etki ön izlemesi), birleşik filtreler, ızgara ve kompakt görünüm, gruplama, sürükleyerek sıralama
+- Geri al ve yinele: son 20 işlem (Ctrl+Z, Ctrl+Y)
+- Çöp Kutusu: her tür için geri yükleme ve kalıcı silme, arama, ayarlanabilir saklama süresi
 - Müzik dosyası veya klasörü içe aktarma (MP3, WAV, FLAC, M4A, OGG, WMA): ön izleme, toplu düzenleme, durdurma, devam ve geri alma
 - Kapak, albüm, tür ve teknik dosya bilgisi
 - Oynatıcı: kuyruk, karıştırma, tekrar, tam ekran, uyku zamanlayıcısı, EQ, yumuşak geçiş ve ses düzeyi eşitleme
@@ -24,8 +27,7 @@ Mulip (Music Library), kendi müzik koleksiyonunu bilgisayarında düzenlemek is
 - Koyu/açık/sistem teması, Türkçe ve İngilizce arayüz
 
 **Planlananlar**
-- Çöp Kutusu'nda arama, toplu seçim ve saklama süresi ayarı; geri al/yinele
-- Albüm, çalma listesi ve favoriler
+- Şarkı sözleri, video, istatistikler ve ana ekran
 - Gerçek hesaplarda şifreli müzik, yedekleme ve `docs/specs` içindeki diğer özellikler
 
 ### Kısa kullanım örneği
@@ -66,7 +68,14 @@ Uygulama şimdiye kadar yalnız Windows 11 üzerinde denendi. Linux ve macOS hed
 
 ## Demo hesabı
 
-Karşılama ekranının altındaki **Demo'yu aç** bağlantısına tıklayın; parola gerekmez. Bir hesabın parola ekranındaysanız önce **Hesaplara dön** deyin. İlk girişte 12 uydurma örnek şarkı oluşturulur; ilk dördü Mulip'in kendi ürettiği kısa melodilerdir ve çalınabilir. Demo'yu eski bir sürümde açtıysanız melodiler **Demo Verilerini Sıfırla** ile gelir. Yaptığınız değişiklikler kalıcıdır; örnekler yalnız **Ayarlar > Demo Verilerini Sıfırla** ile geri gelir.
+Karşılama ekranının altındaki **Demo'yu aç** bağlantısına tıklayın; parola gerekmez. Bir hesabın parola ekranındaysanız önce **Hesaplara dön** deyin. İlk girişte 12 uydurma örnek şarkı oluşturulur; ilk dördü Mulip'in kendi ürettiği kısa melodilerdir ve çalınabilir. Örnek albümler, bir çalma listesi ve favoriler de vardır. Demo'yu eski bir sürümde açtıysanız yeni örnekler **Demo Verilerini Sıfırla** ile gelir. Yaptığınız değişiklikler kalıcıdır; örnekler yalnız **Ayarlar > Demo Verilerini Sıfırla** ile geri gelir.
+
+## Kütüphaneyi düzenleme
+
+1. Ctrl veya Shift ile birden çok şarkı seçin. Sağ tık menüsünden albüme veya çalma listesine ekleyin, **Güncelle** ile birlikte düzenleyin. Toplu düzenlemede yalnız işaretlediğiniz alanlar değişir.
+2. **Sanatçılar, Albümler, Çalma Listeleri** ve **Favoriler** sayfalarında bir karta tıklayınca kendi sayfası açılır. Albüm ve listelerde şarkıları sürükleyerek sıralayın.
+3. Albümün sanatçıları, türleri ve çıkış tarihi şarkılarından hesaplanır; elle yazılmaz.
+4. Sanatçı, albüm veya liste silmek şarkıları silmez. Yanlış bir işlemi mesajdaki **Geri al** düğmesiyle veya Ctrl+Z ile geri alın.
 
 ## Müzik dinleme
 
@@ -105,7 +114,7 @@ Klasör: `%LOCALAPPDATA%\Mulip\MulipData\Demo`
 | Dosya | İçerik |
 |---|---|
 | `library.json` | **Şarkılar**, sanatçılar, aralarındaki bağlar ve Çöp Kutusu |
-| `library.v1.json` | Aşama 6'dan önceki kütüphanenin kopyası (varsa) |
+| `library.v1.json`, `library.v2.json` | Eski biçimli kütüphanenin kopyası (varsa) |
 | `Music/`, `Artwork/` | Mulip'in FLAC ve kapak kopyaları |
 | `Import/` | Yarım kalan içe aktarmanın durumu |
 | `library.previous.json` | Son kayıttan bir önceki sağlam sürüm |
@@ -128,9 +137,9 @@ Klasör: `%LOCALAPPDATA%\Mulip\MulipData\Demo`
 ### "Ekle" düğmesinden JSON dosyasına
 
 1. `Views/LibraryView.axaml`: düğme `Command="{Binding AddCommand}"` ile bağlıdır.
-2. `ViewModels/LibraryViewModel.cs`, `AddAsync`: formu açar. `AddCommand`, bu metottan `[RelayCommand]` ile üretilir.
+2. `ViewModels/LibraryViewModel.cs`, `AddAsync`: `Services/SongActions.cs` üzerinden formu açar. `AddCommand`, bu metottan `[RelayCommand]` ile üretilir.
 3. `ViewModels/SongFormViewModel.cs`, `SaveAsync`: formdaki metinleri `SongDraft` olarak gönderir.
-4. `Mulip.Application/Library/LibraryService.cs`, `AddSongAsync`: `SongValidator` ile doğrular, yeni UUID verir ve **kaydı listeye ekler** (`Songs = [.. library.Songs, song]`).
+4. `Mulip.Application/Library/LibraryService.cs`, `LibraryService.Songs.cs` içindeki `AddSongAsync`: `SongValidator` ile doğrular, yeni UUID verir ve **kaydı listeye ekler** (`Songs = [.. library.Songs, song]`).
 5. `Mulip.Infrastructure/Library/JsonLibraryRepository.cs`, `SaveAsync`: JSON dosyasına yazar.
 6. Kayıt başarılıysa `Changed` olayı yayılır; `LibraryViewModel.Refresh` ekrandaki listeyi yeniler.
 
@@ -152,7 +161,7 @@ Testi: `DemoLibraryFileTests.Add_update_and_delete_are_written_and_survive_reope
 
 ### Filtre açıkken yanlış kayıt neden silinmez?
 
-`LibraryViewModel` seçimi satır numarasıyla değil UUID ile tutar (`_selectedSongId`). `DeleteAsync`, seçili satırı onaydan önce alır ve `MoveToTrashAsync(song.Id)` çağırır. Seçili şarkı filtre yüzünden görünmez olursa seçim kalkar ve **Sil** kapanır.
+`SongListViewModel` seçimi satır numarasıyla değil UUID ile tutar (`_selectedIds`). `SongActions.TrashAsync`, seçili kimlikleri onaydan önce alır ve `MoveToTrashAsync` ile yalnız onları siler. Seçili şarkı filtre yüzünden görünmez olursa seçim kalkar ve **Sil** kapanır.
 
 Elle denemek için `gece yolu` arayıp iki kayıttan birini silin. Testi: `LibraryTests.Delete_with_filter_open_removes_exactly_the_selected_song`.
 
@@ -183,8 +192,11 @@ Bağımlılık yönü: `Desktop → Application → Core`. `Infrastructure` ve `
 | `src/Mulip.Desktop/Views/ShellView.axaml` | Ana ekran yerleşimi |
 | `src/Mulip.Desktop/ViewModels/ShellViewModel.cs` | Ana pencerenin durumu ve komutları |
 | `src/Mulip.Desktop/Views/LibraryView.axaml` | Şarkı listesi ekranı |
-| `src/Mulip.Desktop/ViewModels/LibraryViewModel.cs` | Ekle, güncelle, sil, ara ve filtrele komutları |
-| `src/Mulip.Application/Library/LibraryService.cs` | Şarkı işlemleri |
+| `src/Mulip.Desktop/ViewModels/LibraryViewModel.cs` | Ekleme, arama, filtre, sıralama ve görünüm |
+| `src/Mulip.Desktop/ViewModels/SongListViewModel.cs` | Bütün sayfaların ortak şarkı listesi ve seçimi |
+| `src/Mulip.Desktop/Services/SongActions.cs` | Güncelle, sil, listeye ve albüme ekle işlemleri |
+| `src/Mulip.Application/Library/LibraryService.cs` | Kayıt, geri al ve yinele; işlemler `.Songs`, `.Profiles` ve `.Trash` dosyalarında |
+| `src/Mulip.Application/Library/LibraryIndex.cs` | Bağlar ve hesaplanan albüm/sanatçı bilgileri |
 | `src/Mulip.Application/Library/SongValidator.cs` | Girdi doğrulama |
 | `src/Mulip.Application/Library/LibraryQueries.cs` | Arama, filtre ve sıralama |
 | `src/Mulip.Application/Accounts/AccountService.cs` | Hesap listesi, oluşturma ve açma |

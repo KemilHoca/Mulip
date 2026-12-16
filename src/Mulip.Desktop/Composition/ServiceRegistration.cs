@@ -76,7 +76,9 @@ public static class ServiceRegistration
         services.AddScoped(provider => new LibraryService(
             provider.GetRequiredService<ILibraryRepository>(),
             provider.GetRequiredService<TimeProvider>(),
-            provider.GetRequiredService<IWorkspace>().Media));
+            provider.GetRequiredService<IWorkspace>().Media,
+            provider.GetRequiredService<IWorkspace>().Artwork,
+            () => provider.GetRequiredService<PreferencesService>().Current.TrashRetentionDays));
         services.AddScoped<ImportService>();
         services.AddScoped<IntegrityService>();
         services.AddScoped<DemoWorkspaceService>();
@@ -89,6 +91,15 @@ public static class ServiceRegistration
             provider.GetRequiredService<PreferencesService>(),
             provider.GetRequiredService<TimeProvider>(),
             Random.Shared));
+        services.AddScoped<ArtworkService>();
+        services.AddScoped<AlbumGainService>();
+        services.AddScoped<SongActions>();
+        services.AddScoped<CollectionActions>();
+        services.AddScoped<CollectionPageViewModel>();
+        services.AddScoped<FavoritesViewModel>();
+        services.AddScoped<ArtistViewModel>();
+        services.AddScoped<CollectionViewModel>();
+        services.AddScoped<GenreSettingsViewModel>();
         services.AddScoped<PlayerViewModel>();
         services.AddScoped<LibraryViewModel>();
         services.AddScoped<ImportViewModel>();
@@ -114,6 +125,8 @@ public static class ServiceRegistration
         public IPreferencesStore Preferences => inner.Preferences;
 
         public IMediaStore? Media => inner.Media;
+
+        public IArtworkStore Artwork => inner.Artwork;
 
         public IPlaybackStateStore PlaybackState => inner.PlaybackState;
 

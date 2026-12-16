@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Mulip.Application.Library;
 using Mulip.Application.Preferences;
 using Mulip.Core.Preferences;
 using Mulip.Desktop.Services;
@@ -18,6 +19,8 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     private readonly NavigationService _navigation;
     private readonly LocalizationService _localization;
     private readonly WorkspaceHost _host;
+    private readonly LibraryService _service;
+    private object? _undoStep;
     private bool _isNoticeDismissed;
 
     public ShellViewModel(
@@ -25,6 +28,11 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         NavigationService navigation,
         LocalizationService localization,
         LibraryViewModel library,
+        CollectionPageViewModel collections,
+        FavoritesViewModel favorites,
+        ArtistViewModel artistPage,
+        CollectionViewModel collectionPage,
+        LibraryService service,
         ImportViewModel import,
         TrashViewModel trash,
         SettingsViewModel settings,
@@ -36,6 +44,11 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         _navigation = navigation;
         _localization = localization;
         Library = library;
+        Collections = collections;
+        Favorites = favorites;
+        ArtistPage = artistPage;
+        CollectionPage = collectionPage;
+        _service = service;
         Import = import;
         Trash = trash;
         Settings = settings;
@@ -49,11 +62,10 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
 
         RefreshNavigationItems();
 
-        _navigation.CurrentPageChanged += (_, _) =>
-        {
-            OnPropertyChanged(nameof(SelectedNavigationItem));
-            OnPropertyChanged(nameof(CurrentPage));
-        };
+        _navigation.CurrentPageChanged += (_, _) => ShowPage();
+        _service.Changed += (_, _) => RefreshUndo();
+        Notifications.UndoRequested += OnUndoRequested;
+        ShowPage();
         _localization.LanguageChanged += OnLanguageChanged;
         Settings.Account.ProfileChanged += (_, _) => OnPropertyChanged(nameof(WorkspaceName));
         Settings.Integrity.PropertyChanged += (_, _) => RefreshNavigationItems();
@@ -64,7 +76,11 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         };
     }
 
-    public void Dispose() => _localization.LanguageChanged -= OnLanguageChanged;
+    public void Dispose()
+    {
+        _localization.LanguageChanged -= OnLanguageChanged;
+        Notifications.UndoRequested -= OnUndoRequested;
+    }
 
     /// <summary>Açık hesabın adı veya demo alanı.</summary>
     public string WorkspaceName => Settings.Account.AccountName ?? _localization["Workspace_Demo"];
@@ -76,12 +92,24 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     public IReadOnlyList<NavigationItemViewModel> NavigationItems { get; } =
     [
         new(AppPage.Library, "Nav_Library"),
+        new(AppPage.Artists, "Nav_Artists"),
+        new(AppPage.Albums, "Nav_Albums"),
+        new(AppPage.Playlists, "Nav_Playlists"),
+        new(AppPage.Favorites, "Nav_Favorites"),
         new(AppPage.Import, "Nav_Import"),
         new(AppPage.Trash, "Nav_Trash"),
         new(AppPage.Settings, "Nav_Settings"),
     ];
 
     public LibraryViewModel Library { get; }
+
+    public CollectionPageViewModel Collections { get; }
+
+    public FavoritesViewModel Favorites { get; }
+
+    public ArtistViewModel ArtistPage { get; }
+
+    public CollectionViewModel CollectionPage { get; }
 
     public ImportViewModel Import { get; }
 
@@ -95,7 +123,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
 
     public NavigationItemViewModel? SelectedNavigationItem
     {
-        get => NavigationItems.First(item => item.Page == _navigation.CurrentPage);
+        get => NavigationItems.First(item => item.Page == _navigation.MenuPage);
         set
         {
             if (value is not null)
@@ -107,6 +135,10 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
 
     public PageViewModel CurrentPage => _navigation.CurrentPage switch
     {
+        AppPage.Artists or AppPage.Albums or AppPage.Playlists => Collections,
+        AppPage.Favorites => Favorites,
+        AppPage.Artist => ArtistPage,
+        AppPage.Album or AppPage.Playlist => CollectionPage,
         AppPage.Import => Import,
         AppPage.Trash => Trash,
         AppPage.Settings => Settings,
@@ -152,6 +184,69 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     public Task SaveSidePanelWidthAsync() =>
         _preferences.UpdateAsync(current => current with { SidePanelWidth = SidePanelWidth });
 
+    public string UndoText => _service.NextUndo is { } operation
+        ? _localization.Format("Undo_UndoTip", _localization[$"Operation_{operation}"])
+        : _localization["Undo_NothingToUndo"];
+
+    public string RedoText => _service.NextRedo is { } operation
+        ? _localization.Format("Undo_RedoTip", _localization[$"Operation_{operation}"])
+        : _localization["Undo_NothingToRedo"];
+
+    [RelayCommand(CanExecute = nameof(CanUndo))]
+    private Task UndoAsync() => StepAsync(_service.NextUndo, _service.UndoAsync, "Message_Undone");
+
+    [RelayCommand(CanExecute = nameof(CanRedo))]
+    private Task RedoAsync() => StepAsync(_service.NextRedo, _service.RedoAsync, "Message_Redone");
+
+    private bool CanUndo() => _service.NextUndo is not null;
+
+    private bool CanRedo() => _service.NextRedo is not null;
+
+    private async Task StepAsync(LibraryOperation? operation, Func<Task<LibraryResult>> step, string messageKey)
+    {
+        var result = await step();
+        if (result.Succeeded)
+        {
+            Notifications.ShowInfo(_localization.Format(messageKey, _localization[$"Operation_{operation}"]));
+        }
+        else
+        {
+            Notifications.ShowError(_localization[$"Error_{result.Error}"]);
+        }
+    }
+
+    private void OnUndoRequested(object? sender, EventArgs e) => UndoCommand.Execute(null);
+
+    private void RefreshUndo()
+    {
+        // Sonradan başka bir işlem yapıldıysa eski mesajın "Geri al" düğmesi yanlış işlemi geri alırdı.
+        if (!ReferenceEquals(_service.UndoStep, _undoStep))
+        {
+            _undoStep = _service.UndoStep;
+            if (Notifications.Current?.CanUndo == true)
+            {
+                Notifications.Dismiss();
+            }
+        }
+
+        OnPropertyChanged(nameof(UndoText));
+        OnPropertyChanged(nameof(RedoText));
+        UndoCommand.NotifyCanExecuteChanged();
+        RedoCommand.NotifyCanExecuteChanged();
+    }
+
+    private void ShowPage()
+    {
+        // Görünmeyen sayfalar kütüphane değişince yeniden hesaplanmaz.
+        foreach (var page in (LibraryPageViewModel[])[Collections, Favorites, ArtistPage, CollectionPage])
+        {
+            page.SetActive(page == CurrentPage);
+        }
+
+        OnPropertyChanged(nameof(SelectedNavigationItem));
+        OnPropertyChanged(nameof(CurrentPage));
+    }
+
     /// <summary>Hesabı kilitler veya demo'dan çıkar; ikisi de karşılama ekranına döner.</summary>
     [RelayCommand]
     private Task LeaveAsync() => _host.CloseAsync();
@@ -190,6 +285,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     private void OnLanguageChanged(object? sender, EventArgs e)
     {
         RefreshNavigationItems();
+        RefreshUndo();
         OnPropertyChanged(nameof(Notice));
         OnPropertyChanged(nameof(SidePanelToggleToolTip));
         OnPropertyChanged(nameof(WorkspaceName));

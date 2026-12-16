@@ -12,7 +12,7 @@ namespace Mulip.Infrastructure.Accounts;
 /// </summary>
 internal sealed class EncryptedLibraryRepository(AccountVault vault) : ILibraryRepository
 {
-    private const int CurrentVersion = 2;
+    private const int CurrentVersion = 3;
 
     private Dictionary<string, byte[]> _lastContent = [];
 
@@ -28,6 +28,16 @@ internal sealed class EncryptedLibraryRepository(AccountVault vault) : ILibraryR
         [VaultDocuments.AlbumTracks] = VaultDocument<IReadOnlyList<AlbumTrack>>.Serialize(data.AlbumTracks, CurrentVersion),
         [VaultDocuments.Genres] = VaultDocument<IReadOnlyList<Genre>>.Serialize(data.Genres, CurrentVersion),
         [VaultDocuments.SongGenres] = VaultDocument<IReadOnlyList<SongGenre>>.Serialize(data.SongGenres, CurrentVersion),
+        [VaultDocuments.ArtistGenres] = VaultDocument<IReadOnlyList<ArtistGenre>>.Serialize(data.ArtistGenres, CurrentVersion),
+        [VaultDocuments.ArtistImages] = VaultDocument<IReadOnlyList<ArtistImage>>.Serialize(data.ArtistImages, CurrentVersion),
+        [VaultDocuments.Playlists] = VaultDocument<IReadOnlyList<Playlist>>.Serialize(data.Playlists, CurrentVersion),
+        [VaultDocuments.PlaylistTracks] = VaultDocument<IReadOnlyList<PlaylistTrack>>.Serialize(data.PlaylistTracks, CurrentVersion),
+        [VaultDocuments.Favorites] = VaultDocument<IReadOnlyList<Favorite>>.Serialize(data.Favorites, CurrentVersion),
+        [VaultDocuments.Orders] = VaultDocument<IReadOnlyList<CustomOrder>>.Serialize(data.Orders, CurrentVersion),
+        [VaultDocuments.TrashedArtists] = VaultDocument<IReadOnlyList<TrashedArtist>>.Serialize(data.TrashedArtists, CurrentVersion),
+        [VaultDocuments.TrashedAlbums] = VaultDocument<IReadOnlyList<TrashedAlbum>>.Serialize(data.TrashedAlbums, CurrentVersion),
+        [VaultDocuments.TrashedPlaylists] = VaultDocument<IReadOnlyList<TrashedPlaylist>>.Serialize(data.TrashedPlaylists, CurrentVersion),
+        [VaultDocuments.TrashedImages] = VaultDocument<IReadOnlyList<TrashedImage>>.Serialize(data.TrashedImages, CurrentVersion),
     };
 
     public async Task<LibraryLoadResult> LoadAsync(CancellationToken cancellationToken = default)
@@ -66,10 +76,11 @@ internal sealed class EncryptedLibraryRepository(AccountVault vault) : ILibraryR
             .ToDictionary();
         if (changed.Count > 0)
         {
-            // Sürüm 1 hesap açılırken değiştirilmez; ilk kayıttan önce şifreli dosyalarının kopyası ayrılır.
-            if (_lastContent.TryGetValue(VaultDocuments.Songs, out var songs) && VaultDocument.VersionOf(songs) == 1)
+            // Eski sürüm hesap açılırken değiştirilmez; ilk kayıttan önce şifreli dosyalarının kopyası ayrılır.
+            if (_lastContent.TryGetValue(VaultDocuments.Songs, out var songs)
+                && VaultDocument.VersionOf(songs) is { } version and < CurrentVersion)
             {
-                await vault.PreserveLibraryVersionAsync("version1").ConfigureAwait(false);
+                await vault.PreserveLibraryVersionAsync($"version{version}").ConfigureAwait(false);
             }
 
             await vault.CommitAsync(changed, cancellationToken: cancellationToken).ConfigureAwait(false);
@@ -109,8 +120,8 @@ internal sealed class EncryptedLibraryRepository(AccountVault vault) : ILibraryR
             {
                 content[name] = document;
             }
-            else if (!VaultDocuments.AddedInVersion2.Contains(name)
-                || VaultDocument.VersionOf(content[VaultDocuments.Songs]) != 1)
+            else if (!content.TryGetValue(VaultDocuments.Songs, out var songs)
+                || VaultDocument.VersionOf(songs) >= VaultDocuments.IntroducedIn(name))
             {
                 return (null, content);
             }
@@ -128,6 +139,16 @@ internal sealed class EncryptedLibraryRepository(AccountVault vault) : ILibraryR
             AlbumTracks = Parse<AlbumTrack>(VaultDocuments.AlbumTracks),
             Genres = Parse<Genre>(VaultDocuments.Genres),
             SongGenres = Parse<SongGenre>(VaultDocuments.SongGenres),
+            ArtistGenres = Parse<ArtistGenre>(VaultDocuments.ArtistGenres),
+            ArtistImages = Parse<ArtistImage>(VaultDocuments.ArtistImages),
+            Playlists = Parse<Playlist>(VaultDocuments.Playlists),
+            PlaylistTracks = Parse<PlaylistTrack>(VaultDocuments.PlaylistTracks),
+            Favorites = Parse<Favorite>(VaultDocuments.Favorites),
+            Orders = Parse<CustomOrder>(VaultDocuments.Orders),
+            TrashedArtists = Parse<TrashedArtist>(VaultDocuments.TrashedArtists),
+            TrashedAlbums = Parse<TrashedAlbum>(VaultDocuments.TrashedAlbums),
+            TrashedPlaylists = Parse<TrashedPlaylist>(VaultDocuments.TrashedPlaylists),
+            TrashedImages = Parse<TrashedImage>(VaultDocuments.TrashedImages),
         };
         return (!LibraryNulls.Contains(data) && data.IsConsistent() ? data : null, content);
 

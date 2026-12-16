@@ -1,0 +1,90 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mulip.Desktop.ViewModels"
+             xmlns:views="using:Mulip.Desktop.Views"
+             x:Class="Mulip.Desktop.Views.ArtistView"
+             x:DataType="vm:ArtistViewModel">
+  <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="12" Margin="{DynamicResource Padding.Page}">
+      <DockPanel>
+        <Button x:Name="Back" Classes="icon" DockPanel.Dock="Left" VerticalAlignment="Top" Margin="-8,0,8,0" Command="{Binding BackCommand}"
+                ToolTip.Tip="{DynamicResource Str.Nav_Back}" AutomationProperties.Name="{DynamicResource Str.Nav_Back}">
+          <Path Classes="icon" Data="{DynamicResource Icon.Back}" />
+        </Button>
+        <Panel DockPanel.Dock="Left" Width="148" Height="148">
+          <views:ArtworkView IsRound="True" DecodeWidth="320" Source="{Binding Card.Artwork, FallbackValue={x:Null}}" />
+          <Button x:Name="ChangePhoto" Classes="icon photo" HorizontalAlignment="Right" VerticalAlignment="Bottom" Command="{Binding ChangePhotoCommand}"
+                  IsVisible="{Binding CanEdit}" ToolTip.Tip="{DynamicResource Str.Artist_ChangePhoto}" AutomationProperties.Name="{DynamicResource Str.Artist_ChangePhoto}">
+            <Path Classes="icon" Data="{DynamicResource Icon.Image}" />
+          </Button>
+        </Panel>
+        <StackPanel Margin="20,0,0,0" VerticalAlignment="Center" Spacing="6">
+          <TextBlock Classes="muted caption" Text="{Binding KindText}" />
+          <TextBlock x:Name="DetailTitle" Classes="h1" TextWrapping="Wrap" Text="{Binding Card.Title, FallbackValue=''}" />
+          <TextBlock Classes="muted" Text="{Binding Facts}" IsVisible="{Binding Facts, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          
+          <WrapPanel ItemSpacing="8" LineSpacing="8" Margin="0,4,0,0">
+            <Button x:Name="PlayAll" Classes="action primary" Content="{DynamicResource Str.Player_Play}" Command="{Binding PlayAllCommand}" IsEnabled="{Binding HasSongs}" />
+            <Button x:Name="ShuffleAll" Classes="action" Content="{DynamicResource Str.Collection_Shuffle}" Command="{Binding ShuffleAllCommand}" IsEnabled="{Binding HasSongs}" />
+            <Button x:Name="FavoriteDetail" Classes="icon heart-button" Classes.active="{Binding Card.IsFavorite, FallbackValue=False}"
+                    Command="{Binding Actions.ToggleFavoriteCommand}" CommandParameter="{Binding Card}"
+                    ToolTip.Tip="{Binding FavoriteText}" AutomationProperties.Name="{Binding FavoriteText}">
+              <Path Classes="icon" Data="{DynamicResource Icon.Heart}" />
+            </Button>
+            <Button x:Name="EditDetail" Classes="action" Content="{DynamicResource Str.Library_Update}" Command="{Binding Actions.EditCommand}"
+                    CommandParameter="{Binding Card}" IsVisible="{Binding CanEdit}" />
+            <Button x:Name="ResetArtist" Classes="action" Content="{DynamicResource Str.Artist_Reset}" Command="{Binding ResetCommand}" IsVisible="{Binding CanEdit}" />
+            <Button x:Name="DeleteDetail" Classes="action danger" Content="{DynamicResource Str.Library_Delete}" Command="{Binding Actions.DeleteCommand}"
+                    CommandParameter="{Binding Card}" IsVisible="{Binding CanEdit}" />
+          </WrapPanel>
+        </StackPanel>
+      </DockPanel>
+    <Expander x:Name="ArtistProfile" Grid.Row="1" Header="{DynamicResource Str.Artist_About}" HorizontalAlignment="Stretch" IsVisible="{Binding CanEdit}">
+      <ScrollViewer MaxHeight="210">
+        <StackPanel Spacing="{DynamicResource Space.S}">
+          <TextBlock Classes="muted" Text="{DynamicResource Str.Artist_NoBiography}" IsVisible="{Binding !HasProfile}" />
+          <SelectableTextBlock TextWrapping="Wrap" Text="{Binding Biography}" IsVisible="{Binding Biography, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          <StackPanel IsVisible="{Binding HasNotes}">
+            <TextBlock Classes="label" Text="{DynamicResource Str.Import_Notes}" />
+            <SelectableTextBlock TextWrapping="Wrap" Text="{Binding Notes}" />
+          </StackPanel>
+          <DockPanel>
+            <Button x:Name="AddImage" DockPanel.Dock="Right" Classes="action" Content="{DynamicResource Str.Artist_AddImage}" Command="{Binding AddGalleryImageCommand}" />
+            <TextBlock Classes="label" VerticalAlignment="Center" Text="{DynamicResource Str.Artist_Gallery}" />
+          </DockPanel>
+          <TextBlock Classes="muted caption" Text="{DynamicResource Str.Artist_GalleryHint}" IsVisible="{Binding HasGallery}" />
+          <ListBox x:Name="GalleryList" Classes="rows" ItemsSource="{Binding Gallery}" IsVisible="{Binding HasGallery}">
+            <ListBox.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel />
+              </ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
+            <ListBox.ContextMenu>
+              <ContextMenu>
+                <MenuItem Header="{DynamicResource Str.Menu_Open}" Command="{Binding OpenImageCommand}" CommandParameter="{Binding #GalleryList.SelectedItem}" />
+                <MenuItem Header="{DynamicResource Str.Artist_MakeMain}" Command="{Binding MakeMainCommand}" CommandParameter="{Binding #GalleryList.SelectedItem}" />
+                <MenuItem Header="{DynamicResource Str.Library_Delete}" Command="{Binding RemoveImageCommand}" CommandParameter="{Binding #GalleryList.SelectedItem}" />
+              </ContextMenu>
+            </ListBox.ContextMenu>
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:GalleryImage">
+                <Panel Margin="0,6" Background="Transparent">
+                  <views:ArtworkView Width="88" Height="88" DecodeWidth="200" Source="{Binding Artwork}" />
+                  <Border Classes="badge" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="4" Background="{DynamicResource Brush.Accent}" IsVisible="{Binding IsMain}">
+                    <TextBlock Foreground="{DynamicResource Brush.OnAccent}" Text="{DynamicResource Str.Artist_Main}" />
+                  </Border>
+                </Panel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </StackPanel>
+      </ScrollViewer>
+    </Expander>
+    <TabStrip x:Name="ArtistTabs" Grid.Row="2" Classes="panel" SelectedIndex="{Binding Tab}">
+      <TabStripItem Content="{Binding AllText}" />
+      <TabStripItem Content="{Binding PrimaryText}" />
+      <TabStripItem Content="{Binding GuestText}" />
+    </TabStrip>
+    <views:SongListView Grid.Row="3" DataContext="{Binding List}" IsVisible="{Binding $parent[views:ArtistView].((vm:ArtistViewModel)DataContext).HasSongs}" />
+    <TextBlock Grid.Row="3" Classes="muted" HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Binding EmptyText}" IsVisible="{Binding !HasSongs}" />
+  </Grid>
+</UserControl>

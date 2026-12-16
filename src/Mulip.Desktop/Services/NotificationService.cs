@@ -4,7 +4,8 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace Mulip.Desktop.Services;
 
-public sealed record Notification(string Text, bool IsError);
+/// <param name="CanUndo">Mesajın yanında "Geri al" düğmesi görünür.</param>
+public sealed record Notification(string Text, bool IsError, bool CanUndo = false);
 
 /// <summary>İşlem sonucu mesajları. Bilgi kendiliğinden kaybolur, hata kullanıcı kapatana kadar kalır.</summary>
 public sealed partial class NotificationService : ObservableObject
@@ -14,9 +15,19 @@ public sealed partial class NotificationService : ObservableObject
     [ObservableProperty]
     public partial Notification? Current { get; private set; }
 
-    public void ShowInfo(string text)
+    public void ShowInfo(string text) => Show(new Notification(text, IsError: false));
+
+    /// <summary>Geri alınabilen işlemin sonucu.</summary>
+    public void ShowUndo(string text) => Show(new Notification(text, IsError: false, CanUndo: true));
+
+    /// <summary>"Geri al" düğmesine basıldı.</summary>
+    public event EventHandler? UndoRequested;
+
+    [RelayCommand]
+    private void Undo() => UndoRequested?.Invoke(this, EventArgs.Empty);
+
+    private void Show(Notification notification)
     {
-        var notification = new Notification(text, IsError: false);
         Current = notification;
         DispatcherTimer.RunOnce(() =>
         {

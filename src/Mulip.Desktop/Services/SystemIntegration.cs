@@ -108,7 +108,7 @@ public sealed class SystemIntegration(
 
     private void RefreshMedia() => media.Show(_player is { Song: { } song } player
         ? new MediaDisplay(
-            song.Title, song.Artist, song.ArtworkPath, player.IsPlaying, player.NextCommand.CanExecute(null),
+            song.Title, song.AllArtists, song.Artwork?.PublicPath, player.IsPlaying, player.NextCommand.CanExecute(null),
             TimeSpan.FromSeconds(player.PositionSeconds), TimeSpan.FromSeconds(player.DurationSeconds))
         : null);
 
@@ -130,6 +130,9 @@ public sealed class SystemIntegration(
         {
             _tray = new TrayIcon { Icon = _window!.Icon, ToolTipText = "Mulip", IsVisible = true };
             _tray.Clicked += (_, _) => ShowWindow();
+
+            // Simge uygulamanın listesine eklenmezse Avalonia onu işletim sistemine hiç göndermez.
+            TrayIcon.SetIcons(Avalonia.Application.Current!, [_tray]);
         }
 
         _tray.Menu =
@@ -173,8 +176,18 @@ public sealed class SystemIntegration(
 
     private void RemoveTray()
     {
-        _tray?.Dispose();
+        if (_tray is not { } tray)
+        {
+            return;
+        }
+
         _tray = null;
+        if (Avalonia.Application.Current is { } application)
+        {
+            TrayIcon.GetIcons(application)?.Remove(tray);
+        }
+
+        tray.Dispose();
     }
 
     private static void Exit() =>

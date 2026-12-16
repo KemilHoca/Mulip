@@ -3,6 +3,7 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Mulip.Desktop.Services;
 using Mulip.Desktop.ViewModels;
 using Mulip.Infrastructure.Storage;
@@ -16,7 +17,7 @@ public sealed class LibraryTests : IDisposable
 
     private string LibraryFile => new MulipDataPaths(_root).DemoLibraryFile;
 
-    public void Dispose() => Directory.Delete(_root, recursive: true);
+    public void Dispose() => ShellFixture.DeleteFolder(_root);
 
     [AvaloniaFact]
     public async Task Add_button_creates_selects_and_saves_the_song()
@@ -137,7 +138,7 @@ public sealed class LibraryTests : IDisposable
         await shell.WaitAsync(() => shell.Library.Songs.Count == 1);
 
         Assert.Equal(other, Assert.Single(shell.Library.Songs));
-        Assert.Equal(selected.Id, Assert.Single(shell.Trash.Items).SongId);
+        Assert.Equal(selected.Id, Assert.Single(shell.Trash.Items).Id);
         Assert.Null(shell.Library.SelectedSong);
         Assert.False(shell.Find<Button>("DeleteSong").IsEffectivelyEnabled);
     }
@@ -228,11 +229,11 @@ public sealed class LibraryTests : IDisposable
         Assert.Equal(["İlk Işık", "Gece Yolu", "Gece Yolu"], shell.Trash.Items.Select(item => item.Title));
         shell.Capture("cop-kutusu");
 
-        shell.Click(Buttons(shell, "Geri Yükle").First());
+        shell.Click(Buttons(shell, "Geri Yükle").First(button => button.DataContext is TrashRow));
         await shell.WaitAsync(() => shell.Trash.Items.Count == 2);
         Assert.Contains(shell.Library.Songs, song => song.Title == "İlk Işık");
 
-        shell.Click(Buttons(shell, "Kalıcı Olarak Sil").First());
+        shell.Click(shell.Window.GetVisualDescendants().OfType<Button>().First(button => button.Classes.Contains("danger") && button.DataContext is TrashRow));
         shell.Click("ConfirmDialog");
         await shell.WaitAsync(() => shell.Trash.Items.Count == 1);
 

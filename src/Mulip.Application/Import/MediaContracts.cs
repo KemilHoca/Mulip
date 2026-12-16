@@ -104,14 +104,30 @@ public interface IMediaToolchain
     bool IsAvailable { get; }
 }
 
-public enum MediaKind
+/// <summary>
+/// Kapak ve fotoğraflar (JPG). Demo'da düz dosya, hesapta şifreli dosyadır; ekranlar ikisini de aynı yoldan okur.
+/// </summary>
+public interface IArtworkStore
 {
-    Audio,
-    Artwork,
+    /// <exception cref="IOException">Yazılamadı.</exception>
+    /// <exception cref="UnauthorizedAccessException">Klasöre yazma izni yok.</exception>
+    void Save(Guid id, byte[] jpeg);
+
+    /// <exception cref="IOException">Dosya yok, okunamıyor veya hesap kilitli.</exception>
+    /// <exception cref="InvalidDataException">Dosya bozuk.</exception>
+    Stream Open(Guid id);
+
+    /// <returns>Dosya artık yoksa <c>true</c>.</returns>
+    bool Delete(Guid id);
+
+    IReadOnlyList<Guid> List();
+
+    /// <summary>İşletim sisteminin okuyabileceği dosya yolu; şifreli görselde <c>null</c>.</summary>
+    string? PublicPathOf(Guid id);
 }
 
 /// <summary>
-/// Çalışma alanının yönettiği medya dosyaları. Gerçek hesaplarda, şifreli medya biçimi incelenene kadar yoktur;
+/// Çalışma alanının yönettiği müzik dosyaları. Gerçek hesaplarda, şifreli medya biçimi incelenene kadar yoktur;
 /// böylece şifresiz müzik yazılamaz.
 /// </summary>
 public interface IMediaStore
@@ -125,18 +141,18 @@ public interface IMediaStore
 
     /// <summary>Hazır dosyayı kalıcı yerine taşır.</summary>
     /// <exception cref="IOException">Taşınamadı.</exception>
-    void Commit(string workFile, MediaKind kind, Guid id);
+    void Commit(string workFile, Guid id);
 
-    string PathOf(MediaKind kind, Guid id);
+    string PathOf(Guid id);
 
     /// <summary>Müziği ileri sarılabilir akış olarak açar. Şifreli hesaplar da ileride aynı yoldan açılacak.</summary>
     /// <exception cref="IOException">Dosya yok veya okunamıyor.</exception>
     Stream OpenAudio(Guid id);
 
     /// <returns>Dosya artık yoksa <c>true</c>.</returns>
-    bool Delete(MediaKind kind, Guid id);
+    bool Delete(Guid id);
 
-    IReadOnlyList<Guid> List(MediaKind kind);
+    IReadOnlyList<Guid> List();
 
     /// <summary>Önceki çalışmadan kalan geçici dosyaları siler.</summary>
     void ClearWorkFiles();

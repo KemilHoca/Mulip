@@ -1,0 +1,43 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mulip.Desktop.ViewModels"
+             xmlns:views="using:Mulip.Desktop.Views"
+             x:Class="Mulip.Desktop.Views.ProfilePicker"
+             x:DataType="vm:ProfilePickerViewModel">
+  <StackPanel Spacing="4">
+    <ItemsControl ItemsSource="{Binding Selected}" IsVisible="{Binding HasSelection}">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate>
+          <WrapPanel ItemSpacing="6" LineSpacing="6" />
+        </ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="vm:ProfileOption">
+          <Border Classes="chip">
+            <StackPanel Orientation="Horizontal" Spacing="2">
+              <TextBlock VerticalAlignment="Center" MaxWidth="260" TextTrimming="CharacterEllipsis" Text="{Binding Label}" />
+              <Button Classes="icon small" CommandParameter="{Binding}" Command="{Binding $parent[views:ProfilePicker].((vm:ProfilePickerViewModel)DataContext).RemoveCommand}"
+                      ToolTip.Tip="{DynamicResource Str.Picker_Remove}" AutomationProperties.Name="{DynamicResource Str.Picker_Remove}">
+                <Path Classes="icon" Width="9" Height="9" Stretch="Uniform" Data="{DynamicResource Icon.Close}" />
+              </Button>
+            </StackPanel>
+          </Border>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+    <Panel>
+      <TextBox x:Name="PickerText" Text="{Binding Text}" PlaceholderText="{DynamicResource Str.Picker_Hint}" AutomationProperties.Name="{Binding Label}" />
+      <Popup x:Name="SuggestionPopup" PlacementTarget="{Binding #PickerText}" Placement="BottomEdgeAlignedLeft" IsLightDismissEnabled="False">
+        <Border Classes="popup" MinWidth="{Binding #PickerText.Bounds.Width}" MaxHeight="220">
+          <ListBox x:Name="SuggestionList" Classes="rows" ItemsSource="{Binding Suggestions}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:ProfileOption">
+                <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{Binding Label}" />
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Border>
+      </Popup>
+    </Panel>
+  </StackPanel>
+</UserControl>

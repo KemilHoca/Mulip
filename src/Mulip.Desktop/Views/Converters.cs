@@ -4,6 +4,7 @@ using Avalonia.Data;
 using Avalonia.Data.Converters;
 using Avalonia.Media;
 using Mulip.Desktop.Services;
+using Mulip.Desktop.ViewModels;
 
 namespace Mulip.Desktop.Views;
 
@@ -24,6 +25,10 @@ public static class Converters
 {
     public static readonly IMultiValueConverter AreEqual =
         new FuncMultiValueConverter<object?, bool>(values => values.Distinct().Count() == 1);
+
+    /// <summary>Çöp öğesinin türü, seçili dilde.</summary>
+    public static readonly IValueConverter TrashKindName = new FuncValueConverter<TrashKind, string?>(kind =>
+        Avalonia.Application.Current?.FindResource($"{LocalizationService.ResourcePrefix}Trash_Kind{kind}") as string);
 
     /// <summary>Sayfanın simgesini <c>Tokens.axaml</c> içindeki <c>Icon.SayfaAdı</c> kaydından bulur.</summary>
     public static readonly IValueConverter PageIcon = new FuncValueConverter<AppPage, Geometry?>(page =>

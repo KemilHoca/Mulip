@@ -7,6 +7,7 @@ using Mulip.Application.Library;
 using Mulip.Application.Playback;
 using Mulip.Application.Preferences;
 using Mulip.Application.Security;
+using Mulip.Infrastructure.Media;
 using Mulip.Infrastructure.Security;
 
 namespace Mulip.Infrastructure.Accounts;
@@ -14,6 +15,7 @@ namespace Mulip.Infrastructure.Accounts;
 internal sealed class AccountSession : IAccountSession, IWorkspaceInspector
 {
     private readonly AccountVault _vault;
+    private readonly EncryptedArtworkStore _artwork;
     private readonly MasterKey _key;
     private readonly HeaderStore _headers;
     private readonly SessionTicket _ticket;
@@ -39,6 +41,7 @@ internal sealed class AccountSession : IAccountSession, IWorkspaceInspector
         Library = new EncryptedLibraryRepository(vault);
         Preferences = new EncryptedPreferencesStore(vault);
         PlaybackState = new EncryptedPlaybackStateStore(vault);
+        _artwork = new EncryptedArtworkStore(folder, header.AccountId, key);
         IntegrityHistory = new EncryptedIntegrityStore(vault);
         _vault.StorageLost += (_, _) => StorageLost?.Invoke(this, EventArgs.Empty);
     }
@@ -59,6 +62,8 @@ internal sealed class AccountSession : IAccountSession, IWorkspaceInspector
 
     /// <summary>Şifresiz müzik yazılmasın diye, şifreli medya biçimi incelenene kadar yoktur.</summary>
     public IMediaStore? Media => null;
+
+    public IArtworkStore Artwork => _artwork;
 
     public IPlaybackStateStore PlaybackState { get; }
 
@@ -192,6 +197,13 @@ internal sealed class AccountSession : IAccountSession, IWorkspaceInspector
             _securityLock.Release();
         }
 
+        // Ayrı bir okuyucu kullanılır; açık kütüphanenin "son bilinen içerik" bilgisi değişmez.
+        var library = await new EncryptedLibraryRepository(_vault).LoadAsync(cancellationToken).ConfigureAwait(false);
+        if (library.Status == LibraryLoadStatus.Loaded)
+        {
+            findings.AddRange(await Task.Run(() => ArtworkInspector.Inspect(_artwork, library.Data).ToList(), cancellationToken).ConfigureAwait(false));
+        }
+
         return findings;
     }
 
@@ -199,6 +211,7 @@ internal sealed class AccountSession : IAccountSession, IWorkspaceInspector
     {
         await _securityLock.WaitAsync().ConfigureAwait(false);
         await _vault.CloseAsync().ConfigureAwait(false);
+        _artwork.Close();
         _key.Dispose();
         _securityLock.Release();
     }

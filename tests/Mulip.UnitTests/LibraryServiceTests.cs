@@ -92,7 +92,7 @@ public sealed class LibraryServiceTests : IAsyncLifetime
     [InlineData("unknown artist")]
     public async Task Empty_artist_is_linked_to_the_protected_profile(string? artist)
     {
-        var id = (await _library.AddSongAsync(new SongDraft("Adsız", artist, "1:00"))).SongId!.Value;
+        var id = (await _library.AddSongAsync(new SongDraft("Adsız", artist, "1:00"))).Id!.Value;
 
         Assert.Equal(Artist.Unknown, _library.ArtistOf(id));
         Assert.Single(_library.Current.Artists);
@@ -106,14 +106,14 @@ public sealed class LibraryServiceTests : IAsyncLifetime
         Assert.Equal(_library.ArtistOf(first), _library.ArtistOf(second));
 
         var third = await _library.AddSongAsync(new SongDraft("Üç", "Kuzey", "1:00") { CreateNewArtist = true });
-        var otherArtist = _library.ArtistOf(third.SongId!.Value);
+        var otherArtist = _library.ArtistOf(third.Id!.Value);
         Assert.NotEqual(_library.ArtistOf(first).Id, otherArtist.Id);
 
         var ambiguous = await _library.AddSongAsync(new SongDraft("Dört", "Kuzey", "1:00"));
         Assert.Equal([SongFieldError.ArtistChoiceRequired], ambiguous.FieldErrors);
 
         var chosen = await _library.AddSongAsync(new SongDraft("Dört", "Kuzey", "1:00") { ArtistId = otherArtist.Id });
-        Assert.Equal(otherArtist.Id, _library.ArtistOf(chosen.SongId!.Value).Id);
+        Assert.Equal(otherArtist.Id, _library.ArtistOf(chosen.Id!.Value).Id);
     }
 
     [Fact]
@@ -189,11 +189,11 @@ public sealed class LibraryServiceTests : IAsyncLifetime
 
         await _library.DeletePermanentlyAsync(ids[1]);
         Assert.Equal([ids[0], ids[2]], _library.Current.Trash.Select(item => item.Song.Id));
-        Assert.Equal([ids[1]], _library.Current.Tombstones.Select(tombstone => tombstone.EntityId));
+        Assert.Equal([ids[1]], _library.Current.Tombstones.Where(mark => mark.EntityType == TombstoneEntity.Song).Select(tombstone => tombstone.EntityId));
 
         await _library.EmptyTrashAsync();
         Assert.Empty(_library.Current.Trash);
-        Assert.Equal(ids.Order(), _library.Current.Tombstones.Select(tombstone => tombstone.EntityId).Order());
+        Assert.Equal(ids.Order(), _library.Current.Tombstones.Where(mark => mark.EntityType == TombstoneEntity.Song).Select(tombstone => tombstone.EntityId).Order());
     }
 
     [Fact]
@@ -208,10 +208,10 @@ public sealed class LibraryServiceTests : IAsyncLifetime
 
         var report = await _library.LoadAsync(TestContext.Current.CancellationToken);
 
-        Assert.Equal(1, report.ExpiredSongs);
+        Assert.Equal(1, report.ExpiredItems);
         var left = Assert.Single(_library.Current.Trash);
-        Assert.Equal((recent, 1), (left.Song.Id, left.DaysLeft(_clock.Now)));
-        Assert.Equal(old, Assert.Single(_library.Current.Tombstones).EntityId);
+        Assert.Equal((recent, 1), (left.Song.Id, left.DaysLeft(30, _clock.Now)));
+        Assert.Equal(old, Assert.Single(_library.Current.Tombstones, mark => mark.EntityType == TombstoneEntity.Song).EntityId);
         Assert.Equal(_library.Current, _repository.Stored.Data);
     }
 

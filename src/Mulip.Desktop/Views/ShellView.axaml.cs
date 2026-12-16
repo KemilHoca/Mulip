@@ -22,7 +22,7 @@ public sealed partial class ShellView : UserControl
     {
         InitializeComponent();
 
-        // Tek seçimli listeler Boşluk tuşunu kendileri yutar; orada da oynat/duraklat olması beklenir.
+        // Listeler Boşluk tuşunu kendileri yutar; orada da oynat/duraklat olması beklenir.
         AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Tunnel);
     }
 
@@ -67,6 +67,11 @@ public sealed partial class ShellView : UserControl
             player.LeaveFullScreenCommand.Execute(null);
             e.Handled = true;
         }
+        else if (e.KeyModifiers == KeyModifiers.Control && e.Key is Key.Z or Key.Y && e.Source is not TextBox && ViewModel is { } viewModel)
+        {
+            (e.Key == Key.Z ? viewModel.UndoCommand : viewModel.RedoCommand).Execute(null);
+            e.Handled = true;
+        }
         else if (e.Key == Key.Space && e.Source is not (TextBox or Button))
         {
             TogglePlay(e);
@@ -75,7 +80,8 @@ public sealed partial class ShellView : UserControl
 
     private void OnPreviewKeyDown(object? sender, KeyEventArgs e)
     {
-        if (e.Key == Key.Space && (e.Source as ListBoxItem)?.FindAncestorOfType<ListBox>() is { SelectionMode: SelectionMode.Single })
+        if (e.Key == Key.Space && (e.Source as ListBoxItem)?.FindAncestorOfType<ListBox>() is { } list
+            && !list.Classes.Contains("space-selects"))
         {
             TogglePlay(e);
         }

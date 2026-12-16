@@ -49,10 +49,8 @@ public sealed class ImportService(
     private const int MaxParallelJobs = 2;
     private const long ReservedBytes = 200L * 1024 * 1024;
 
-    /// <summary>Windows komut satırı sınırı; daha uzun albümde yalnız Album Gain boş kalır.</summary>
-    private const int MaxAlbumGainTracks = 80;
-
     private readonly IMediaStore? _store = workspace.Media;
+    private readonly IArtworkStore _artwork = workspace.Artwork;
     private readonly SemaphoreSlim _saveLock = new(1, 1);
     private readonly CancellationTokenSource _shutdown = new();
     private readonly Lock _stateLock = new();
@@ -303,7 +301,6 @@ public sealed class ImportService(
     {
         var token = _shutdown.Token;
         string? audioFile = null;
-        string? artworkFile = null;
         try
         {
             var source = new FileInfo(item.SourcePath);
@@ -323,10 +320,10 @@ public sealed class ImportService(
 
             SetActive(item, ImportStage.Analyzing, 1);
             var loudness = await analyzer.AnalyzeAsync([audioFile], token);
-            artworkFile = await PrepareArtworkAsync(item, token);
+            var artwork = await PrepareArtworkAsync(item, token);
 
             SetActive(item, ImportStage.Saving, 1);
-            return await SaveAsync(item, converted, loudness, audioFile, artworkFile);
+            return await SaveAsync(item, converted, loudness, audioFile, artwork);
         }
         catch (MediaException exception)
         {
@@ -339,22 +336,21 @@ public sealed class ImportService(
         finally
         {
             TryDelete(audioFile);
-            TryDelete(artworkFile);
         }
     }
 
     /// <summary>Dosyaları yerine taşır ve kaydı yazar. Kayıt yazılamazsa taşınan dosyalar geri silinir.</summary>
     private async Task<ImportError?> SaveAsync(
-        ImportItem item, ConvertedAudio converted, Loudness? loudness, string audioFile, string? artworkFile)
+        ImportItem item, ConvertedAudio converted, Loudness? loudness, string audioFile, byte[]? artwork)
     {
         // Aynı albümün iki şarkısı aynı anda biterse albüm iki kez oluşmasın.
         await _saveLock.WaitAsync(_shutdown.Token);
         try
         {
-            _store!.Commit(audioFile, MediaKind.Audio, item.MediaId);
-            if (artworkFile is not null)
+            _store!.Commit(audioFile, item.MediaId);
+            if (artwork is not null)
             {
-                _store.Commit(artworkFile, MediaKind.Artwork, item.ArtworkId);
+                _artwork.Save(item.ArtworkId, artwork);
             }
 
             var now = clock.GetUtcNow();
@@ -370,7 +366,7 @@ public sealed class ImportService(
 
                 // "En yeni üstte" sıralamasında oturumun şarkıları kullanıcının verdiği sırada görünür.
                 AddedAt = Session.StartedAt.AddMilliseconds(-index),
-                ArtworkId = artworkFile is null ? null : item.ArtworkId,
+                ArtworkId = artwork is null ? null : item.ArtworkId,
                 AlbumId = albumId,
                 Media = new MediaAsset
                 {
@@ -395,8 +391,8 @@ public sealed class ImportService(
 
             if (!result.Succeeded)
             {
-                _store.Delete(MediaKind.Audio, item.MediaId);
-                _store.Delete(MediaKind.Artwork, item.ArtworkId);
+                _store.Delete(item.MediaId);
+                _artwork.Delete(item.ArtworkId);
                 return ImportError.StorageFailed;
             }
 
@@ -446,19 +442,12 @@ public sealed class ImportService(
         $"{fields.Album.Trim()}\n{fields.AlbumKey.Trim()}".ToUpperInvariant();
 
     /// <summary>Kapak hatası şarkıyı durdurmaz; varsayılan görsel kullanılır.</summary>
-    private Task<string?> PrepareArtworkAsync(ImportItem item, CancellationToken cancellationToken) => Task.Run(() =>
+    private Task<byte[]?> PrepareArtworkAsync(ImportItem item, CancellationToken cancellationToken) => Task.Run(() =>
     {
         try
         {
             var image = item.Fields.ArtworkPath is { } path ? File.ReadAllBytes(path) : reader.ReadArtwork(item.SourcePath);
-            if (image is null || artworkProcessor.ToJpeg(image) is not { } jpeg)
-            {
-                return null;
-            }
-
-            var file = _store!.CreateWorkFile(".jpg");
-            File.WriteAllBytes(file, jpeg);
-            return file;
+            return image is null ? null : artworkProcessor.ToJpeg(image);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
@@ -477,9 +466,9 @@ public sealed class ImportService(
                 .OrderBy(track => (track.DiscNumber, track.TrackNumber))
                 .Select(track => current.Media.FirstOrDefault(media => media.SongId == track.SongId))
                 .OfType<MediaAsset>()
-                .Select(media => _store!.PathOf(MediaKind.Audio, media.Id))
+                .Select(media => _store!.PathOf(media.Id))
                 .ToList();
-            if (files.Count is > 0 and <= MaxAlbumGainTracks)
+            if (files.Count is > 0 and <= AlbumGainService.MaxTracks)
             {
                 await library.SetAlbumGainAsync(albumId, await analyzer.AnalyzeAsync(files, _shutdown.Token));
             }
@@ -519,12 +508,12 @@ public sealed class ImportService(
         {
             if (!audio.Contains(item.MediaId))
             {
-                _store!.Delete(MediaKind.Audio, item.MediaId);
+                _store!.Delete(item.MediaId);
             }
 
             if (!artwork.Contains(item.ArtworkId))
             {
-                _store!.Delete(MediaKind.Artwork, item.ArtworkId);
+                _artwork.Delete(item.ArtworkId);
             }
         }
     }

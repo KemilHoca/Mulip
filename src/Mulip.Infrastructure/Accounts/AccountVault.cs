@@ -463,6 +463,8 @@ internal sealed partial class AccountVault : IDisposable
         return Directory.EnumerateFiles(_folder, "*", SearchOption.AllDirectories)
             .Select(path => Path.GetRelativePath(_folder, path))
             .Where(path => !known.Contains(path)
+                // Görselleri AccountSession, kütüphane kayıtlarıyla karşılaştırarak denetler.
+                && !path.StartsWith(EncryptedArtworkStore.DirectoryName + Path.DirectorySeparatorChar, StringComparison.Ordinal)
                 && !path.StartsWith(Path.Combine(RecoveryDirectory, DamagedPrefix), StringComparison.Ordinal)
                 && !path.StartsWith(Path.Combine(RecoveryDirectory, VersionPrefix), StringComparison.Ordinal))
             .Select(path => new IntegrityFinding(IntegrityProblem.UnknownFile, IntegrityAction.LeftUntouched, path))

@@ -251,5 +251,9 @@ Teknik hata logları parola, key, kurtarma anahtarı veya kullanıcı medya içe
 - **[AÇIK]** Filtreleri kaydetme özelliğinin v1 kapsamı; onay gelene kadar zorunlu gereksinim değildir.
 - **[AÇIK]** Smart Mix varsayılan tür/keşif ağırlığı; kullanıcı ayarlayabilir, sabit 80/20 şart değildir.
 - **[AÇIK]** Otomatik onarım için tümüyle kapatma kontrolü veya yalnız güvenli onarım modu; güvenli onarım varsayılan davranıştır, kullanıcıya sunulacak ayar detayı ürün tasarımında netleştirilir.
-- **[AÇIK]** Yerleşik tür kataloğunun tam listesi; ayrı katalog girdisi olarak hazırlanır.
+- **[ONAYLANDI — 16.12.2026]** Yerleşik tür kataloğu 48 türdür; adları ve sabit kimlikleri `src/Mulip.Core/Library/GenreCatalog.cs` içindedir. Listeye yalnız sondan ekleme yapılır.
+  - Yerel: Türk Halk Müziği, Türk Sanat Müziği, Arabesk, Fantezi, Özgün Müzik, Anadolu Rock, Türkçe Pop, Türkçe Rap, Oyun Havası, İlahi
+  - Genel: Pop, Rock, Alternatif, Indie, Metal, Hard Rock, Punk, Grunge, Progresif Rock, Blues, Caz, Soul, Funk, R&B, Hip Hop, Rap, Trap, Reggae, Country, Folk, Latin, Disko
+  - Elektronik: Elektronik, House, Techno, Trance, Dubstep, Drum and Bass, Ambient, Lo-fi, Synthwave
+  - Diğer: Klasik, Opera, Film Müziği, Oyun Müziği, Çocuk Şarkıları, Enstrümantal, Dünya Müziği
 - **[DOĞRULAMA]** Dosya sistemi desteği ve atomic replace davranışı platformlara göre doğrulanır.

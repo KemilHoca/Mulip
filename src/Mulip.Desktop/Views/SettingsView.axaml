@@ -121,6 +121,42 @@
         </StackPanel>
       </Border>
 
+      <Border x:Name="TrashSettings" Classes="card">
+        <StackPanel Spacing="{DynamicResource Space.S}">
+          <TextBlock Classes="h3" Text="{DynamicResource Str.Settings_Trash}" />
+          <TextBlock Classes="label" Text="{DynamicResource Str.Settings_Retention}" />
+          <ComboBox x:Name="Retention" MinWidth="220" ItemsSource="{Binding Retentions}" SelectedItem="{Binding Retention}"
+                    DisplayMemberBinding="{Binding Label, DataType={x:Type vm:IChoice}}" AutomationProperties.Name="{DynamicResource Str.Settings_Retention}" />
+          <TextBlock Classes="muted" Text="{DynamicResource Str.Settings_RetentionHint}" />
+        </StackPanel>
+      </Border>
+
+      <Border x:Name="GenreSettings" Classes="card">
+        <StackPanel Spacing="{DynamicResource Space.S}" DataContext="{Binding Genres}" x:DataType="vm:GenreSettingsViewModel">
+          <TextBlock Classes="h3" Text="{DynamicResource Str.Settings_Genres}" />
+          <TextBlock Classes="muted" Text="{DynamicResource Str.Settings_GenresHint}" />
+          <ItemsControl x:Name="GenreList" ItemsSource="{Binding Genres}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:GenreRow">
+                <Grid ColumnDefinitions="*,*,Auto,Auto" ColumnSpacing="8" Margin="0,4">
+                  <TextBox VerticalContentAlignment="Center" Text="{Binding Name}" AutomationProperties.Name="{DynamicResource Str.Settings_GenreName}" />
+                  <TextBox VerticalContentAlignment="Center" Grid.Column="1" Text="{Binding EnglishName}" AutomationProperties.Name="{DynamicResource Str.Settings_GenreEnglish}" />
+                  <Button Grid.Column="2" Classes="action" Content="{DynamicResource Str.Settings_GenreSave}" CommandParameter="{Binding}"
+                          Command="{Binding $parent[ItemsControl].((vm:GenreSettingsViewModel)DataContext).SaveCommand}" />
+                  <Button Grid.Column="3" Classes="action danger" Content="{DynamicResource Str.Library_Delete}" CommandParameter="{Binding}"
+                          Command="{Binding $parent[ItemsControl].((vm:GenreSettingsViewModel)DataContext).DeleteCommand}" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Grid ColumnDefinitions="*,*,Auto" ColumnSpacing="8">
+            <TextBox VerticalContentAlignment="Center" x:Name="NewGenre" PlaceholderText="{DynamicResource Str.Settings_GenreName}" Text="{Binding NewName}" AutomationProperties.Name="{DynamicResource Str.Settings_GenreName}" />
+            <TextBox VerticalContentAlignment="Center" Grid.Column="1" PlaceholderText="{DynamicResource Str.Settings_GenreEnglish}" Text="{Binding NewEnglishName}" AutomationProperties.Name="{DynamicResource Str.Settings_GenreEnglish}" />
+            <Button x:Name="AddGenre" Grid.Column="2" Classes="action" Content="{DynamicResource Str.Settings_GenreAdd}" Command="{Binding AddCommand}" />
+          </Grid>
+        </StackPanel>
+      </Border>
+
       <Border Classes="card">
         <StackPanel Spacing="{DynamicResource Space.S}" DataContext="{Binding Integrity}" x:DataType="vm:IntegrityViewModel">
           <StackPanel Orientation="Horizontal" Spacing="8">

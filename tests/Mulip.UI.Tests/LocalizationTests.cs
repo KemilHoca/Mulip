@@ -4,9 +4,11 @@ using Mulip.Application.Import;
 using Mulip.Application.Integrity;
 using Mulip.Application.Library;
 using Mulip.Application.Playback;
+using Mulip.Core.Library;
 using Mulip.Core.Playback;
 using Mulip.Core.Preferences;
 using Mulip.Desktop.Services;
+using Mulip.Desktop.ViewModels;
 
 namespace Mulip.UI.Tests;
 
@@ -47,6 +49,15 @@ public sealed partial class LocalizationTests
         Assert.Empty(Enum.GetValues<IntegrityAction>().Select(action => $"Action_{action}").Except(keys));
         Assert.Empty(Enum.GetValues<ImportError>().Select(error => $"ImportError_{error}").Except(keys));
         Assert.Empty(Enum.GetValues<ImportStage>().Select(stage => $"ImportStage_{stage}").Except(keys));
+        Assert.Empty(Enum.GetValues<LibraryOperation>().Select(operation => $"Operation_{operation}").Except(keys));
+        Assert.Empty(Enum.GetValues<SongSort>().Select(sort => $"Sort_{sort}").Except(keys));
+        Assert.Empty(Enum.GetValues<SongLayout>().Select(layout => $"Layout_{layout}").Except(keys));
+        Assert.Empty(Enum.GetValues<SongGrouping>().Select(grouping => $"Grouping_{grouping}").Except(keys));
+        Assert.Empty(Enum.GetValues<DurationRange>().Select(range => $"Duration_{range}").Except(keys));
+        Assert.Empty(Enum.GetValues<AlbumMembership>().Select(membership => $"Membership_{membership}").Except(keys));
+        Assert.Empty(Enum.GetValues<TrashKind>().Select(kind => $"Trash_Kind{kind}").Except(keys));
+        Assert.Empty(Enum.GetValues<LibraryEntity>().Select(entity => $"Trash_Image{entity}").Except(keys));
+        Assert.Empty(Enum.GetValues<AppPage>().Select(page => $"Nav_{page}").Except(keys));
         Assert.Empty(Enum.GetValues<PlaybackProblem>().Select(problem => $"Playback_{problem}").Except(keys));
         Assert.Empty(Enum.GetValues<RepeatMode>().Select(mode => $"Player_Repeat{mode}").Except(keys));
         Assert.Empty(Enum.GetValues<EqualizerPreset>().Select(preset => $"Eq_{preset}").Except(keys));
@@ -80,7 +91,7 @@ public sealed partial class LocalizationTests
         return root.FullName;
     }
 
-    [GeneratedRegex(@"""((?:Nav|Common|Artist|Library|Song|Form|Message|Confirm|Trash|Problem|Panel|Notice|Welcome|Unlock|Create|Recovery|Account|Settings|Shell|Device|Integrity|Workspace|Import|Player|Sleep|Playback|Tray)_\w+)""")]
+    [GeneratedRegex(@"""((?:Nav|Common|Artist|Library|Song|Form|Message|Confirm|Trash|Problem|Panel|Notice|Welcome|Unlock|Create|Recovery|Account|Settings|Shell|Device|Integrity|Workspace|Import|Player|Sleep|Playback|Tray|Filter|View|Favorite|Menu|Collection|Album|Picker|Image|Bulk|Undo)_\w+)""")]
     private static partial Regex CodeKey();
 
     [GeneratedRegex(@"DynamicResource Str\.(\w+)")]

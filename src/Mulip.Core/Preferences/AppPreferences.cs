@@ -1,3 +1,4 @@
+using Mulip.Core.Library;
 using Mulip.Core.Playback;
 
 namespace Mulip.Core.Preferences;
@@ -38,6 +39,15 @@ public sealed record AppPreferences
 
     /// <summary>Dekoratif hareketleri kapatır.</summary>
     public bool ReduceMotion { get; init; }
+
+    public LibraryViewSettings LibraryView { get; init; } = LibraryViewSettings.Default;
+
+    /// <summary>Çöp Kutusu'nun saklama süresi (gün); 0 sınırsız.</summary>
+    public int TrashRetentionDays
+    {
+        get;
+        init => field = TrashRules.RetentionChoices.Contains(value) ? value : TrashRules.DefaultRetentionDays;
+    } = TrashRules.DefaultRetentionDays;
 
     public bool IsNavigationExpanded { get; init; } = true;
 

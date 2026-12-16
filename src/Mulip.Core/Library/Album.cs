@@ -9,6 +9,9 @@ public sealed record Album
 
     public string Description { get; init; } = "";
 
+    /// <summary>Albümün özel kapağı; şarkı kapaklarından bağımsızdır.</summary>
+    public Guid? ArtworkId { get; init; }
+
     public double? AlbumGain { get; init; }
 
     public double? AlbumPeak { get; init; }

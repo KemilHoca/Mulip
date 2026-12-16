@@ -1,0 +1,172 @@
+using System.ComponentModel;
+using System.Globalization;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Templates;
+using Avalonia.Data.Converters;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Layout;
+using Avalonia.VisualTree;
+using Mulip.Desktop.Services;
+using Mulip.Desktop.ViewModels;
+
+namespace Mulip.Desktop.Views;
+
+/// <summary>Seçim, çift tıklama, klavye ve sürükleme hareketlerini ViewModel'e iletir; iş mantığı içermez.</summary>
+public sealed partial class SongListView : UserControl
+{
+    private static readonly FuncTemplate<Panel?> RowsPanel = new(() => new VirtualizingStackPanel());
+    private static readonly FuncTemplate<Panel?> TilesPanel = new(() => new VirtualizingTilePanel { TileWidth = 168, TileHeight = 212 });
+
+    private SongListViewModel? _viewModel;
+    private bool _isApplyingSelection;
+
+    public SongListView()
+    {
+        InitializeComponent();
+        SongList.AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Tunnel);
+        SongList.ContainerPrepared += (_, e) => e.Container.Classes.Set("group", SongList.Items[e.Index] is SongGroup);
+        DragReorder.Attach(SongList, () => _viewModel?.CanArrange == true, (dragged, target) =>
+            dragged is SongRow row && target is SongRow other ? _viewModel!.MoveAsync(row.Id, other.Id) : Task.CompletedTask);
+    }
+
+    protected override void OnDataContextChanged(EventArgs e)
+    {
+        base.OnDataContextChanged(e);
+        Detach();
+        _viewModel = DataContext as SongListViewModel;
+        if (_viewModel is not null)
+        {
+            _viewModel.SelectionInvalidated += OnSelectionInvalidated;
+            _viewModel.PropertyChanged += OnViewModelChanged;
+            ApplyLayout();
+            ApplySelection();
+        }
+    }
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        ApplySelection();
+    }
+
+    private void Detach()
+    {
+        _viewModel?.SelectionInvalidated -= OnSelectionInvalidated;
+        _viewModel?.PropertyChanged -= OnViewModelChanged;
+        _viewModel = null;
+    }
+
+    private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(SongListViewModel.IsGrid))
+        {
+            ApplyLayout();
+        }
+    }
+
+    private void ApplyLayout()
+    {
+        var panel = _viewModel!.IsGrid ? TilesPanel : RowsPanel;
+        if (SongList.ItemsPanel != panel)
+        {
+            SongList.ItemsPanel = panel;
+        }
+    }
+
+    private void OnSelectionInvalidated(object? sender, EventArgs e) => ApplySelection();
+
+    /// <summary>Liste yeniden kurulunca aynı şarkılar yeniden seçili gösterilir.</summary>
+    private void ApplySelection()
+    {
+        if (_viewModel is not { } viewModel)
+        {
+            return;
+        }
+
+        _isApplyingSelection = true;
+        try
+        {
+            var selected = viewModel.Selected.Select(song => song.Id).ToHashSet();
+            SongList.Selection.BeginBatchUpdate();
+            SongList.Selection.Clear();
+            for (var index = 0; index < viewModel.Items.Count && selected.Count > 0; index++)
+            {
+                if (viewModel.Items[index] is SongRow row && selected.Remove(row.Id))
+                {
+                    SongList.Selection.Select(index);
+                }
+            }
+
+            SongList.Selection.EndBatchUpdate();
+        }
+        finally
+        {
+            _isApplyingSelection = false;
+        }
+    }
+
+    private void OnSelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (!_isApplyingSelection && _viewModel is { IsRefreshing: false } viewModel)
+        {
+            viewModel.SetSelection(SongList.SelectedItems!.OfType<SongRow>().Select(song => song.Id));
+        }
+    }
+
+    private void OnDoubleTapped(object? sender, TappedEventArgs e) =>
+        _viewModel?.PlayRowCommand.Execute((e.Source as Control)?.DataContext as SongRow);
+
+    /// <summary>Enter çalar, Delete siler.</summary>
+    private void OnPreviewKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter && _viewModel?.SelectedSong is { } song)
+        {
+            _viewModel.PlayRowCommand.Execute(song);
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Delete && _viewModel?.HasSelection == true)
+        {
+            _viewModel.TrashCommand.Execute(null);
+            e.Handled = true;
+        }
+    }
+}
+
+/// <summary>Öğeye ve görünüme göre satır, kart veya grup başlığı şablonunu seçer.</summary>
+public sealed class SongTemplateSelector : IDataTemplate
+{
+    public IDataTemplate? Group { get; set; }
+
+    public IDataTemplate? Row { get; set; }
+
+    public IDataTemplate? Tile { get; set; }
+
+    public bool Match(object? data) => data is SongRow or SongGroup;
+
+    // Kart ve satır ayrı kaplardadır; hangi görünümde olunduğunu kabın kendisi bildiği için içerik orada seçilir.
+    public Control Build(object? param) => param is SongGroup ? Group!.Build(param)! : new SongItem(Row!, Tile!);
+
+    private sealed class SongItem(IDataTemplate row, IDataTemplate tile) : ContentControl
+    {
+        protected override Type StyleKeyOverride => typeof(ContentControl);
+
+        protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+        {
+            HorizontalContentAlignment = HorizontalAlignment.Stretch;
+            ContentTemplate = this.FindAncestorOfType<VirtualizingTilePanel>() is null ? row : tile;
+            this[!ContentProperty] = this[!DataContextProperty];
+            base.OnAttachedToVisualTree(e);
+        }
+    }
+}
+
+/// <summary>Kalp düğmesinin ipucu: ekler mi, çıkarır mı?</summary>
+public sealed class FavoriteTipConverter : IValueConverter
+{
+    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        Avalonia.Application.Current?.FindResource(LocalizationService.ResourcePrefix + (value is true ? "Favorite_Remove" : "Favorite_Add"));
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotSupportedException();
+}

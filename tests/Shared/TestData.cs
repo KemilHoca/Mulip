@@ -17,7 +17,7 @@ internal static class TestData
     {
         var result = await library.AddSongAsync(new SongDraft(title, artist, duration));
         Assert.True(result.Succeeded, $"{title}: {result.Error}");
-        return result.SongId!.Value;
+        return result.Id!.Value;
     }
 
     public static string[] Titles(this LibraryService library, string? search = null, Guid? artistId = null) =>

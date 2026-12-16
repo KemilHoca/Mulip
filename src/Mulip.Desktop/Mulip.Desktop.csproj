@@ -26,5 +26,6 @@
   </ItemGroup>
   <ItemGroup>
     <AvaloniaResource Include="Assets\**" />
+    <EmbeddedResource Include="Resources\Countries.tsv" LogicalName="Countries.tsv" />
   </ItemGroup>
 </Project>

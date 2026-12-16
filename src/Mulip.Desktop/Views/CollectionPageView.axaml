@@ -1,0 +1,31 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mulip.Desktop.ViewModels"
+             xmlns:views="using:Mulip.Desktop.Views"
+             x:Class="Mulip.Desktop.Views.CollectionPageView"
+             x:DataType="vm:CollectionPageViewModel">
+  <Grid RowDefinitions="Auto,Auto,*" RowSpacing="16" Margin="{DynamicResource Padding.Page}">
+    <DockPanel>
+      <Button x:Name="AddCollection" DockPanel.Dock="Right" Classes="action primary" Content="{Binding AddText}" Command="{Binding AddCommand}" />
+      <TextBlock Classes="h1" VerticalAlignment="Center" Text="{Binding Title}" />
+    </DockPanel>
+    <WrapPanel Grid.Row="1" ItemSpacing="8" LineSpacing="8">
+      <TextBox x:Name="CollectionSearch" Width="220" MinHeight="{DynamicResource Density.ControlHeight}" VerticalContentAlignment="Center"
+               CornerRadius="{DynamicResource Radius.Control}" PlaceholderText="{DynamicResource Str.Collection_Search}"
+               Text="{Binding SearchText}" AutomationProperties.Name="{DynamicResource Str.Collection_Search}" />
+      <ComboBox x:Name="CollectionSort" Width="170" MinHeight="{DynamicResource Density.ControlHeight}" CornerRadius="{DynamicResource Radius.Control}"
+                ItemsSource="{Binding Sorts}" SelectedItem="{Binding SelectedSort}"
+                DisplayMemberBinding="{Binding Label, DataType={x:Type vm:IChoice}}" AutomationProperties.Name="{DynamicResource Str.Sort_Label}" />
+      <TextBlock Classes="muted caption" VerticalAlignment="Center" Text="{Binding CountText}" />
+      <TextBlock Classes="muted caption" VerticalAlignment="Center" Text="{DynamicResource Str.Sort_CustomHint}" IsVisible="{Binding CanArrange}" />
+      <Button x:Name="ResetCollectionOrder" Classes="link" VerticalAlignment="Center" Content="{DynamicResource Str.Sort_Reset}"
+              Command="{Binding ResetOrderCommand}" IsVisible="{Binding IsCustomSort}" />
+    </WrapPanel>
+    <views:CardGridView x:Name="Cards" Grid.Row="2" Cards="{Binding Cards}" Actions="{Binding Actions}" CanArrange="{Binding CanArrange}"
+                        IsVisible="{Binding Cards.Count}" />
+    <TextBlock Grid.Row="2" Classes="muted" MaxWidth="420" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center"
+               Text="{Binding EmptyText}" IsVisible="{Binding IsEmpty}" />
+    <TextBlock Grid.Row="2" Classes="muted" HorizontalAlignment="Center" VerticalAlignment="Center"
+               Text="{DynamicResource Str.Library_NoResultsTitle}" IsVisible="{Binding HasNoResults}" />
+  </Grid>
+</UserControl>

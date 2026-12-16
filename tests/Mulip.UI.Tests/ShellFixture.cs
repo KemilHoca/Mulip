@@ -55,6 +55,8 @@ internal sealed class ShellFixture : IDisposable
 
     public DialogService Dialogs => Main.Dialogs;
 
+    public LibraryService Service => Library.List.Actions.Library;
+
     public FakeFilePicker Files => (FakeFilePicker)_services.GetRequiredService<IFilePicker>();
 
     /// <summary>Testte ses çıkmaz; zaman <see cref="FakePlaybackEngine.Advance"/> ile ilerler.</summary>
@@ -188,11 +190,29 @@ internal sealed class ShellFixture : IDisposable
     public void Dispose()
     {
         Window.Close();
+        Host.StopBackgroundWork();
         Host.Account?.DisposeAsync().AsTask().Wait(TestContext.Current.CancellationToken);
         _services.DisposeAsync().AsTask().Wait(TestContext.Current.CancellationToken);
         if (_ownedRoot is not null)
         {
-            Directory.Delete(_ownedRoot, recursive: true);
+            DeleteFolder(_ownedRoot);
+        }
+    }
+
+    /// <summary>"Çökme" anında süren son kayıt bitene kadar klasör birkaç kez denenir.</summary>
+    public static void DeleteFolder(string path)
+    {
+        for (var attempt = 0; ; attempt++)
+        {
+            try
+            {
+                Directory.Delete(path, recursive: true);
+                return;
+            }
+            catch (IOException) when (attempt < 40)
+            {
+                Thread.Sleep(50);
+            }
         }
     }
 }
@@ -243,6 +263,8 @@ internal sealed class DemoWithMemoryPreferences(DemoWorkspace demo, IPreferences
     public IPreferencesStore Preferences => preferences;
 
     public IMediaStore? Media => demo.Media;
+
+    public IArtworkStore Artwork => demo.Artwork;
 
     public IWorkspaceInspector Inspector => demo.Inspector;
 

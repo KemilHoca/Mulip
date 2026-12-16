@@ -94,7 +94,7 @@ public sealed partial class LibraryService
             Albums = albums,
             AlbumTracks = tracks,
             Media = [.. library.Media, imported.Media],
-        }, LibraryResult.Success with { SongId = imported.SongId, CreatedProfiles = created });
+        }, LibraryResult.Success with { Id = imported.SongId, CreatedProfiles = created });
 
         Guid ArtistFor(string name)
         {
@@ -113,10 +113,7 @@ public sealed partial class LibraryService
 
         Guid GenreFor(string name)
         {
-            var known = genres.FirstOrDefault(genre =>
-                string.Equals(genre.Name, name.Trim(), StringComparison.OrdinalIgnoreCase)
-                || string.Equals(genre.EnglishName, name.Trim(), StringComparison.OrdinalIgnoreCase));
-            if (known is not null)
+            if (LibraryQueries.FindGenre(genres, name) is { } known)
             {
                 return known.Id;
             }
@@ -150,16 +147,19 @@ public sealed partial class LibraryService
 
     /// <summary>Oturumu geri alır: eklediği şarkıları, kopyalarını ve başka yerde kullanılmayan profillerini kaldırır.</summary>
     public Task<LibraryResult> RemoveImportedAsync(IReadOnlyCollection<Guid> songIds, IReadOnlyCollection<Guid> createdProfiles) =>
-        ChangeAsync((library, _) =>
+        ChangeAsync((library, now) =>
         {
             var ids = songIds.ToHashSet();
-            var remaining = WithoutSongs(library, ids) with
+            var remaining = WithoutSongs(library, ids, now) with
             {
                 Trash = [.. library.Trash.Where(item => !ids.Contains(item.Song.Id))],
             };
 
             var used = remaining.SongArtists.Concat(remaining.Trash.SelectMany(item => item.Artists)).Select(relation => relation.ArtistId)
                 .Concat(remaining.SongGenres.Concat(remaining.Trash.SelectMany(item => item.Genres)).Select(relation => relation.GenreId))
+                .Concat(remaining.ArtistGenres.SelectMany(relation => new[] { relation.ArtistId, relation.GenreId }))
+                .Concat(remaining.ArtistImages.Select(image => image.ArtistId))
+                .Concat(remaining.Favorites.Select(favorite => favorite.TargetId))
                 .Concat(remaining.AlbumTracks.Concat(remaining.Trash.Select(item => item.Album).OfType<AlbumTrack>()).Select(track => track.AlbumId))
                 .ToHashSet();
             var unused = createdProfiles.Where(id => !used.Contains(id)).ToHashSet();
@@ -170,7 +170,7 @@ public sealed partial class LibraryService
                 Genres = [.. remaining.Genres.Where(genre => !unused.Contains(genre.Id))],
                 Albums = [.. remaining.Albums.Where(album => !unused.Contains(album.Id))],
             }, LibraryResult.Success);
-        });
+        }, saved: _history.Clear);
 
     public Task<LibraryResult> SetAlbumGainAsync(Guid albumId, Loudness? loudness) => ChangeAsync((library, now) =>
         library.Albums.All(album => album.Id != albumId)

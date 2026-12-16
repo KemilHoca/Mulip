@@ -6,41 +6,110 @@ public sealed record SongSummary(Song Song, Artist Artist);
 
 public sealed record ArtistSummary(Artist Artist, int SongCount);
 
-/// <param name="Title">Şarkı adında aranan metin; boşsa bütün şarkılar.</param>
-/// <param name="ArtistId">Yalnız bu sanatçının şarkıları; boşsa bütün sanatçılar.</param>
-public sealed record SongQuery(string? Title = null, Guid? ArtistId = null);
+public enum AlbumMembership
+{
+    All,
+    InAlbum,
+    Single,
+}
+
+public enum DurationRange
+{
+    All,
+
+    /// <summary>3 dakikadan kısa.</summary>
+    Short,
+
+    /// <summary>3–6 dakika.</summary>
+    Medium,
+
+    /// <summary>6 dakika ve üzeri.</summary>
+    Long,
+}
+
+/// <summary>Birlikte uygulanan filtreler; boş bırakılan alan hiçbir şeyi elemez.</summary>
+/// <param name="Title">Şarkı adında aranan metin.</param>
+/// <param name="ArtistId">Yalnız bu sanatçının birincil olduğu şarkılar.</param>
+public sealed record SongQuery(string? Title = null, Guid? ArtistId = null)
+{
+    public Guid? AlbumId { get; init; }
+
+    public Guid? GenreId { get; init; }
+
+    public bool OnlyFavorites { get; init; }
+
+    public DateTimeOffset? AddedAfter { get; init; }
+
+    public DurationRange Duration { get; init; }
+
+    public AlbumMembership Membership { get; init; }
+}
 
 /// <summary>Kütüphaneyi değiştirmeyen okuma işlemleri.</summary>
 public static class LibraryQueries
 {
-    /// <summary>
-    /// Aramada önce tam eşleşen, sonra baştan eşleşen, sonra içinde geçen adlar gelir.
-    /// Bunların içinde ve arama yokken en yeni eklenen şarkı üsttedir.
-    /// </summary>
-    public static IReadOnlyList<SongSummary> FindSongs(LibraryData library, SongQuery query)
-    {
-        var artists = PrimaryArtists(library);
-        var searched = SearchText.Fold(query.Title ?? "");
+    private const int ShortSeconds = 3 * 60;
+    private const int LongSeconds = 6 * 60;
 
-        return [.. library.Songs
-            .Select(song => (Summary: new SongSummary(song, artists[song.Id]), Rank: Rank(song.Title, searched)))
-            .Where(match => match.Rank is not null)
-            .Where(match => query.ArtistId is null || match.Summary.Artist.Id == query.ArtistId)
-            .OrderBy(match => match.Rank)
-            .ThenByDescending(match => match.Summary.Song.AddedAt)
-            .Select(match => match.Summary)];
+    /// <summary>
+    /// Aramada önce tam eşleşen, sonra baştan eşleşen, sonra içinde geçen adlar gelir; bunların içinde ve arama
+    /// yokken seçilen sıra geçerlidir. Varsayılan, en yeni eklenen şarkının üstte olmasıdır.
+    /// </summary>
+    public static IReadOnlyList<SongSummary> FindSongs(
+        LibraryData library, SongQuery query, SongSort sort = SongSort.Added, bool isReversed = false)
+    {
+        var index = LibraryIndex.Of(library);
+        var searched = SearchText.Fold(query.Title ?? "");
+        var matches = library.Songs.Where(song => Matches(index, query, song))
+            .Select(song => (Song: song, Rank: Rank(song.Title, searched)))
+            .Where(match => match.Rank is not null);
+
+        return [.. Sort(index, matches.Select(match => match.Song), sort, isReversed)
+            .OrderBy(song => Rank(song.Title, searched))
+            .Select(song => new SongSummary(song, index.PrimaryArtistOf(song.Id)))];
     }
 
-    public static SongSummary? FindSong(LibraryData library, Guid songId) =>
-        library.Songs.FirstOrDefault(song => song.Id == songId) is { } song
-            ? new SongSummary(song, PrimaryArtists(library)[songId])
-            : null;
+    /// <summary>Eşit kalan şarkılarda en yeni eklenen üsttedir.</summary>
+    public static IEnumerable<Song> Sort(LibraryIndex index, IEnumerable<Song> songs, SongSort sort, bool isReversed)
+    {
+        var newest = songs.OrderByDescending(song => song.AddedAt);
+        var sorted = sort switch
+        {
+            SongSort.Title => newest.OrderBy(song => song.Title, StringComparer.CurrentCultureIgnoreCase),
+            SongSort.Artist => newest.OrderBy(song => index.PrimaryArtistOf(song.Id).Name, StringComparer.CurrentCultureIgnoreCase)
+                .ThenBy(song => index.AlbumOf(song.Id)?.Title, StringComparer.CurrentCultureIgnoreCase)
+                .ThenBy(song => TrackKey(index, song)),
+            SongSort.Album => newest.OrderBy(song => index.AlbumOf(song.Id) is null)
+                .ThenBy(song => index.AlbumOf(song.Id)?.Title, StringComparer.CurrentCultureIgnoreCase)
+                .ThenBy(song => index.AlbumOf(song.Id)?.Id)
+                .ThenBy(song => TrackKey(index, song)),
+            SongSort.Duration => newest.OrderBy(song => song.Duration),
+            SongSort.ReleaseDate => newest.OrderBy(song => song.ReleaseDate is null).ThenByDescending(song => song.ReleaseDate),
 
-    public static IReadOnlyList<ArtistSummary> ArtistsWithSongs(LibraryData library) =>
-        [.. PrimaryArtists(library).Values
-            .GroupBy(artist => artist.Id)
-            .Select(group => new ArtistSummary(group.First(), group.Count()))
-            .OrderBy(summary => summary.Artist.Name, StringComparer.CurrentCultureIgnoreCase)];
+            // Özel sırası olmayan (sonradan eklenen) şarkılar en üsttedir.
+            SongSort.Custom => newest.OrderBy(song => index.OrderOf(LibraryEntity.Song, song.Id) ?? int.MinValue),
+            _ => newest,
+        };
+        return isReversed ? sorted.Reverse() : sorted;
+    }
+
+    public static SongSummary? FindSong(LibraryData library, Guid songId)
+    {
+        var index = LibraryIndex.Of(library);
+        return index.Songs.TryGetValue(songId, out var song) ? new SongSummary(song, index.PrimaryArtistOf(songId)) : null;
+    }
+
+    /// <summary>Birincil sanatçısı olduğu şarkı sayısıyla, ada göre sıralı.</summary>
+    public static IReadOnlyList<ArtistSummary> ArtistsWithSongs(LibraryData library)
+    {
+        var index = LibraryIndex.Of(library);
+        return
+        [
+            .. library.Songs.GroupBy(song => index.PrimaryArtistOf(song.Id).Id)
+                .Select(group => new ArtistSummary(index.Artists[group.Key], group.Count()))
+                .OrderBy(summary => summary.Artist.Name, StringComparer.CurrentCultureIgnoreCase),
+        ];
+    }
 
     /// <summary>Boş ad ve "Unknown Artist" her zaman korumalı profili bulur.</summary>
     public static IReadOnlyList<Artist> FindArtistsByName(LibraryData library, string? name)
@@ -54,12 +123,53 @@ public static class LibraryQueries
         return [.. library.Artists.Where(artist => IsSameName(artist.Name, searched))];
     }
 
+    /// <summary>Türü Türkçe veya İngilizce adıyla bulur; <c>hip-hop</c> ile <c>Hip Hop</c> aynıdır.</summary>
+    public static Genre? FindGenre(IEnumerable<Genre> genres, string name)
+    {
+        var searched = GenreKey(name);
+        return searched.Length == 0
+            ? null
+            : genres.FirstOrDefault(genre => GenreKey(genre.Name) == searched || GenreKey(genre.EnglishName ?? "") == searched);
+    }
+
     /// <summary>Çöpteki şarkının sanatçısı; profil artık yoksa Unknown Artist.</summary>
     public static Artist ArtistOf(LibraryData library, TrashedSong trashed)
     {
         var artistId = trashed.Artists.FirstOrDefault(relation => relation.Role == ArtistRole.Primary)?.ArtistId;
         return library.Artists.FirstOrDefault(artist => artist.Id == artistId) ?? Artist.Unknown;
     }
+
+    /// <summary>Adda aranan metin geçiyor mu? Boş arama her şeyle eşleşir.</summary>
+    public static bool NameContains(string name, string? searched) =>
+        SearchText.Fold(name).Contains(SearchText.Fold(searched ?? ""), StringComparison.Ordinal);
+
+    private static bool Matches(LibraryIndex index, SongQuery query, Song song)
+    {
+        var seconds = song.Duration.TotalSeconds;
+        return (query.ArtistId is null || index.PrimaryArtistOf(song.Id).Id == query.ArtistId)
+            && (query.AlbumId is null || index.AlbumOf(song.Id)?.Id == query.AlbumId)
+            && (query.GenreId is null || index.GenresOfSong(song.Id).Any(genre => genre.Id == query.GenreId))
+            && (!query.OnlyFavorites || index.FavoriteOf(LibraryEntity.Song, song.Id) is not null)
+            && (query.AddedAfter is null || song.AddedAt >= query.AddedAfter)
+            && (query.Duration switch
+            {
+                DurationRange.Short => seconds < ShortSeconds,
+                DurationRange.Medium => seconds is >= ShortSeconds and < LongSeconds,
+                DurationRange.Long => seconds >= LongSeconds,
+                _ => true,
+            })
+            && (query.Membership switch
+            {
+                AlbumMembership.InAlbum => index.Tracks.ContainsKey(song.Id),
+                AlbumMembership.Single => !index.Tracks.ContainsKey(song.Id),
+                _ => true,
+            });
+    }
+
+    private static (int Disc, int Track) TrackKey(LibraryIndex index, Song song) =>
+        index.Tracks.TryGetValue(song.Id, out var track) ? (track.DiscNumber, track.TrackNumber) : (0, 0);
+
+    private static string GenreKey(string name) => string.Concat(SearchText.Fold(name).Where(char.IsLetterOrDigit));
 
     private static bool IsSameName(string left, string right) =>
         string.Equals(left.Trim(), right, StringComparison.OrdinalIgnoreCase);
@@ -76,13 +186,5 @@ public static class LibraryQueries
             : folded.StartsWith(searched, StringComparison.Ordinal) ? 1
             : folded.Contains(searched, StringComparison.Ordinal) ? 2
             : null;
-    }
-
-    private static Dictionary<Guid, Artist> PrimaryArtists(LibraryData library)
-    {
-        var artists = library.Artists.ToDictionary(artist => artist.Id);
-        return library.SongArtists
-            .Where(relation => relation.Role == ArtistRole.Primary)
-            .ToDictionary(relation => relation.SongId, relation => artists[relation.ArtistId]);
     }
 }

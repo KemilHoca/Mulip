@@ -131,6 +131,101 @@
     <Setter Property="Foreground" Value="{DynamicResource Brush.OnAccent}" />
   </Style>
 
+  <!-- Favori kalbi: favoriyse dolu, değilse satırın üzerine gelince görünür -->
+  <Style Selector="Button.heart">
+    <Setter Property="Width" Value="28" />
+    <Setter Property="Height" Value="28" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Opacity" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="ListBoxItem:pointerover Button.heart, ListBoxItem:selected Button.heart, Button.heart.on">
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+  <Style Selector="Button.heart /template/ ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Button.heart.on /template/ ContentPresenter">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.AccentText}" />
+  </Style>
+  <Style Selector="Button.heart.on Path, Button.heart-button.active Path">
+    <Setter Property="Fill" Value="{DynamicResource Brush.AccentText}" />
+  </Style>
+
+  <!-- Metin gibi görünen düğmeler -->
+  <Style Selector="Button.link, Button.text">
+    <Setter Property="Padding" Value="4,2" />
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Button.text">
+    <Setter Property="Padding" Value="0" />
+  </Style>
+  <Style Selector="Button.link /template/ ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.AccentText}" />
+  </Style>
+  <Style Selector="Button.text /template/ ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Button.link:pointerover TextBlock, Button.text:pointerover TextBlock">
+    <Setter Property="TextDecorations" Value="Underline" />
+  </Style>
+  <Style Selector="Button.small">
+    <Setter Property="Width" Value="24" />
+    <Setter Property="Height" Value="24" />
+  </Style>
+  <Style Selector="Button.photo /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Brush.Button}" />
+    <Setter Property="CornerRadius" Value="20" />
+  </Style>
+
+  <Style Selector="Border.chip">
+    <Setter Property="Background" Value="{DynamicResource Brush.SurfaceHover}" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Padding" Value="8,0,2,0" />
+  </Style>
+  <Style Selector="Border.popup">
+    <Setter Property="Background" Value="{DynamicResource Brush.Surface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Radius.Control}" />
+    <Setter Property="TextElement.FontFamily" Value="{DynamicResource Font.Main}" />
+  </Style>
+  <Style Selector="FlyoutPresenter">
+    <Setter Property="FontFamily" Value="{DynamicResource Font.Main}" />
+    <Setter Property="Background" Value="{DynamicResource Brush.Surface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Radius.Panel}" />
+  </Style>
+
+  <!-- Izgara kartları ve sürükleme hedefi -->
+  <Style Selector="ListBox.tiles ListBoxItem">
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Margin" Value="0" />
+  </Style>
+  <Style Selector="ListBoxItem.drop-target /template/ ContentPresenter">
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+    <Setter Property="BorderThickness" Value="2" />
+  </Style>
+
+  <Style Selector="TabStrip.panel TabStripItem">
+    <Setter Property="FontSize" Value="{DynamicResource FontSize.Body}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="MinHeight" Value="36" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Margin" Value="0,0,20,0" />
+  </Style>
+
+  <!-- Yalnız çalan şarkıda görünen hoparlör -->
+  <Style Selector=":is(Panel).song Path.playing">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+  <Style Selector=":is(Panel).song.current Path.playing">
+    <Setter Property="IsVisible" Value="True" />
+  </Style>
+
   <!-- Oynatıcıdaki şarkı ve dosyası olmayan kayıt -->
   <Style Selector=":is(Panel).current TextBlock, :is(Panel).current Path">
     <Setter Property="TextElement.Foreground" Value="{DynamicResource Brush.AccentText}" />

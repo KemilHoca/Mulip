@@ -6,7 +6,7 @@
         x:DataType="vm:MainViewModel"
         Title="Mulip"
         Width="1240" Height="780"
-        MinWidth="640" MinHeight="440"
+        MinWidth="640" MinHeight="520"
         WindowStartupLocation="CenterScreen">
   <Window.DataTemplates>
     <DataTemplate DataType="vm:WelcomeViewModel">
@@ -17,6 +17,30 @@
     </DataTemplate>
     <DataTemplate DataType="vm:LibraryViewModel">
       <views:LibraryView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:CollectionPageViewModel">
+      <views:CollectionPageView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:FavoritesViewModel">
+      <views:FavoritesView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:ArtistViewModel">
+      <views:ArtistView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:CollectionViewModel">
+      <views:CollectionView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:CollectionFormViewModel">
+      <views:CollectionFormView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:ArtistFormViewModel">
+      <views:ArtistFormView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:BulkEditViewModel">
+      <views:BulkEditView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:ImageViewerViewModel">
+      <views:ImageViewerView />
     </DataTemplate>
     <DataTemplate DataType="vm:ImportViewModel">
       <views:ImportView />
@@ -52,7 +76,7 @@
     <!-- Form ve onay kutuları -->
     <Border x:Name="DialogLayer" Background="{DynamicResource Brush.Scrim}" IsVisible="{Binding Dialogs.IsOpen}">
       <ScrollViewer VerticalAlignment="Center">
-        <Border Classes="card" Margin="24" MaxWidth="480" HorizontalAlignment="Center">
+        <Border Classes="card" Margin="24" MaxWidth="560" HorizontalAlignment="Center">
           <ContentControl x:Name="DialogHost" Content="{Binding Dialogs.Current}" />
         </Border>
       </ScrollViewer>

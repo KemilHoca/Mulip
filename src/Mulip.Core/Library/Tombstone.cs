@@ -3,6 +3,18 @@ namespace Mulip.Core.Library;
 public enum TombstoneEntity
 {
     Song,
+    Artist,
+    Album,
+    Playlist,
+    Genre,
+    Image,
+    SongArtist,
+    SongGenre,
+    AlbumTrack,
+    PlaylistTrack,
+    Favorite,
+    ArtistGenre,
+    CustomOrder,
 }
 
 /// <summary>Kalıcı silme izi: eski bir yedek ileride birleştirilirse silinen kaydın geri gelmesini engeller.</summary>

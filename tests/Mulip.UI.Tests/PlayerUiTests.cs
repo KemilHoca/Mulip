@@ -183,7 +183,7 @@ public sealed class PlayerUiTests
         Assert.True(menu.IsOpen);
         shell.Capture("oynatici-sag-tik");
         Assert.Equal("Şehrin Şarkısı", shell.Library.SelectedSong!.Title);
-        shell.Library.PlayNextCommand.Execute(null);
+        shell.Library.List.PlayNextCommand.Execute(null);
 
         Assert.Equal("Şehrin Şarkısı", shell.Player.Queue[1].Title);
         Assert.Contains("“Şehrin Şarkısı” sıradaki şarkı oldu.", shell.VisibleTexts());
@@ -254,7 +254,7 @@ public sealed class PlayerUiTests
         shell.System.Press(MediaCommand.Play);
         Assert.True(shell.Player.IsPlaying);
         shell.System.Press(MediaCommand.Next);
-        Assert.Equal("Sessiz Harita", shell.System.Shown.Artist);
+        Assert.Equal("Sessiz Harita, Mavi Fener Topluluğu", shell.System.Shown.Artist);
         shell.System.SeekTo(TimeSpan.FromSeconds(60));
         Assert.Equal("1:00", shell.Player.PositionText);
 
@@ -276,6 +276,8 @@ public sealed class PlayerUiTests
         DoubleClickRow(shell, 0);
         shell.ViewModel.Settings.ClosesToTray = true;
 
+        // Listede olmayan simge işletim sistemine hiç gönderilmez.
+        Assert.Single(TrayIcon.GetIcons(Avalonia.Application.Current!)!);
         var items = shell.Integration.TrayMenu!.Items.OfType<NativeMenuItem>().ToList();
         NativeMenuItem Item(string header) => items.Single(item => item.Header == header);
         void Click(string header) => ((INativeMenuItemExporterEventsImplBridge)Item(header)).RaiseClicked();
@@ -294,6 +296,7 @@ public sealed class PlayerUiTests
         Assert.True(shell.Window.IsVisible);
         shell.Window.Hide();
         shell.ViewModel.Settings.ClosesToTray = false;
+        Assert.Empty(TrayIcon.GetIcons(Avalonia.Application.Current!)!);
         Assert.Null(shell.Integration.TrayMenu);
         Assert.True(shell.Window.IsVisible);
     }
@@ -360,7 +363,7 @@ public sealed class PlayerUiTests
         using var shell = await ShellFixture.OpenAsync();
         DoubleClickRow(shell, 0);
         shell.Window.Width = 640;
-        shell.Window.Height = 440;
+        shell.Window.Height = 520;
         shell.VisibleTexts();
         shell.Capture("oynatici-dar");
 
@@ -384,12 +387,14 @@ public sealed class PlayerUiTests
 
     private static void SelectRow(ShellFixture shell, int index)
     {
+        shell.Find<ListBox>("SongList").ScrollIntoView(index);
         shell.VisibleTexts();
         shell.Click(shell.Find<ListBox>("SongList").ContainerFromIndex(index)!);
     }
 
     private static void DoubleClickRow(ShellFixture shell, int index)
     {
+        shell.Find<ListBox>("SongList").ScrollIntoView(index);
         shell.VisibleTexts();
         var row = shell.Find<ListBox>("SongList").ContainerFromIndex(index)!;
         var point = row.TranslatePoint(new(200, row.Bounds.Height / 2), shell.Window)!.Value;

@@ -75,6 +75,7 @@ Akademik çekirdek, nihai ürünün atılacak bir demosu değil; aynı mimari ve
 
 - Sanatçı, albüm, çalma listesi, favoriler, tür/ülke, parça/disk numaralandırması, toplu düzenleme, özel sıralama ve Çöp Kutusu entegrasyonu.
 - İlişki kayıtları bağımsız yönetilir.
+- Geri al / yinele (son 20 işlem).
 
 ### Aşama 9 — Şarkı sözleri, video ve Canvas
 
@@ -89,6 +90,8 @@ Akademik çekirdek, nihai ürünün atılacak bir demosu değil; aynı mimari ve
 - Dinleme olayı modeli ve anlık metadata görüntüsü.
 - İstatistikler, pano, hedefler, streak, yıllık özet ve dışa aktarma.
 - Yerel kural tabanlı Kişisel Keşif ve Smart Mix.
+- Ana ekran (Belge 01 §4): bölümlerinin çoğu dinleme geçmişine dayandığı için bu aşamadadır.
+- Dinlenme sayısına göre sıralama; sanatçı, albüm ve liste istatistikleri.
 - Kabul kapısı: tekrar/seek süre hesabı, saat dilimi davranışı, indeks kurtarma ve manuel kuyruk önceliği.
 
 ### Aşama 11 — Yedekleme ve birleştirme
@@ -96,6 +99,10 @@ Akademik çekirdek, nihai ürünün atılacak bir demosu değil; aynı mimari ve
 - Sürümlü `.mylibrary` kapsayıcısı, yedekleme parolası zarfı, akış tabanlı paketleme.
 - Geri yükleme hazırlık alanı, anlık görüntü, kayıt/ilişki/tombstone birleştirme, yeni hesap olarak geri yükleme ve rapor.
 - Kabul kapısı: güç kesilmesi/iptal/düşük disk alanı/bozuk yedek testleri; mevcut hesaba zarar verilmemesi.
+
+### Aşama 11'e eklenen — Müziği dışa aktarma
+
+- Belge 01 §16: tek şarkı ses dosyası, toplu işlem ZIP ve rapor.
 
 ### Aşama 12 — Yayın kalitesi ve dağıtım
 
