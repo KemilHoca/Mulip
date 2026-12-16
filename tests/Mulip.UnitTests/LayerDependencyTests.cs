@@ -8,7 +8,8 @@ public sealed class LayerDependencyTests
     [InlineData("Mulip.Core", new string[0])]
     [InlineData("Mulip.Application", new[] { "Mulip.Core" })]
     [InlineData("Mulip.Infrastructure", new[] { "Mulip.Application" })]
-    [InlineData("Mulip.Desktop", new[] { "Mulip.Application", "Mulip.Infrastructure" })]
+    [InlineData("Mulip.Platform", new[] { "Mulip.Application" })]
+    [InlineData("Mulip.Desktop", new[] { "Mulip.Application", "Mulip.Infrastructure", "Mulip.Platform" })]
     public void Project_references_only_allowed_layers(string project, string[] allowed)
     {
         var references = LoadProject(project).Descendants("ProjectReference")

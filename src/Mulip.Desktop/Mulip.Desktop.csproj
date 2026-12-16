@@ -6,8 +6,9 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Mulip.Application\Mulip.Application.csproj" />
-    <!-- Infrastructure yalnız Composition klasöründe DI bağlaması için kullanılır. -->
+    <!-- Infrastructure ve Platform yalnız başlangıçta, DI bağlaması için kullanılır. -->
     <ProjectReference Include="..\Mulip.Infrastructure\Mulip.Infrastructure.csproj" />
+    <ProjectReference Include="..\Mulip.Platform\Mulip.Platform.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia" />

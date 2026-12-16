@@ -1,0 +1,185 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mulip.Desktop.ViewModels"
+             xmlns:views="using:Mulip.Desktop.Views"
+             xmlns:prefs="using:Mulip.Core.Preferences"
+             x:Class="Mulip.Desktop.Views.WelcomeView"
+             x:DataType="vm:WelcomeViewModel">
+  <!-- Açılış ekranı her temada koyudur (Belge 04 §14). -->
+  <ThemeVariantScope RequestedThemeVariant="Dark">
+    <Panel Background="#080D17" TextElement.Foreground="{DynamicResource Brush.Text}">
+      <Rectangle IsHitTestVisible="False">
+        <Rectangle.Fill>
+          <RadialGradientBrush Center="50%,0%" GradientOrigin="50%,0%" RadiusX="75%" RadiusY="70%">
+            <GradientStop Offset="0" Color="#3000A878" />
+            <GradientStop Offset="1" Color="#0000A878" />
+          </RadialGradientBrush>
+        </Rectangle.Fill>
+      </Rectangle>
+      <views:ParticleField IsDispersing="{Binding IsOpening}" IsStill="{Binding ReduceMotion}" />
+
+      <DockPanel>
+        <DockPanel DockPanel.Dock="Bottom" Margin="24,12">
+          <Button x:Name="SwitchLanguage" DockPanel.Dock="Left" Classes="action quiet"
+                  Content="{DynamicResource Str.Welcome_Language}" Command="{Binding SwitchLanguageCommand}" />
+          <CheckBox DockPanel.Dock="Right" HorizontalAlignment="Right" Content="{DynamicResource Str.Welcome_ReduceMotion}"
+                    IsChecked="{Binding ReduceMotion}" />
+        </DockPanel>
+
+        <ScrollViewer>
+          <StackPanel MaxWidth="480" Margin="24,32" VerticalAlignment="Center" Spacing="24">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="14">
+              <Viewbox Width="52" Height="52">
+                <Path Width="24" Height="24" Data="{DynamicResource Icon.Logo}" Stroke="{DynamicResource Brush.Accent}"
+                      StrokeThickness="3.4" StrokeLineCap="Round" StrokeJoin="Round" />
+              </Viewbox>
+              <TextBlock Text="Mulip" FontSize="40" FontWeight="Bold" VerticalAlignment="Center" />
+            </StackPanel>
+
+            <Border x:Name="WelcomeMessage" Classes="card" BorderThickness="1" BorderBrush="{DynamicResource Brush.Warning}"
+                    IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}">
+              <TextBlock TextWrapping="Wrap" Text="{Binding Message}" AutomationProperties.LiveSetting="Assertive" />
+            </Border>
+
+            <ContentControl x:Name="StepHost" Content="{Binding Step}">
+              <ContentControl.DataTemplates>
+                <!-- Başlangıç: hesap listesi ve seçenekler -->
+                <DataTemplate DataType="vm:WelcomeHomeViewModel">
+                  <StackPanel Spacing="16">
+                    <StackPanel Spacing="8" IsVisible="{Binding !HasAccounts}">
+                      <TextBlock Classes="h1" TextAlignment="Center" TextWrapping="Wrap"
+                                 Text="{DynamicResource Str.Welcome_Title}" />
+                      <TextBlock Classes="muted" TextAlignment="Center" Text="{DynamicResource Str.Welcome_Intro}" />
+                    </StackPanel>
+
+                    <StackPanel Spacing="8" IsVisible="{Binding HasAccounts}">
+                      <TextBlock Classes="h3" Text="{DynamicResource Str.Welcome_Accounts}" />
+                      <ItemsControl x:Name="AccountList" ItemsSource="{Binding Accounts}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:AccountRow">
+                            <Border Classes="card" Margin="0,0,0,8" Padding="16,12">
+                              <DockPanel>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                  <Button Classes="action primary" Content="{DynamicResource Str.Welcome_Open}"
+                                          IsVisible="{Binding IsAvailable}" CommandParameter="{Binding}"
+                                          Command="{Binding $parent[ItemsControl].((vm:WelcomeHomeViewModel)DataContext).OpenCommand}" />
+                                  <Button Classes="action" Content="{DynamicResource Str.Welcome_Locate}"
+                                          IsVisible="{Binding !IsAvailable}" CommandParameter="{Binding}"
+                                          Command="{Binding $parent[ItemsControl].((vm:WelcomeHomeViewModel)DataContext).LocateCommand}" />
+                                  <Button Classes="icon" CommandParameter="{Binding}"
+                                          ToolTip.Tip="{DynamicResource Str.Welcome_Remove}"
+                                          AutomationProperties.Name="{DynamicResource Str.Welcome_Remove}"
+                                          Command="{Binding $parent[ItemsControl].((vm:WelcomeHomeViewModel)DataContext).RemoveCommand}">
+                                    <Path Classes="icon" Data="{DynamicResource Icon.Close}" />
+                                  </Button>
+                                </StackPanel>
+                                <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                                  <TextBlock FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding Name}" />
+                                  <TextBlock Classes="muted caption" Text="{Binding Status}" />
+                                </StackPanel>
+                              </DockPanel>
+                            </Border>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </StackPanel>
+
+                    <Button x:Name="CreateAccount" Classes="action" Classes.primary="{Binding !HasAccounts}"
+                            HorizontalAlignment="Stretch" Content="{DynamicResource Str.Welcome_Create}"
+                            Command="{Binding CreateCommand}" />
+                    <Button x:Name="AddAccountFolder" Classes="action" HorizontalAlignment="Stretch"
+                            Content="{DynamicResource Str.Welcome_AddFolder}" Command="{Binding AddFolderCommand}" />
+                    <Button x:Name="OpenDemo" Classes="action quiet" HorizontalAlignment="Center"
+                            Content="{DynamicResource Str.Welcome_Demo}" Command="{Binding OpenDemoCommand}" />
+                  </StackPanel>
+                </DataTemplate>
+
+                <!-- Hesabı aç -->
+                <DataTemplate DataType="vm:UnlockViewModel">
+                  <Border Classes="card">
+                    <StackPanel Spacing="16">
+                      <TextBlock Classes="h1" TextTrimming="CharacterEllipsis" Text="{Binding Name}" />
+                      <views:CredentialView DataContext="{Binding Credential}" />
+                      <DockPanel>
+                        <Button x:Name="BackToAccounts" DockPanel.Dock="Left" Classes="action"
+                                Content="{DynamicResource Str.Shell_LeaveDemo}" Command="{Binding BackCommand}" />
+                        <Button x:Name="UnlockAccount" DockPanel.Dock="Right" Classes="action primary" IsDefault="True"
+                                Content="{DynamicResource Str.Unlock_Open}" Command="{Binding OpenCommand}" />
+                        <TextBlock Classes="muted" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   Text="{DynamicResource Str.Unlock_Opening}" IsVisible="{Binding IsBusy}" />
+                      </DockPanel>
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+
+                <!-- Yeni hesap -->
+                <DataTemplate DataType="vm:CreateAccountViewModel">
+                  <Border Classes="card">
+                    <StackPanel Spacing="16">
+                      <TextBlock Classes="h1" Text="{DynamicResource Str.Create_Title}" />
+                      <StackPanel Spacing="4">
+                        <TextBlock Classes="label" Text="{DynamicResource Str.Create_Name}" />
+                        <TextBlock Classes="muted caption" Text="{DynamicResource Str.Create_NameHint}" />
+                        <TextBox x:Name="AccountNameBox" Classes="initial-focus" Text="{Binding Name}"
+                                 AutomationProperties.Name="{DynamicResource Str.Create_Name}" />
+                        <TextBlock Classes="error" Text="{Binding NameError}"
+                                   IsVisible="{Binding NameError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                      </StackPanel>
+                      <views:NewPasswordView x:Name="MainPassword" DataContext="{Binding Password}"
+                                             Label="{DynamicResource Str.Unlock_Password}"
+                                             Hint="{DynamicResource Str.Create_PasswordHint}" />
+                      <views:NewPasswordView x:Name="BackupPassword" DataContext="{Binding BackupPassword}"
+                                             Label="{DynamicResource Str.Unlock_BackupPassword}"
+                                             Hint="{DynamicResource Str.Create_BackupHint}" />
+                      <StackPanel Spacing="4">
+                        <TextBlock Classes="label" Text="{DynamicResource Str.Create_Theme}" />
+                        <StackPanel Orientation="Horizontal" Spacing="16">
+                          <RadioButton GroupName="NewTheme" Content="{DynamicResource Str.Theme_Dark}"
+                                       IsChecked="{Binding Theme, Converter={x:Static views:EnumEqualsConverter.Instance}, ConverterParameter={x:Static prefs:ThemeMode.Dark}}" />
+                          <RadioButton GroupName="NewTheme" Content="{DynamicResource Str.Theme_Light}"
+                                       IsChecked="{Binding Theme, Converter={x:Static views:EnumEqualsConverter.Instance}, ConverterParameter={x:Static prefs:ThemeMode.Light}}" />
+                        </StackPanel>
+                      </StackPanel>
+                      <StackPanel Spacing="4">
+                        <TextBlock Classes="label" Text="{DynamicResource Str.Create_Location}" />
+                        <TextBlock Classes="muted" Text="{Binding Location}" />
+                        <Button Classes="action" Content="{DynamicResource Str.Create_ChooseLocation}"
+                                Command="{Binding ChooseLocationCommand}" />
+                      </StackPanel>
+                      <DockPanel>
+                        <Button DockPanel.Dock="Left" Classes="action" Content="{DynamicResource Str.Welcome_Back}"
+                                Command="{Binding BackCommand}" />
+                        <Button x:Name="ContinueCreate" DockPanel.Dock="Right" Classes="action primary" IsDefault="True"
+                                Content="{DynamicResource Str.Create_Continue}" Command="{Binding ContinueCommand}" />
+                        <TextBlock Classes="muted" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   Text="{DynamicResource Str.Create_Preparing}" IsVisible="{Binding IsBusy}" />
+                      </DockPanel>
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+
+                <!-- Kurtarma anahtarı -->
+                <DataTemplate DataType="vm:RecoveryKeyViewModel">
+                  <Border Classes="card">
+                    <StackPanel Spacing="16">
+                      <TextBlock Classes="h1" Text="{DynamicResource Str.Recovery_Title}" />
+                      <views:RecoveryKeyDisplayView DataContext="{Binding Key}" />
+                      <DockPanel>
+                        <Button DockPanel.Dock="Left" Classes="action" Content="{DynamicResource Str.Welcome_Back}"
+                                Command="{Binding BackCommand}" />
+                        <Button x:Name="FinishCreate" DockPanel.Dock="Right" Classes="action primary"
+                                Content="{DynamicResource Str.Recovery_Create}" Command="{Binding CreateCommand}" />
+                        <TextBlock Classes="muted" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   Text="{DynamicResource Str.Create_Creating}" IsVisible="{Binding IsBusy}" />
+                      </DockPanel>
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ContentControl.DataTemplates>
+            </ContentControl>
+          </StackPanel>
+        </ScrollViewer>
+      </DockPanel>
+    </Panel>
+  </ThemeVariantScope>
+</UserControl>

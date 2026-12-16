@@ -51,7 +51,7 @@ public sealed record LibraryOpenReport(LibraryState State)
 /// Şarkı işlemlerinin tek giriş noktası. Her işlem önce diske kaydedilir; kayıt başarısızsa
 /// ekrandaki kütüphane de değişmez, böylece ekran ile dosya birbirinden ayrılmaz.
 /// </summary>
-public sealed class LibraryService(ILibraryRepository repository, TimeProvider clock)
+public sealed class LibraryService(ILibraryRepository repository, TimeProvider clock) : IDisposable
 {
     private readonly SemaphoreSlim _lock = new(1, 1);
 
@@ -63,6 +63,14 @@ public sealed class LibraryService(ILibraryRepository repository, TimeProvider c
     public LibraryData? PreviousVersion { get; private set; }
 
     public event EventHandler? Changed;
+
+    /// <summary>Hesap kapanınca çözülmüş kayıtlar bellekte tutulmaz.</summary>
+    public void Dispose()
+    {
+        Current = LibraryData.Empty;
+        PreviousVersion = null;
+        State = LibraryState.NotLoaded;
+    }
 
     public async Task<LibraryOpenReport> LoadAsync(CancellationToken cancellationToken = default)
     {

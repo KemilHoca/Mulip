@@ -10,6 +10,54 @@
                 Spacing="{DynamicResource Space.L}">
       <TextBlock Classes="h1" Text="{DynamicResource Str.Nav_Settings}" />
 
+      <!-- Hesap: demo'da görünmez -->
+      <Border x:Name="AccountSettings" Classes="card" IsVisible="{Binding Account.IsAvailable}">
+        <StackPanel Spacing="{DynamicResource Space.S}" DataContext="{Binding Account}" x:DataType="vm:AccountSettingsViewModel">
+          <TextBlock Classes="h3" Text="{DynamicResource Str.Settings_Account}" />
+          <TextBlock Classes="label" Text="{DynamicResource Str.Create_Name}" />
+          <TextBox x:Name="ProfileName" Text="{Binding Name}" AutomationProperties.Name="{DynamicResource Str.Create_Name}" />
+          <TextBlock Classes="error" Text="{Binding NameError}"
+                     IsVisible="{Binding NameError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          <TextBlock Classes="label" Text="{DynamicResource Str.Settings_Description}" />
+          <TextBox Text="{Binding Description}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="64"
+                   AutomationProperties.Name="{DynamicResource Str.Settings_Description}" />
+          <Button x:Name="SaveProfile" Classes="action" Content="{DynamicResource Str.Settings_SaveProfile}"
+                  Command="{Binding SaveProfileCommand}" />
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card" IsVisible="{Binding Account.IsAvailable}">
+        <StackPanel Spacing="{DynamicResource Space.S}" DataContext="{Binding Account}" x:DataType="vm:AccountSettingsViewModel">
+          <TextBlock Classes="h3" Text="{DynamicResource Str.Settings_Security}" />
+          <WrapPanel ItemSpacing="8" LineSpacing="8">
+            <Button x:Name="ChangePassword" Classes="action" Content="{DynamicResource Str.Settings_ChangePassword}"
+                    Command="{Binding ChangePasswordCommand}" />
+            <Button x:Name="ChangeBackupPassword" Classes="action" Content="{DynamicResource Str.Settings_ChangeBackupPassword}"
+                    Command="{Binding ChangeBackupPasswordCommand}" />
+            <Button x:Name="RenewRecoveryKey" Classes="action" Content="{DynamicResource Str.Settings_RenewRecoveryKey}"
+                    Command="{Binding RenewRecoveryKeyCommand}" />
+          </WrapPanel>
+          <TextBlock Classes="label" Margin="0,12,0,0" Text="{DynamicResource Str.Settings_Devices}" />
+          <TextBlock Classes="muted" Text="{DynamicResource Str.Settings_DevicesHint}" IsVisible="{Binding HasDevices}" />
+          <TextBlock Classes="muted" Text="{DynamicResource Str.Settings_NoDevices}" IsVisible="{Binding !HasDevices}" />
+          <ItemsControl x:Name="DeviceList" ItemsSource="{Binding Devices}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:DeviceRow">
+                <DockPanel Margin="0,4">
+                  <Button DockPanel.Dock="Right" Classes="action danger" Content="{DynamicResource Str.Device_Revoke}"
+                          IsVisible="{Binding CanRevoke}" CommandParameter="{Binding}"
+                          Command="{Binding $parent[ItemsControl].((vm:AccountSettingsViewModel)DataContext).RevokeCommand}" />
+                  <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                    <TextBlock TextWrapping="Wrap" Text="{Binding Name}" />
+                    <TextBlock Classes="muted caption" Text="{Binding Status}" />
+                  </StackPanel>
+                </DockPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
       <Border Classes="card">
         <StackPanel Spacing="{DynamicResource Space.S}" MinWidth="360">
           <TextBlock Classes="h3" Text="{DynamicResource Str.Settings_Theme}" />
@@ -20,6 +68,7 @@
                        IsChecked="{Binding Theme, Converter={x:Static views:EnumEqualsConverter.Instance}, ConverterParameter={x:Static prefs:ThemeMode.Light}}" />
           <RadioButton x:Name="SystemTheme" GroupName="Theme" Content="{DynamicResource Str.Theme_System}"
                        IsChecked="{Binding Theme, Converter={x:Static views:EnumEqualsConverter.Instance}, ConverterParameter={x:Static prefs:ThemeMode.System}}" />
+          <CheckBox x:Name="ReduceMotion" Content="{DynamicResource Str.Settings_ReduceMotion}" IsChecked="{Binding ReduceMotion}" />
         </StackPanel>
       </Border>
 
@@ -36,6 +85,40 @@
       </Border>
 
       <Border Classes="card">
+        <StackPanel Spacing="{DynamicResource Space.S}" DataContext="{Binding Integrity}" x:DataType="vm:IntegrityViewModel">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock Classes="h3" Text="{DynamicResource Str.Settings_Integrity}" />
+            <Border x:Name="IntegrityBadge" Classes="badge" IsVisible="{Binding HasOpenProblems}">
+              <TextBlock Text="{Binding OpenProblemCount}" />
+            </Border>
+          </StackPanel>
+          <TextBlock Classes="muted" Text="{DynamicResource Str.Settings_IntegrityHint}" />
+          <TextBlock TextWrapping="Wrap" Text="{Binding StatusText}" />
+          <ItemsControl ItemsSource="{Binding OpenProblems}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="x:String">
+                <TextBlock Classes="error" Text="{Binding}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Classes="muted" Text="{Binding LastCheckText}" />
+          <Button x:Name="CheckIntegrity" Classes="action" Content="{Binding CheckText}" Command="{Binding CheckCommand}" />
+          <Expander x:Name="IntegrityHistory" Header="{DynamicResource Str.Integrity_History}" HorizontalAlignment="Stretch">
+            <ItemsControl ItemsSource="{Binding Reports}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:IntegrityReportRow">
+                  <StackPanel Margin="0,4">
+                    <TextBlock Text="{Binding Title}" />
+                    <TextBlock Classes="muted caption" Text="{Binding Details}" />
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </Expander>
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card" IsVisible="{Binding IsDemo}">
         <StackPanel Spacing="{DynamicResource Space.S}">
           <TextBlock Classes="h3" Text="{DynamicResource Str.Settings_Demo}" />
           <TextBlock Classes="muted" MaxWidth="480" HorizontalAlignment="Left"

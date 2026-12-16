@@ -7,7 +7,7 @@ using Mulip.Desktop.Services;
 namespace Mulip.Desktop.ViewModels;
 
 /// <summary>Ana pencere iskeletinin durumu: menü, etkin sayfa, sağ panel ve bildirim satırı.</summary>
-public sealed partial class ShellViewModel : ObservableObject
+public sealed partial class ShellViewModel : ObservableObject, IDisposable
 {
     /// <summary>Pencere bundan dar olduğunda sağ panel içeriğe yer açmak için gizlenir.</summary>
     public const double SidePanelMinWindowWidth = 1000;
@@ -15,9 +15,7 @@ public sealed partial class ShellViewModel : ObservableObject
     private readonly PreferencesService _preferences;
     private readonly NavigationService _navigation;
     private readonly LocalizationService _localization;
-    private readonly LibraryViewModel _library;
-    private readonly TrashViewModel _trash;
-    private readonly SettingsViewModel _settings;
+    private readonly WorkspaceHost _host;
     private bool _isNoticeDismissed;
 
     public ShellViewModel(
@@ -27,16 +25,16 @@ public sealed partial class ShellViewModel : ObservableObject
         LibraryViewModel library,
         TrashViewModel trash,
         SettingsViewModel settings,
-        DialogService dialogs,
-        NotificationService notifications)
+        NotificationService notifications,
+        WorkspaceHost host)
     {
         _preferences = preferences;
         _navigation = navigation;
         _localization = localization;
-        _library = library;
-        _trash = trash;
-        _settings = settings;
-        Dialogs = dialogs;
+        Library = library;
+        Trash = trash;
+        Settings = settings;
+        _host = host;
         Notifications = notifications;
 
         IsNavigationExpanded = preferences.Current.IsNavigationExpanded;
@@ -50,18 +48,24 @@ public sealed partial class ShellViewModel : ObservableObject
             OnPropertyChanged(nameof(SelectedNavigationItem));
             OnPropertyChanged(nameof(CurrentPage));
         };
-        _localization.LanguageChanged += (_, _) =>
-        {
-            RefreshNavigationItems();
-            OnPropertyChanged(nameof(Notice));
-            OnPropertyChanged(nameof(SidePanelToggleToolTip));
-        };
+        _localization.LanguageChanged += OnLanguageChanged;
+        Settings.Account.ProfileChanged += (_, _) => OnPropertyChanged(nameof(WorkspaceName));
+        Settings.Integrity.PropertyChanged += (_, _) => RefreshNavigationItems();
         _preferences.ProblemChanged += (_, _) =>
         {
             _isNoticeDismissed = false;
             OnPropertyChanged(nameof(Notice));
         };
     }
+
+    public void Dispose() => _localization.LanguageChanged -= OnLanguageChanged;
+
+    /// <summary>Açık hesabın adı veya demo alanı.</summary>
+    public string WorkspaceName => Settings.Account.AccountName ?? _localization["Workspace_Demo"];
+
+    public bool IsDemo => Settings.IsDemo;
+
+    public string LeaveText => _localization[IsDemo ? "Shell_LeaveDemo" : "Shell_Lock"];
 
     public IReadOnlyList<NavigationItemViewModel> NavigationItems { get; } =
     [
@@ -70,7 +74,11 @@ public sealed partial class ShellViewModel : ObservableObject
         new(AppPage.Settings, "Nav_Settings"),
     ];
 
-    public DialogService Dialogs { get; }
+    public LibraryViewModel Library { get; }
+
+    public TrashViewModel Trash { get; }
+
+    public SettingsViewModel Settings { get; }
 
     public NotificationService Notifications { get; }
 
@@ -88,9 +96,9 @@ public sealed partial class ShellViewModel : ObservableObject
 
     public PageViewModel CurrentPage => _navigation.CurrentPage switch
     {
-        AppPage.Trash => _trash,
-        AppPage.Settings => _settings,
-        _ => _library,
+        AppPage.Trash => Trash,
+        AppPage.Settings => Settings,
+        _ => Library,
     };
 
     [ObservableProperty]
@@ -128,6 +136,10 @@ public sealed partial class ShellViewModel : ObservableObject
     public Task SaveSidePanelWidthAsync() =>
         _preferences.UpdateAsync(current => current with { SidePanelWidth = SidePanelWidth });
 
+    /// <summary>Hesabı kilitler veya demo'dan çıkar; ikisi de karşılama ekranına döner.</summary>
+    [RelayCommand]
+    private Task LeaveAsync() => _host.CloseAsync();
+
     [RelayCommand]
     private Task ToggleNavigationAsync()
     {
@@ -153,12 +165,22 @@ public sealed partial class ShellViewModel : ObservableObject
         OnPropertyChanged(nameof(Notice));
     }
 
+    private void OnLanguageChanged(object? sender, EventArgs e)
+    {
+        RefreshNavigationItems();
+        OnPropertyChanged(nameof(Notice));
+        OnPropertyChanged(nameof(SidePanelToggleToolTip));
+        OnPropertyChanged(nameof(WorkspaceName));
+        OnPropertyChanged(nameof(LeaveText));
+    }
+
     private void RefreshNavigationItems()
     {
         foreach (var item in NavigationItems)
         {
             item.RefreshTitle(_localization);
             item.IsExpanded = IsNavigationExpanded;
+            item.Badge = item.Page == AppPage.Settings ? Settings.Integrity.OpenProblemCount : 0;
         }
     }
 }

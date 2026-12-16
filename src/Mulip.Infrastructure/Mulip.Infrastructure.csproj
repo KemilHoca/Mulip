@@ -2,4 +2,10 @@
   <ItemGroup>
     <ProjectReference Include="..\Mulip.Application\Mulip.Application.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="NSec.Cryptography" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Mulip.SecurityTests" />
+  </ItemGroup>
 </Project>

@@ -1,0 +1,74 @@
+# Hesap ve Şifreli Depolama: Uygulama Notları
+
+**Kapsam:** Aşama 4 ve 5 (16 Aralık 2026). Belge 03'ün nasıl uygulandığını ve bağımsız incelemede bakılacak yerleri anlatır.
+
+> **İnceleme durumu:** Kod otomatik testlerden geçti. Bağımsız güvenlik incelemesi **yapılmadı.** O zamana kadar tek kopyası Mulip'te olan önemli veri saklanmamalıdır.
+
+## Anahtarlar
+
+| Sır | Türetme | Koruduğu |
+|---|---|---|
+| Ana parola | Argon2id, 64 MiB, 3 tur, p=1, 16 bayt rastgele salt | Master Key zarfı |
+| Yedekleme parolası | Aynı ayar, bağımsız salt | Master Key zarfı |
+| Kurtarma anahtarı (256 bit rastgele) | HKDF-SHA-256 | Master Key zarfı |
+| Master Key (256 bit rastgele) | Türetilmez | Dosya anahtarlarını (DEK) sarar |
+
+- Zarflar ve dosyalar AES-256-GCM ile şifrelenir; nonce 96 bit, etiket 128 bittir.
+- Zarf; hesap UUID'sine, türüne ve KDF ayarlarına AAD ile bağlıdır. Aşırı KDF ayarları çalıştırılmadan reddedilir.
+- `header` dosyası Master Key'den türetilen anahtarla HMAC-SHA-256 imzası taşır. Üç zarftan biri bile değişirse fark edilir.
+- Parola değişince yalnız zarf yenilenir. Yeni zarf denenmeden eskisi değiştirilmez.
+
+## Hesap klasörü
+
+```text
+header                         kimlik ve anahtar zarfları (şifresiz, sır içermez)
+manifest.json.enc              geçerli dosyaların listesi
+manifest.previous.json.enc     kütüphanedeki son değişiklikten önceki liste
+account.<uuid>.json.enc        hesap adı, açıklama
+Data/                          songs, artists, song-artists, settings, devices
+Trash/  Tombstones/            Çöp Kutusu ve kalıcı silme izleri
+Operations/                    işlem günlüğü, bütünlük raporları, açık hesap kilidi
+Recovery/                      her dosyanın ikinci kopyası ve saklanan bozuk dosyalar
+```
+
+Hesabın görünen adı ve klasörü, parola girmeden listelenebilmesi için `AccountRegistry/registry.json` içinde şifresizdir.
+
+## Teknik kararlar
+
+1. **Her kayıtta yeni DEK.** Belge 03 §10 yalnız yeni nonce ister. Yeni anahtar, aynı anahtarla nonce tekrarı olasılığını tamamen kaldırır.
+2. **Sarılı DEK dosyanın içindedir**, manifestte tekrarlanmaz. Manifest her dosyanın UUID'sini, boyutunu ve SHA-256 özetini tutar; özet sarılı DEK'i de kapsar.
+3. **Dosyalar yerinde değiştirilmez.** Yeni dosyalar yazılır, kayıt manifest değişince geçerli olur. Günlük yalnız yarım kalan işlemin artıklarını bulmak içindir.
+4. **Her dosyanın ikinci kopyası vardır.** Otomatik onarım yalnız bu doğrulanmış kopyadan yapılır. İkisi de bozuksa dosyaya dokunulmaz, kullanıcıya sorulur.
+5. **Aynı hesap iki pencerede açılamaz.** İkinci pencere, süren bir kaydı yarım kalmış sanıp geri alabilirdi.
+
+## Oturum ve cihaz
+
+- Windows'ta cihazın özel anahtarı ve tek kullanımlık oturum belirteci DPAPI ile, hesap klasörünün dışında (`Device/`) saklanır.
+- Belirteç yalnız normal kapanışta yazılır ve okunduktan sonra kullanılmadan önce silinir. Windows açılış sayacına ve oturum kimliğine bağlıdır; yeniden başlatma, çökme ve elle kilitleme sonrasında parola istenir.
+- Cihaz, hesaptaki Ed25519 açık anahtarına karşı imza sınavını geçemezse oturum sürdürülmez.
+- Linux ve macOS güvenli depoları henüz bağlanmadı. Orada hiçbir sır yazılmaz, parola her açılışta sorulur.
+
+## Korumanın sınırları
+
+- Uygulama açıkken bilgisayarı veya Windows hesabını ele geçiren biri veriyi okuyabilir.
+- Oturum belirteci dururken aynı Windows kullanıcısıyla çalışan bir program onu çözebilir.
+- Hesap klasörünün bütününü eski bir kopyasıyla değiştiren biri fark edilmez; eski parola da o kopyada geçerlidir.
+- .NET'te yazılan parola metninin bellekteki her kopyası silinemez. Master Key tek yerde tutulur ve kapanınca sıfırlanır.
+- Zayıf bir parola Argon2id ile bile tahmin edilebilir.
+
+## Bağımsız incelemede bakılacaklar
+
+- [ ] `Security/KeyEnvelope.cs`: KDF ayarları, AAD kapsamı, sınır değerleri
+- [ ] `Security/EncryptedBlob.cs`: dosya düzeni, DEK sarma, AAD
+- [ ] `Security/AccountHeader.cs`: HMAC kapsamı ve JSON'un her seferinde aynı baytları üretmesi
+- [ ] `Accounts/AccountVault.cs`: kayıt sırası, günlük ve onarım kuralları
+- [ ] `Accounts/SessionTicket.cs` ve `Mulip.Platform/WindowsBootIdentity.cs`: yeniden başlatma, hızlı başlatma ve oturum kapatma
+- [ ] Gerçek elektrik kesintisi ve çıkarılabilir diskte deneme (testler adımları yazılımla keser)
+
+## Henüz yapılmayanlar
+
+Şifreli müzik/video biçimi (ayrı inceleme kapısı), `.mylibrary` yedeği, hesabı silme, hesap klasörünü uygulama içinden taşıma, profil fotoğrafı ve Master Key yenileme.
+
+## Ölçüm
+
+Geliştirme bilgisayarında, 10.000 şarkıyla, Release derlemede tek çalıştırma: parolayla açma 105–141 ms, kütüphaneyi yükleme 138–159 ms, şarkı ekleme 208–217 ms, arama 16–56 ms, tam kontrol 73 ms. Yalnız fikir verir; referans donanımda ölçülmedi.

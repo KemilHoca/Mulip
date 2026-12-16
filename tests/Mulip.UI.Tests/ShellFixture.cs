@@ -8,19 +8,26 @@ using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Microsoft.Extensions.DependencyInjection;
+using Mulip.Application.Integrity;
+using Mulip.Application.Library;
 using Mulip.Application.Preferences;
+using Mulip.Application.Security;
+using Mulip.Application.Workspaces;
 using Mulip.Core.Preferences;
 using Mulip.Desktop;
 using Mulip.Desktop.Composition;
+using Mulip.Desktop.Services;
 using Mulip.Desktop.ViewModels;
 using Mulip.Desktop.Views;
 using Mulip.Infrastructure.Storage;
+using Mulip.Infrastructure.Workspaces;
+using Mulip.Tests.Shared;
 
 namespace Mulip.UI.Tests;
 
 /// <summary>
-/// Ana pencereyi gerçek DI kaydıyla açar. Kütüphane geçici klasördeki gerçek JSON dosyasında,
-/// tercihler bellekte tutulur.
+/// Ana pencereyi gerçek DI kaydıyla açar. Veriler geçici klasördeki gerçek dosyalardadır. Demo tercihleri,
+/// güvenli depo ve klasör seçme penceresi testte taklit edilir.
 /// </summary>
 internal sealed class ShellFixture : IDisposable
 {
@@ -35,34 +42,77 @@ internal sealed class ShellFixture : IDisposable
         Window = window;
     }
 
+    /// <summary>Demo alanının tercihleri.</summary>
     public MemoryPreferencesStore Store { get; }
 
     public ShellWindow Window { get; }
 
-    public ShellViewModel ViewModel => (ShellViewModel)Window.DataContext!;
+    public MainViewModel Main => (MainViewModel)Window.DataContext!;
 
+    public WorkspaceHost Host => _services.GetRequiredService<WorkspaceHost>();
+
+    public DialogService Dialogs => Main.Dialogs;
+
+    public FakeFilePicker Files => (FakeFilePicker)_services.GetRequiredService<IFilePicker>();
+
+    public ShellViewModel ViewModel => Host.Shell ?? throw new InvalidOperationException("Açık çalışma alanı yok.");
+
+    public LibraryViewModel Library => ViewModel.Library;
+
+    public TrashViewModel Trash => ViewModel.Trash;
+
+    /// <summary>Karşılama ekranından demo'ya girer.</summary>
     public static async Task<ShellFixture> OpenAsync(
         string systemCulture = "tr-TR", PreferencesLoadResult? stored = null, string? root = null)
     {
+        var shell = await StartAsync(systemCulture, stored, root);
+        await shell.OpenDemoAsync();
+        return shell;
+    }
+
+    /// <summary>Uygulamayı açar ve ilk ekranın gelmesini bekler.</summary>
+    /// <param name="keys">Aynı bilgisayarda yeniden açılışı denemek için önceki açılışın güvenli deposu.</param>
+    public static async Task<ShellFixture> StartAsync(
+        string systemCulture = "tr-TR", PreferencesLoadResult? stored = null, string? root = null, FakeSecureKeyStore? keys = null)
+    {
         var ownedRoot = root is null ? Directory.CreateTempSubdirectory("mulip-test-").FullName : null;
+        var paths = new MulipDataPaths(root ?? ownedRoot!);
         var store = new MemoryPreferencesStore(
             stored ?? new(AppPreferences.Default, PreferencesLoadStatus.NotFound));
         var services = new ServiceCollection()
-            .AddMulip(new MulipDataPaths(root ?? ownedRoot!), CultureInfo.GetCultureInfo(systemCulture))
-            .AddSingleton<IPreferencesStore>(store)
+            .AddMulip(paths, CultureInfo.GetCultureInfo(systemCulture))
+            .AddSingleton<ISecureKeyStore>(keys ?? new FakeSecureKeyStore())
+            .AddSingleton<IBootIdentity>(new FakeBootIdentity())
+            .AddSingleton<IFilePicker>(new FakeFilePicker())
+            .AddSingleton<Func<IWorkspace>>(() => new DemoWithMemoryPreferences(new DemoWorkspace(paths), store))
             .BuildServiceProvider();
-        await services.GetRequiredService<PreferencesService>().LoadAsync(TestContext.Current.CancellationToken);
+        await services.GetRequiredService<WelcomePreferences>().Service.LoadAsync(TestContext.Current.CancellationToken);
 
         var window = ((App)Avalonia.Application.Current!).CreateMainWindow(services);
         window.Show();
         var shell = new ShellFixture(store, services, window, ownedRoot);
-        await shell.WaitAsync(() => !shell.Library.IsLoading);
+        await shell.WaitAsync(() => shell.Host.Shell is not null || shell.Welcome.Step is not null);
         return shell;
     }
 
-    public LibraryViewModel Library => _services.GetRequiredService<LibraryViewModel>();
+    public WelcomeViewModel Welcome => _services.GetRequiredService<WelcomeViewModel>();
 
-    public TrashViewModel Trash => _services.GetRequiredService<TrashViewModel>();
+    public async Task OpenDemoAsync()
+    {
+        Click("OpenDemo");
+        await WaitForLibraryAsync();
+    }
+
+    /// <summary>Kütüphanenin ve ardından gelen ilk bütünlük kontrolünün bitmesini bekler.</summary>
+    public Task WaitForLibraryAsync() =>
+        WaitAsync(() => Host.Shell is { } shell && !shell.Library.IsLoading && !shell.Library.LoadCommand.IsRunning);
+
+    /// <summary>Pencereyi kapatıp uygulamadan çıkmaya karşılık gelir; oturum hatırlanır.</summary>
+    public void ExitNormally()
+    {
+        Window.Close();
+        Host.ShutDown();
+    }
 
     /// <summary>Dosya işlemi veya arama gecikmesi gibi arka plan işlerinin sonucunu bekler.</summary>
     public async Task WaitAsync(Func<bool> condition, [CallerArgumentExpression(nameof(condition))] string text = "")
@@ -85,7 +135,14 @@ internal sealed class ShellFixture : IDisposable
         Dispatcher.UIThread.RunJobs();
     }
 
-    public void Click(string buttonName) => Click(Find<Button>(buttonName));
+    /// <summary>Düğme görünür alanın dışındaysa kullanıcı gibi önce ona kaydırır.</summary>
+    public void Click(string buttonName)
+    {
+        Dispatcher.UIThread.RunJobs();
+        var button = Find<Button>(buttonName);
+        button.BringIntoView();
+        Click(button);
+    }
 
     public T Find<T>(string name) where T : Control =>
         Window.GetVisualDescendants().OfType<T>().Single(control => control.Name == name);
@@ -109,10 +166,12 @@ internal sealed class ShellFixture : IDisposable
         }
     }
 
+    /// <summary>Çökme gibi davranır: oturum belirteci bırakmadan kapanır.</summary>
     public void Dispose()
     {
         Window.Close();
-        _services.Dispose();
+        Host.Account?.DisposeAsync().AsTask().Wait(TestContext.Current.CancellationToken);
+        _services.DisposeAsync().AsTask().Wait(TestContext.Current.CancellationToken);
         if (_ownedRoot is not null)
         {
             Directory.Delete(_ownedRoot, recursive: true);
@@ -131,4 +190,32 @@ internal sealed class MemoryPreferencesStore(PreferencesLoadResult initial) : IP
         Saved = preferences;
         return Task.CompletedTask;
     }
+}
+
+internal sealed class FakeFilePicker : IFilePicker
+{
+    public string? Folder { get; set; }
+
+    public string? SavedText { get; private set; }
+
+    public Task<string?> PickFolderAsync(string title) => Task.FromResult(Folder);
+
+    public Task<bool?> SaveTextAsync(string title, string suggestedName, string content)
+    {
+        SavedText = content;
+        return Task.FromResult<bool?>(true);
+    }
+}
+
+internal sealed class DemoWithMemoryPreferences(DemoWorkspace demo, IPreferencesStore preferences) : IWorkspace
+{
+    public bool IsDemo => true;
+
+    public ILibraryRepository Library => demo.Library;
+
+    public IPreferencesStore Preferences => preferences;
+
+    public IWorkspaceInspector Inspector => demo.Inspector;
+
+    public IIntegrityStore IntegrityHistory => demo.IntegrityHistory;
 }

@@ -28,6 +28,9 @@
           <Button Classes="action danger" HorizontalAlignment="Stretch"
                   Content="{DynamicResource Str.Settings_DemoReset}" Command="{Binding ResetDemoCommand}"
                   IsVisible="{Binding CanResetCorruptLibrary}" />
+          <Button Classes="action danger" HorizontalAlignment="Stretch"
+                  Content="{DynamicResource Str.Problem_StartEmpty}" Command="{Binding StartEmptyCommand}"
+                  IsVisible="{Binding CanStartEmpty}" />
         </StackPanel>
       </StackPanel>
     </ScrollViewer>

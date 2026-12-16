@@ -6,7 +6,8 @@ using Mulip.Infrastructure.Storage;
 
 namespace Mulip.Infrastructure.Preferences;
 
-public sealed class JsonPreferencesStore(MulipDataPaths paths) : IPreferencesStore
+/// <summary>Tercihleri şifresiz tek dosyada tutar: demo alanı ve hesap açılmadan önceki ekran için.</summary>
+public sealed class JsonPreferencesStore(string file) : IPreferencesStore
 {
     private const int CurrentSchemaVersion = 1;
 
@@ -19,7 +20,7 @@ public sealed class JsonPreferencesStore(MulipDataPaths paths) : IPreferencesSto
 
     public async Task<PreferencesLoadResult> LoadAsync(CancellationToken cancellationToken = default)
     {
-        var path = paths.DemoSettingsFile;
+        var path = file;
         try
         {
             var json = await File.ReadAllBytesAsync(path, cancellationToken).ConfigureAwait(false);
@@ -51,7 +52,7 @@ public sealed class JsonPreferencesStore(MulipDataPaths paths) : IPreferencesSto
     public Task SaveAsync(AppPreferences preferences, CancellationToken cancellationToken = default)
     {
         var json = JsonSerializer.SerializeToUtf8Bytes(new PreferencesDocument(CurrentSchemaVersion, preferences), Options);
-        return AtomicFileWriter.WriteAsync(paths.DemoSettingsFile, json, cancellationToken);
+        return AtomicFileWriter.WriteAsync(file, json, cancellationToken);
     }
 
     /// <summary>Bozuk dosyanın kopyasını alır. Kopya alınamazsa dosyanın üzerine yazılmasına izin verilmez.</summary>
@@ -59,7 +60,7 @@ public sealed class JsonPreferencesStore(MulipDataPaths paths) : IPreferencesSto
     {
         try
         {
-            var copyName = $"settings.corrupt-{DateTime.UtcNow:yyyyMMdd'T'HHmmssfff'Z'}.json";
+            var copyName = $"{Path.GetFileNameWithoutExtension(path)}.corrupt-{DateTime.UtcNow:yyyyMMdd'T'HHmmssfff'Z'}.json";
             File.Copy(path, Path.Combine(Path.GetDirectoryName(path)!, copyName));
             return new(AppPreferences.Default, PreferencesLoadStatus.CorruptFilePreserved);
         }

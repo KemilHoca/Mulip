@@ -107,4 +107,142 @@
   <data name="Settings_Demo" xml:space="preserve"><value>Demo data</value></data>
   <data name="Settings_DemoHint" xml:space="preserve"><value>Brings back the sample songs. Your changes are only reset with this button.</value></data>
   <data name="Settings_DemoReset" xml:space="preserve"><value>Reset Demo Data</value></data>
+  <data name="Welcome_Title" xml:space="preserve"><value>Welcome to Mulip</value></data>
+  <data name="Welcome_Intro" xml:space="preserve"><value>Your music library lives on this computer, in an encrypted account only you can open.</value></data>
+  <data name="Welcome_Accounts" xml:space="preserve"><value>Accounts</value></data>
+  <data name="Welcome_Create" xml:space="preserve"><value>Create New Account</value></data>
+  <data name="Welcome_AddFolder" xml:space="preserve"><value>Open Existing Account Folder</value></data>
+  <data name="Welcome_Demo" xml:space="preserve"><value>Open the demo</value></data>
+  <data name="Welcome_Back" xml:space="preserve"><value>Back</value></data>
+  <data name="Welcome_Language" xml:space="preserve"><value>Türkçe</value></data>
+  <data name="Welcome_ReduceMotion" xml:space="preserve"><value>Reduce motion</value></data>
+  <data name="Welcome_LastOpened" xml:space="preserve"><value>Last opened: {0}</value></data>
+  <data name="Welcome_NeverOpened" xml:space="preserve"><value>Not opened on this computer yet</value></data>
+  <data name="Welcome_FolderMissing" xml:space="preserve"><value>Folder not found. Connect the external drive or choose its new location.</value></data>
+  <data name="Welcome_Open" xml:space="preserve"><value>Open</value></data>
+  <data name="Welcome_Locate" xml:space="preserve"><value>Locate</value></data>
+  <data name="Welcome_Remove" xml:space="preserve"><value>Remove from list</value></data>
+  <data name="Welcome_RegistryUnavailable" xml:space="preserve"><value>The account list could not be read. Your account data was not touched; try restarting the app.</value></data>
+  <data name="Welcome_StorageLost" xml:space="preserve"><value>The account folder cannot be accessed. The account was locked to protect your data. Reconnect the drive and open it again.</value></data>
+  <data name="Confirm_RemoveTitle" xml:space="preserve"><value>Remove account from the list?</value></data>
+  <data name="Confirm_RemoveText" xml:space="preserve"><value>“{0}” will only be removed from this list. Its folder and data are not deleted; you can add it again by choosing the same folder.
+
+{1}</value></data>
+  <data name="Confirm_RemoveAction" xml:space="preserve"><value>Remove from List</value></data>
+  <data name="Unlock_Password" xml:space="preserve"><value>Main password</value></data>
+  <data name="Unlock_BackupPassword" xml:space="preserve"><value>Backup password</value></data>
+  <data name="Unlock_RecoveryKey" xml:space="preserve"><value>Recovery key</value></data>
+  <data name="Unlock_Open" xml:space="preserve"><value>Open Account</value></data>
+  <data name="Unlock_Opening" xml:space="preserve"><value>Opening account…</value></data>
+  <data name="Unlock_UseLabel" xml:space="preserve"><value>Verify another way</value></data>
+  <data name="Unlock_AfterRecovery" xml:space="preserve"><value>Account opened. If you forgot your main password, set a new one in Settings.</value></data>
+  <data name="Create_Title" xml:space="preserve"><value>New account</value></data>
+  <data name="Create_Name" xml:space="preserve"><value>Account name</value></data>
+  <data name="Create_NameHint" xml:space="preserve"><value>The name is visible in the account list without a password.</value></data>
+  <data name="Create_PasswordHint" xml:space="preserve"><value>At least 8 characters. Used to open the account.</value></data>
+  <data name="Create_Repeat" xml:space="preserve"><value>Repeat</value></data>
+  <data name="Create_BackupHint" xml:space="preserve"><value>At least 8 characters. Protects backup files and can be used instead of your main password. Choosing a different one is recommended.</value></data>
+  <data name="Create_Theme" xml:space="preserve"><value>Appearance</value></data>
+  <data name="Create_Location" xml:space="preserve"><value>Where to keep the account</value></data>
+  <data name="Create_DefaultLocation" xml:space="preserve"><value>The Mulip folder on this computer</value></data>
+  <data name="Create_ChooseLocation" xml:space="preserve"><value>Choose Another Place</value></data>
+  <data name="Create_Continue" xml:space="preserve"><value>Continue</value></data>
+  <data name="Create_Preparing" xml:space="preserve"><value>Preparing keys…</value></data>
+  <data name="Create_Creating" xml:space="preserve"><value>Creating account…</value></data>
+  <data name="Create_Mismatch" xml:space="preserve"><value>The two fields do not match.</value></data>
+  <data name="Recovery_Title" xml:space="preserve"><value>Your recovery key</value></data>
+  <data name="Recovery_Text" xml:space="preserve"><value>If you forget your passwords, this opens the account. It is shown only now. Keep it in a safe place away from this computer.</value></data>
+  <data name="Recovery_Warning" xml:space="preserve"><value>If the main password, backup password and recovery key are all lost, nobody can open the account.</value></data>
+  <data name="Recovery_Save" xml:space="preserve"><value>Save to File</value></data>
+  <data name="Recovery_Saved" xml:space="preserve"><value>The recovery key was saved to a file.</value></data>
+  <data name="Recovery_SaveFailed" xml:space="preserve"><value>The file could not be saved.</value></data>
+  <data name="Recovery_Confirm" xml:space="preserve"><value>I have saved my recovery key in a safe place</value></data>
+  <data name="Recovery_Create" xml:space="preserve"><value>Create Account</value></data>
+  <data name="Recovery_FileName" xml:space="preserve"><value>Mulip recovery key</value></data>
+  <data name="Recovery_FileText" xml:space="preserve"><value>Mulip recovery key
+Account: {0}
+
+{1}
+
+This key opens your account without a password. Do not share it.</value></data>
+  <data name="Account_NameRequired" xml:space="preserve"><value>Enter the account name.</value></data>
+  <data name="Account_PasswordTooShort" xml:space="preserve"><value>Enter at least 8 characters.</value></data>
+  <data name="Account_PasswordTooLong" xml:space="preserve"><value>Enter at most 128 characters.</value></data>
+  <data name="Account_PasswordInvalidText" xml:space="preserve"><value>The password contains an unsupported character.</value></data>
+  <data name="Account_WrongCredential" xml:space="preserve"><value>Incorrect. Try again.</value></data>
+  <data name="Account_RecoveryKeyMistyped" xml:space="preserve"><value>The key is mistyped. Check all 14 groups.</value></data>
+  <data name="Account_FolderMissing" xml:space="preserve"><value>The account folder was not found. If it is on an external drive, connect it.</value></data>
+  <data name="Account_FolderNotEmpty" xml:space="preserve"><value>This folder already exists. Choose another place.</value></data>
+  <data name="Account_AlreadyOpen" xml:space="preserve"><value>The account is open in another Mulip window.</value></data>
+  <data name="Account_NotAnAccount" xml:space="preserve"><value>This folder is not a Mulip account.</value></data>
+  <data name="Account_DifferentAccount" xml:space="preserve"><value>This folder belongs to a different account.</value></data>
+  <data name="Account_AlreadyRegistered" xml:space="preserve"><value>This account is already listed and its folder is in place. The folder you chose may be a copy.</value></data>
+  <data name="Account_NewerVersion" xml:space="preserve"><value>This account belongs to a newer version of Mulip. Update the app.</value></data>
+  <data name="Account_HeaderDamaged" xml:space="preserve"><value>The account's header file and its copy cannot be read. The files were not changed.</value></data>
+  <data name="Account_DataDamaged" xml:space="preserve"><value>The account's file list cannot be read. The files were not changed.</value></data>
+  <data name="Account_StorageFailed" xml:space="preserve"><value>The file could not be read or written. Check disk space and folder permissions.</value></data>
+  <data name="Shell_Lock" xml:space="preserve"><value>Lock account</value></data>
+  <data name="Shell_LeaveDemo" xml:space="preserve"><value>Back to accounts</value></data>
+  <data name="Settings_Account" xml:space="preserve"><value>Account</value></data>
+  <data name="Settings_Description" xml:space="preserve"><value>Description (optional)</value></data>
+  <data name="Settings_SaveProfile" xml:space="preserve"><value>Save</value></data>
+  <data name="Settings_ProfileSaved" xml:space="preserve"><value>Account details were saved.</value></data>
+  <data name="Settings_Security" xml:space="preserve"><value>Security</value></data>
+  <data name="Settings_ChangePassword" xml:space="preserve"><value>Change Main Password</value></data>
+  <data name="Settings_ChangeBackupPassword" xml:space="preserve"><value>Change Backup Password</value></data>
+  <data name="Settings_RenewRecoveryKey" xml:space="preserve"><value>Renew Recovery Key</value></data>
+  <data name="Settings_Devices" xml:space="preserve"><value>Trusted devices</value></data>
+  <data name="Settings_DevicesHint" xml:space="preserve"><value>On a trusted device, closing and reopening the app normally does not ask for the password. It is asked after a restart or a crash.</value></data>
+  <data name="Settings_NoDevices" xml:space="preserve"><value>The password is asked on every launch because secure storage is not supported on this system.</value></data>
+  <data name="Device_Current" xml:space="preserve"><value>{0} (this device)</value></data>
+  <data name="Device_AddedAt" xml:space="preserve"><value>Added: {0}</value></data>
+  <data name="Device_RevokedAt" xml:space="preserve"><value>Revoked: {0}</value></data>
+  <data name="Device_Revoke" xml:space="preserve"><value>Revoke</value></data>
+  <data name="Confirm_RevokeTitle" xml:space="preserve"><value>Revoke this device?</value></data>
+  <data name="Confirm_RevokeText" xml:space="preserve"><value>“{0}” will need the password the next time it opens the account. Data already copied is not erased remotely.</value></data>
+  <data name="Message_DeviceRevoked" xml:space="preserve"><value>The device was revoked.</value></data>
+  <data name="Change_Proof" xml:space="preserve"><value>First, confirm it's you</value></data>
+  <data name="Change_New" xml:space="preserve"><value>New password</value></data>
+  <data name="Change_Apply" xml:space="preserve"><value>Change</value></data>
+  <data name="Change_Working" xml:space="preserve"><value>Verifying…</value></data>
+  <data name="Message_PasswordChanged" xml:space="preserve"><value>The main password was changed.</value></data>
+  <data name="Message_BackupPasswordChanged" xml:space="preserve"><value>The backup password was changed. Older backup files still open with the old password.</value></data>
+  <data name="Message_RecoveryKeyRenewed" xml:space="preserve"><value>The new recovery key is active. The old one no longer works.</value></data>
+  <data name="Renew_Show" xml:space="preserve"><value>Create New Key</value></data>
+  <data name="Renew_Activate" xml:space="preserve"><value>Activate New Key</value></data>
+  <data name="Renew_Hint" xml:space="preserve"><value>Your old key stays valid until you activate the new one.</value></data>
+  <data name="Settings_ReduceMotion" xml:space="preserve"><value>Reduce motion</value></data>
+  <data name="Settings_Integrity" xml:space="preserve"><value>Data Integrity and Automatic Repair</value></data>
+  <data name="Settings_IntegrityHint" xml:space="preserve"><value>Files are checked briefly on every launch and fully once a week. Only files with a valid copy are repaired automatically.</value></data>
+  <data name="Integrity_Check" xml:space="preserve"><value>Run Full Check Now</value></data>
+  <data name="Integrity_Checking" xml:space="preserve"><value>Checking…</value></data>
+  <data name="Integrity_LastCheck" xml:space="preserve"><value>Last full check: {0}</value></data>
+  <data name="Integrity_NeverChecked" xml:space="preserve"><value>No full check has been run yet.</value></data>
+  <data name="Integrity_Clean" xml:space="preserve"><value>No unresolved problems.</value></data>
+  <data name="Integrity_Open" xml:space="preserve"><value>Unresolved problems: {0}</value></data>
+  <data name="Integrity_History" xml:space="preserve"><value>Check history</value></data>
+  <data name="Integrity_NoFindings" xml:space="preserve"><value>no problems found</value></data>
+  <data name="Integrity_Failed" xml:space="preserve"><value>The check could not run. Check access to the account folder.</value></data>
+  <data name="Integrity_Repaired" xml:space="preserve"><value>{0} problems were found at startup and safely repaired. See Settings for details.</value></data>
+  <data name="Integrity_Attention" xml:space="preserve"><value>There is a data integrity problem. See Settings for details.</value></data>
+  <data name="Trigger_Startup" xml:space="preserve"><value>Startup</value></data>
+  <data name="Trigger_Weekly" xml:space="preserve"><value>Weekly check</value></data>
+  <data name="Trigger_AfterInterruption" xml:space="preserve"><value>After an interrupted operation</value></data>
+  <data name="Trigger_User" xml:space="preserve"><value>Check you started</value></data>
+  <data name="Integrity_DamagedFile" xml:space="preserve"><value>Damaged file</value></data>
+  <data name="Integrity_MissingFile" xml:space="preserve"><value>Missing file</value></data>
+  <data name="Integrity_DamagedManifest" xml:space="preserve"><value>Damaged file list</value></data>
+  <data name="Integrity_DamagedHeader" xml:space="preserve"><value>Damaged account header</value></data>
+  <data name="Integrity_InterruptedOperation" xml:space="preserve"><value>Interrupted save</value></data>
+  <data name="Integrity_MissingArtist" xml:space="preserve"><value>Song with a missing artist</value></data>
+  <data name="Integrity_UnreadableLibrary" xml:space="preserve"><value>Unreadable library</value></data>
+  <data name="Integrity_UnknownFile" xml:space="preserve"><value>Unknown file</value></data>
+  <data name="Action_RestoredFromCopy" xml:space="preserve"><value>repaired from its valid copy</value></data>
+  <data name="Action_RolledBack" xml:space="preserve"><value>returned to the last completed state</value></data>
+  <data name="Action_UsedPreviousVersion" xml:space="preserve"><value>previous valid version opened; the last change may be lost</value></data>
+  <data name="Action_LinkedToUnknownArtist" xml:space="preserve"><value>linked to Unknown Artist</value></data>
+  <data name="Action_LeftUntouched" xml:space="preserve"><value>left untouched</value></data>
+  <data name="Problem_StartEmpty" xml:space="preserve"><value>Start with an Empty Library</value></data>
+  <data name="Confirm_StartEmptyTitle" xml:space="preserve"><value>Start with an empty library?</value></data>
+  <data name="Confirm_StartEmptyText" xml:space="preserve"><value>Copies of the unreadable files are kept in the account folder under Recovery, but your songs will not be shown.</value></data>
 </root>

@@ -26,6 +26,9 @@ public sealed record AppPreferences
     /// <summary>Boşsa kullanıcı henüz seçim yapmamıştır ve işletim sisteminin dili kullanılır.</summary>
     public UiLanguage? Language { get; init; }
 
+    /// <summary>Dekoratif hareketleri kapatır.</summary>
+    public bool ReduceMotion { get; init; }
+
     public bool IsNavigationExpanded { get; init; } = true;
 
     public bool IsSidePanelOpen { get; init; } = true;

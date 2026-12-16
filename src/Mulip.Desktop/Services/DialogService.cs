@@ -12,6 +12,9 @@ public sealed partial class DialogService : ObservableObject
 
     public bool IsOpen => Current is not null;
 
+    /// <summary>Çalışma alanı kapanırken açık kutuyu vazgeçilmiş sayar.</summary>
+    public void CloseCurrent() => Current?.CancelCommand.Execute(null);
+
     /// <summary>Kutuyu açar ve kapanmasını bekler. Onaylandıysa <c>true</c> döner.</summary>
     public async Task<bool> ShowAsync(DialogViewModel dialog)
     {

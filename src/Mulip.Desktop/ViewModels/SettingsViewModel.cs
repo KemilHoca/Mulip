@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.Input;
 using Mulip.Application.Preferences;
+using Mulip.Application.Workspaces;
 using Mulip.Core.Preferences;
 using Mulip.Desktop.Services;
 
@@ -12,12 +13,26 @@ public sealed partial class SettingsViewModel : PageViewModel
     private readonly DemoResetFlow _demoReset;
 
     public SettingsViewModel(
-        PreferencesService preferences, LocalizationService localization, DemoResetFlow demoReset)
+        IWorkspace workspace,
+        PreferencesService preferences,
+        LocalizationService localization,
+        DemoResetFlow demoReset,
+        AccountSettingsViewModel account,
+        IntegrityViewModel integrity)
     {
+        IsDemo = workspace.IsDemo;
+        Account = account;
+        Integrity = integrity;
         _preferences = preferences;
         _localization = localization;
         _demoReset = demoReset;
     }
+
+    public bool IsDemo { get; }
+
+    public AccountSettingsViewModel Account { get; }
+
+    public IntegrityViewModel Integrity { get; }
 
     [RelayCommand]
     private Task ResetDemoAsync() => _demoReset.RunAsync();
@@ -31,6 +46,19 @@ public sealed partial class SettingsViewModel : PageViewModel
             if (value != Theme)
             {
                 _ = _preferences.UpdateAsync(current => current with { Theme = value });
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    public bool ReduceMotion
+    {
+        get => _preferences.Current.ReduceMotion;
+        set
+        {
+            if (value != ReduceMotion)
+            {
+                _ = _preferences.UpdateAsync(current => current with { ReduceMotion = value });
                 OnPropertyChanged();
             }
         }

@@ -1,7 +1,6 @@
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Microsoft.Extensions.DependencyInjection;
-using Mulip.Application.Preferences;
 using Mulip.Desktop.Services;
 using Mulip.Desktop.ViewModels;
 using Mulip.Desktop.Views;
@@ -25,26 +24,14 @@ public sealed partial class App : Avalonia.Application
         base.OnFrameworkInitializationCompleted();
     }
 
-    /// <summary>Tema ve dili tercihlere bağlar, sonra ana pencereyi oluşturur.</summary>
+    /// <summary>Dil ve temayı bağlar, pencereyi oluşturur ve başlangıç ekranını yükler.</summary>
     public ShellWindow CreateMainWindow(IServiceProvider services)
     {
-        var preferences = services.GetRequiredService<PreferencesService>();
-        var theme = services.GetRequiredService<ThemeService>();
-        var localization = services.GetRequiredService<LocalizationService>();
+        services.GetRequiredService<LocalizationService>().AttachTo(this);
+        services.GetRequiredService<WorkspaceHost>().ApplyWelcomePreferences();
 
-        localization.AttachTo(this);
-        ApplyPreferences();
-        preferences.Changed += (_, _) => ApplyPreferences();
-
-        // Kütüphane arka planda yüklenir; pencere bu sırada "yükleniyor" durumunu gösterir.
-        services.GetRequiredService<LibraryViewModel>().LoadCommand.Execute(null);
-
-        return new ShellWindow { DataContext = services.GetRequiredService<ShellViewModel>() };
-
-        void ApplyPreferences()
-        {
-            theme.Apply(this, preferences.Current.Theme);
-            localization.Apply(preferences.Current.Language);
-        }
+        var main = services.GetRequiredService<MainViewModel>();
+        main.StartCommand.Execute(null);
+        return new ShellWindow { DataContext = main };
     }
 }

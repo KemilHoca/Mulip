@@ -26,7 +26,7 @@ public sealed class PreferencesService(IPreferencesStore store)
 
     public async Task LoadAsync(CancellationToken cancellationToken = default)
     {
-        var result = await store.LoadAsync(cancellationToken).ConfigureAwait(false);
+        var result = await store.LoadAsync(cancellationToken);
         Current = result.Preferences;
         _canSave = result.Status != PreferencesLoadStatus.Unavailable;
         SetProblem(result.Status switch

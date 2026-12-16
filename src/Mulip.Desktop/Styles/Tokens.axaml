@@ -8,6 +8,10 @@
       <SolidColorBrush x:Key="Brush.SurfaceHover" Color="#232E42" />
       <SolidColorBrush x:Key="Brush.Border" Color="#2C384D" />
       <SolidColorBrush x:Key="Brush.Button" Color="#2C384D" />
+      <SolidColorBrush x:Key="ExpanderHeaderBackground" Color="#00000000" />
+      <SolidColorBrush x:Key="ExpanderHeaderBackgroundPointerOver" Color="#232E42" />
+      <SolidColorBrush x:Key="ExpanderHeaderBackgroundPressed" Color="#232E42" />
+      <SolidColorBrush x:Key="ExpanderContentBackground" Color="#00000000" />
       <SolidColorBrush x:Key="Brush.ButtonHover" Color="#3A4861" />
       <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#A9B2C1" />
       <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#A9B2C1" />
@@ -25,6 +29,10 @@
       <SolidColorBrush x:Key="Brush.SurfaceHover" Color="#E8EBF0" />
       <SolidColorBrush x:Key="Brush.Border" Color="#D6DBE3" />
       <SolidColorBrush x:Key="Brush.Button" Color="#E1E5EB" />
+      <SolidColorBrush x:Key="ExpanderHeaderBackground" Color="#00000000" />
+      <SolidColorBrush x:Key="ExpanderHeaderBackgroundPointerOver" Color="#E8EBF0" />
+      <SolidColorBrush x:Key="ExpanderHeaderBackgroundPressed" Color="#E8EBF0" />
+      <SolidColorBrush x:Key="ExpanderContentBackground" Color="#00000000" />
       <SolidColorBrush x:Key="Brush.ButtonHover" Color="#D0D6DF" />
       <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#4B5563" />
       <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#4B5563" />
@@ -39,6 +47,7 @@
   </ResourceDictionary.ThemeDictionaries>
 
   <SolidColorBrush x:Key="Brush.Accent" Color="#00A878" />
+  <SolidColorBrush x:Key="Brush.Badge" Color="#C62828" />
   <!-- Jade üzerinde beyazdan daha okunaklıdır. -->
   <SolidColorBrush x:Key="Brush.OnAccent" Color="#0B1220" />
 
@@ -78,6 +87,8 @@
   <StreamGeometry x:Key="Icon.Close">M6,6 L18,18 M18,6 L6,18</StreamGeometry>
   <StreamGeometry x:Key="Icon.Library">M5,4 L5,20 M10,4 L10,20 M14.5,4.5 L19.5,19.5</StreamGeometry>
   <StreamGeometry x:Key="Icon.Trash">M4,7 L20,7 M9,7 L9,4 L15,4 L15,7 M6,7 L7,20 L17,20 L18,7 M10,11 L10,16 M14,11 L14,16</StreamGeometry>
+  <StreamGeometry x:Key="Icon.Lock">M6,11 L18,11 L18,20 L6,20 Z M8.5,11 L8.5,8 A3.5,3.5 0 0 1 15.5,8 L15.5,11</StreamGeometry>
+  <StreamGeometry x:Key="Icon.Leave">M10,5 L5,5 L5,19 L10,19 M10,12 L20,12 M16,8 L20,12 L16,16</StreamGeometry>
   <StreamGeometry x:Key="Icon.Done">M5,12.5 L10,17.5 L19,7</StreamGeometry>
   <StreamGeometry x:Key="Icon.Error">M12,4 L21,20 L3,20 Z M12,10 L12,14.5 M12,17 L12,17.2</StreamGeometry>
   <StreamGeometry x:Key="Icon.Settings">M4,8 L12,8 M18,8 L20,8 M15,5 L15,11 M4,16 L6,16 M12,16 L20,16 M9,13 L9,19</StreamGeometry>

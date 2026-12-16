@@ -5,6 +5,16 @@ public sealed class MulipDataPaths(string rootDirectory)
 {
     public string RootDirectory { get; } = Path.GetFullPath(rootDirectory);
 
+    public string AccountRegistryFile => Path.Combine(RootDirectory, "AccountRegistry", "registry.json");
+
+    public string AccountsDirectory => Path.Combine(RootDirectory, "Accounts");
+
+    /// <summary>Bu bilgisayara ait, işletim sistemi korumasıyla şifrelenmiş sırlar. Hesap klasöründen ayrıdır.</summary>
+    public string DeviceDirectory => Path.Combine(RootDirectory, "Device");
+
+    /// <summary>Hesap açılmadan önceki ekranın dil ve hareket tercihi.</summary>
+    public string WelcomeSettingsFile => Path.Combine(RootDirectory, "welcome.json");
+
     public string DemoDirectory => Path.Combine(RootDirectory, "Demo");
 
     public string DemoSettingsFile => Path.Combine(DemoDirectory, "settings.json");
@@ -13,6 +23,8 @@ public sealed class MulipDataPaths(string rootDirectory)
 
     /// <summary>Son kayıttan bir önceki sağlam kütüphane.</summary>
     public string DemoPreviousLibraryFile => Path.Combine(DemoDirectory, "library.previous.json");
+
+    public string DemoIntegrityFile => Path.Combine(DemoDirectory, "integrity.json");
 
     /// <summary>Demo alanının kurulduğunu belirten işaret.</summary>
     public string DemoMarkerFile => Path.Combine(DemoDirectory, "demo.json");

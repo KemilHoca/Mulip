@@ -104,6 +104,8 @@ Tek JSON dosyası değiştiğinde yalnızca o dosya yeniden şifrelenir. İşlem
 
 Medya ve kayıt tutarlılığı: medya dosyası güvenli şekilde hazır olmadan şarkı kaydı tamamlanmış sayılmaz. Sahipsiz medya veya medya dosyası eksik kayıt kurtarma raporuna girer. İçe aktarma oturumu durumu kalıcı kaydedilir; başarılı kayıtlar korunur, yarım kalan işler kurtarılabilir olmalıdır.
 
+**[TEKNİK KARAR — 16.12.2026]** Şifreli JSON dosyaları yerinde değiştirilmez: yeni dosyalar ve ikinci kopyaları yazılır, kayıt manifest değişince geçerli olur, işlem günlüğü yarım kalan artıkları bulur. Her yazımda yeni DEK üretilir; sarılı DEK manifestte değil dosyanın içindedir. Ayrıntılar ve bağımsız inceleme listesi: `docs/security/Hesap_ve_Sifreli_Depolama_Notlari.md`. Bu karar müzik/video kapsayıcısını kapsamaz.
+
 ## 11. Veri bütünlüğü kontrolü ve onarım
 
 - Her açılışta hafif kontrol; haftalık kapsamlı kontrol; kullanıcı tarafından başlatılan tam kontrol; çökme/disk sorunu sonrasında etkilenen dosyalar öncelikli kontrol edilir.

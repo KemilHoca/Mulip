@@ -107,4 +107,142 @@
   <data name="Settings_Demo" xml:space="preserve"><value>Demo verileri</value></data>
   <data name="Settings_DemoHint" xml:space="preserve"><value>Örnek şarkıları geri getirir. Yaptığınız değişiklikler yalnız bu düğmeyle sıfırlanır.</value></data>
   <data name="Settings_DemoReset" xml:space="preserve"><value>Demo Verilerini Sıfırla</value></data>
+  <data name="Welcome_Title" xml:space="preserve"><value>Mulip'e hoş geldiniz</value></data>
+  <data name="Welcome_Intro" xml:space="preserve"><value>Müzik kütüphaneniz bu bilgisayarda, yalnız sizin açabildiğiniz şifreli bir hesapta durur.</value></data>
+  <data name="Welcome_Accounts" xml:space="preserve"><value>Hesaplar</value></data>
+  <data name="Welcome_Create" xml:space="preserve"><value>Yeni Hesap Oluştur</value></data>
+  <data name="Welcome_AddFolder" xml:space="preserve"><value>Mevcut Hesap Klasörünü Aç</value></data>
+  <data name="Welcome_Demo" xml:space="preserve"><value>Demo'yu aç</value></data>
+  <data name="Welcome_Back" xml:space="preserve"><value>Geri</value></data>
+  <data name="Welcome_Language" xml:space="preserve"><value>English</value></data>
+  <data name="Welcome_ReduceMotion" xml:space="preserve"><value>Hareketi azalt</value></data>
+  <data name="Welcome_LastOpened" xml:space="preserve"><value>Son açılış: {0}</value></data>
+  <data name="Welcome_NeverOpened" xml:space="preserve"><value>Bu bilgisayarda henüz açılmadı</value></data>
+  <data name="Welcome_FolderMissing" xml:space="preserve"><value>Klasör bulunamadı. Harici diskteyse diski takın veya yeni yerini gösterin.</value></data>
+  <data name="Welcome_Open" xml:space="preserve"><value>Aç</value></data>
+  <data name="Welcome_Locate" xml:space="preserve"><value>Yerini Göster</value></data>
+  <data name="Welcome_Remove" xml:space="preserve"><value>Listeden kaldır</value></data>
+  <data name="Welcome_RegistryUnavailable" xml:space="preserve"><value>Hesap listesi okunamadı. Hesap verilerinize dokunulmadı; uygulamayı yeniden açmayı deneyin.</value></data>
+  <data name="Welcome_StorageLost" xml:space="preserve"><value>Hesap klasörüne erişilemiyor. Verinizi korumak için hesap kilitlendi. Diski yeniden bağlayıp tekrar açın.</value></data>
+  <data name="Confirm_RemoveTitle" xml:space="preserve"><value>Hesap listeden kaldırılsın mı?</value></data>
+  <data name="Confirm_RemoveText" xml:space="preserve"><value>“{0}” yalnız bu listeden kaldırılacak. Klasörü ve verisi silinmez; aynı klasörü seçerek yeniden ekleyebilirsiniz.
+
+{1}</value></data>
+  <data name="Confirm_RemoveAction" xml:space="preserve"><value>Listeden Kaldır</value></data>
+  <data name="Unlock_Password" xml:space="preserve"><value>Ana parola</value></data>
+  <data name="Unlock_BackupPassword" xml:space="preserve"><value>Yedekleme parolası</value></data>
+  <data name="Unlock_RecoveryKey" xml:space="preserve"><value>Kurtarma anahtarı</value></data>
+  <data name="Unlock_Open" xml:space="preserve"><value>Hesabı Aç</value></data>
+  <data name="Unlock_Opening" xml:space="preserve"><value>Hesap açılıyor…</value></data>
+  <data name="Unlock_UseLabel" xml:space="preserve"><value>Başka yolla doğrula</value></data>
+  <data name="Unlock_AfterRecovery" xml:space="preserve"><value>Hesap açıldı. Ana parolanızı unuttuysanız Ayarlar'dan yenisini belirleyin.</value></data>
+  <data name="Create_Title" xml:space="preserve"><value>Yeni hesap</value></data>
+  <data name="Create_Name" xml:space="preserve"><value>Hesap adı</value></data>
+  <data name="Create_NameHint" xml:space="preserve"><value>Ad, hesap listesinde parola girilmeden görünür.</value></data>
+  <data name="Create_PasswordHint" xml:space="preserve"><value>En az 8 karakter. Hesabı açmak için kullanılır.</value></data>
+  <data name="Create_Repeat" xml:space="preserve"><value>Tekrar</value></data>
+  <data name="Create_BackupHint" xml:space="preserve"><value>En az 8 karakter. Yedek dosyalarını korur; ana parolanız yerine de kullanılabilir. Ondan farklı olması önerilir.</value></data>
+  <data name="Create_Theme" xml:space="preserve"><value>Görünüm</value></data>
+  <data name="Create_Location" xml:space="preserve"><value>Hesabın saklanacağı yer</value></data>
+  <data name="Create_DefaultLocation" xml:space="preserve"><value>Bu bilgisayardaki Mulip klasörü</value></data>
+  <data name="Create_ChooseLocation" xml:space="preserve"><value>Başka Yer Seç</value></data>
+  <data name="Create_Continue" xml:space="preserve"><value>Devam</value></data>
+  <data name="Create_Preparing" xml:space="preserve"><value>Anahtarlar hazırlanıyor…</value></data>
+  <data name="Create_Creating" xml:space="preserve"><value>Hesap oluşturuluyor…</value></data>
+  <data name="Create_Mismatch" xml:space="preserve"><value>İki alan aynı değil.</value></data>
+  <data name="Recovery_Title" xml:space="preserve"><value>Kurtarma anahtarınız</value></data>
+  <data name="Recovery_Text" xml:space="preserve"><value>Parolalarınızı unutursanız hesabı bununla açarsınız. Yalnız şimdi gösterilir. Bu bilgisayardan ayrı, güvenli bir yerde saklayın.</value></data>
+  <data name="Recovery_Warning" xml:space="preserve"><value>Ana parola, yedekleme parolası ve kurtarma anahtarının üçü de kaybolursa hesabı kimse açamaz.</value></data>
+  <data name="Recovery_Save" xml:space="preserve"><value>Dosyaya Kaydet</value></data>
+  <data name="Recovery_Saved" xml:space="preserve"><value>Kurtarma anahtarı dosyaya kaydedildi.</value></data>
+  <data name="Recovery_SaveFailed" xml:space="preserve"><value>Dosya kaydedilemedi.</value></data>
+  <data name="Recovery_Confirm" xml:space="preserve"><value>Kurtarma anahtarımı güvenli bir yere kaydettim</value></data>
+  <data name="Recovery_Create" xml:space="preserve"><value>Hesabı Oluştur</value></data>
+  <data name="Recovery_FileName" xml:space="preserve"><value>Mulip kurtarma anahtarı</value></data>
+  <data name="Recovery_FileText" xml:space="preserve"><value>Mulip kurtarma anahtarı
+Hesap: {0}
+
+{1}
+
+Bu anahtar hesabınızı parola olmadan açar. Kimseyle paylaşmayın.</value></data>
+  <data name="Account_NameRequired" xml:space="preserve"><value>Hesap adını yazın.</value></data>
+  <data name="Account_PasswordTooShort" xml:space="preserve"><value>En az 8 karakter yazın.</value></data>
+  <data name="Account_PasswordTooLong" xml:space="preserve"><value>En çok 128 karakter yazın.</value></data>
+  <data name="Account_PasswordInvalidText" xml:space="preserve"><value>Parola desteklenmeyen bir karakter içeriyor.</value></data>
+  <data name="Account_WrongCredential" xml:space="preserve"><value>Yanlış. Yeniden deneyin.</value></data>
+  <data name="Account_RecoveryKeyMistyped" xml:space="preserve"><value>Anahtarda yazım hatası var. 14 grubu da kontrol edin.</value></data>
+  <data name="Account_FolderMissing" xml:space="preserve"><value>Hesap klasörü bulunamadı. Harici diskteyse diski takın.</value></data>
+  <data name="Account_FolderNotEmpty" xml:space="preserve"><value>Bu klasör zaten var. Başka bir yer seçin.</value></data>
+  <data name="Account_AlreadyOpen" xml:space="preserve"><value>Hesap başka bir Mulip penceresinde açık.</value></data>
+  <data name="Account_NotAnAccount" xml:space="preserve"><value>Bu klasör bir Mulip hesabı değil.</value></data>
+  <data name="Account_DifferentAccount" xml:space="preserve"><value>Bu klasör başka bir hesaba ait.</value></data>
+  <data name="Account_AlreadyRegistered" xml:space="preserve"><value>Bu hesap listede zaten var ve klasörü yerinde. Seçtiğiniz klasör bir kopya olabilir.</value></data>
+  <data name="Account_NewerVersion" xml:space="preserve"><value>Bu hesap daha yeni bir Mulip sürümüne ait. Uygulamayı güncelleyin.</value></data>
+  <data name="Account_HeaderDamaged" xml:space="preserve"><value>Hesabın başlık dosyası ve kopyası okunamıyor. Dosyalara dokunulmadı.</value></data>
+  <data name="Account_DataDamaged" xml:space="preserve"><value>Hesabın dosya listesi okunamıyor. Dosyalara dokunulmadı.</value></data>
+  <data name="Account_StorageFailed" xml:space="preserve"><value>Dosyaya yazılamadı veya okunamadı. Disk alanını ve klasör iznini kontrol edin.</value></data>
+  <data name="Shell_Lock" xml:space="preserve"><value>Hesabı kilitle</value></data>
+  <data name="Shell_LeaveDemo" xml:space="preserve"><value>Hesaplara dön</value></data>
+  <data name="Settings_Account" xml:space="preserve"><value>Hesap</value></data>
+  <data name="Settings_Description" xml:space="preserve"><value>Açıklama (isteğe bağlı)</value></data>
+  <data name="Settings_SaveProfile" xml:space="preserve"><value>Kaydet</value></data>
+  <data name="Settings_ProfileSaved" xml:space="preserve"><value>Hesap bilgileri kaydedildi.</value></data>
+  <data name="Settings_Security" xml:space="preserve"><value>Güvenlik</value></data>
+  <data name="Settings_ChangePassword" xml:space="preserve"><value>Ana Parolayı Değiştir</value></data>
+  <data name="Settings_ChangeBackupPassword" xml:space="preserve"><value>Yedekleme Parolasını Değiştir</value></data>
+  <data name="Settings_RenewRecoveryKey" xml:space="preserve"><value>Kurtarma Anahtarını Yenile</value></data>
+  <data name="Settings_Devices" xml:space="preserve"><value>Güvenilir cihazlar</value></data>
+  <data name="Settings_DevicesHint" xml:space="preserve"><value>Güvenilir cihazda uygulamayı normal kapatıp açınca parola sorulmaz. Bilgisayar yeniden başlarsa veya uygulama çökerse sorulur.</value></data>
+  <data name="Settings_NoDevices" xml:space="preserve"><value>Bu sistemde güvenli depo desteklenmediği için parola her açılışta sorulur.</value></data>
+  <data name="Device_Current" xml:space="preserve"><value>{0} (bu cihaz)</value></data>
+  <data name="Device_AddedAt" xml:space="preserve"><value>Eklenme: {0}</value></data>
+  <data name="Device_RevokedAt" xml:space="preserve"><value>Yetkisi kaldırıldı: {0}</value></data>
+  <data name="Device_Revoke" xml:space="preserve"><value>Yetkiyi Kaldır</value></data>
+  <data name="Confirm_RevokeTitle" xml:space="preserve"><value>Cihazın yetkisi kaldırılsın mı?</value></data>
+  <data name="Confirm_RevokeText" xml:space="preserve"><value>“{0}” hesabı bir dahaki açılışta parola isteyecek. Daha önce kopyalanmış veriler uzaktan silinmez.</value></data>
+  <data name="Message_DeviceRevoked" xml:space="preserve"><value>Cihazın yetkisi kaldırıldı.</value></data>
+  <data name="Change_Proof" xml:space="preserve"><value>Önce kimliğinizi doğrulayın</value></data>
+  <data name="Change_New" xml:space="preserve"><value>Yeni parola</value></data>
+  <data name="Change_Apply" xml:space="preserve"><value>Değiştir</value></data>
+  <data name="Change_Working" xml:space="preserve"><value>Doğrulanıyor…</value></data>
+  <data name="Message_PasswordChanged" xml:space="preserve"><value>Ana parola değiştirildi.</value></data>
+  <data name="Message_BackupPasswordChanged" xml:space="preserve"><value>Yedekleme parolası değiştirildi. Eski yedek dosyaları eski parolayla açılmaya devam eder.</value></data>
+  <data name="Message_RecoveryKeyRenewed" xml:space="preserve"><value>Yeni kurtarma anahtarı etkin. Eskisi artık çalışmaz.</value></data>
+  <data name="Renew_Show" xml:space="preserve"><value>Yeni Anahtar Oluştur</value></data>
+  <data name="Renew_Activate" xml:space="preserve"><value>Yeni Anahtarı Etkinleştir</value></data>
+  <data name="Renew_Hint" xml:space="preserve"><value>Etkinleştirene kadar eski anahtarınız geçerli kalır.</value></data>
+  <data name="Settings_ReduceMotion" xml:space="preserve"><value>Hareketi azalt</value></data>
+  <data name="Settings_Integrity" xml:space="preserve"><value>Veri Bütünlüğü ve Otomatik Onarım</value></data>
+  <data name="Settings_IntegrityHint" xml:space="preserve"><value>Dosyalar her açılışta kısaca, haftada bir tamamen kontrol edilir. Yalnız sağlam kopyası olan dosyalar kendiliğinden onarılır.</value></data>
+  <data name="Integrity_Check" xml:space="preserve"><value>Şimdi Tam Kontrol Et</value></data>
+  <data name="Integrity_Checking" xml:space="preserve"><value>Kontrol ediliyor…</value></data>
+  <data name="Integrity_LastCheck" xml:space="preserve"><value>Son tam kontrol: {0}</value></data>
+  <data name="Integrity_NeverChecked" xml:space="preserve"><value>Henüz tam kontrol yapılmadı.</value></data>
+  <data name="Integrity_Clean" xml:space="preserve"><value>Çözülmemiş sorun yok.</value></data>
+  <data name="Integrity_Open" xml:space="preserve"><value>Çözülmemiş sorunlar: {0}</value></data>
+  <data name="Integrity_History" xml:space="preserve"><value>Kontrol geçmişi</value></data>
+  <data name="Integrity_NoFindings" xml:space="preserve"><value>sorun bulunmadı</value></data>
+  <data name="Integrity_Failed" xml:space="preserve"><value>Kontrol yapılamadı. Hesap klasörüne erişimi denetleyin.</value></data>
+  <data name="Integrity_Repaired" xml:space="preserve"><value>Açılışta {0} sorun bulundu ve güvenle onarıldı. Ayrıntılar Ayarlar'da.</value></data>
+  <data name="Integrity_Attention" xml:space="preserve"><value>Veri bütünlüğü sorunu var. Ayrıntılar Ayarlar'da.</value></data>
+  <data name="Trigger_Startup" xml:space="preserve"><value>Açılış</value></data>
+  <data name="Trigger_Weekly" xml:space="preserve"><value>Haftalık kontrol</value></data>
+  <data name="Trigger_AfterInterruption" xml:space="preserve"><value>Yarım kalan işlem sonrası</value></data>
+  <data name="Trigger_User" xml:space="preserve"><value>Sizin başlattığınız kontrol</value></data>
+  <data name="Integrity_DamagedFile" xml:space="preserve"><value>Bozuk dosya</value></data>
+  <data name="Integrity_MissingFile" xml:space="preserve"><value>Eksik dosya</value></data>
+  <data name="Integrity_DamagedManifest" xml:space="preserve"><value>Bozuk dosya listesi</value></data>
+  <data name="Integrity_DamagedHeader" xml:space="preserve"><value>Bozuk hesap başlığı</value></data>
+  <data name="Integrity_InterruptedOperation" xml:space="preserve"><value>Yarım kalan kayıt</value></data>
+  <data name="Integrity_MissingArtist" xml:space="preserve"><value>Sanatçısı bulunamayan şarkı</value></data>
+  <data name="Integrity_UnreadableLibrary" xml:space="preserve"><value>Okunamayan kütüphane</value></data>
+  <data name="Integrity_UnknownFile" xml:space="preserve"><value>Tanınmayan dosya</value></data>
+  <data name="Action_RestoredFromCopy" xml:space="preserve"><value>sağlam kopyasından onarıldı</value></data>
+  <data name="Action_RolledBack" xml:space="preserve"><value>son tamamlanmış duruma dönüldü</value></data>
+  <data name="Action_UsedPreviousVersion" xml:space="preserve"><value>önceki sağlam sürüm açıldı; son değişiklik kaybolmuş olabilir</value></data>
+  <data name="Action_LinkedToUnknownArtist" xml:space="preserve"><value>Bilinmeyen Sanatçı'ya bağlandı</value></data>
+  <data name="Action_LeftUntouched" xml:space="preserve"><value>dokunulmadı</value></data>
+  <data name="Problem_StartEmpty" xml:space="preserve"><value>Boş Kütüphaneyle Başla</value></data>
+  <data name="Confirm_StartEmptyTitle" xml:space="preserve"><value>Boş kütüphaneyle başlansın mı?</value></data>
+  <data name="Confirm_StartEmptyText" xml:space="preserve"><value>Okunamayan dosyaların kopyası hesap klasöründeki Recovery bölümünde saklanır, ama bu ekranda şarkılarınız görünmez.</value></data>
 </root>

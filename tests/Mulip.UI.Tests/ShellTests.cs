@@ -48,7 +48,7 @@ public sealed class ShellTests
             .Where(path => path.Classes.Contains("icon") && path.IsEffectivelyVisible)
             .ToList();
 
-        Assert.Equal(5, icons.Count);
+        Assert.Equal(6, icons.Count);
         Assert.All(icons, icon =>
         {
             Assert.NotNull(icon.Data);

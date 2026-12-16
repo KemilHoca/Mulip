@@ -1,0 +1,426 @@
+using Avalonia.Controls;
+using Avalonia.Headless.XUnit;
+using Avalonia.Styling;
+using Avalonia.VisualTree;
+using Mulip.Application.Accounts;
+using Mulip.Desktop.ViewModels;
+using Mulip.Desktop.Views;
+using Mulip.Infrastructure.Storage;
+using Mulip.Tests.Shared;
+
+namespace Mulip.UI.Tests;
+
+/// <summary>Hesap oluşturma, kilitleme, kurtarma ve oturum akışlarını gerçek düğme ve alanlarla dener.</summary>
+public sealed class AccountUiTests : IDisposable
+{
+    private const string Password = "ana parola 1";
+    private const string Backup = "yedek parola 1";
+
+    private readonly string _root = Directory.CreateTempSubdirectory("mulip-test-").FullName;
+    private readonly FakeSecureKeyStore _keys = new();
+
+    public void Dispose() => Directory.Delete(_root, recursive: true);
+
+    [AvaloniaFact]
+    public async Task First_launch_shows_choices_and_a_discreet_demo_link()
+    {
+        using var shell = await StartAsync();
+
+        var texts = shell.VisibleTexts();
+        Assert.Contains("Mulip'e hoş geldiniz", texts);
+        Assert.Contains("Yeni Hesap Oluştur", texts);
+        Assert.Contains("Mevcut Hesap Klasörünü Aç", texts);
+        Assert.Contains("Demo'yu aç", texts);
+        Assert.DoesNotContain("Kütüphane", texts);
+        shell.Capture("karsilama");
+
+        await shell.OpenDemoAsync();
+        Assert.Contains("Demo çalışma alanı", shell.VisibleTexts());
+        Assert.True(shell.ViewModel.IsDemo);
+
+        shell.Click("LeaveWorkspace");
+        await shell.WaitAsync(() => shell.Host.Shell is null);
+        Assert.Contains("Yeni Hesap Oluştur", shell.VisibleTexts());
+    }
+
+    [AvaloniaFact]
+    public async Task Account_is_created_locked_and_opened_again()
+    {
+        using var shell = await StartAsync();
+        await CreateAccountAsync(shell);
+        Assert.Contains("Ada", shell.VisibleTexts());
+        Assert.Contains("Kütüphaneniz boş", shell.VisibleTexts());
+        await AddSongAsync(shell, "Gizli Şarkı");
+
+        shell.Click("LeaveWorkspace");
+        await shell.WaitAsync(() => shell.Host.Shell is null);
+        Assert.IsType<UnlockViewModel>(shell.Welcome.Step);
+        Assert.DoesNotContain("Gizli Şarkı", shell.VisibleTexts());
+        Assert.True(SecretBox(shell).IsFocused);
+
+        await UnlockAsync(shell, "yanlış parola", expectSuccess: false);
+        Assert.Contains("Yanlış. Yeniden deneyin.", shell.VisibleTexts());
+        Assert.Equal("", SecretBox(shell).Text);
+        shell.Capture("parola-yanlis");
+
+        await UnlockAsync(shell, Password);
+        Assert.Contains("Gizli Şarkı", shell.VisibleTexts());
+    }
+
+    [AvaloniaFact]
+    public async Task Create_form_shows_every_problem_at_once()
+    {
+        using var shell = await StartAsync();
+        shell.Click("CreateAccount");
+        PasswordBoxes(shell)[0].Text = "kısa";
+        PasswordBoxes(shell)[2].Text = Backup;
+
+        shell.Click("ContinueCreate");
+
+        var texts = shell.VisibleTexts();
+        Assert.Contains("Hesap adını yazın.", texts);
+        Assert.Contains("En az 8 karakter yazın.", texts);
+        Assert.Contains("İki alan aynı değil.", texts);
+        Assert.False(Directory.Exists(Path.Combine(_root, "Accounts")));
+        shell.Capture("hesap-formu");
+    }
+
+    [AvaloniaFact]
+    public async Task Recovery_key_must_be_confirmed_and_can_be_saved()
+    {
+        using var shell = await StartAsync();
+        await FillCreateFormAsync(shell);
+        var key = Assert.IsType<RecoveryKeyViewModel>(shell.Welcome.Step).Key.RecoveryKey;
+        Assert.False(shell.Find<Button>("FinishCreate").IsEffectivelyEnabled);
+        shell.Capture("kurtarma-anahtari");
+
+        shell.Click("SaveRecoveryKey");
+        await shell.WaitAsync(() => shell.Files.SavedText is not null);
+        Assert.Contains(key, shell.Files.SavedText);
+        Assert.Contains("Ada", shell.Files.SavedText);
+
+        shell.Find<CheckBox>("ConfirmRecoveryKey").IsChecked = true;
+        shell.Click("FinishCreate");
+        await shell.WaitForLibraryAsync();
+        Assert.Equal("Ada", shell.Host.Account!.Profile.Name);
+    }
+
+    [AvaloniaFact]
+    public async Task Forgotten_password_is_replaced_using_the_recovery_key()
+    {
+        using var shell = await StartAsync();
+        var recoveryKey = await CreateAccountAsync(shell);
+        shell.Click("LeaveWorkspace");
+        await shell.WaitAsync(() => shell.Host.Shell is null);
+
+        var unlock = Assert.IsType<UnlockViewModel>(shell.Welcome.Step);
+        unlock.Credential.UseCommand.Execute(CredentialKind.RecoveryKey);
+        await UnlockAsync(shell, recoveryKey[..^2], expectSuccess: false);
+        Assert.Contains("Anahtarda yazım hatası var. 14 grubu da kontrol edin.", shell.VisibleTexts());
+        shell.Capture("kurtarma-girisi");
+        await UnlockAsync(shell, recoveryKey);
+
+        OpenSettings(shell);
+        shell.ViewModel.Settings.Account.ChangePasswordCommand.Execute(null);
+        shell.VisibleTexts();
+        var dialog = Assert.IsType<ChangePasswordViewModel>(shell.Dialogs.Current);
+        dialog.Proof.UseCommand.Execute(CredentialKind.RecoveryKey);
+        dialog.Proof.Secret = recoveryKey;
+        (dialog.NewPassword.Password, dialog.NewPassword.Repeated) = ("yepyeni parola", "yepyeni parola");
+        shell.Capture("parola-degistir");
+        shell.Click("ApplyPassword");
+        await shell.WaitAsync(() => !shell.Dialogs.IsOpen);
+        Assert.Contains("Ana parola değiştirildi.", shell.VisibleTexts());
+
+        shell.Click("LeaveWorkspace");
+        await shell.WaitAsync(() => shell.Host.Shell is null);
+        await UnlockAsync(shell, Password, expectSuccess: false);
+        await UnlockAsync(shell, "yepyeni parola");
+        Assert.IsType<SettingsViewModel>(shell.ViewModel.CurrentPage);
+    }
+
+    [AvaloniaFact]
+    public async Task Recovery_key_is_renewed_after_proof_and_confirmation()
+    {
+        using var shell = await StartAsync();
+        var oldKey = await CreateAccountAsync(shell);
+        shell.ViewModel.Settings.Account.RenewRecoveryKeyCommand.Execute(null);
+        shell.VisibleTexts();
+        var dialog = Assert.IsType<RenewRecoveryKeyViewModel>(shell.Dialogs.Current);
+
+        SecretBox(shell).Text = "yanlış parola";
+        shell.Click("ShowNewKey");
+        await shell.WaitAsync(() => dialog.Proof.Error is not null);
+        SecretBox(shell).Text = Password;
+        shell.Click("ShowNewKey");
+        await shell.WaitAsync(() => dialog.Key is not null);
+        Assert.NotEqual(oldKey, dialog.Key!.RecoveryKey);
+        Assert.False(shell.Find<Button>("ActivateNewKey").IsEffectivelyEnabled);
+
+        dialog.Key.IsConfirmed = true;
+        shell.Click("ActivateNewKey");
+        await shell.WaitAsync(() => !shell.Dialogs.IsOpen);
+        Assert.Contains("Yeni kurtarma anahtarı etkin. Eskisi artık çalışmaz.", shell.VisibleTexts());
+    }
+
+    [AvaloniaFact]
+    public async Task Normal_exit_continues_without_password_but_crash_does_not()
+    {
+        using (var shell = await StartAsync())
+        {
+            await CreateAccountAsync(shell);
+            await AddSongAsync(shell, "Kalıcı");
+            shell.ExitNormally();
+        }
+
+        using (var resumed = await StartAsync())
+        {
+            await resumed.WaitForLibraryAsync();
+            Assert.Contains("Kalıcı", resumed.VisibleTexts());
+
+            // Dispose, oturum bırakmadan kapanan (çöken) uygulamayı canlandırır.
+        }
+
+        using var afterCrash = await StartAsync();
+        Assert.Null(afterCrash.Host.Shell);
+        Assert.IsType<UnlockViewModel>(afterCrash.Welcome.Step);
+    }
+
+    [AvaloniaFact]
+    public async Task Locked_account_is_not_continued_after_exit()
+    {
+        using (var shell = await StartAsync())
+        {
+            await CreateAccountAsync(shell);
+            shell.Click("LeaveWorkspace");
+            await shell.WaitAsync(() => shell.Host.Shell is null);
+            shell.ExitNormally();
+        }
+
+        using var reopened = await StartAsync();
+        Assert.Null(reopened.Host.Shell);
+    }
+
+    [AvaloniaFact]
+    public async Task Account_and_demo_keep_separate_songs_and_settings()
+    {
+        using var shell = await StartAsync();
+        await CreateAccountAsync(shell);
+        await AddSongAsync(shell, "Hesabın Şarkısı");
+        OpenSettings(shell);
+        Assert.DoesNotContain("Demo verileri", shell.VisibleTexts());
+        shell.Click(shell.Find<RadioButton>("LightTheme"));
+        Assert.Equal(ThemeVariant.Light, shell.Window.ActualThemeVariant);
+        shell.Capture("hesap-ayarlari");
+
+        shell.Click("LeaveWorkspace");
+        await shell.WaitAsync(() => shell.Host.Shell is null);
+        shell.Click("BackToAccounts");
+        shell.Capture("hesap-listesi");
+        await shell.OpenDemoAsync();
+
+        Assert.Equal(ThemeVariant.Dark, shell.Window.ActualThemeVariant);
+        Assert.Equal(12, shell.Library.Songs.Count);
+        Assert.DoesNotContain(shell.Library.Songs, song => song.Title == "Hesabın Şarkısı");
+        OpenSettings(shell);
+        Assert.Contains("Demo verileri", shell.VisibleTexts());
+        Assert.DoesNotContain("Güvenlik", shell.VisibleTexts());
+    }
+
+    [AvaloniaFact]
+    public async Task Missing_account_folder_can_be_located()
+    {
+        string folder;
+        using (var shell = await StartAsync())
+        {
+            await CreateAccountAsync(shell);
+            folder = shell.Host.Account!.Folder;
+        }
+
+        var moved = Path.Combine(_root, "tasinan");
+        Directory.Move(folder, moved);
+        using var reopened = await StartAsync();
+        Assert.Contains(reopened.VisibleTexts(), text => text.StartsWith("Klasör bulunamadı.", StringComparison.Ordinal));
+
+        reopened.Files.Folder = _root;
+        reopened.Click(ButtonWith(reopened, "Yerini Göster"));
+        await reopened.WaitAsync(() => reopened.Welcome.Message is not null);
+        Assert.Equal("Bu klasör bir Mulip hesabı değil.", reopened.Welcome.Message);
+
+        reopened.Files.Folder = moved;
+        reopened.Click(ButtonWith(reopened, "Yerini Göster"));
+        await reopened.WaitAsync(() => reopened.Welcome.Message is null);
+        reopened.Click(ButtonWith(reopened, "Aç"));
+        await UnlockAsync(reopened, Password);
+        Assert.Equal(moved, reopened.Host.Account!.Folder);
+    }
+
+    [AvaloniaFact]
+    public async Task Lost_storage_locks_the_account_and_explains()
+    {
+        using var shell = await StartAsync();
+        await CreateAccountAsync(shell);
+        var folder = shell.Host.Account!.Folder;
+        File.Delete(Path.Combine(folder, "header"));
+        File.Delete(Path.Combine(folder, "Recovery", "header"));
+
+        OpenSettings(shell);
+        shell.Click(shell.Find<RadioButton>("LightTheme"));
+        await shell.WaitAsync(() => shell.Host.Shell is null && shell.Welcome.Message is not null);
+
+        Assert.StartsWith("Hesap klasörüne erişilemiyor.", shell.Welcome.Message);
+    }
+
+    [AvaloniaFact]
+    public async Task Damaged_files_are_repaired_or_shown_with_a_counter()
+    {
+        string folder;
+        using (var shell = await StartAsync())
+        {
+            await CreateAccountAsync(shell);
+            await AddSongAsync(shell, "Bir");
+            await AddSongAsync(shell, "İki");
+            folder = shell.Host.Account!.Folder;
+        }
+
+        foreach (var file in NewestFiles(folder, "songs"))
+        {
+            await File.WriteAllTextAsync(file, "bozuk", TestContext.Current.CancellationToken);
+        }
+
+        using var reopened = await StartAsync();
+        await UnlockAsync(reopened, Password);
+        Assert.Contains("Kütüphane dosyası okunamadı", reopened.VisibleTexts());
+        Assert.Contains("Boş Kütüphaneyle Başla", reopened.VisibleTexts());
+        Assert.True(reopened.ViewModel.NavigationItems[2].HasBadge);
+        OpenSettings(reopened);
+        Assert.Contains(reopened.VisibleTexts(), text => text.StartsWith("Çözülmemiş sorunlar:", StringComparison.Ordinal));
+        reopened.Capture("butunluk-sorunu");
+
+        reopened.ViewModel.SelectedNavigationItem = reopened.ViewModel.NavigationItems[0];
+        reopened.Click("RestorePrevious");
+        await reopened.WaitAsync(() => reopened.Library.IsReady);
+        Assert.Equal("Bir", Assert.Single(reopened.Library.Songs).Title);
+
+        OpenSettings(reopened);
+        reopened.ViewModel.Settings.Integrity.CheckCommand.Execute(null);
+        await reopened.WaitAsync(() => !reopened.ViewModel.Settings.Integrity.CheckCommand.IsRunning);
+        Assert.False(reopened.ViewModel.NavigationItems[2].HasBadge);
+        Assert.Contains("Çözülmemiş sorun yok.", reopened.VisibleTexts());
+    }
+
+    [AvaloniaFact]
+    public async Task Profile_name_is_updated_everywhere()
+    {
+        using var shell = await StartAsync();
+        await CreateAccountAsync(shell);
+        OpenSettings(shell);
+        shell.Find<TextBox>("ProfileName").Text = "Ada Yeni";
+        shell.Click("SaveProfile");
+        await shell.WaitAsync(() => shell.ViewModel.WorkspaceName == "Ada Yeni");
+
+        shell.Click("LeaveWorkspace");
+        await shell.WaitAsync(() => shell.Host.Shell is null);
+        Assert.Contains("Ada Yeni", shell.VisibleTexts());
+    }
+
+    [AvaloniaFact]
+    public async Task Welcome_language_is_remembered_and_used_for_new_accounts()
+    {
+        using (var shell = await StartAsync())
+        {
+            shell.Click("SwitchLanguage");
+            Assert.Contains("Welcome to Mulip", shell.VisibleTexts());
+            await shell.WaitAsync(() => File.Exists(new MulipDataPaths(_root).WelcomeSettingsFile));
+        }
+
+        using var reopened = await StartAsync();
+        Assert.Contains("Create New Account", reopened.VisibleTexts());
+        await CreateAccountAsync(reopened);
+        Assert.Contains("Your library is empty", reopened.VisibleTexts());
+    }
+
+    private static async Task FillCreateFormAsync(ShellFixture shell)
+    {
+        shell.Click("CreateAccount");
+        shell.Find<TextBox>("AccountNameBox").Text = "Ada";
+        foreach (var (box, text) in PasswordBoxes(shell).Zip([Password, Password, Backup, Backup]))
+        {
+            box.Text = text;
+        }
+
+        shell.Click("ContinueCreate");
+        await shell.WaitAsync(() => shell.Welcome.Step is RecoveryKeyViewModel);
+    }
+
+    private static async Task<string> CreateAccountAsync(ShellFixture shell)
+    {
+        await FillCreateFormAsync(shell);
+        var key = ((RecoveryKeyViewModel)shell.Welcome.Step!).Key;
+        key.IsConfirmed = true;
+        shell.Click("FinishCreate");
+        await shell.WaitForLibraryAsync();
+        return key.RecoveryKey;
+    }
+
+    private static async Task UnlockAsync(ShellFixture shell, string secret, bool expectSuccess = true)
+    {
+        var unlock = Assert.IsType<UnlockViewModel>(shell.Welcome.Step);
+        shell.VisibleTexts();
+        SecretBox(shell).Text = secret;
+        shell.Click("UnlockAccount");
+        if (expectSuccess)
+        {
+            await shell.WaitForLibraryAsync();
+        }
+        else
+        {
+            await shell.WaitAsync(() => unlock.IsIdle);
+            Assert.Null(shell.Host.Shell);
+        }
+    }
+
+    private static async Task AddSongAsync(ShellFixture shell, string title)
+    {
+        shell.Click("AddSong");
+        shell.Find<TextBox>("TitleBox").Text = title;
+        shell.Find<TextBox>("DurationBox").Text = "1:00";
+        shell.Click("SaveForm");
+        await shell.WaitAsync(() => !shell.Dialogs.IsOpen);
+    }
+
+    private static void OpenSettings(ShellFixture shell)
+    {
+        shell.ViewModel.SelectedNavigationItem = shell.ViewModel.NavigationItems[2];
+        shell.VisibleTexts();
+        shell.Window.GetVisualDescendants().OfType<RadioButton>().Single(button => button.Name == "LightTheme").BringIntoView();
+        shell.VisibleTexts();
+    }
+
+    private static TextBox SecretBox(ShellFixture shell)
+    {
+        shell.VisibleTexts();
+        return shell.Find<TextBox>("SecretBox");
+    }
+
+    private static TextBox[] PasswordBoxes(ShellFixture shell)
+    {
+        shell.VisibleTexts();
+        return [.. shell.Window.GetVisualDescendants().OfType<NewPasswordView>()
+            .SelectMany(view => view.GetVisualDescendants().OfType<TextBox>())];
+    }
+
+    private static Button ButtonWith(ShellFixture shell, string content)
+    {
+        shell.VisibleTexts();
+        return shell.Window.GetVisualDescendants().OfType<Button>()
+            .Single(button => button.IsEffectivelyVisible && Equals(button.Content, content));
+    }
+
+    private static IEnumerable<string> NewestFiles(string folder, string name) =>
+        Directory.GetFiles(folder, $"{name}.*.enc", SearchOption.AllDirectories)
+            .GroupBy(Path.GetFileName)
+            .MaxBy(group => File.GetLastWriteTimeUtc(group.First()))!;
+
+    private Task<ShellFixture> StartAsync() => ShellFixture.StartAsync(root: _root, keys: _keys);
+}

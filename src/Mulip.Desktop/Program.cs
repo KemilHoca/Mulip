@@ -1,8 +1,8 @@
 using System.Globalization;
 using Avalonia;
 using Microsoft.Extensions.DependencyInjection;
-using Mulip.Application.Preferences;
 using Mulip.Desktop.Composition;
+using Mulip.Desktop.Services;
 using Mulip.Infrastructure.Storage;
 
 namespace Mulip.Desktop;
@@ -16,11 +16,14 @@ internal static class Program
             .AddMulip(MulipDataPaths.ForCurrentUser(), CultureInfo.CurrentUICulture)
             .BuildServiceProvider();
 
-        // Henüz pencere yok; tercihler önce yüklenir ki uygulama doğru tema ve dille açılsın.
-        services.GetRequiredService<PreferencesService>().LoadAsync().GetAwaiter().GetResult();
+        // Henüz pencere yok; karşılama ekranı doğru dille açılsın diye tercihi önce okunur.
+        services.GetRequiredService<WelcomePreferences>().Service.LoadAsync().GetAwaiter().GetResult();
 
         Configure(AppBuilder.Configure(() => new App { Services = services }))
             .StartWithClassicDesktopLifetime(args);
+
+        // Yalnız normal kapanışta buraya gelinir; çökme veya zorla kapatma oturum bırakmaz.
+        services.GetRequiredService<WorkspaceHost>().ShutDown();
     }
 
     /// <summary>Visual Studio'nun XAML ön izleyicisi bu metodu adıyla arar.</summary>

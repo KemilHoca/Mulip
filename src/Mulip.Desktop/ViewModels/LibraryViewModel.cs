@@ -1,7 +1,9 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Mulip.Application.Demo;
+using Mulip.Application.Integrity;
 using Mulip.Application.Library;
+using Mulip.Application.Workspaces;
 using Mulip.Core.Library;
 using Mulip.Desktop.Services;
 
@@ -14,12 +16,14 @@ public sealed record SongRow(Guid Id, string Title, string Artist, string Durati
 public sealed record ArtistFilter(Guid? ArtistId, string Label);
 
 /// <summary>Şarkı listesi: ekleme, ayrıntı, güncelleme, silme, arama ve filtre.</summary>
-public sealed partial class LibraryViewModel : PageViewModel
+public sealed partial class LibraryViewModel : PageViewModel, IDisposable
 {
     /// <summary>Her tuşta değil, yazma durunca aranır (Belge 01 §13).</summary>
     private static readonly TimeSpan SearchDelay = TimeSpan.FromMilliseconds(250);
 
+    private readonly IWorkspace _workspace;
     private readonly LibraryService _library;
+    private readonly IntegrityService _integrity;
     private readonly DemoWorkspaceService _demo;
     private readonly DemoResetFlow _demoReset;
     private readonly DialogService _dialogs;
@@ -32,14 +36,18 @@ public sealed partial class LibraryViewModel : PageViewModel
     private bool _isRefreshing;
 
     public LibraryViewModel(
+        IWorkspace workspace,
         LibraryService library,
+        IntegrityService integrity,
         DemoWorkspaceService demo,
         DemoResetFlow demoReset,
         DialogService dialogs,
         NotificationService notifications,
         LocalizationService localization)
     {
+        _workspace = workspace;
         _library = library;
+        _integrity = integrity;
         _demo = demo;
         _demoReset = demoReset;
         _dialogs = dialogs;
@@ -47,8 +55,16 @@ public sealed partial class LibraryViewModel : PageViewModel
         _localization = localization;
 
         _library.Changed += (_, _) => Refresh();
-        _localization.LanguageChanged += (_, _) => Refresh();
+        _localization.LanguageChanged += OnLanguageChanged;
     }
+
+    public void Dispose()
+    {
+        _pendingSearch?.Cancel();
+        _localization.LanguageChanged -= OnLanguageChanged;
+    }
+
+    private void OnLanguageChanged(object? sender, EventArgs e) => Refresh();
 
     [ObservableProperty]
     public partial IReadOnlyList<SongRow> Songs { get; private set; } = [];
@@ -114,7 +130,9 @@ public sealed partial class LibraryViewModel : PageViewModel
 
     public string ProblemText => _localization[$"Problem_{ProblemName}Text"];
 
-    public bool CanResetCorruptLibrary => _library.State == LibraryState.Corrupt;
+    public bool CanResetCorruptLibrary => _library.State == LibraryState.Corrupt && _workspace.IsDemo;
+
+    public bool CanStartEmpty => _library.State == LibraryState.Corrupt && !_workspace.IsDemo;
 
     public bool CanRestorePrevious => _library.PreviousVersion is not null;
 
@@ -134,7 +152,7 @@ public sealed partial class LibraryViewModel : PageViewModel
     {
         IsLoading = true;
         Refresh();
-        var report = await _demo.OpenAsync();
+        var report = _workspace.IsDemo ? await _demo.OpenAsync() : await _library.LoadAsync();
         IsLoading = false;
         Refresh();
 
@@ -149,9 +167,21 @@ public sealed partial class LibraryViewModel : PageViewModel
             messages.Add(_localization.Format("Message_Reassigned", report.ReassignedSongs));
         }
 
+        // Tam kontrol sürerken de kütüphane kullanılabilir.
         if (messages.Count > 0)
         {
             _notifications.ShowInfo(string.Join(" ", messages));
+        }
+
+        var findings = await _integrity.StartAsync(report);
+        var repaired = findings.Count(finding => finding.ChangedData() && finding.Problem != IntegrityProblem.MissingArtist);
+        if (_integrity.History.OpenProblems.Count > 0)
+        {
+            _notifications.ShowError(_localization["Integrity_Attention"]);
+        }
+        else if (repaired > 0)
+        {
+            _notifications.ShowInfo(string.Join(" ", messages.Append(_localization.Format("Integrity_Repaired", repaired))));
         }
     }
 
@@ -228,6 +258,25 @@ public sealed partial class LibraryViewModel : PageViewModel
 
     [RelayCommand]
     private Task ResetDemoAsync() => _demoReset.RunAsync();
+
+    /// <summary>Önceki sürüm de yoksa son çare. Okunamayan dosyaların kopyası saklanır.</summary>
+    [RelayCommand]
+    private async Task StartEmptyAsync()
+    {
+        if (!await _dialogs.ShowAsync(new ConfirmDialogViewModel(
+            _localization["Confirm_StartEmptyTitle"],
+            _localization["Confirm_StartEmptyText"],
+            _localization["Problem_StartEmpty"])))
+        {
+            return;
+        }
+
+        var result = await _library.ReplaceAllAsync(LibraryData.Empty);
+        if (!result.Succeeded)
+        {
+            _notifications.ShowError(_localization[$"Error_{result.Error}"]);
+        }
+    }
 
     [RelayCommand]
     private async Task RestorePreviousAsync()

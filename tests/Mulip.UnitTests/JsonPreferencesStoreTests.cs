@@ -14,7 +14,7 @@ public sealed class JsonPreferencesStoreTests : IDisposable
     public JsonPreferencesStoreTests()
     {
         _paths = new MulipDataPaths(_directory.Path);
-        _store = new JsonPreferencesStore(_paths);
+        _store = new JsonPreferencesStore(_paths.DemoSettingsFile);
     }
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;

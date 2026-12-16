@@ -1,4 +1,6 @@
 using System.Text.RegularExpressions;
+using Mulip.Application.Accounts;
+using Mulip.Application.Integrity;
 using Mulip.Application.Library;
 using Mulip.Core.Preferences;
 using Mulip.Desktop.Services;
@@ -36,6 +38,11 @@ public sealed partial class LocalizationTests
 
         Assert.Empty(Enum.GetValues<SongFieldError>().Select(error => $"Field_{error}").Except(keys));
         Assert.Empty(Enum.GetValues<LibraryError>().Except([LibraryError.None]).Select(error => $"Error_{error}").Except(keys));
+        Assert.Empty(Enum.GetValues<AccountError>().Except([AccountError.None]).Select(error => $"Account_{error}").Except(keys));
+        Assert.Empty(Enum.GetValues<CredentialKind>().Select(kind => $"Unlock_{kind}").Except(keys));
+        Assert.Empty(Enum.GetValues<IntegrityProblem>().Select(problem => $"Integrity_{problem}").Except(keys));
+        Assert.Empty(Enum.GetValues<IntegrityAction>().Select(action => $"Action_{action}").Except(keys));
+        Assert.Empty(Enum.GetValues<IntegrityTrigger>().Select(trigger => $"Trigger_{trigger}").Except(keys));
     }
 
     [Fact]
@@ -64,7 +71,7 @@ public sealed partial class LocalizationTests
         return root.FullName;
     }
 
-    [GeneratedRegex(@"""((?:Nav|Common|Artist|Library|Song|Form|Message|Confirm|Trash|Problem|Panel|Notice)_\w+)""")]
+    [GeneratedRegex(@"""((?:Nav|Common|Artist|Library|Song|Form|Message|Confirm|Trash|Problem|Panel|Notice|Welcome|Unlock|Create|Recovery|Account|Settings|Shell|Device|Integrity|Workspace)_\w+)""")]
     private static partial Regex CodeKey();
 
     [GeneratedRegex(@"DynamicResource Str\.(\w+)")]

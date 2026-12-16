@@ -54,7 +54,7 @@ public sealed class LibraryTests : IDisposable
         shell.Capture("form-hatali");
 
         shell.Click("CancelForm");
-        await shell.WaitAsync(() => !shell.ViewModel.Dialogs.IsOpen);
+        await shell.WaitAsync(() => !shell.Dialogs.IsOpen);
         Assert.Equal(12, shell.Library.Songs.Count);
     }
 
@@ -69,7 +69,7 @@ public sealed class LibraryTests : IDisposable
         Assert.False(delete.IsEffectivelyEnabled);
         Assert.Equal("Önce listeden bir şarkı seçin", ToolTip.GetTip(delete));
         shell.Click(delete);
-        Assert.False(shell.ViewModel.Dialogs.IsOpen);
+        Assert.False(shell.Dialogs.IsOpen);
 
         SelectRow(shell, 0);
 
@@ -105,7 +105,7 @@ public sealed class LibraryTests : IDisposable
         Assert.Equal("Sessiz Harita", Form(shell).ArtistName);
         shell.Find<TextBox>("TitleBox").Text = "Sabah Yolu";
         shell.Click("SaveForm");
-        await shell.WaitAsync(() => !shell.ViewModel.Dialogs.IsOpen);
+        await shell.WaitAsync(() => !shell.Dialogs.IsOpen);
 
         Assert.Equal(("Sabah Yolu", "Sessiz Harita"),
             (shell.Library.SelectedSong!.Title, shell.Library.SelectedSong.Artist));
@@ -128,7 +128,7 @@ public sealed class LibraryTests : IDisposable
         Assert.Contains(shell.VisibleTexts(), text => text.Contains("“Gece Yolu” (Sessiz Harita)"));
         shell.Capture("silme-onayi");
         shell.Click("CancelDialog");
-        await shell.WaitAsync(() => !shell.ViewModel.Dialogs.IsOpen);
+        await shell.WaitAsync(() => !shell.Dialogs.IsOpen);
         Assert.Equal(2, shell.Library.Songs.Count);
 
         shell.Click("DeleteSong");
@@ -204,7 +204,7 @@ public sealed class LibraryTests : IDisposable
 
         shell.Find<ComboBox>("ArtistChoice").SelectedIndex = 1;
         shell.Click("SaveForm");
-        await shell.WaitAsync(() => !shell.ViewModel.Dialogs.IsOpen);
+        await shell.WaitAsync(() => !shell.Dialogs.IsOpen);
 
         Assert.Equal(("Deneme", "Kuzey Atölyesi"),
             (shell.Library.SelectedSong!.Title, shell.Library.SelectedSong.Artist));
@@ -254,7 +254,7 @@ public sealed class LibraryTests : IDisposable
 
         shell.Click("ResetDemo");
         shell.Click("CancelDialog");
-        await shell.WaitAsync(() => !shell.ViewModel.Dialogs.IsOpen);
+        await shell.WaitAsync(() => !shell.Dialogs.IsOpen);
         Assert.Equal(13, shell.Library.Songs.Count);
 
         shell.Click("ResetDemo");
@@ -313,7 +313,7 @@ public sealed class LibraryTests : IDisposable
         Assert.False(add.IsEffectivelyEnabled);
 
         shell.Window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
-        await shell.WaitAsync(() => !shell.ViewModel.Dialogs.IsOpen);
+        await shell.WaitAsync(() => !shell.Dialogs.IsOpen);
         Assert.True(add.IsFocused);
     }
 
@@ -332,7 +332,7 @@ public sealed class LibraryTests : IDisposable
     }
 
     private static SongFormViewModel Form(ShellFixture shell) =>
-        Assert.IsType<SongFormViewModel>(shell.ViewModel.Dialogs.Current);
+        Assert.IsType<SongFormViewModel>(shell.Dialogs.Current);
 
     private static void SelectRow(ShellFixture shell, int index)
     {
@@ -358,7 +358,7 @@ public sealed class LibraryTests : IDisposable
         shell.Find<TextBox>("DurationBox").Text = duration;
         Dispatcher.UIThread.RunJobs();
         shell.Click("SaveForm");
-        await shell.WaitAsync(() => !shell.ViewModel.Dialogs.IsOpen);
+        await shell.WaitAsync(() => !shell.Dialogs.IsOpen);
     }
 
     private Task<ShellFixture> OpenAsync() => ShellFixture.OpenAsync(root: _root);

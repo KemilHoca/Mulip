@@ -5,6 +5,7 @@ using Mulip.Core.Library;
 using Mulip.Infrastructure.Demo;
 using Mulip.Infrastructure.Library;
 using Mulip.Infrastructure.Storage;
+using Mulip.Infrastructure.Workspaces;
 using Mulip.Tests.Shared;
 
 namespace Mulip.IntegrationTests;
@@ -236,7 +237,7 @@ public sealed class DemoLibraryFileTests : IDisposable
     }
 
     private DemoWorkspaceService Demo(LibraryService library) =>
-        new(library, new DemoWorkspaceMarker(_paths, _clock), _clock);
+        new(new DemoWorkspace(_paths), library, new DemoWorkspaceMarker(_paths, _clock), _clock);
 
     private Task<string> ReadLibraryTextAsync() => File.ReadAllTextAsync(_paths.DemoLibraryFile, Token);
 }

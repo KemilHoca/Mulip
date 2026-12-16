@@ -1,0 +1,36 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mulip.Desktop.ViewModels"
+             xmlns:views="using:Mulip.Desktop.Views"
+             x:Class="Mulip.Desktop.Views.RenewRecoveryKeyView"
+             x:DataType="vm:RenewRecoveryKeyViewModel">
+  <StackPanel MinWidth="380" Spacing="16">
+    <TextBlock Classes="h3" Text="{Binding Title}" />
+    <TextBlock Classes="muted" Text="{DynamicResource Str.Renew_Hint}" />
+
+    <StackPanel Spacing="16" IsVisible="{Binding IsProofStep}">
+      <TextBlock Classes="muted" Text="{DynamicResource Str.Change_Proof}" />
+      <views:CredentialView DataContext="{Binding Proof}" />
+    </StackPanel>
+    <ContentControl Content="{Binding Key}" IsVisible="{Binding !IsProofStep}">
+      <ContentControl.ContentTemplate>
+        <DataTemplate x:DataType="vm:RecoveryKeyDisplayViewModel">
+          <views:RecoveryKeyDisplayView />
+        </DataTemplate>
+      </ContentControl.ContentTemplate>
+    </ContentControl>
+
+    <TextBlock Classes="error" Text="{Binding GeneralError}"
+               IsVisible="{Binding GeneralError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{DynamicResource Space.S}">
+      <TextBlock Classes="muted" VerticalAlignment="Center" Text="{DynamicResource Str.Change_Working}"
+                 IsVisible="{Binding IsBusy}" />
+      <Button Classes="action" IsCancel="True" IsEnabled="{Binding IsIdle}" Content="{DynamicResource Str.Common_Cancel}"
+              Command="{Binding CancelCommand}" />
+      <Button x:Name="ShowNewKey" Classes="action primary" IsDefault="True" Content="{DynamicResource Str.Renew_Show}"
+              Command="{Binding ShowKeyCommand}" IsVisible="{Binding IsProofStep}" />
+      <Button x:Name="ActivateNewKey" Classes="action primary" Content="{DynamicResource Str.Renew_Activate}"
+              Command="{Binding ActivateCommand}" IsVisible="{Binding !IsProofStep}" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

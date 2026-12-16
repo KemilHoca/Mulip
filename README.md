@@ -2,11 +2,16 @@
 
 Mulip (Music Library), kendi müzik koleksiyonunu bilgisayarında düzenlemek isteyenler için C# ve Avalonia ile geliştirilen, internetsiz çalışan bir masaüstü müzik kütüphanesidir.
 
-> **Durum:** Şarkı kütüphanesi çalışıyor. Uygulama şimdilik şarkı **bilgilerini** yönetir; müzik dosyası içe aktarmaz ve çalmaz.
+> **Durum:** Şarkı kütüphanesi ve şifreli hesaplar çalışıyor. Uygulama şimdilik şarkı **bilgilerini** yönetir; müzik dosyası içe aktarmaz ve çalmaz.
+>
+> Şifreleme bağımsız bir güvenlik incelemesinden geçmedi. Tek kopyası Mulip'te olan önemli veri saklamayın.
 
 ## Özellikler
 
 **Çalışanlar**
+- Parolayla korunan, birbirinden ayrı yerel hesaplar ve parolasız demo
+- Ana parola, yedekleme parolası ve kurtarma anahtarı; parola değiştirme, kilitleme, güvenilir cihazlar
+- Hesap verisinin şifreli saklanması, bozulan dosyanın kopyasından onarılması, bütünlük raporları
 - Şarkı ekleme, listeleme, ayrıntı görme, güncelleme ve onaylı silme
 - Alan yanında hata mesajları: zorunlu şarkı adı, geçerli süre (`3:45` veya `1:02:30`)
 - Türkçe karaktere duyarsız arama (`sarki` → `Şarkı`), sanatçı filtresi ve tek düğmeyle temizleme
@@ -17,11 +22,11 @@ Mulip (Music Library), kendi müzik koleksiyonunu bilgisayarında düzenlemek is
 **Planlananlar**
 - Çöp Kutusu'nda arama, toplu seçim ve saklama süresi ayarı; geri al/yinele
 - Albüm, çalma listesi ve favoriler
-- Hesaplar ve şifreleme, medya içe aktarma, oynatıcı ve `docs/specs` içindeki diğer özellikler
+- Yedekleme, medya içe aktarma, oynatıcı ve `docs/specs` içindeki diğer özellikler
 
 ### Kısa kullanım örneği
 
-1. **Şarkı Ekle** düğmesine basın; ad olarak `Deneme`, süre olarak `3:45` yazıp kaydedin.
+1. Karşılama ekranında **Demo'yu aç** deyin. **Şarkı Ekle** düğmesine basın; ad olarak `Deneme`, süre olarak `3:45` yazıp kaydedin.
 2. Listeden şarkıyı seçin; ayrıntıları altta görünür. **Güncelle** ile değiştirin.
 3. Arama kutusuna `gece` yazın; aynı adlı iki "Gece Yolu" şarkısı listelenir.
 4. Birini seçip **Sil** deyin ve onaylayın. Yalnız o kayıt Çöp Kutusu'na gider.
@@ -49,9 +54,21 @@ Uygulama şimdiye kadar yalnız Windows 11 üzerinde denendi. Linux ve macOS hed
 
 ## Demo hesabı
 
-Hesap sistemi gelene kadar uygulama doğrudan parolasız demo alanında açılır; giriş gerekmez. İlk açılışta 12 uydurma örnek şarkı oluşturulur. Yaptığınız değişiklikler kalıcıdır; örnekler yalnız **Ayarlar > Demo Verilerini Sıfırla** ile geri gelir.
+Karşılama ekranının altındaki **Demo'yu aç** bağlantısına tıklayın; parola gerekmez. Bir hesabın parola ekranındaysanız önce **Hesaplara dön** deyin. İlk girişte 12 uydurma örnek şarkı oluşturulur. Yaptığınız değişiklikler kalıcıdır; örnekler yalnız **Ayarlar > Demo Verilerini Sıfırla** ile geri gelir.
+
+## Hesaplar
+
+1. **Yeni Hesap Oluştur** deyin; ad, ana parola ve yedekleme parolası belirleyin.
+2. Gösterilen kurtarma anahtarını bilgisayardan ayrı bir yerde saklayın. Yalnız bir kez gösterilir.
+3. Ana parolanızı unutursanız parola ekranında **Başka yolla doğrula** bölümünden yedekleme parolasını veya kurtarma anahtarını kullanın, sonra Ayarlar'dan yeni parola belirleyin.
+
+**Üç sırrın üçü de kaybolursa hesabı kimse açamaz.** Uygulamayı normal kapatıp açınca parola sorulmaz; bilgisayar yeniden başlarsa, uygulama çökerse veya hesabı siz kilitlerseniz sorulur.
 
 ## Veriler nerede?
+
+Gerçek hesaplar `%LOCALAPPDATA%\Mulip\MulipData\Accounts` altında veya sizin seçtiğiniz klasörde, şifreli dosyalardadır. Dosya düzeni ve korumanın sınırları: [docs/security](docs/security/Hesap_ve_Sifreli_Depolama_Notlari.md).
+
+Aşağıdaki JSON dosyaları demo alanınındır ve şifresizdir.
 
 Klasör: `%LOCALAPPDATA%\Mulip\MulipData\Demo`
 
@@ -61,6 +78,7 @@ Klasör: `%LOCALAPPDATA%\Mulip\MulipData\Demo`
 | `library.previous.json` | Son kayıttan bir önceki sağlam sürüm |
 | `demo.json` | Örnek verinin bir kez oluşturulduğunu belirten işaret |
 | `settings.json` | Tema, dil, menü ve panel tercihleri |
+| `integrity.json` | Veri bütünlüğü kontrollerinin geçmişi |
 
 - **İlk açılış:** Demo alanı hiç kurulmamışsa örnek şarkılar yazılır.
 - **Sonraki açılışlar:** `library.json` okunur. Yalnız bu dosya silinmişse liste boş açılır.
@@ -68,6 +86,10 @@ Klasör: `%LOCALAPPDATA%\Mulip\MulipData\Demo`
 - **Bozuk dosya:** Üzerine yazılmaz. Uygulama önceki sürüme dönmeyi, yeniden denemeyi veya demoyu sıfırlamayı önerir ve bozuk dosyanın kopyasını saklar.
 
 ## Kod akışı
+
+### Demo ve hesap nasıl ayrılıyor?
+
+`WorkspaceHost.OpenAsync`, açılan alanı (`DemoWorkspace` veya `AccountSession`) `IWorkspace` olarak tanıtır. `LibraryService` yalnız `ILibraryRepository` sözleşmesini bilir: demo'da `JsonLibraryRepository`, hesapta `EncryptedLibraryRepository` çalışır. Ekranlar ve şarkı kuralları ikisinde aynıdır.
 
 ### "Ekle" düğmesinden JSON dosyasına
 
@@ -94,31 +116,38 @@ Elle denemek için `gece yolu` arayıp iki kayıttan birini silin. Testi: `Libra
 
 ## Proje yapısı
 
-Bağımlılık yönü: `Desktop → Application → Core`. `Infrastructure`, Application'daki sözleşmeleri uygular.
+Bağımlılık yönü: `Desktop → Application → Core`. `Infrastructure` ve `Platform`, Application'daki sözleşmeleri uygular.
 
 | Proje | Görevi |
 |---|---|
 | `src/Mulip.Core` | Temel kavramlar ve kurallar |
 | `src/Mulip.Application` | Kullanım senaryoları ve sözleşmeler |
-| `src/Mulip.Infrastructure` | JSON ve dosya işlemleri |
+| `src/Mulip.Infrastructure` | JSON, şifreleme ve dosya işlemleri |
+| `src/Mulip.Platform` | Windows güvenli deposu (DPAPI) ve oturum kimliği |
 | `src/Mulip.Desktop` | Pencereler, sayfalar, tema ve dil |
 | `tests/Mulip.UnitTests` | Kural, arama, Çöp Kutusu ve katman testleri |
 | `tests/Mulip.IntegrationTests` | Gerçek JSON dosyalarıyla kayıt ve kurtarma testleri |
+| `tests/Mulip.SecurityTests` | Şifreleme, hesap, çökme ve yalıtım testleri |
 | `tests/Mulip.UI.Tests` | Ekransız (headless) arayüz testleri |
 
 Önemli dosyalar:
 
 | Dosya | Görevi |
 |---|---|
-| `src/Mulip.Desktop/Program.cs` | Başlangıç noktası; tercihleri yükler |
+| `src/Mulip.Desktop/Program.cs` | Başlangıç noktası; normal kapanışta oturumu hatırlatır |
 | `src/Mulip.Desktop/Composition/ServiceRegistration.cs` | Hangi sözleşmenin hangi sınıfla çalışacağını belirler |
-| `src/Mulip.Desktop/Views/ShellWindow.axaml` | Ana pencere yerleşimi |
+| `src/Mulip.Desktop/Services/WorkspaceHost.cs` | Demo'yu veya hesabı açar ve kapatır |
+| `src/Mulip.Desktop/Views/WelcomeView.axaml` | Karşılama, parola ve yeni hesap ekranları |
+| `src/Mulip.Desktop/Views/ShellView.axaml` | Ana ekran yerleşimi |
 | `src/Mulip.Desktop/ViewModels/ShellViewModel.cs` | Ana pencerenin durumu ve komutları |
 | `src/Mulip.Desktop/Views/LibraryView.axaml` | Şarkı listesi ekranı |
 | `src/Mulip.Desktop/ViewModels/LibraryViewModel.cs` | Ekle, güncelle, sil, ara ve filtrele komutları |
 | `src/Mulip.Application/Library/LibraryService.cs` | Şarkı işlemleri |
 | `src/Mulip.Application/Library/SongValidator.cs` | Girdi doğrulama |
 | `src/Mulip.Application/Library/LibraryQueries.cs` | Arama, filtre ve sıralama |
+| `src/Mulip.Application/Accounts/AccountService.cs` | Hesap listesi, oluşturma ve açma |
+| `src/Mulip.Infrastructure/Security/KeyEnvelope.cs` | Parolayla korunan anahtar zarfı |
+| `src/Mulip.Infrastructure/Accounts/AccountVault.cs` | Çökmeye dayanıklı şifreli dosyalar |
 | `src/Mulip.Application/Demo/DemoSeed.cs` | Örnek şarkılar |
 | `src/Mulip.Infrastructure/Library/JsonLibraryRepository.cs` | `library.json` okuma ve yazma |
 | `src/Mulip.Desktop/Styles/Tokens.axaml` | Renk, yazı, boşluk ve simge tanımları |
@@ -135,6 +164,8 @@ Hedef: .NET 10 (`net10.0`), geliştirmede SDK 10.0.401. Sürümler `Directory.Pa
 | Avalonia, Avalonia.Desktop, Avalonia.Themes.Fluent | 12.2.2 | MIT |
 | CommunityToolkit.Mvvm | 8.4.2 | MIT |
 | Microsoft.Extensions.DependencyInjection | 10.0.16 | MIT |
+| NSec.Cryptography (libsodium ile) | 26.4.0 | MIT (libsodium: ISC) |
+| System.Security.Cryptography.ProtectedData | 10.0.16 | MIT |
 | Avalonia.Headless.XUnit (test) | 12.2.2 | MIT |
 | xunit.v3 (test) | 3.2.2 | Apache-2.0 |
 | xunit.runner.visualstudio (test) | 3.1.5 | Apache-2.0 |

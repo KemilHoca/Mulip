@@ -1,6 +1,4 @@
-using System.Text.Encodings.Web;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 using Mulip.Application.Library;
 using Mulip.Core.Library;
 using Mulip.Infrastructure.Storage;
@@ -11,16 +9,6 @@ namespace Mulip.Infrastructure.Library;
 public sealed class JsonLibraryRepository(MulipDataPaths paths) : ILibraryRepository
 {
     private const int CurrentSchemaVersion = 1;
-
-    private static readonly JsonSerializerOptions Options = new()
-    {
-        WriteIndented = true,
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        RespectNullableAnnotations = true,
-        // Türkçe harfler dosyada okunur kalsın.
-        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
-        Converters = { new JsonStringEnumConverter(allowIntegerValues: false), new SongDurationConverter() },
-    };
 
     /// <summary>Son okunan veya yazılan sağlam içerik; dışarıdan değişikliği fark etmek ve önceki sürümü saklamak için.</summary>
     private byte[]? _lastKnownContent;
@@ -98,14 +86,14 @@ public sealed class JsonLibraryRepository(MulipDataPaths paths) : ILibraryReposi
         try
         {
             // Sürüm önce tek başına okunur: yeni sürümün bilinmeyen alanları dosyayı "bozuk" göstermemelidir.
-            var version = JsonSerializer.Deserialize<VersionHeader>(content, Options)?.SchemaVersion;
+            var version = JsonSerializer.Deserialize<VersionHeader>(content, MulipJson.Options)?.SchemaVersion;
             if (version > CurrentSchemaVersion)
             {
                 return new(LibraryLoadStatus.NewerVersion, LibraryData.Empty);
             }
 
             if (version == CurrentSchemaVersion
-                && JsonSerializer.Deserialize<LibraryDocument>(content, Options)?.ToData() is { } data
+                && JsonSerializer.Deserialize<LibraryDocument>(content, MulipJson.Options)?.ToData() is { } data
                 && data.IsConsistent())
             {
                 return new(LibraryLoadStatus.Loaded, data);
@@ -133,7 +121,7 @@ public sealed class JsonLibraryRepository(MulipDataPaths paths) : ILibraryReposi
 
     private async Task WriteAsync(LibraryData data, CancellationToken cancellationToken)
     {
-        var content = JsonSerializer.SerializeToUtf8Bytes(LibraryDocument.From(data), Options);
+        var content = JsonSerializer.SerializeToUtf8Bytes(LibraryDocument.From(data), MulipJson.Options);
         await AtomicFileWriter.WriteAsync(paths.DemoLibraryFile, content, cancellationToken).ConfigureAwait(false);
         _lastKnownContent = content;
     }
@@ -177,16 +165,5 @@ public sealed class JsonLibraryRepository(MulipDataPaths paths) : ILibraryReposi
                     Trash = Trash,
                     Tombstones = Tombstones,
                 };
-    }
-
-    private sealed class SongDurationConverter : JsonConverter<SongDuration>
-    {
-        public override SongDuration Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) =>
-            reader.TokenType == JsonTokenType.String && SongDuration.TryParse(reader.GetString(), out var duration)
-                ? duration
-                : throw new JsonException("Geçersiz şarkı süresi.");
-
-        public override void Write(Utf8JsonWriter writer, SongDuration value, JsonSerializerOptions options) =>
-            writer.WriteStringValue(value.ToString());
     }
 }

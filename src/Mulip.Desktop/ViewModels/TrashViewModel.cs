@@ -8,7 +8,7 @@ namespace Mulip.Desktop.ViewModels;
 
 public sealed record TrashRow(Guid SongId, string Title, string Artist, string DeletedAt, string DaysLeft);
 
-public sealed partial class TrashViewModel : PageViewModel
+public sealed partial class TrashViewModel : PageViewModel, IDisposable
 {
     private readonly LibraryService _library;
     private readonly DialogService _dialogs;
@@ -30,9 +30,13 @@ public sealed partial class TrashViewModel : PageViewModel
         _clock = clock;
 
         _library.Changed += (_, _) => Refresh();
-        _localization.LanguageChanged += (_, _) => Refresh();
+        _localization.LanguageChanged += OnLanguageChanged;
         Refresh();
     }
+
+    public void Dispose() => _localization.LanguageChanged -= OnLanguageChanged;
+
+    private void OnLanguageChanged(object? sender, EventArgs e) => Refresh();
 
     /// <summary>En yeni silinen üsttedir.</summary>
     [ObservableProperty]

@@ -1,0 +1,24 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mulip.Desktop.ViewModels"
+             x:Class="Mulip.Desktop.Views.RecoveryKeyDisplayView"
+             x:DataType="vm:RecoveryKeyDisplayViewModel">
+  <StackPanel Spacing="12">
+    <TextBlock TextWrapping="Wrap" Text="{DynamicResource Str.Recovery_Text}" />
+    <Border Background="{DynamicResource Brush.Background}" CornerRadius="{DynamicResource Radius.Control}" Padding="12">
+      <SelectableTextBlock x:Name="RecoveryKeyText" FontFamily="Consolas, Menlo, monospace" FontSize="15"
+                           TextAlignment="Center" LineHeight="24" Text="{Binding DisplayText}"
+                           AutomationProperties.Name="{DynamicResource Str.Unlock_RecoveryKey}" />
+    </Border>
+    <DockPanel>
+      <Button x:Name="SaveRecoveryKey" DockPanel.Dock="Left" Classes="action" Content="{DynamicResource Str.Recovery_Save}"
+              Command="{Binding SaveCommand}" />
+      <TextBlock Classes="muted" Margin="12,0,0,0" VerticalAlignment="Center" Text="{Binding SaveStatus}" />
+    </DockPanel>
+    <TextBlock Foreground="{DynamicResource Brush.Warning}" TextWrapping="Wrap"
+               Text="{DynamicResource Str.Recovery_Warning}" />
+    <CheckBox x:Name="ConfirmRecoveryKey" IsChecked="{Binding IsConfirmed}">
+      <TextBlock TextWrapping="Wrap" Text="{DynamicResource Str.Recovery_Confirm}" />
+    </CheckBox>
+  </StackPanel>
+</UserControl>

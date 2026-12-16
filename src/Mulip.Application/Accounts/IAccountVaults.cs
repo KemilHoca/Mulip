@@ -1,0 +1,91 @@
+using Mulip.Application.Workspaces;
+using Mulip.Core.Preferences;
+
+namespace Mulip.Application.Accounts;
+
+public sealed record NewAccount(string Name, string Password, string BackupPassword, string Folder)
+{
+    public AppPreferences Preferences { get; init; } = AppPreferences.Default;
+
+    public override string ToString() => $"NewAccount({Name})";
+}
+
+/// <summary>Anahtarları hazır ama henüz diske yazılmamış hesap. Kullanıcı kurtarma anahtarını saklayınca oluşturulur.</summary>
+public interface IPendingAccount : IDisposable
+{
+    Guid Id { get; }
+
+    string RecoveryKey { get; }
+}
+
+public interface IPendingRecoveryKey
+{
+    string RecoveryKey { get; }
+}
+
+/// <summary>Kilidi açılmış gerçek hesap. Kapatılınca anahtar bellekten silinir.</summary>
+public interface IAccountSession : IWorkspace, IAsyncDisposable
+{
+    Guid Id { get; }
+
+    string Folder { get; }
+
+    AccountProfile Profile { get; }
+
+    IReadOnlyList<TrustedDevice> Devices { get; }
+
+    /// <summary>Bu bilgisayarın hesaptaki kaydı; güvenli depo yoksa <c>null</c>.</summary>
+    Guid? CurrentDeviceId { get; }
+
+    /// <summary>Hesap klasörü kayboldu (ör. harici disk çıkarıldı). Herhangi bir iş parçacığından gelebilir.</summary>
+    event EventHandler? StorageLost;
+
+    Task<AccountError> UpdateProfileAsync(string name, string description);
+
+    /// <param name="slot"><see cref="CredentialKind.Password"/> veya <see cref="CredentialKind.BackupPassword"/>.</param>
+    Task<AccountError> ChangePasswordAsync(CredentialKind slot, Credential proof, string newPassword);
+
+    /// <summary>Yeni anahtarı üretir ve dener; eski anahtar etkinleştirmeye kadar geçerli kalır.</summary>
+    Task<AccountResult<IPendingRecoveryKey>> PrepareRecoveryKeyAsync(Credential proof);
+
+    Task<AccountError> ActivateRecoveryKeyAsync(IPendingRecoveryKey pending);
+
+    Task<AccountError> RevokeDeviceAsync(Guid deviceId);
+
+    /// <summary>
+    /// Normal kapanışta çağrılır: bir sonraki açılış için tek kullanımlık, bilgisayarın bu açılışına
+    /// bağlı oturum belirteci bırakır.
+    /// </summary>
+    bool RememberForNextStart();
+}
+
+public interface IAccountVaults
+{
+    /// <summary>Klasördeki hesabın kimliğini parola istemeden okur.</summary>
+    Task<(AccountError Error, Guid Id)> IdentifyAsync(string folder);
+
+    Task<IPendingAccount> PrepareAsync(NewAccount account);
+
+    Task<AccountResult<IAccountSession>> CreateAsync(IPendingAccount pending);
+
+    Task<AccountResult<IAccountSession>> OpenAsync(Guid id, string folder, Credential credential);
+
+    /// <summary>Oturum belirtecini tüketir; geçerli değilse <c>null</c> döner ve parola gerekir.</summary>
+    Task<IAccountSession?> TryResumeAsync(Func<Guid, string?> findFolder);
+
+    /// <summary>Bekleyen oturum belirtecini geçersiz kılar.</summary>
+    void ForgetSession();
+}
+
+public interface IAccountRegistry
+{
+    /// <summary>Kayıt defteri bozuksa kopyası saklanır ve varsayılan klasördeki hesaplardan yeniden kurulur.</summary>
+    Task<IReadOnlyList<AccountEntry>> LoadAsync(CancellationToken cancellationToken = default);
+
+    /// <exception cref="IOException">Kayıt defteri yazılamadı.</exception>
+    /// <exception cref="UnauthorizedAccessException">Klasöre yazma izni yok.</exception>
+    Task SaveAsync(IReadOnlyList<AccountEntry> accounts, CancellationToken cancellationToken = default);
+
+    /// <summary>Yeni hesap için klasör; <paramref name="parentFolder"/> boşsa uygulamanın veri klasöründe.</summary>
+    string FolderForNewAccount(string? parentFolder);
+}
