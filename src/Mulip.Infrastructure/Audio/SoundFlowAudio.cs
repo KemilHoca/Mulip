@@ -1,0 +1,280 @@
+using System.Diagnostics;
+using SoundFlow.Abstracts;
+using SoundFlow.Abstracts.Devices;
+using SoundFlow.Backends.MiniAudio;
+using SoundFlow.Enums;
+using SoundFlow.Interfaces;
+using SoundFlow.Structs;
+
+namespace Mulip.Infrastructure.Audio;
+
+/// <summary>
+/// SoundFlow (miniaudio) ile FLAC çözme ve hoparlöre verme. Kitaplığın kullanıldığı tek dosyadır;
+/// gerekirse yalnız burası değiştirilir.
+/// </summary>
+internal sealed class SoundFlowAudio : IAudioOutput, IAudioDecoderFactory
+{
+    private static readonly TimeSpan StallLimit = TimeSpan.FromSeconds(1.5);
+
+    private readonly Lock _lock = new();
+    private MiniAudioEngine? _engine;
+    private AudioPlaybackDevice? _device;
+    private SourceComponent? _component;
+    private string? _deviceName;
+
+    public IAudioDecoder Open(Stream stream)
+    {
+        // Biçim söylenmezse kitaplık sesi kendi basit süzgeciyle 48 kHz stereo yapar; özgün hızı açıkça istenir.
+        var format = ReadFormat(stream);
+        var guarded = new GuardedStream(stream);
+        ISoundDecoder decoder;
+        lock (_lock)
+        {
+            try
+            {
+                decoder = Engine().CreateDecoder(guarded, "flac", format);
+            }
+            catch (Exception exception) when (exception is not OutOfMemoryException)
+            {
+                throw new InvalidDataException("Müzik dosyası açılamadı.", exception);
+            }
+        }
+
+        return new FlacDecoder(decoder, format, guarded);
+    }
+
+    public void Start(IAudioSource source)
+    {
+        lock (_lock)
+        {
+            Close();
+            try
+            {
+                var engine = Engine();
+                engine.UpdateAudioDevicesInfo();
+                var format = new AudioFormat
+                {
+                    SampleRate = AudioFormatInfo.SampleRate,
+                    Channels = AudioFormatInfo.Channels,
+                    Format = SampleFormat.F32,
+                    Layout = ChannelLayout.Stereo,
+                };
+                _device = engine.InitializePlaybackDevice(null, format);
+                _component = new SourceComponent(engine, format, source);
+                _device.MasterMixer.AddComponent(_component);
+                _device.Start();
+                _deviceName = DefaultDeviceName(engine);
+            }
+            catch (Exception exception) when (exception is not OutOfMemoryException)
+            {
+                Close();
+                throw new IOException("Ses aygıtı açılamadı.", exception);
+            }
+        }
+    }
+
+    public void Stop()
+    {
+        lock (_lock)
+        {
+            Close();
+        }
+    }
+
+    public bool IsHealthy()
+    {
+        lock (_lock)
+        {
+            if (_device is null || _component is null || _engine is null || _component.SinceLastCall > StallLimit)
+            {
+                return false;
+            }
+
+            // Kullanılan aygıt listeden kaybolduysa (kulaklık çıkarıldı) ses hoparlörden devam etmemelidir.
+            _engine.UpdateAudioDevicesInfo();
+            if (_deviceName is not null && _engine.PlaybackDevices.All(device => device.Name != _deviceName))
+            {
+                return false;
+            }
+
+            _deviceName = DefaultDeviceName(_engine);
+            return true;
+        }
+    }
+
+    public void Dispose()
+    {
+        lock (_lock)
+        {
+            Close();
+            _engine?.Dispose();
+            _engine = null;
+        }
+    }
+
+    /// <summary>FLAC'ın zorunlu ilk bloğundan (STREAMINFO) örnekleme hızını ve kanal sayısını okur.</summary>
+    private static AudioFormat ReadFormat(Stream stream)
+    {
+        Span<byte> header = stackalloc byte[26];
+        stream.Position = 0;
+        if (stream.ReadAtLeast(header, header.Length, throwOnEndOfStream: false) < header.Length
+            || !header.StartsWith("fLaC"u8)
+            || (header[4] & 0x7F) != 0)
+        {
+            throw new InvalidDataException("Dosya FLAC değil.");
+        }
+
+        stream.Position = 0;
+
+        // 20 bit örnekleme hızı, ardından 3 bit (kanal sayısı - 1).
+        var sampleRate = (header[18] << 12) | (header[19] << 4) | (header[20] >> 4);
+        var channels = ((header[20] >> 1) & 0x07) + 1;
+        return sampleRate > 0
+            ? new AudioFormat
+            {
+                SampleRate = sampleRate,
+                Channels = channels,
+                Format = SampleFormat.F32,
+                Layout = AudioFormat.GetLayoutFromChannels(channels),
+            }
+            : throw new InvalidDataException("FLAC başlığı geçersiz.");
+    }
+
+    private static string? DefaultDeviceName(MiniAudioEngine engine) =>
+        engine.PlaybackDevices.Where(device => device.IsDefault).Select(device => device.Name).FirstOrDefault();
+
+    private MiniAudioEngine Engine() => _engine ??= new MiniAudioEngine();
+
+    private void Close()
+    {
+        try
+        {
+            _device?.Stop();
+            _device?.Dispose();
+        }
+        catch (Exception exception) when (exception is not OutOfMemoryException)
+        {
+            // Çıkarılmış aygıtın kapanışı hata verebilir; kaynak zaten gitmiştir.
+        }
+
+        _device = null;
+        _component = null;
+    }
+
+    private sealed class SourceComponent(AudioEngine engine, AudioFormat format, IAudioSource source) : SoundComponent(engine, format)
+    {
+        private long _lastCall = Stopwatch.GetTimestamp();
+
+        public TimeSpan SinceLastCall => Stopwatch.GetElapsedTime(Interlocked.Read(ref _lastCall));
+
+        protected override void GenerateAudio(Span<float> buffer, int channels)
+        {
+            Interlocked.Exchange(ref _lastCall, Stopwatch.GetTimestamp());
+            source.Render(buffer);
+        }
+    }
+
+    private sealed class FlacDecoder(ISoundDecoder decoder, AudioFormat format, GuardedStream stream) : IAudioDecoder
+    {
+        public int SampleRate => format.SampleRate;
+
+        public int Channels => format.Channels;
+
+        public long LengthFrames => decoder.Length / format.Channels;
+
+        public int Read(Span<float> interleaved)
+        {
+            var samples = decoder.Decode(interleaved);
+            stream.ThrowIfFailed();
+            return samples / format.Channels;
+        }
+
+        public bool Seek(long frame)
+        {
+            var succeeded = decoder.Seek(checked((int)(frame * format.Channels)));
+            stream.ThrowIfFailed();
+            return succeeded;
+        }
+
+        public void Dispose() => decoder.Dispose();
+    }
+
+    /// <summary>
+    /// Kitaplık akışı yerel koddan okur; oradan geçen bir C# hatası uygulamayı çökertirdi. Hata burada tutulur,
+    /// kitaplığa "dosya bitti" denir ve çağrı dönünce yeniden fırlatılır.
+    /// </summary>
+    private sealed class GuardedStream(Stream inner) : Stream
+    {
+        private Exception? _failure;
+
+        public override bool CanRead => true;
+
+        public override bool CanSeek => true;
+
+        public override bool CanWrite => false;
+
+        public override long Length => Try(() => inner.Length);
+
+        public override long Position
+        {
+            get => Try(() => inner.Position);
+            set => Try(() => inner.Position = value);
+        }
+
+        public void ThrowIfFailed()
+        {
+            if (_failure is { } failure)
+            {
+                throw new IOException("Müzik dosyası okunamadı.", failure);
+            }
+        }
+
+        public override int Read(byte[] buffer, int offset, int count) => Try(() => inner.Read(buffer, offset, count));
+
+        public override int Read(Span<byte> buffer)
+        {
+            if (_failure is not null)
+            {
+                return 0;
+            }
+
+            try
+            {
+                return inner.Read(buffer);
+            }
+            catch (Exception exception)
+            {
+                _failure = exception;
+                return 0;
+            }
+        }
+
+        public override long Seek(long offset, SeekOrigin origin) => Try(() => inner.Seek(offset, origin));
+
+        public override void Flush()
+        {
+        }
+
+        public override void SetLength(long value) => throw new NotSupportedException();
+
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+
+        private T? Try<T>(Func<T> read)
+        {
+            if (_failure is not null)
+            {
+                return default;
+            }
+
+            try
+            {
+                return read();
+            }
+            catch (Exception exception)
+            {
+                _failure = exception;
+                return default;
+            }
+        }
+    }
+}

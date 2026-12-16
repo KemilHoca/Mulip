@@ -1,12 +1,21 @@
 using CommunityToolkit.Mvvm.Input;
 using Mulip.Application.Preferences;
 using Mulip.Application.Workspaces;
+using Mulip.Core.Playback;
 using Mulip.Core.Preferences;
 using Mulip.Desktop.Services;
 
 namespace Mulip.Desktop.ViewModels;
 
-public sealed partial class SettingsViewModel : PageViewModel
+public interface IChoice
+{
+    string Label { get; }
+}
+
+/// <summary>Açılır listedeki seçenek. Dil değişince yalnız metni değişir.</summary>
+public sealed record Choice<T>(T Value, string Label) : IChoice;
+
+public sealed partial class SettingsViewModel : PageViewModel, IDisposable
 {
     private readonly PreferencesService _preferences;
     private readonly LocalizationService _localization;
@@ -26,7 +35,10 @@ public sealed partial class SettingsViewModel : PageViewModel
         _preferences = preferences;
         _localization = localization;
         _demoReset = demoReset;
+        _localization.LanguageChanged += OnLanguageChanged;
     }
+
+    public void Dispose() => _localization.LanguageChanged -= OnLanguageChanged;
 
     public bool IsDemo { get; }
 
@@ -62,6 +74,133 @@ public sealed partial class SettingsViewModel : PageViewModel
                 OnPropertyChanged();
             }
         }
+    }
+
+    public IReadOnlyList<Choice<EqualizerPreset>> Presets =>
+        [.. Enum.GetValues<EqualizerPreset>().Select(preset => new Choice<EqualizerPreset>(preset, _localization[$"Eq_{preset}"]))];
+
+    public Choice<EqualizerPreset>? Preset
+    {
+        get => Presets.First(choice => choice.Value == Audio.Preset);
+        set
+        {
+            if (value is not null)
+            {
+                // Özel ayar, o anda duyulan dengeden başlar.
+                ChangeAudio(audio => audio with
+                {
+                    Preset = value.Value,
+                    CustomGains = value.Value == EqualizerPreset.Custom && audio.CustomGains.IsFlat() ? audio.ActiveGains() : audio.CustomGains,
+                });
+            }
+        }
+    }
+
+    public bool IsCustomEqualizer => Audio.Preset == EqualizerPreset.Custom;
+
+    public double Bass
+    {
+        get => Audio.CustomGains.Bass;
+        set => ChangeAudio(audio => audio with { CustomGains = audio.CustomGains with { Bass = Math.Round(value) } });
+    }
+
+    public double Mid
+    {
+        get => Audio.CustomGains.Mid;
+        set => ChangeAudio(audio => audio with { CustomGains = audio.CustomGains with { Mid = Math.Round(value) } });
+    }
+
+    public double Treble
+    {
+        get => Audio.CustomGains.Treble;
+        set => ChangeAudio(audio => audio with { CustomGains = audio.CustomGains with { Treble = Math.Round(value) } });
+    }
+
+    public string BassText => $"{Bass:+0;-0;0} dB";
+
+    public string MidText => $"{Mid:+0;-0;0} dB";
+
+    public string TrebleText => $"{Treble:+0;-0;0} dB";
+
+    public double Crossfade
+    {
+        get => Audio.CrossfadeSeconds;
+        set => ChangeAudio(audio => audio with { CrossfadeSeconds = (int)Math.Round(value) });
+    }
+
+    public string CrossfadeText => Audio.CrossfadeSeconds == 0
+        ? _localization["Settings_CrossfadeOff"]
+        : _localization.Format("Settings_CrossfadeSeconds", Audio.CrossfadeSeconds);
+
+    public IReadOnlyList<Choice<NormalizationMode>> Normalizations =>
+        [.. Enum.GetValues<NormalizationMode>().Select(mode => new Choice<NormalizationMode>(mode, _localization[$"Normalization_{mode}"]))];
+
+    public Choice<NormalizationMode>? Normalization
+    {
+        get => Normalizations.First(choice => choice.Value == Audio.Normalization);
+        set
+        {
+            if (value is not null)
+            {
+                ChangeAudio(audio => audio with { Normalization = value.Value });
+            }
+        }
+    }
+
+    public bool UsesArtworkBackground
+    {
+        get => _preferences.Current.UsesArtworkBackground;
+        set
+        {
+            if (value != UsesArtworkBackground)
+            {
+                _ = _preferences.UpdateAsync(current => current with { UsesArtworkBackground = value });
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    public bool ClosesToTray
+    {
+        get => _preferences.Current.ClosesToTray;
+        set
+        {
+            if (value != ClosesToTray)
+            {
+                _ = _preferences.UpdateAsync(current => current with { ClosesToTray = value });
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    private AudioSettings Audio => _preferences.Current.Audio;
+
+    private void ChangeAudio(Func<AudioSettings, AudioSettings> change)
+    {
+        var changed = change(Audio);
+        if (changed == Audio)
+        {
+            return;
+        }
+
+        _ = _preferences.UpdateAsync(current => current with { Audio = changed });
+        foreach (var name in (string[])
+            [
+                nameof(Preset), nameof(IsCustomEqualizer), nameof(Bass), nameof(BassText), nameof(Mid), nameof(MidText),
+                nameof(Treble), nameof(TrebleText), nameof(Crossfade), nameof(CrossfadeText), nameof(Normalization),
+            ])
+        {
+            OnPropertyChanged(name);
+        }
+    }
+
+    private void OnLanguageChanged(object? sender, EventArgs e)
+    {
+        OnPropertyChanged(nameof(Presets));
+        OnPropertyChanged(nameof(Preset));
+        OnPropertyChanged(nameof(Normalizations));
+        OnPropertyChanged(nameof(Normalization));
+        OnPropertyChanged(nameof(CrossfadeText));
     }
 
     public UiLanguage Language

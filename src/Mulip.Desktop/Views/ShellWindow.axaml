@@ -33,6 +33,9 @@
     <DataTemplate DataType="vm:ConfirmDialogViewModel">
       <views:ConfirmDialogView />
     </DataTemplate>
+    <DataTemplate DataType="vm:SleepTimerViewModel">
+      <views:SleepTimerView />
+    </DataTemplate>
     <DataTemplate DataType="vm:ChangePasswordViewModel">
       <views:ChangePasswordView />
     </DataTemplate>

@@ -12,9 +12,6 @@
   <data name="Panel_Toggle" xml:space="preserve"><value>Şu An Çalıyor panelini aç veya kapat</value></data>
   <data name="Panel_TooNarrow" xml:space="preserve"><value>Panel için pencereyi genişletin</value></data>
   <data name="Panel_Resize" xml:space="preserve"><value>Paneli yeniden boyutlandır</value></data>
-  <data name="Panel_Title" xml:space="preserve"><value>Şu An Çalıyor</value></data>
-  <data name="Panel_Empty" xml:space="preserve"><value>Oynatıcı eklendiğinde çalan şarkının ayrıntıları burada görünecek.</value></data>
-  <data name="Player_NotReady" xml:space="preserve"><value>Oynatıcı sonraki aşamada etkinleştirilecek.</value></data>
   <data name="Settings_Theme" xml:space="preserve"><value>Tema</value></data>
   <data name="Settings_ThemeHint" xml:space="preserve"><value>Değişiklik hemen uygulanır.</value></data>
   <data name="Theme_Dark" xml:space="preserve"><value>Koyu</value></data>
@@ -332,7 +329,85 @@ Bu anahtar hesabınızı parola olmadan açar. Kimseyle paylaşmayın.</value></
   <data name="Settings_LicensesList" xml:space="preserve"><value>Avalonia, CommunityToolkit.Mvvm, .NET: MIT
 FFmpeg: LGPLv3
 NSec: MIT, libsodium: ISC
+SoundFlow: MIT, miniaudio: MIT
 ATL (z440.atl.core): MIT, Ude.NetStandard: MPL 1.1
 SkiaSharp: MIT, Skia: BSD 3-Clause
 Plus Jakarta Sans: SIL OFL 1.1</value></data>
+  <data name="Panel_NowPlaying" xml:space="preserve"><value>Şimdi Çalıyor</value></data>
+  <data name="Panel_Queue" xml:space="preserve"><value>Kuyruk</value></data>
+  <data name="Panel_Empty" xml:space="preserve"><value>Henüz bir şarkı seçilmedi. Kütüphanede bir şarkıya çift tıklayın.</value></data>
+  <data name="Player_Empty" xml:space="preserve"><value>Çalmak için bir şarkıya çift tıklayın</value></data>
+  <data name="Player_Play" xml:space="preserve"><value>Oynat</value></data>
+  <data name="Player_Pause" xml:space="preserve"><value>Duraklat</value></data>
+  <data name="Player_Next" xml:space="preserve"><value>Sonraki şarkı</value></data>
+  <data name="Player_Previous" xml:space="preserve"><value>Önceki şarkı</value></data>
+  <data name="Player_Seek" xml:space="preserve"><value>Şarkıdaki konum</value></data>
+  <data name="Player_Volume" xml:space="preserve"><value>Ses düzeyi</value></data>
+  <data name="Player_Mute" xml:space="preserve"><value>Sesi kapat</value></data>
+  <data name="Player_Unmute" xml:space="preserve"><value>Sesi aç</value></data>
+  <data name="Player_ShuffleOn" xml:space="preserve"><value>Karıştırma açık</value></data>
+  <data name="Player_ShuffleOff" xml:space="preserve"><value>Karıştırma kapalı</value></data>
+  <data name="Player_RepeatOff" xml:space="preserve"><value>Tekrar kapalı</value></data>
+  <data name="Player_RepeatAll" xml:space="preserve"><value>Tüm kuyruk tekrarlanıyor</value></data>
+  <data name="Player_RepeatOne" xml:space="preserve"><value>Tek şarkı tekrarlanıyor</value></data>
+  <data name="Player_QueueCount" xml:space="preserve"><value>{0} şarkı</value></data>
+  <data name="Player_QueueEmpty" xml:space="preserve"><value>Kuyruk boş. Bir şarkıya sağ tıklayıp “Kuyruğa ekle”yi seçin.</value></data>
+  <data name="Player_QueueClear" xml:space="preserve"><value>Temizle</value></data>
+  <data name="Player_QueueClearHint" xml:space="preserve"><value>Çalan şarkı dışındakileri kaldırır</value></data>
+  <data name="Player_QueueRemove" xml:space="preserve"><value>Kuyruktan çıkar</value></data>
+  <data name="Player_QueueReorder" xml:space="preserve"><value>Sürükleyerek sıralayın (Alt + Yukarı/Aşağı)</value></data>
+  <data name="Player_QueueToggle" xml:space="preserve"><value>Kuyruğu göster veya gizle</value></data>
+  <data name="Player_FullScreen" xml:space="preserve"><value>Tam ekran</value></data>
+  <data name="Player_FullScreenExit" xml:space="preserve"><value>Tam ekrandan çık (Esc)</value></data>
+  <data name="Player_Sleep" xml:space="preserve"><value>Uyku zamanlayıcısı</value></data>
+  <data name="Player_SleepAt" xml:space="preserve"><value>Müzik {0} olunca duracak</value></data>
+  <data name="Player_SleepAtEnd" xml:space="preserve"><value>Müzik bu şarkının sonunda duracak</value></data>
+  <data name="Sleep_15" xml:space="preserve"><value>15 dakika</value></data>
+  <data name="Sleep_30" xml:space="preserve"><value>30 dakika</value></data>
+  <data name="Sleep_45" xml:space="preserve"><value>45 dakika</value></data>
+  <data name="Sleep_60" xml:space="preserve"><value>60 dakika</value></data>
+  <data name="Sleep_EndOfTrack" xml:space="preserve"><value>Şarkı bitince</value></data>
+  <data name="Sleep_Custom" xml:space="preserve"><value>Özel süre veya saat…</value></data>
+  <data name="Sleep_Cancel" xml:space="preserve"><value>Zamanlayıcıyı kapat</value></data>
+  <data name="Sleep_Title" xml:space="preserve"><value>Uyku zamanlayıcısı</value></data>
+  <data name="Sleep_Label" xml:space="preserve"><value>Dakika veya saat</value></data>
+  <data name="Sleep_Hint" xml:space="preserve"><value>Örnek: 90 (dakika sonra) veya 23:30 (saatinde)</value></data>
+  <data name="Sleep_Invalid" xml:space="preserve"><value>1–1440 arası dakika veya 23:30 gibi bir saat yazın.</value></data>
+  <data name="Sleep_Start" xml:space="preserve"><value>Başlat</value></data>
+  <data name="Playback_NoFile" xml:space="preserve"><value>Bu kaydın müzik dosyası yok. Çalmak için şarkıyı İçe Aktar sayfasından ekleyin.</value></data>
+  <data name="Playback_FileFailed" xml:space="preserve"><value>Müzik dosyası açılamadı ve atlandı. Ayarlar’daki veri kontrolünü çalıştırabilirsiniz.</value></data>
+  <data name="Playback_DeviceLost" xml:space="preserve"><value>Ses aygıtına ulaşılamıyor; müzik duraklatıldı. Aygıtı bağlayıp yeniden oynatın.</value></data>
+  <data name="Library_Play" xml:space="preserve"><value>Çal</value></data>
+  <data name="Library_PlayNext" xml:space="preserve"><value>Sıradaki çalsın</value></data>
+  <data name="Library_Enqueue" xml:space="preserve"><value>Kuyruğa ekle</value></data>
+  <data name="Message_PlayNext" xml:space="preserve"><value>“{0}” sıradaki şarkı oldu.</value></data>
+  <data name="Message_Enqueued" xml:space="preserve"><value>“{0}” kuyruğun sonuna eklendi.</value></data>
+  <data name="Settings_Player" xml:space="preserve"><value>Oynatıcı</value></data>
+  <data name="Settings_Equalizer" xml:space="preserve"><value>Ses dengesi (EQ)</value></data>
+  <data name="Eq_Normal" xml:space="preserve"><value>Normal</value></data>
+  <data name="Eq_BassBoost" xml:space="preserve"><value>Bas güçlendirme</value></data>
+  <data name="Eq_Rock" xml:space="preserve"><value>Rock</value></data>
+  <data name="Eq_Pop" xml:space="preserve"><value>Pop</value></data>
+  <data name="Eq_Classical" xml:space="preserve"><value>Klasik</value></data>
+  <data name="Eq_Vocal" xml:space="preserve"><value>Vokal</value></data>
+  <data name="Eq_Custom" xml:space="preserve"><value>Özel</value></data>
+  <data name="Settings_Bass" xml:space="preserve"><value>Bas</value></data>
+  <data name="Settings_Mid" xml:space="preserve"><value>Orta</value></data>
+  <data name="Settings_Treble" xml:space="preserve"><value>Tiz</value></data>
+  <data name="Settings_Crossfade" xml:space="preserve"><value>Şarkılar arası yumuşak geçiş</value></data>
+  <data name="Settings_CrossfadeOff" xml:space="preserve"><value>Kapalı</value></data>
+  <data name="Settings_CrossfadeSeconds" xml:space="preserve"><value>{0} saniye</value></data>
+  <data name="Settings_Normalization" xml:space="preserve"><value>Ses düzeyi eşitleme</value></data>
+  <data name="Settings_NormalizationHint" xml:space="preserve"><value>Şarkılar arasındaki ses farkını azaltır. Müzik dosyası değişmez.</value></data>
+  <data name="Normalization_Off" xml:space="preserve"><value>Kapalı</value></data>
+  <data name="Normalization_Track" xml:space="preserve"><value>Her şarkı eşit</value></data>
+  <data name="Normalization_Album" xml:space="preserve"><value>Albüm içi farkları koru</value></data>
+  <data name="Settings_ArtworkBackground" xml:space="preserve"><value>Tam ekranda kapaktan renkli arka plan</value></data>
+  <data name="Tray_Open" xml:space="preserve"><value>Mulip'i aç</value></data>
+  <data name="Tray_Exit" xml:space="preserve"><value>Çıkış</value></data>
+  <data name="Tray_VolumeUp" xml:space="preserve"><value>Sesi artır</value></data>
+  <data name="Tray_VolumeDown" xml:space="preserve"><value>Sesi azalt</value></data>
+  <data name="Settings_CloseToTray" xml:space="preserve"><value>Kapatma düğmesi (X) Mulip'i sistem tepsisine küçültsün</value></data>
+  <data name="Settings_CloseToTrayHint" xml:space="preserve"><value>Müzik çalmaya devam eder. Tamamen çıkmak için tepsideki simgeye sağ tıklayıp Çıkış'ı seçin.</value></data>
+  <data name="Playback_AccountNoFile" xml:space="preserve"><value>Hesaplara müzik dosyası eklemek, şifreli müzik biçimi incelenene kadar kapalı. Oynatıcıyı demo alanında deneyebilirsiniz.</value></data>
 </root>

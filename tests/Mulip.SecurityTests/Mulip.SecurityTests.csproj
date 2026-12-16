@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
+    <TargetFramework>$(MulipPlatformFramework)</TargetFramework>
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
     <!-- Öneri kuralı: kısa süren testlerde her çağrıya iptal belirteci geçirmek okunurluğu bozar. -->
@@ -19,5 +20,8 @@
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Data\*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

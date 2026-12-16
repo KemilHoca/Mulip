@@ -1,0 +1,37 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mulip.Desktop.ViewModels"
+             xmlns:views="using:Mulip.Desktop.Views"
+             xmlns:services="using:Mulip.Desktop.Services"
+             x:Class="Mulip.Desktop.Views.NotificationToast"
+             x:DataType="services:NotificationService"
+             IsVisible="{Binding Current, Converter={x:Static ObjectConverters.IsNotNull}}">
+  <UserControl.Styles>
+    <Style Selector="Border#Toast">
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+    </Style>
+    <Style Selector="Border#Toast.failed">
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Error}" />
+    </Style>
+  </UserControl.Styles>
+  <Border x:Name="Toast" HorizontalAlignment="Left" Padding="12,0,4,0"
+          Background="{DynamicResource Brush.SurfaceHover}" BorderThickness="1"
+          CornerRadius="{DynamicResource Radius.Panel}"
+          Classes.failed="{Binding Current.IsError, FallbackValue=False}">
+    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+      <Panel Grid.Column="0" VerticalAlignment="Center">
+        <Path Classes="icon" Data="{DynamicResource Icon.Done}"
+              IsVisible="{Binding !Current.IsError, FallbackValue=False}" />
+        <Path Classes="icon" Data="{DynamicResource Icon.Error}"
+              IsVisible="{Binding Current.IsError, FallbackValue=False}" />
+      </Panel>
+      <TextBlock Grid.Column="1" Margin="0,8" Text="{Binding Current.Text, FallbackValue=''}" TextWrapping="Wrap"
+                 VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
+      <Button Grid.Column="2" Classes="icon" Command="{Binding DismissCommand}"
+              ToolTip.Tip="{DynamicResource Str.Notice_Dismiss}"
+              AutomationProperties.Name="{DynamicResource Str.Notice_Dismiss}">
+        <Path Classes="icon" Data="{DynamicResource Icon.Close}" />
+      </Button>
+    </Grid>
+  </Border>
+</UserControl>

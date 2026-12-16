@@ -12,6 +12,8 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     /// <summary>Pencere bundan dar olduğunda sağ panel içeriğe yer açmak için gizlenir.</summary>
     public const double SidePanelMinWindowWidth = 1000;
 
+    private const int QueueTab = 1;
+
     private readonly PreferencesService _preferences;
     private readonly NavigationService _navigation;
     private readonly LocalizationService _localization;
@@ -26,6 +28,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         ImportViewModel import,
         TrashViewModel trash,
         SettingsViewModel settings,
+        PlayerViewModel player,
         NotificationService notifications,
         WorkspaceHost host)
     {
@@ -36,6 +39,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         Import = import;
         Trash = trash;
         Settings = settings;
+        Player = player;
         _host = host;
         Notifications = notifications;
 
@@ -85,6 +89,8 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
 
     public SettingsViewModel Settings { get; }
 
+    public PlayerViewModel Player { get; }
+
     public NotificationService Notifications { get; }
 
     public NavigationItemViewModel? SelectedNavigationItem
@@ -114,12 +120,16 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(IsSidePanelVisible))]
     public partial bool IsSidePanelOpen { get; private set; }
 
+    /// <summary>Sağ panelin açık sekmesi: 0 Şimdi Çalıyor, 1 Kuyruk.</summary>
+    [ObservableProperty]
+    public partial int SidePanelTab { get; set; }
+
     [ObservableProperty]
     public partial double SidePanelWidth { get; private set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsSidePanelVisible), nameof(SidePanelToggleToolTip))]
-    [NotifyCanExecuteChangedFor(nameof(ToggleSidePanelCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ToggleSidePanelCommand), nameof(ToggleQueueCommand))]
     public partial bool HasRoomForSidePanel { get; private set; } = true;
 
     public bool IsSidePanelVisible => IsSidePanelOpen && HasRoomForSidePanel;
@@ -161,8 +171,14 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         return _preferences.UpdateAsync(current => current with { IsSidePanelOpen = IsSidePanelOpen });
     }
 
-    [RelayCommand]
-    private void DismissNotification() => Notifications.Dismiss();
+    /// <summary>Kuyruğu gösterir; zaten görünüyorsa paneli kapatır.</summary>
+    [RelayCommand(CanExecute = nameof(HasRoomForSidePanel))]
+    private Task ToggleQueueAsync()
+    {
+        var isShown = IsSidePanelOpen && SidePanelTab == QueueTab;
+        SidePanelTab = QueueTab;
+        return IsSidePanelOpen && !isShown ? Task.CompletedTask : ToggleSidePanelAsync();
+    }
 
     [RelayCommand]
     private void DismissNotice()

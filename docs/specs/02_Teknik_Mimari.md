@@ -18,7 +18,8 @@
 | MVVM toolkit | CommunityToolkit.Mvvm 8.4.2 | Başlangıç adayı |
 | Theme | Avalonia FluentTheme + Mulip design tokens | Teknik karar |
 | Metadata | `z440.atl.core` / ATL.NET 7.22.0 adayı | NuGet paket kimliği; sürüm/format uyumu restore ve fixture testleriyle sabitlenir |
-| Playback | LibVLCSharp 3.10.2 + LibVLCSharp.Avalonia 3.10.2 | Ana aday; native runtime ve lisans doğrulaması gerekir |
+| Müzik oynatma | SoundFlow 1.4.2 (MIT, miniaudio) | Aşama 7'de seçildi; bkz. 10.3 |
+| Video | LibVLCSharp 3.10.2 + LibVLCSharp.Avalonia 3.10.2 | Aşama 9 için aday; native runtime ve lisans doğrulaması gerekir |
 | Conversion | FFmpeg | Tam derleme/codec seçimi lisans kontrolüne tabi |
 | Crypto | .NET AesGcm + NSec.Cryptography 26.4.0 | API ve sürüm testleri zorunlu |
 | Tests | xUnit, Avalonia.Headless, BenchmarkDotNet | Teknik tercih |
@@ -181,13 +182,19 @@ Paket kimliği `z440.atl.core`. Kaynak metadata okuma, embedded artwork/lyrics �
 
 Ses/video dönüştürme, analiz ve görsel/video yardımcı işlemleri FFmpeg üzerinden yürütülür. FFmpeg'in temel LGPL lisansı ile isteğe bağlı GPL bileşenleri birbirinden farklıdır. `--enable-gpl`, `--enable-nonfree`, libx264 veya başka codec'ler doğrulama yapılmadan varsayılan olarak kabul edilmez. Tam derleme yapılandırması, lisans listesi, karşılık gelen kaynak kodu, bildirimler ve dağıtım yükümlülükleri yayın öncesi kontrol edilir. H.264/AAC ürün gereksinimi yalnızca lisansı ve dağıtımı uygun derleme/codec ile gerçekleştirilir; aksi durumda gereksinim sessizce kaldırılmaz, yayın engeli olarak raporlanır.
 
-### 10.3 LibVLCSharp
+### 10.3 Müzik motoru ve LibVLCSharp
 
-Ana playback/video motoru adayı. Custom stream callbacks ile encrypted media stream entegrasyonu prototiplenir. `Read`, `Seek`, `Length`, dispose ve concurrent access davranışları doğrulanır. Avalonia video surface katmanı overlay kontrol kısıtlarıyla test edilir. Video surface ve kontrol overlay'i ayrı bileşenler olarak tasarlanır. Native VLC runtime, platform paketleri ve lisansları dağıtımda ayrıca kontrol edilir.
+**[TEKNİK KARAR] (Aşama 7, kullanıcı onaylı):** Müziği VLC değil SoundFlow çalar. VLC'nin Windows çıkışında aynı uygulamadaki iki oynatıcı tek ses düzeyini paylaştığı için crossfade'de iki şarkı ayrı ayrı kısılamıyordu. SoundFlow'dan yalnız FLAC çözme ve ses aygıtına verme alınır; ikisi de `Mulip.Infrastructure/Audio/SoundFlowAudio.cs` içindedir. Karıştırma, crossfade, EQ, ses dengeleme ve örnekleme hızı dönüşümü Mulip'in kendi kodudur (48 kHz, stereo, 32 bit float). SoundFlow'un geliştiricisi Şubat 2027'ye kadar ara verdiğini duyurdu; sorun çıkarsa yalnız o dosya değişir, Windows için yedek NAudio'dur (MIT).
+
+Windows medya kutusu için `Mulip.Platform` ve `Mulip.Desktop`, Windows'ta `net10.0-windows10.0.19041.0` hedefiyle derlenir; diğer sistemlerde `net10.0` kalır.
+
+LibVLCSharp, Aşama 9 için video motoru adayıdır. Custom stream callbacks ile encrypted media stream entegrasyonu prototiplenir. `Read`, `Seek`, `Length`, dispose ve concurrent access davranışları doğrulanır. Avalonia video surface katmanı overlay kontrol kısıtlarıyla test edilir. Video surface ve kontrol overlay'i ayrı bileşenler olarak tasarlanır. Native VLC runtime, platform paketleri ve lisansları dağıtımda ayrıca kontrol edilir.
 
 ### 10.4 Şifreli medya akışı
 
-Dosya başına DEK; rastgele erişimli bağımsız AEAD blokları teknik adaydır. XChaCha20-Poly1305 her blok için ayrı 24 bayt nonce ile kullanılabilir; AAD file UUID, format version, chunk index ve chunk length'e bağlanır. Dosyanın toplam boyutu/blok sayısı authenticated footer veya authenticated manifest ile bağlanır; eksik/yeniden sıralı blok saptanır. Bu özel format prototip ve güvenlik incelemesi olmadan üretim formatı sayılmaz. Sıralı SecretStream backup pipeline için adaydır; random-seek media container yerine geçmez.
+**[TEKNİK KARAR] (Aşama 7, kullanıcı onaylı):** Müzik için Google Tink'in yayımlanmış `AES256_GCM_HKDF_1MB` biçimi uygulandı; inceleme bitene kadar uygulamaya bağlanmaz. Ayrıntı: `docs/security/Sifreli_Muzik_Bicimi.md`. Aşağıdaki özel biçim adayı bu kararla bırakıldı.
+
+Eski aday: dosya başına DEK; rastgele erişimli bağımsız AEAD blokları. XChaCha20-Poly1305 her blok için ayrı 24 bayt nonce ile kullanılabilir; AAD file UUID, format version, chunk index ve chunk length'e bağlanır. Dosyanın toplam boyutu/blok sayısı authenticated footer veya authenticated manifest ile bağlanır; eksik/yeniden sıralı blok saptanır. Bu özel format prototip ve güvenlik incelemesi olmadan üretim formatı sayılmaz. Sıralı SecretStream backup pipeline için adaydır; random-seek media container yerine geçmez.
 
 ## 11. Oynatma durumu modeli
 

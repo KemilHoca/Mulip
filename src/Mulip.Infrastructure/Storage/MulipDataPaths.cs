@@ -24,6 +24,8 @@ public sealed class MulipDataPaths(string rootDirectory)
     /// <summary>Son kayıttan bir önceki sağlam kütüphane.</summary>
     public string DemoPreviousLibraryFile => Path.Combine(DemoDirectory, "library.previous.json");
 
+    public string DemoPlaybackFile => Path.Combine(DemoDirectory, "playback.json");
+
     public string DemoMusicDirectory => Path.Combine(DemoDirectory, "Music");
 
     public string DemoArtworkDirectory => Path.Combine(DemoDirectory, "Artwork");

@@ -8,6 +8,14 @@
     <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
   </Style>
 
+  <!-- Açılır menüler pencerenin dışında çizildiği için yazı tipini ve renkleri ayrıca alır. -->
+  <Style Selector="ContextMenu, MenuFlyoutPresenter, ToolTip">
+    <Setter Property="FontFamily" Value="{DynamicResource Font.Main}" />
+    <Setter Property="Background" Value="{DynamicResource Brush.Surface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Radius.Control}" />
+  </Style>
+
   <Style Selector="TextBlock.h1">
     <Setter Property="FontSize" Value="{DynamicResource FontSize.H1}" />
     <Setter Property="FontWeight" Value="Bold" />
@@ -32,6 +40,13 @@
     <Setter Property="StrokeThickness" Value="1.8" />
     <Setter Property="StrokeLineCap" Value="Round" />
     <Setter Property="StrokeJoin" Value="Round" />
+  </Style>
+
+  <Style Selector="Path.filled">
+    <Setter Property="Fill" Value="{Binding $self.(TextElement.Foreground)}" />
+  </Style>
+  <Style Selector="Path.strong">
+    <Setter Property="StrokeThickness" Value="3.6" />
   </Style>
 
   <Style Selector="views|ArtworkView">
@@ -75,6 +90,64 @@
   </Style>
   <Style Selector="Button.icon:disabled /template/ ContentPresenter">
     <Setter Property="Background" Value="Transparent" />
+  </Style>
+
+  <!-- Açık durumdaki düğme: yalnız renk değil, zemin de değişir. -->
+  <Style Selector="Button.icon.active:not(:disabled) /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Brush.SurfaceHover}" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.AccentText}" />
+  </Style>
+  <Style Selector="Button.play">
+    <Setter Property="CornerRadius" Value="20" />
+  </Style>
+  <Style Selector="Button.play:not(:disabled) /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Brush.Accent}" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.OnAccent}" />
+  </Style>
+  <Style Selector="Button.play:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Brush.AccentText}" />
+  </Style>
+  <Style Selector="Button.large">
+    <Setter Property="Width" Value="60" />
+    <Setter Property="Height" Value="60" />
+    <Setter Property="CornerRadius" Value="30" />
+  </Style>
+
+  <!-- Satırın üzerine gelince kapağın üstünde beliren çal düğmesi -->
+  <Style Selector="Button.row-play">
+    <Setter Property="Width" Value="36" />
+    <Setter Property="Height" Value="36" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Opacity" Value="0" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="ListBoxItem:pointerover Button.row-play">
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+  <Style Selector="Button.row-play /template/ ContentPresenter">
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Background" Value="{DynamicResource Brush.Accent}" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.OnAccent}" />
+  </Style>
+
+  <!-- Oynatıcıdaki şarkı ve dosyası olmayan kayıt -->
+  <Style Selector=":is(Panel).current TextBlock, :is(Panel).current Path">
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource Brush.AccentText}" />
+  </Style>
+  <Style Selector=":is(Panel).no-file">
+    <Setter Property="Opacity" Value="0.6" />
+  </Style>
+
+  <Style Selector="TabControl.panel">
+    <Setter Property="Padding" Value="0,12,0,0" />
+  </Style>
+  <Style Selector="TabControl.panel TabItem">
+    <Setter Property="FontSize" Value="{DynamicResource FontSize.Body}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="MinHeight" Value="36" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Margin" Value="0,0,16,0" />
   </Style>
 
   <Style Selector="TextBlock.error">

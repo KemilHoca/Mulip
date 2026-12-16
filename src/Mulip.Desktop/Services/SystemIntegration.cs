@@ -1,0 +1,182 @@
+using System.ComponentModel;
+using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Platform;
+using Avalonia.Threading;
+using Mulip.Application.Playback;
+using Mulip.Desktop.ViewModels;
+
+namespace Mulip.Desktop.Services;
+
+/// <summary>
+/// Oynatıcıyı işletim sistemine bağlar: medya tuşları ve medya kutusu, sistem tepsisi, uyku ve ikinci açılış.
+/// Olaylar başka iş parçacıklarından gelebildiği için hepsi arayüz iş parçacığına aktarılır.
+/// </summary>
+public sealed class SystemIntegration(
+    WorkspaceHost host,
+    ISystemMediaControls media,
+    IPowerEvents power,
+    ISingleInstance instance,
+    LocalizationService localization) : IDisposable
+{
+    private const int VolumeStep = 10;
+
+    private Window? _window;
+    private PlayerViewModel? _player;
+    private TrayIcon? _tray;
+
+    /// <summary>Tepsi simgesinin menüsü; tepsi kapalıyken boştur.</summary>
+    public NativeMenu? TrayMenu => _tray?.Menu;
+
+    public void Attach(Window window)
+    {
+        _window = window;
+        window.Icon = new WindowIcon(AssetLoader.Open(new Uri("avares://Mulip.Desktop/Assets/Mulip.ico")));
+        window.Opened += OnOpened;
+        window.Closing += OnClosing;
+
+        host.Changed += (_, _) => OnWorkspaceChanged();
+        host.PreferencesChanged += (_, _) => RefreshTray();
+        localization.LanguageChanged += (_, _) => RefreshTray();
+
+        media.CommandReceived += (_, command) => Post(() => _player?.Handle(command));
+        media.SeekRequested += (_, position) => Post(() => _player?.SeekCommand.Execute(position.TotalSeconds));
+        power.Suspending += (_, _) => Post(() => _player?.Handle(MediaCommand.Pause));
+        instance.ActivationRequested += (_, _) => Post(ShowWindow);
+    }
+
+    public void Dispose()
+    {
+        media.Show(null);
+        RemoveTray();
+    }
+
+    private static void Post(Action action) => Dispatcher.UIThread.Post(action);
+
+    private void OnOpened(object? sender, EventArgs e)
+    {
+        _window!.Opened -= OnOpened;
+        if (_window.TryGetPlatformHandle() is { } handle)
+        {
+            media.Attach(handle.Handle);
+        }
+    }
+
+    /// <summary>X düğmesi, kullanıcı seçtiyse tepsiye küçültür. Bilgisayar kapanırken pencere her zaman kapanır.</summary>
+    private void OnClosing(object? sender, WindowClosingEventArgs e)
+    {
+        if (_tray is not null && e.CloseReason == WindowCloseReason.WindowClosing && !e.IsProgrammatic)
+        {
+            e.Cancel = true;
+            _window!.Hide();
+        }
+    }
+
+    private void ShowWindow()
+    {
+        if (_window is not { } window)
+        {
+            return;
+        }
+
+        window.Show();
+        if (window.WindowState == WindowState.Minimized)
+        {
+            window.WindowState = WindowState.Normal;
+        }
+
+        window.Activate();
+    }
+
+    private void OnWorkspaceChanged()
+    {
+        _player?.PropertyChanged -= OnPlayerChanged;
+        _player = host.Shell?.Player;
+        _player?.PropertyChanged += OnPlayerChanged;
+        RefreshMedia();
+        RefreshTray();
+    }
+
+    private void OnPlayerChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        RefreshMedia();
+        if (string.IsNullOrEmpty(e.PropertyName))
+        {
+            RefreshTrayTexts();
+        }
+    }
+
+    private void RefreshMedia() => media.Show(_player is { Song: { } song } player
+        ? new MediaDisplay(
+            song.Title, song.Artist, song.ArtworkPath, player.IsPlaying, player.NextCommand.CanExecute(null),
+            TimeSpan.FromSeconds(player.PositionSeconds), TimeSpan.FromSeconds(player.DurationSeconds))
+        : null);
+
+    private void RefreshTray()
+    {
+        if (!host.ClosesToTray)
+        {
+            if (_tray is not null)
+            {
+                // Tepsi simgesi kalkarken gizli pencere ulaşılamaz kalmasın.
+                RemoveTray();
+                ShowWindow();
+            }
+
+            return;
+        }
+
+        if (_tray is null)
+        {
+            _tray = new TrayIcon { Icon = _window!.Icon, ToolTipText = "Mulip", IsVisible = true };
+            _tray.Clicked += (_, _) => ShowWindow();
+        }
+
+        _tray.Menu =
+        [
+            Item("Tray_Open", ShowWindow),
+            new NativeMenuItemSeparator(),
+            Item("Player_Play", () => _player?.TogglePlayCommand.Execute(null)),
+            Item("Player_Previous", () => _player?.PreviousCommand.Execute(null)),
+            Item("Player_Next", () => _player?.NextCommand.Execute(null)),
+            new NativeMenuItemSeparator(),
+            Item("Tray_VolumeUp", () => _player?.ChangeVolume(VolumeStep)),
+            Item("Tray_VolumeDown", () => _player?.ChangeVolume(-VolumeStep)),
+            Item("Player_Mute", () => _player?.ToggleMuteCommand.Execute(null)),
+            new NativeMenuItemSeparator(),
+            Item("Tray_Exit", Exit),
+        ];
+        RefreshTrayTexts();
+    }
+
+    private void RefreshTrayTexts()
+    {
+        if (_tray?.Menu is not { } menu || _player is not { } player)
+        {
+            return;
+        }
+
+        var items = menu.Items.OfType<NativeMenuItem>().Where(item => item is not NativeMenuItemSeparator).ToList();
+        (items[1].Header, items[1].IsEnabled) = (player.PlayText, player.HasSong);
+        items[2].IsEnabled = player.HasSong;
+        items[3].IsEnabled = player.NextCommand.CanExecute(null);
+        items[6].Header = player.MuteText;
+        _tray.ToolTipText = player.Song is { } song ? $"Mulip · {song.Title}" : "Mulip";
+    }
+
+    private NativeMenuItem Item(string key, Action action)
+    {
+        var item = new NativeMenuItem(localization[key]);
+        item.Click += (_, _) => action();
+        return item;
+    }
+
+    private void RemoveTray()
+    {
+        _tray?.Dispose();
+        _tray = null;
+    }
+
+    private static void Exit() =>
+        (Avalonia.Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.Shutdown();
+}

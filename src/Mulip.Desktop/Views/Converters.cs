@@ -22,6 +22,9 @@ public sealed class EnumEqualsConverter : IValueConverter
 
 public static class Converters
 {
+    public static readonly IMultiValueConverter AreEqual =
+        new FuncMultiValueConverter<object?, bool>(values => values.Distinct().Count() == 1);
+
     /// <summary>Sayfanın simgesini <c>Tokens.axaml</c> içindeki <c>Icon.SayfaAdı</c> kaydından bulur.</summary>
     public static readonly IValueConverter PageIcon = new FuncValueConverter<AppPage, Geometry?>(page =>
         Avalonia.Application.Current?.FindResource($"Icon.{page}") as Geometry);

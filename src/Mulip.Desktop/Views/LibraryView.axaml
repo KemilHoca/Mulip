@@ -3,7 +3,16 @@
              xmlns:vm="using:Mulip.Desktop.ViewModels"
              xmlns:views="using:Mulip.Desktop.Views"
              x:Class="Mulip.Desktop.Views.LibraryView"
-             x:DataType="vm:LibraryViewModel">
+             x:DataType="vm:LibraryViewModel"
+             Container.Name="library" Container.Sizing="WidthAndHeight">
+  <UserControl.Styles>
+    <!-- Alçak pencerede liste kaybolmasın diye ayrıntı kartı gizlenir; komutlar sağ tık menüsünde kalır. -->
+    <ContainerQuery Name="library" Query="max-height:460">
+      <Style Selector="Border#DetailCard">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+    </ContainerQuery>
+  </UserControl.Styles>
   <Grid RowDefinitions="Auto,*" RowSpacing="16" Margin="{DynamicResource Padding.Page}">
     <DockPanel Grid.Row="0">
       <Button x:Name="AddSong" DockPanel.Dock="Right" Classes="action primary"
@@ -69,12 +78,45 @@
         </Grid>
         <ListBox x:Name="SongList" Grid.Row="1" Classes="rows"
                  ItemsSource="{Binding Songs}" SelectedItem="{Binding SelectedSong}"
-                 AutomationProperties.Name="{DynamicResource Str.Nav_Library}">
+                 DoubleTapped="OnSongDoubleTapped" AutomationProperties.Name="{DynamicResource Str.Nav_Library}">
+          <ListBox.ContextMenu>
+            <ContextMenu>
+              <MenuItem x:Name="MenuPlay" Header="{DynamicResource Str.Library_Play}" Command="{Binding PlayCommand}" IsVisible="{Binding CanPlaySelected}" />
+              <MenuItem Header="{DynamicResource Str.Library_PlayNext}" Command="{Binding PlayNextCommand}" IsVisible="{Binding CanPlaySelected}" />
+              <MenuItem Header="{DynamicResource Str.Library_Enqueue}" Command="{Binding EnqueueCommand}" IsVisible="{Binding CanPlaySelected}" />
+              <Separator IsVisible="{Binding CanPlaySelected}" />
+              <MenuItem Header="{DynamicResource Str.Library_Update}" Command="{Binding UpdateCommand}" />
+              <MenuItem Header="{DynamicResource Str.Library_Delete}" Command="{Binding DeleteCommand}" />
+            </ContextMenu>
+          </ListBox.ContextMenu>
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="vm:SongRow">
-              <Grid ColumnDefinitions="3*,2*,72" ColumnSpacing="12" VerticalAlignment="Center" Margin="0,4">
+              <Grid ColumnDefinitions="3*,2*,72" ColumnSpacing="12" VerticalAlignment="Center" Margin="0,4" Background="Transparent"
+                    Classes="song" Classes.no-file="{Binding !CanPlay}" ToolTip.Tip="{Binding Hint}">
+                <Classes.current>
+                  <MultiBinding Converter="{x:Static views:Converters.AreEqual}">
+                    <Binding Path="Id" />
+                    <Binding Path="$parent[ListBox].((vm:LibraryViewModel)DataContext).CurrentSongId" />
+                  </MultiBinding>
+                </Classes.current>
                 <views:ArtworkView Width="36" Height="36" HorizontalAlignment="Left" Path="{Binding ArtworkPath}" />
-                <TextBlock Grid.Column="0" Margin="48,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding Title}" />
+                <Button Classes="row-play" HorizontalAlignment="Left" IsVisible="{Binding CanPlay}" Focusable="False"
+                        CommandParameter="{Binding}"
+                        Command="{Binding $parent[ListBox].((vm:LibraryViewModel)DataContext).PlayRowCommand}"
+                        AutomationProperties.Name="{DynamicResource Str.Library_Play}">
+                  <Path Classes="icon filled" Width="18" Height="18" Stretch="Uniform" Data="{DynamicResource Icon.Play}" />
+                </Button>
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Margin="48,0,0,0" Spacing="6" VerticalAlignment="Center">
+                  <Path Classes="icon" Width="14" Height="14" Stretch="Uniform" Data="{DynamicResource Icon.Volume}">
+                    <Path.IsVisible>
+                      <MultiBinding Converter="{x:Static views:Converters.AreEqual}">
+                        <Binding Path="Id" />
+                        <Binding Path="$parent[ListBox].((vm:LibraryViewModel)DataContext).CurrentSongId" />
+                      </MultiBinding>
+                    </Path.IsVisible>
+                  </Path>
+                  <TextBlock FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding Title}" />
+                </StackPanel>
                 <TextBlock Grid.Column="1" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{Binding Artist}" />
                 <TextBlock Grid.Column="2" VerticalAlignment="Center" TextAlignment="Right" Text="{Binding Duration}" />
               </Grid>
@@ -95,7 +137,7 @@
       </StackPanel>
 
       <!-- Seçili şarkının ayrıntısı -->
-      <Border Grid.Row="3" Classes="card">
+      <Border x:Name="DetailCard" Grid.Row="3" Classes="card">
         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
           <views:ArtworkView Width="96" Height="96" DecodeWidth="240" VerticalAlignment="Center"
                              Path="{Binding SelectedSong.ArtworkPath, FallbackValue={x:Null}}" IsVisible="{Binding HasSelection}" />
@@ -126,6 +168,9 @@
             </StackPanel>
           </Panel>
           <StackPanel Grid.Column="2" Spacing="{DynamicResource Space.S}" VerticalAlignment="Center">
+            <Button x:Name="PlaySong" Classes="action primary" HorizontalAlignment="Stretch"
+                    Content="{DynamicResource Str.Library_Play}" Command="{Binding PlayCommand}"
+                    ToolTip.Tip="{Binding PlayHint}" ToolTip.ShowOnDisabled="True" />
             <Button x:Name="UpdateSong" Classes="action" HorizontalAlignment="Stretch"
                     Content="{DynamicResource Str.Library_Update}" Command="{Binding UpdateCommand}"
                     ToolTip.Tip="{Binding SelectionHint}" ToolTip.ShowOnDisabled="True" />

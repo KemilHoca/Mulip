@@ -5,9 +5,14 @@
   <ItemGroup>
     <PackageReference Include="NSec.Cryptography" />
     <PackageReference Include="SkiaSharp" />
+    <PackageReference Include="SoundFlow" />
     <PackageReference Include="z440.atl.core" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Mulip.SecurityTests" />
+    <InternalsVisibleTo Include="Mulip.IntegrationTests" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Demo\Media\*" LogicalName="DemoMedia.%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

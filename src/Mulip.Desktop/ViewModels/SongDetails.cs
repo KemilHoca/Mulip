@@ -22,10 +22,11 @@ internal sealed class SongDetails(LibraryData library, IMediaStore? store, Local
             song.Id,
             song.Title,
             localization.NameOf(summary.Artist),
-            song.Duration.ToString(),
-            song.AddedAt.ToLocalTime().ToString("g"),
-            song.LastModifiedAt.ToLocalTime().ToString("g"))
+            song.Duration.ToString())
         {
+            AddedAt = song.AddedAt.ToLocalTime().ToString("g"),
+            ModifiedAt = song.LastModifiedAt.ToLocalTime().ToString("g"),
+            CanPlay = store is not null && _media.ContainsKey(song.Id),
             ArtworkPath = song.ArtworkId is { } artwork ? store?.PathOf(MediaKind.Artwork, artwork) : null,
             Profile = string.Join(" · ", Profile(song)),
             Technical = Technical(song.Id),

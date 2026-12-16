@@ -2,11 +2,13 @@ using System.Text.Json;
 using Mulip.Application.Import;
 using Mulip.Application.Integrity;
 using Mulip.Application.Library;
+using Mulip.Application.Playback;
 using Mulip.Application.Preferences;
 using Mulip.Application.Workspaces;
 using Mulip.Core.Library;
 using Mulip.Infrastructure.Library;
 using Mulip.Infrastructure.Media;
+using Mulip.Infrastructure.Playback;
 using Mulip.Infrastructure.Preferences;
 using Mulip.Infrastructure.Storage;
 
@@ -27,6 +29,8 @@ public sealed class DemoWorkspace(MulipDataPaths paths) : IWorkspace, IWorkspace
     public IPreferencesStore Preferences { get; } = new JsonPreferencesStore(paths.DemoSettingsFile);
 
     public IMediaStore Media { get; } = new DemoMediaStore(paths);
+
+    public IPlaybackStateStore PlaybackState { get; } = new JsonPlaybackStateStore(paths.DemoPlaybackFile);
 
     public IWorkspaceInspector Inspector => this;
 

@@ -21,6 +21,12 @@
           "SkiaSharp.NativeAssets.macOS": "3.119.4"
         }
       },
+      "SoundFlow": {
+        "type": "Direct",
+        "requested": "[1.4.2, )",
+        "resolved": "1.4.2",
+        "contentHash": "f9rldhD+hKQ+4TsOXHpXQxZdwausqUECGKmfpUCRwhbhXSWwKSR5v5uLulTpHdT8ZQmq/58gKep/wPuO9Qd02A=="
+      },
       "z440.atl.core": {
         "type": "Direct",
         "requested": "[7.23.0, )",

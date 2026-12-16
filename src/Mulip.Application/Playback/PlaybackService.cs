@@ -1,0 +1,634 @@
+using Mulip.Application.Import;
+using Mulip.Application.Library;
+using Mulip.Application.Preferences;
+using Mulip.Application.Workspaces;
+using Mulip.Core.Library;
+using Mulip.Core.Playback;
+
+namespace Mulip.Application.Playback;
+
+public enum PlaybackStatus
+{
+    Stopped,
+    Loading,
+    Playing,
+    Paused,
+}
+
+public enum PlaybackProblem
+{
+    /// <summary>Şarkının müzik dosyası hiç yok (yalnız bilgi kaydı).</summary>
+    NoFile,
+
+    /// <summary>Dosya açılamadı veya bozuk; varsa sıradaki şarkıya geçildi.</summary>
+    FileFailed,
+
+    DeviceLost,
+}
+
+/// <summary>
+/// Oynatmanın tek merkezî durumu. Sayfa değişimi çalmayı etkilemez. Motorun olayları <see cref="Tick"/> içinde
+/// işlenir; bütün üyeler aynı iş parçacığından (arayüz) çağrılır.
+/// </summary>
+public sealed class PlaybackService : IAsyncDisposable
+{
+    private static readonly TimeSpan PrepareAhead = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan SaveInterval = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan SleepGap = TimeSpan.FromSeconds(15);
+
+    /// <summary>Şarkının başındaysa "önceki" bir önceki şarkıya, değilse şarkının başına gider.</summary>
+    private static readonly TimeSpan RestartThreshold = TimeSpan.FromSeconds(3);
+
+    private readonly IMediaStore? _media;
+    private readonly IPlaybackStateStore _store;
+    private readonly LibraryService _library;
+    private readonly IPlaybackEngine _engine;
+    private readonly PreferencesService _preferences;
+    private readonly TimeProvider _clock;
+    private readonly Random _random;
+    private HashSet<Guid> _playable = [];
+    private LibraryData? _playableSource;
+    private Guid? _token;
+    private (Guid Token, Guid ItemId)? _prepared;
+    private AudioSettings _appliedSettings;
+    private TimeSpan _restoredPosition;
+    private DateTimeOffset _lastSave;
+    private DateTimeOffset _lastTick;
+    private PlaybackState? _savedState;
+    private int _failuresInRow;
+    private bool _isLoaded;
+    private bool _isDisposed;
+
+    public PlaybackService(
+        IWorkspace workspace, LibraryService library, IPlaybackEngine engine, PreferencesService preferences,
+        TimeProvider clock, Random random)
+    {
+        _media = workspace.Media;
+        _store = workspace.PlaybackState;
+        _library = library;
+        _engine = engine;
+        _preferences = preferences;
+        _clock = clock;
+        _random = random;
+        _lastSave = _lastTick = clock.GetUtcNow();
+        _appliedSettings = preferences.Current.Audio;
+        _engine.Apply(_appliedSettings);
+        _library.Changed += OnLibraryChanged;
+        _preferences.Changed += OnPreferencesChanged;
+    }
+
+    /// <summary>Durum, şarkı veya kuyruk değişti.</summary>
+    public event EventHandler? Changed;
+
+    /// <summary>Kullanıcıya bildirilecek bir sorun oluştu.</summary>
+    public event EventHandler<PlaybackProblem>? ProblemOccurred;
+
+    public PlaybackStatus Status { get; private set; }
+
+    public PlaybackQueue Queue { get; private set; } = PlaybackQueue.Empty;
+
+    public SongSummary? CurrentSong => Queue.Current() is { } item ? LibraryQueries.FindSong(_library.Current, item.SongId) : null;
+
+    public int Volume { get; private set; } = PlaybackState.Default.Volume;
+
+    public bool IsMuted { get; private set; }
+
+    public SleepTimer? SleepTimer { get; private set; }
+
+    public bool IsActive => Status is PlaybackStatus.Playing or PlaybackStatus.Loading;
+
+    public bool HasNext => Queue.Next(isAutomatic: false) is not null;
+
+    public TimeSpan Position => _token is null ? _restoredPosition : _engine.Snapshot.Position;
+
+    public TimeSpan Duration => _token is not null && _engine.Snapshot.Duration is var duration && duration > TimeSpan.Zero
+        ? duration
+        : TimeSpan.FromSeconds(CurrentSong?.Song.Duration.TotalSeconds ?? 0);
+
+    /// <summary>Çalan şarkıdan gerçekten dinlenen süre; duraklatma ve atlanan bölümler sayılmaz.</summary>
+    public TimeSpan Listened => _token is null ? TimeSpan.Zero : _engine.Snapshot.Listened;
+
+    public bool HasFile(Guid songId) => Playable().Contains(songId);
+
+    /// <summary>Son oturumun kuyruğunu ve konumunu geri yükler; çalmaya başlamaz. Kütüphane önceden yüklenmiş olmalıdır.</summary>
+    public async Task LoadAsync(CancellationToken cancellationToken = default)
+    {
+        var state = await _store.LoadAsync(cancellationToken);
+        Queue = state.Queue.RemoveWhere(item => !HasFile(item.SongId));
+        Volume = Math.Clamp(state.Volume, 0, 100);
+        IsMuted = state.IsMuted;
+        _engine.SetVolume(Volume, IsMuted);
+
+        // Çalan şarkı bu arada silindiyse yerine gelenin ortasından başlanmaz.
+        _restoredPosition = Queue.CurrentId == state.Queue.CurrentId && state.PositionSeconds is >= 0 and < 1_000_000
+            ? TimeSpan.FromSeconds(state.PositionSeconds)
+            : TimeSpan.Zero;
+        Status = Queue.Current() is null ? PlaybackStatus.Stopped : PlaybackStatus.Paused;
+        _savedState = state;
+        _isLoaded = true;
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Kuyruğu verilen listeyle değiştirir ve seçilen şarkıdan başlar. Dosyası olmayanlar atlanır.</summary>
+    public void PlayFrom(IReadOnlyList<Guid> songIds, Guid startSongId)
+    {
+        if (!HasFile(startSongId))
+        {
+            ProblemOccurred?.Invoke(this, PlaybackProblem.NoFile);
+            return;
+        }
+
+        var songs = songIds.Where(HasFile).ToList();
+        var start = songs.IndexOf(startSongId);
+        if (start < 0)
+        {
+            (songs, start) = ([startSongId], 0);
+        }
+
+        Queue = Queue.Start(songs, start, _random);
+        _failuresInRow = 0;
+        PlayCurrent(TimeSpan.Zero);
+        _ = SaveAsync();
+    }
+
+    public void PlayItem(Guid itemId)
+    {
+        Queue = Queue.MoveTo(itemId);
+        _failuresInRow = 0;
+        PlayCurrent(TimeSpan.Zero);
+    }
+
+    public void TogglePlay()
+    {
+        if (IsActive)
+        {
+            Pause();
+        }
+        else
+        {
+            Resume();
+        }
+    }
+
+    public void Pause()
+    {
+        if (IsActive)
+        {
+            _engine.Pause();
+            SetStatus(PlaybackStatus.Paused);
+            _ = SaveAsync();
+        }
+    }
+
+    public void Resume()
+    {
+        if (IsActive || Queue.Current() is null)
+        {
+            return;
+        }
+
+        if (_token is null)
+        {
+            PlayCurrent(_restoredPosition);
+        }
+        else
+        {
+            _engine.SetFade(1);
+            _engine.Resume();
+            SetStatus(PlaybackStatus.Playing);
+        }
+    }
+
+    public void Next()
+    {
+        if (Queue.Next(isAutomatic: false) is { } next)
+        {
+            PlayItem(next.Id);
+        }
+    }
+
+    public void Previous()
+    {
+        if (Position > RestartThreshold || Queue.Previous() is not { } previous)
+        {
+            Seek(TimeSpan.Zero);
+        }
+        else
+        {
+            PlayItem(previous.Id);
+        }
+    }
+
+    public void Seek(TimeSpan position)
+    {
+        var target = TimeSpan.FromSeconds(Math.Clamp(position.TotalSeconds, 0, Math.Max(0, Duration.TotalSeconds)));
+        if (_token is null)
+        {
+            _restoredPosition = target;
+        }
+        else
+        {
+            _engine.Seek(target);
+        }
+
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    public void SetVolume(int volume)
+    {
+        Volume = Math.Clamp(volume, 0, 100);
+        IsMuted = false;
+        _engine.SetVolume(Volume, IsMuted);
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    public void ToggleMute()
+    {
+        IsMuted = !IsMuted;
+        _engine.SetVolume(Volume, IsMuted);
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    public void ToggleShuffle() => ChangeQueue(Queue.SetShuffle(!Queue.IsShuffled, _random));
+
+    public void CycleRepeat() => ChangeQueue(Queue with
+    {
+        Repeat = Queue.Repeat switch
+        {
+            RepeatMode.Off => RepeatMode.All,
+            RepeatMode.All => RepeatMode.One,
+            _ => RepeatMode.Off,
+        },
+    });
+
+    /// <summary>Çalan şarkıdan sonra çalınacak. Kuyruk boşsa şarkı hazır bekler, kendiliğinden başlamaz.</summary>
+    /// <returns>Şarkının dosyası yoksa <c>false</c>.</returns>
+    public bool PlayNext(Guid songId) => AddToQueue(songId, Queue.PlayNext);
+
+    /// <returns>Şarkının dosyası yoksa <c>false</c>.</returns>
+    public bool Enqueue(Guid songId) => AddToQueue(songId, Queue.Append);
+
+    public void MoveInQueue(Guid itemId, int targetIndex) => ChangeQueue(Queue.Move(itemId, targetIndex));
+
+    public void RemoveFromQueue(Guid itemId) => RemoveItems(item => item.Id == itemId);
+
+    public void ClearQueue() => ChangeQueue(Queue.Clear());
+
+    public void SetSleepTimer(SleepTimer? timer)
+    {
+        SleepTimer = timer;
+        _engine.SetFade(1);
+        PrepareNext();
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Saniyede birkaç kez çağrılır: motor olaylarını işler, sıradakini hazırlar, zamanlayıcıyı yürütür.</summary>
+    public void Tick()
+    {
+        while (!_isDisposed && _engine.TryTakeEvent(out var engineEvent))
+        {
+            Handle(engineEvent);
+        }
+
+        if (_isDisposed)
+        {
+            return;
+        }
+
+        // Uyku bildirimi her bilgisayarda gelmez. Çağrılar arasında uzun boşluk, bilgisayarın uyuduğunu gösterir.
+        var now = _clock.GetUtcNow();
+        var gap = now - _lastTick;
+        _lastTick = now;
+        if (gap > SleepGap)
+        {
+            Pause();
+        }
+
+        if (Status == PlaybackStatus.Loading && !_engine.Snapshot.IsLoading)
+        {
+            SetStatus(PlaybackStatus.Playing);
+        }
+
+        PrepareNext();
+        RunSleepTimer();
+        if (IsActive && _clock.GetUtcNow() - _lastSave >= SaveInterval)
+        {
+            _ = SaveAsync();
+        }
+    }
+
+    /// <summary>Durdurur ve durumu saklar: hesap kilitlenirken, alan değişirken ve uygulama kapanırken.</summary>
+    public async ValueTask DisposeAsync()
+    {
+        if (_isDisposed)
+        {
+            return;
+        }
+
+        _isDisposed = true;
+        _library.Changed -= OnLibraryChanged;
+        _preferences.Changed -= OnPreferencesChanged;
+
+        // Konum, motor durmadan önce okunur.
+        var saving = SaveAsync();
+        _engine.Stop();
+        await saving.ConfigureAwait(false);
+    }
+
+    private void Handle(EngineEvent engineEvent)
+    {
+        switch (engineEvent.Kind)
+        {
+            case EngineEventKind.TrackStarted when _prepared is { } prepared && prepared.Token == engineEvent.Token:
+                _token = prepared.Token;
+                _prepared = null;
+                _failuresInRow = 0;
+                Queue = Queue.MoveTo(prepared.ItemId);
+                Changed?.Invoke(this, EventArgs.Empty);
+                break;
+
+            case EngineEventKind.Ended when engineEvent.Token == _token:
+                HandleEnd();
+                break;
+
+            case EngineEventKind.Failed when engineEvent.Token == _token:
+                HandleFailure();
+                break;
+
+            case EngineEventKind.DeviceLost:
+                SetStatus(Queue.Current() is null ? PlaybackStatus.Stopped : PlaybackStatus.Paused);
+                ProblemOccurred?.Invoke(this, PlaybackProblem.DeviceLost);
+                break;
+        }
+    }
+
+    private void HandleEnd()
+    {
+        _failuresInRow = 0;
+        var next = Queue.Next(isAutomatic: true);
+        if (SleepTimer is { EndsAt: null })
+        {
+            SleepTimer = null;
+            StopAt(next ?? Queue.Current());
+        }
+        else if (next is not null)
+        {
+            Queue = Queue.MoveTo(next.Id);
+            PlayCurrent(TimeSpan.Zero);
+        }
+        else
+        {
+            // Kuyruk bitti: baştan çalınmaya hazır bekler.
+            StopAt(Queue.Items.Count > 0 ? Queue.Items[0] : null);
+        }
+    }
+
+    /// <summary>Bozuk dosya müziği durdurmaz; ama bütün kuyruk bozuksa sonsuza kadar denenmez.</summary>
+    private void HandleFailure()
+    {
+        _token = null;
+        _failuresInRow++;
+        ProblemOccurred?.Invoke(this, PlaybackProblem.FileFailed);
+        if (IsActive && _failuresInRow < Queue.Items.Count && Queue.Next(isAutomatic: false) is { } next)
+        {
+            Queue = Queue.MoveTo(next.Id);
+            PlayCurrent(TimeSpan.Zero);
+        }
+        else
+        {
+            StopAt(Queue.Current());
+        }
+    }
+
+    private void PlayCurrent(TimeSpan start)
+    {
+        if (Queue.Current() is not { } item || CreateTrack(item) is not { } track)
+        {
+            StopAt(Queue.Current());
+            return;
+        }
+
+        _token = track.Token;
+        _prepared = null;
+        _restoredPosition = TimeSpan.Zero;
+        _engine.SetFade(1);
+        _engine.Play(track, start, startPaused: false);
+        SetStatus(PlaybackStatus.Loading);
+    }
+
+    /// <summary>Çalmayı bitirir; verilen şarkı baştan başlamaya hazır bekler.</summary>
+    private void StopAt(QueueItem? item)
+    {
+        _engine.Stop();
+        _token = null;
+        _prepared = null;
+        _restoredPosition = TimeSpan.Zero;
+        Queue = Queue with { CurrentId = item?.Id };
+        SetStatus(item is null ? PlaybackStatus.Stopped : PlaybackStatus.Paused);
+        _ = SaveAsync();
+    }
+
+    /// <summary>Şarkının sonuna yaklaşınca sıradakini hazırlar; kuyruk veya tekrar değişirse hazırlığı yeniler.</summary>
+    private void PrepareNext()
+    {
+        var ahead = PrepareAhead + TimeSpan.FromSeconds(_appliedSettings.CrossfadeSeconds);
+        var isNear = IsActive && _token is not null && Duration > TimeSpan.Zero && Duration - Position <= ahead;
+        var next = isNear && SleepTimer is not { EndsAt: null } ? Queue.Next(isAutomatic: true) : null;
+        if (next?.Id == _prepared?.ItemId)
+        {
+            return;
+        }
+
+        var track = next is null ? null : CreateTrack(next);
+        _prepared = track is null ? null : (track.Token, next!.Id);
+        _engine.Prepare(track);
+    }
+
+    private EngineTrack? CreateTrack(QueueItem item)
+    {
+        var library = _library.Current;
+        if (_media is not { } media || library.Media.FirstOrDefault(asset => asset.SongId == item.SongId) is not { } asset)
+        {
+            return null;
+        }
+
+        return new EngineTrack(Guid.NewGuid(), () => media.OpenAudio(asset.Id), GainOf(library, asset));
+    }
+
+    /// <summary>ReplayGain çarpanı. Artış, parçanın en yüksek örneğini sınırın üstüne çıkaramaz.</summary>
+    private double GainOf(LibraryData library, MediaAsset asset)
+    {
+        double? gain = asset.TrackGain, peak = asset.TrackPeak;
+        if (_appliedSettings.Normalization == NormalizationMode.Album
+            && library.AlbumTracks.FirstOrDefault(entry => entry.SongId == asset.SongId) is { } entry
+            && library.Albums.FirstOrDefault(other => other.Id == entry.AlbumId) is { AlbumGain: not null } album)
+        {
+            (gain, peak) = (album.AlbumGain, album.AlbumPeak);
+        }
+
+        if (_appliedSettings.Normalization == NormalizationMode.Off || gain is null)
+        {
+            return 1;
+        }
+
+        var factor = Math.Pow(10, gain.Value / 20);
+        return peak > 0 ? Math.Min(factor, 1 / peak.Value) : Math.Min(factor, 1);
+    }
+
+    private void RunSleepTimer()
+    {
+        if (SleepTimer is not { } timer)
+        {
+            return;
+        }
+
+        var remaining = timer.EndsAt is { } endsAt ? endsAt - _clock.GetUtcNow() : Duration - Position;
+        if (timer.EndsAt is not null && remaining <= TimeSpan.Zero)
+        {
+            // Kısma, yeniden çalmaya başlanınca kaldırılır; duraklatma anında ses yükselmez.
+            SleepTimer = null;
+            Pause();
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+        else if (IsActive && Duration > TimeSpan.Zero)
+        {
+            _engine.SetFade(Math.Clamp(remaining / SleepTimer.FadeLength, 0, 1));
+        }
+    }
+
+    private bool AddToQueue(Guid songId, Func<Guid, PlaybackQueue> add)
+    {
+        if (!HasFile(songId))
+        {
+            ProblemOccurred?.Invoke(this, PlaybackProblem.NoFile);
+            return false;
+        }
+
+        var isFirst = Queue.Current() is null;
+        var queue = add(songId);
+        if (isFirst)
+        {
+            queue = queue with { CurrentId = queue.Items[0].Id };
+            Status = PlaybackStatus.Paused;
+        }
+
+        ChangeQueue(queue);
+        return true;
+    }
+
+    private void ChangeQueue(PlaybackQueue queue)
+    {
+        Queue = queue;
+        PrepareNext();
+        Changed?.Invoke(this, EventArgs.Empty);
+        _ = SaveAsync();
+    }
+
+    private void RemoveItems(Func<QueueItem, bool> shouldRemove)
+    {
+        var before = Queue.CurrentId;
+        var queue = Queue.RemoveWhere(shouldRemove);
+        if (ReferenceEquals(queue, Queue))
+        {
+            return;
+        }
+
+        if (queue.CurrentId == before)
+        {
+            ChangeQueue(queue);
+            return;
+        }
+
+        Queue = queue;
+        if (IsActive && queue.Current() is not null)
+        {
+            PlayCurrent(TimeSpan.Zero);
+        }
+        else
+        {
+            StopAt(queue.Current());
+        }
+    }
+
+    private void OnLibraryChanged(object? sender, EventArgs e)
+    {
+        // Yüklenirken veya hata durumunda kütüphane geçici olarak boştur; kuyruk bu yüzden silinmez.
+        if (_isLoaded && _library.State == LibraryState.Ready)
+        {
+            RemoveItems(item => !HasFile(item.SongId));
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    private void OnPreferencesChanged(object? sender, EventArgs e)
+    {
+        var settings = _preferences.Current.Audio;
+        if (settings == _appliedSettings)
+        {
+            return;
+        }
+
+        var changesGain = settings.Normalization != _appliedSettings.Normalization;
+        _appliedSettings = settings;
+        _engine.Apply(settings);
+        if (changesGain && _token is not null && Queue.Current() is { } item && CreateTrack(item) is { } track)
+        {
+            // Yeni düzey hemen duyulsun diye aynı yerden devam edilir.
+            var position = Position;
+            _token = track.Token;
+            _prepared = null;
+            _engine.Play(track, position, startPaused: !IsActive);
+        }
+    }
+
+    private HashSet<Guid> Playable()
+    {
+        if (!ReferenceEquals(_playableSource, _library.Current))
+        {
+            _playableSource = _library.Current;
+            _playable = _media is null ? [] : [.. _playableSource.Media.Select(media => media.SongId)];
+        }
+
+        return _playable;
+    }
+
+    private void SetStatus(PlaybackStatus status)
+    {
+        Status = status;
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    private async Task SaveAsync()
+    {
+        // Yüklenmemiş durum, kayıtlı kuyruğun üzerine yazılmaz.
+        if (!_isLoaded)
+        {
+            return;
+        }
+
+        _lastSave = _clock.GetUtcNow();
+        var state = new PlaybackState
+        {
+            Queue = Queue,
+            PositionSeconds = Position.TotalSeconds,
+            Volume = Volume,
+            IsMuted = IsMuted,
+        };
+        if (state == _savedState)
+        {
+            return;
+        }
+
+        _savedState = state;
+        try
+        {
+            await _store.SaveAsync(state).ConfigureAwait(false);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            _savedState = null;
+
+            // Konum kaydedilemese de müzik sürer; sonraki kayıtta yeniden denenir.
+        }
+    }
+}

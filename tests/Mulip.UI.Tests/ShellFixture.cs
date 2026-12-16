@@ -11,6 +11,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Mulip.Application.Import;
 using Mulip.Application.Integrity;
 using Mulip.Application.Library;
+using Mulip.Application.Playback;
 using Mulip.Application.Preferences;
 using Mulip.Application.Security;
 using Mulip.Application.Workspaces;
@@ -56,6 +57,15 @@ internal sealed class ShellFixture : IDisposable
 
     public FakeFilePicker Files => (FakeFilePicker)_services.GetRequiredService<IFilePicker>();
 
+    /// <summary>Testte ses çıkmaz; zaman <see cref="FakePlaybackEngine.Advance"/> ile ilerler.</summary>
+    public FakePlaybackEngine Engine => (FakePlaybackEngine)_services.GetRequiredService<IPlaybackEngine>();
+
+    public FakeSystem System => (FakeSystem)_services.GetRequiredService<ISystemMediaControls>();
+
+    public SystemIntegration Integration => _services.GetRequiredService<SystemIntegration>();
+
+    public PlayerViewModel Player => ViewModel.Player;
+
     public ShellViewModel ViewModel => Host.Shell ?? throw new InvalidOperationException("Açık çalışma alanı yok.");
 
     public NavigationItemViewModel Page(AppPage page) => ViewModel.NavigationItems.Single(item => item.Page == page);
@@ -82,11 +92,16 @@ internal sealed class ShellFixture : IDisposable
         var paths = new MulipDataPaths(root ?? ownedRoot!);
         var store = new MemoryPreferencesStore(
             stored ?? new(AppPreferences.Default, PreferencesLoadStatus.NotFound));
+        var system = new FakeSystem();
         var services = new ServiceCollection()
             .AddMulip(paths, CultureInfo.GetCultureInfo(systemCulture))
             .AddSingleton<ISecureKeyStore>(keys ?? new FakeSecureKeyStore())
             .AddSingleton<IBootIdentity>(new FakeBootIdentity())
             .AddSingleton<IFilePicker>(new FakeFilePicker())
+            .AddSingleton<IPlaybackEngine>(new FakePlaybackEngine())
+            .AddSingleton<ISystemMediaControls>(system)
+            .AddSingleton<IPowerEvents>(system)
+            .AddSingleton<ISingleInstance>(system)
             .AddSingleton<Func<IWorkspace>>(() => new DemoWithMemoryPreferences(new DemoWorkspace(paths), store))
             .BuildServiceProvider();
         await services.GetRequiredService<WelcomePreferences>().Service.LoadAsync(TestContext.Current.CancellationToken);
@@ -232,4 +247,47 @@ internal sealed class DemoWithMemoryPreferences(DemoWorkspace demo, IPreferences
     public IWorkspaceInspector Inspector => demo.Inspector;
 
     public IIntegrityStore IntegrityHistory => demo.IntegrityHistory;
+
+    public IPlaybackStateStore PlaybackState => demo.PlaybackState;
+}
+
+/// <summary>Medya kutusu, uyku bildirimi ve ikinci açılışın taklidi.</summary>
+internal sealed class FakeSystem : ISystemMediaControls, IPowerEvents, ISingleInstance
+{
+    public event EventHandler<MediaCommand>? CommandReceived;
+
+    public event EventHandler<TimeSpan>? SeekRequested;
+
+    public event EventHandler? Suspending;
+
+    public event EventHandler? ActivationRequested;
+
+    public MediaDisplay? Shown { get; private set; }
+
+    public bool IsFirst => true;
+
+    public void Attach(nint window)
+    {
+    }
+
+    public void Show(MediaDisplay? display) => Shown = display;
+
+    public void Press(MediaCommand command) => Send(() => CommandReceived?.Invoke(this, command));
+
+    public void SeekTo(TimeSpan position) => Send(() => SeekRequested?.Invoke(this, position));
+
+    public void Suspend() => Send(() => Suspending?.Invoke(this, EventArgs.Empty));
+
+    public void OpenAgain() => Send(() => ActivationRequested?.Invoke(this, EventArgs.Empty));
+
+    public void Dispose()
+    {
+    }
+
+    /// <summary>Gerçek sistemdeki gibi başka bir iş parçacığından bildirir.</summary>
+    private static void Send(Action action)
+    {
+        Task.Run(action).Wait();
+        Dispatcher.UIThread.RunJobs();
+    }
 }

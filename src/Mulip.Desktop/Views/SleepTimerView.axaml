@@ -1,0 +1,20 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mulip.Desktop.ViewModels"
+             xmlns:views="using:Mulip.Desktop.Views"
+             x:Class="Mulip.Desktop.Views.SleepTimerView"
+             x:DataType="vm:SleepTimerViewModel">
+  <StackPanel MinWidth="340" Spacing="{DynamicResource Space.S}">
+    <TextBlock Classes="h3" Text="{Binding Title}" />
+    <TextBlock Classes="label" Text="{DynamicResource Str.Sleep_Label}" />
+    <TextBox x:Name="SleepTime" Classes="initial-focus" Text="{Binding Time}"
+             AutomationProperties.Name="{DynamicResource Str.Sleep_Label}" />
+    <TextBlock Classes="muted caption" Text="{DynamicResource Str.Sleep_Hint}" />
+    <TextBlock Classes="error" Text="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{DynamicResource Space.S}" Margin="0,8,0,0">
+      <Button Classes="action" IsCancel="True" Content="{DynamicResource Str.Common_Cancel}" Command="{Binding CancelCommand}" />
+      <Button x:Name="StartSleep" Classes="action primary" IsDefault="True"
+              Content="{DynamicResource Str.Sleep_Start}" Command="{Binding StartCommand}" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

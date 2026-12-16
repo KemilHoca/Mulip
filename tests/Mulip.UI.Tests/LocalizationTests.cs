@@ -3,6 +3,8 @@ using Mulip.Application.Accounts;
 using Mulip.Application.Import;
 using Mulip.Application.Integrity;
 using Mulip.Application.Library;
+using Mulip.Application.Playback;
+using Mulip.Core.Playback;
 using Mulip.Core.Preferences;
 using Mulip.Desktop.Services;
 
@@ -45,6 +47,10 @@ public sealed partial class LocalizationTests
         Assert.Empty(Enum.GetValues<IntegrityAction>().Select(action => $"Action_{action}").Except(keys));
         Assert.Empty(Enum.GetValues<ImportError>().Select(error => $"ImportError_{error}").Except(keys));
         Assert.Empty(Enum.GetValues<ImportStage>().Select(stage => $"ImportStage_{stage}").Except(keys));
+        Assert.Empty(Enum.GetValues<PlaybackProblem>().Select(problem => $"Playback_{problem}").Except(keys));
+        Assert.Empty(Enum.GetValues<RepeatMode>().Select(mode => $"Player_Repeat{mode}").Except(keys));
+        Assert.Empty(Enum.GetValues<EqualizerPreset>().Select(preset => $"Eq_{preset}").Except(keys));
+        Assert.Empty(Enum.GetValues<NormalizationMode>().Select(mode => $"Normalization_{mode}").Except(keys));
         Assert.Empty(Enum.GetValues<IntegrityTrigger>().Select(trigger => $"Trigger_{trigger}").Except(keys));
     }
 
@@ -74,7 +80,7 @@ public sealed partial class LocalizationTests
         return root.FullName;
     }
 
-    [GeneratedRegex(@"""((?:Nav|Common|Artist|Library|Song|Form|Message|Confirm|Trash|Problem|Panel|Notice|Welcome|Unlock|Create|Recovery|Account|Settings|Shell|Device|Integrity|Workspace|Import)_\w+)""")]
+    [GeneratedRegex(@"""((?:Nav|Common|Artist|Library|Song|Form|Message|Confirm|Trash|Problem|Panel|Notice|Welcome|Unlock|Create|Recovery|Account|Settings|Shell|Device|Integrity|Workspace|Import|Player|Sleep|Playback|Tray)_\w+)""")]
     private static partial Regex CodeKey();
 
     [GeneratedRegex(@"DynamicResource Str\.(\w+)")]

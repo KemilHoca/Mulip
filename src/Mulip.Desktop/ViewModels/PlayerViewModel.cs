@@ -1,0 +1,338 @@
+using System.Collections.ObjectModel;
+using System.Globalization;
+using Avalonia.Threading;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Mulip.Application.Library;
+using Mulip.Application.Playback;
+using Mulip.Application.Preferences;
+using Mulip.Application.Workspaces;
+using Mulip.Core.Library;
+using Mulip.Core.Playback;
+using Mulip.Desktop.Services;
+
+namespace Mulip.Desktop.ViewModels;
+
+/// <summary>Kuyruk listesindeki satır. Aynı şarkı iki kez bulunabildiği için sıranın kendi kimliğini taşır.</summary>
+public sealed partial class QueueRow(Guid id, string title, string artist, string duration) : ObservableObject
+{
+    public Guid Id { get; } = id;
+
+    public string Title { get; } = title;
+
+    public string Artist { get; } = artist;
+
+    public string Duration { get; } = duration;
+
+    [ObservableProperty]
+    public partial bool IsCurrent { get; set; }
+}
+
+/// <summary>Alt oynatıcı, sağ panel ve tam ekranın ortak durumu. Kuralları <see cref="PlaybackService"/> uygular.</summary>
+public sealed partial class PlayerViewModel : ObservableObject, IDisposable
+{
+    private static readonly TimeSpan RefreshInterval = TimeSpan.FromMilliseconds(250);
+
+    private readonly PlaybackService _playback;
+    private readonly LibraryService _library;
+    private readonly IWorkspace _workspace;
+    private readonly PreferencesService _preferences;
+    private readonly NotificationService _notifications;
+    private readonly DialogService _dialogs;
+    private readonly LocalizationService _localization;
+    private readonly TimeProvider _clock;
+    private readonly DispatcherTimer _timer;
+    private (LibraryData Library, Guid? SongId, string Language) _shownSong;
+    private (LibraryData Library, string Language) _shownQueue;
+
+    public PlayerViewModel(
+        PlaybackService playback,
+        LibraryService library,
+        IWorkspace workspace,
+        PreferencesService preferences,
+        NotificationService notifications,
+        DialogService dialogs,
+        LocalizationService localization,
+        TimeProvider clock)
+    {
+        _playback = playback;
+        _library = library;
+        _workspace = workspace;
+        _preferences = preferences;
+        _notifications = notifications;
+        _dialogs = dialogs;
+        _localization = localization;
+        _clock = clock;
+
+        _playback.Changed += OnPlaybackChanged;
+        _playback.ProblemOccurred += OnProblemOccurred;
+        _preferences.Changed += OnPreferencesChanged;
+        _localization.LanguageChanged += OnPlaybackChanged;
+        _timer = new DispatcherTimer(RefreshInterval, DispatcherPriority.Normal, (_, _) => Tick());
+        _timer.Start();
+    }
+
+    /// <summary>Çalan veya çalınmayı bekleyen şarkı.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSong))]
+    public partial SongRow? Song { get; private set; }
+
+    public bool HasSong => Song is not null;
+
+    [ObservableProperty]
+    public partial ObservableCollection<QueueRow> Queue { get; private set; } = [];
+
+    public bool HasQueue => Queue.Count > 0;
+
+    public string QueueCountText => _localization.Format("Player_QueueCount", Queue.Count);
+
+    public bool IsPlaying => _playback.IsActive;
+
+    public string PlayText => _localization[IsPlaying ? "Player_Pause" : "Player_Play"];
+
+    [ObservableProperty]
+    public partial double PositionSeconds { get; private set; }
+
+    [ObservableProperty]
+    public partial double DurationSeconds { get; private set; } = 1;
+
+    [ObservableProperty]
+    public partial string PositionText { get; private set; } = "0:00";
+
+    [ObservableProperty]
+    public partial string DurationText { get; private set; } = "0:00";
+
+    public int Volume
+    {
+        get => _playback.IsMuted ? 0 : _playback.Volume;
+        set
+        {
+            if (value != Volume)
+            {
+                _playback.SetVolume(value);
+            }
+        }
+    }
+
+    public bool IsMuted => Volume == 0;
+
+    public string MuteText => _localization[_playback.IsMuted ? "Player_Unmute" : "Player_Mute"];
+
+    public bool IsShuffled => _playback.Queue.IsShuffled;
+
+    public string ShuffleText => _localization[IsShuffled ? "Player_ShuffleOn" : "Player_ShuffleOff"];
+
+    public bool IsRepeating => _playback.Queue.Repeat != RepeatMode.Off;
+
+    public bool IsRepeatingOne => _playback.Queue.Repeat == RepeatMode.One;
+
+    public string RepeatText => _localization[$"Player_Repeat{_playback.Queue.Repeat}"];
+
+    public bool HasSleepTimer => _playback.SleepTimer is not null;
+
+    public string SleepText => _playback.SleepTimer switch
+    {
+        null => _localization["Player_Sleep"],
+        { EndsAt: { } endsAt } => _localization.Format("Player_SleepAt", endsAt.ToLocalTime().ToString("t")),
+        _ => _localization["Player_SleepAtEnd"],
+    };
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(FullScreen))]
+    public partial bool IsFullScreen { get; private set; }
+
+    /// <summary>Tam ekran görünümünün içeriği; kapalıyken görünüm hiç oluşturulmaz.</summary>
+    public PlayerViewModel? FullScreen => IsFullScreen ? this : null;
+
+    [ObservableProperty]
+    public partial bool IsFullScreenQueueOpen { get; private set; }
+
+    public NotificationService Notifications => _notifications;
+
+    public string? BackgroundArtwork => _preferences.Current.UsesArtworkBackground ? Song?.ArtworkPath : null;
+
+    public bool ReducesMotion => _preferences.Current.ReduceMotion;
+
+    public void Dispose()
+    {
+        _timer.Stop();
+        _playback.Changed -= OnPlaybackChanged;
+        _playback.ProblemOccurred -= OnProblemOccurred;
+        _preferences.Changed -= OnPreferencesChanged;
+        _localization.LanguageChanged -= OnPlaybackChanged;
+    }
+
+    /// <summary>Testler zamanlayıcıyı beklemeden ilerletir.</summary>
+    public void Tick()
+    {
+        _playback.Tick();
+        RefreshPosition();
+    }
+
+    /// <summary>Medya tuşları ve sistemin medya kutusu.</summary>
+    public void Handle(MediaCommand command)
+    {
+        switch (command)
+        {
+            case MediaCommand.Play:
+                _playback.Resume();
+                break;
+            case MediaCommand.Pause:
+                _playback.Pause();
+                break;
+            case MediaCommand.Next:
+                _playback.Next();
+                break;
+            case MediaCommand.Previous when HasSong:
+                _playback.Previous();
+                break;
+        }
+    }
+
+    public void ChangeVolume(int change) => _playback.SetVolume(Volume + change);
+
+    [RelayCommand(CanExecute = nameof(HasSong))]
+    private void TogglePlay() => _playback.TogglePlay();
+
+    [RelayCommand(CanExecute = nameof(CanGoNext))]
+    private void Next() => _playback.Next();
+
+    [RelayCommand(CanExecute = nameof(HasSong))]
+    private void Previous() => _playback.Previous();
+
+    [RelayCommand]
+    private void ToggleMute() => _playback.ToggleMute();
+
+    [RelayCommand]
+    private void ToggleShuffle() => _playback.ToggleShuffle();
+
+    [RelayCommand]
+    private void CycleRepeat() => _playback.CycleRepeat();
+
+    [RelayCommand]
+    private void Seek(double seconds)
+    {
+        _playback.Seek(TimeSpan.FromSeconds(seconds));
+        RefreshPosition();
+    }
+
+    [RelayCommand]
+    private void PlayQueueItem(QueueRow row) => _playback.PlayItem(row.Id);
+
+    [RelayCommand]
+    private void RemoveQueueItem(QueueRow row)
+    {
+        Queue.Remove(row);
+        _playback.RemoveFromQueue(row.Id);
+    }
+
+    [RelayCommand]
+    private void ClearQueue() => _playback.ClearQueue();
+
+    /// <summary>Satır önce ekranda yerinde kaydırılır; liste yeniden kurulsaydı sürüklenen satır elden kaçardı.</summary>
+    public void MoveQueueItem(int index, int targetIndex)
+    {
+        var row = Queue[index];
+        Queue.Move(index, targetIndex);
+        _playback.MoveInQueue(row.Id, targetIndex);
+    }
+
+    [RelayCommand]
+    private void SleepAfter(string minutes) => _playback.SetSleepTimer(
+        new SleepTimer(_clock.GetUtcNow().AddMinutes(int.Parse(minutes, CultureInfo.InvariantCulture))));
+
+    [RelayCommand]
+    private void SleepAtEndOfTrack() => _playback.SetSleepTimer(SleepTimer.AtEndOfTrack);
+
+    [RelayCommand]
+    private void CancelSleep() => _playback.SetSleepTimer(null);
+
+    [RelayCommand]
+    private async Task SleepCustomAsync()
+    {
+        var dialog = new SleepTimerViewModel(_localization, _clock);
+        if (await _dialogs.ShowAsync(dialog))
+        {
+            _playback.SetSleepTimer(new SleepTimer(dialog.EndsAt));
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(HasSong))]
+    private void EnterFullScreen() => IsFullScreen = true;
+
+    [RelayCommand]
+    private void LeaveFullScreen() => IsFullScreen = false;
+
+    [RelayCommand]
+    private void ToggleFullScreenQueue() => IsFullScreenQueueOpen = !IsFullScreenQueueOpen;
+
+    private bool CanGoNext() => _playback.HasNext;
+
+    private void OnPlaybackChanged(object? sender, EventArgs e)
+    {
+        var library = _library.Current;
+        var current = _playback.CurrentSong;
+        var language = _localization.Language.ToString();
+        if (_shownSong != (library, current?.Song.Id, language))
+        {
+            _shownSong = (library, current?.Song.Id, language);
+            Song = current is null ? null : new SongDetails(library, _workspace.Media, _localization).ToRow(current);
+        }
+
+        RefreshQueue(library, language);
+        RefreshPosition();
+
+        // Boş ad, hesaplanan bütün özelliklerin yeniden okunmasını ister.
+        OnPropertyChanged(string.Empty);
+        TogglePlayCommand.NotifyCanExecuteChanged();
+        NextCommand.NotifyCanExecuteChanged();
+        PreviousCommand.NotifyCanExecuteChanged();
+        EnterFullScreenCommand.NotifyCanExecuteChanged();
+        if (!HasSong)
+        {
+            IsFullScreen = false;
+        }
+    }
+
+    private void RefreshQueue(LibraryData library, string language)
+    {
+        var queue = _playback.Queue;
+        if (_shownQueue != (library, language) || !Queue.Select(row => row.Id).SequenceEqual(queue.Items.Select(item => item.Id)))
+        {
+            _shownQueue = (library, language);
+            var songs = LibraryQueries.FindSongs(library, new SongQuery()).ToDictionary(summary => summary.Song.Id);
+            Queue = [.. queue.Items.Where(item => songs.ContainsKey(item.SongId)).Select(item => new QueueRow(
+                item.Id,
+                songs[item.SongId].Song.Title,
+                _localization.NameOf(songs[item.SongId].Artist),
+                songs[item.SongId].Song.Duration.ToString()))];
+        }
+
+        foreach (var row in Queue)
+        {
+            row.IsCurrent = row.Id == queue.CurrentId;
+        }
+    }
+
+    private void RefreshPosition()
+    {
+        var (position, duration) = (_playback.Position, _playback.Duration);
+        DurationSeconds = Math.Max(1, duration.TotalSeconds);
+        PositionSeconds = position.TotalSeconds;
+        PositionText = Format(position);
+        DurationText = Format(duration);
+    }
+
+    private static string Format(TimeSpan time) => time.TotalHours >= 1
+        ? time.ToString(@"h\:mm\:ss", CultureInfo.InvariantCulture)
+        : time.ToString(@"m\:ss", CultureInfo.InvariantCulture);
+
+    private void OnPreferencesChanged(object? sender, EventArgs e)
+    {
+        OnPropertyChanged(nameof(BackgroundArtwork));
+        OnPropertyChanged(nameof(ReducesMotion));
+    }
+
+    private void OnProblemOccurred(object? sender, PlaybackProblem problem) =>
+        _notifications.ShowError(_workspace.Media is null ? _localization["Playback_AccountNoFile"] : _localization[$"Playback_{problem}"]);
+}

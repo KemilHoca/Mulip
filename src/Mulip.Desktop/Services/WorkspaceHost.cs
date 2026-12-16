@@ -2,6 +2,7 @@ using Avalonia.Threading;
 using Microsoft.Extensions.DependencyInjection;
 using Mulip.Application.Accounts;
 using Mulip.Application.Import;
+using Mulip.Application.Playback;
 using Mulip.Application.Preferences;
 using Mulip.Application.Workspaces;
 using Mulip.Core.Preferences;
@@ -49,6 +50,11 @@ public sealed class WorkspaceHost(
     public IAccountSession? Account { get; private set; }
 
     public event EventHandler? Changed;
+
+    public event EventHandler? PreferencesChanged;
+
+    /// <summary>Açık alanda X düğmesi tepsiye mi küçültüyor? Karşılama ekranında her zaman çıkar.</summary>
+    public bool ClosesToTray => _preferences?.Current.ClosesToTray == true;
 
     /// <summary>Hesap klasörü kaybolduğu için hesap kilitlendi.</summary>
     public event EventHandler? StorageLost;
@@ -105,6 +111,9 @@ public sealed class WorkspaceHost(
         // Süren içe aktarma önce durdurulur; dosyaları "başarısız" değil, "bekliyor" olarak kalır.
         _scope?.ServiceProvider.GetRequiredService<ImportService>().Dispose();
 
+        // Konum ve kuyruk, hesabın anahtarı silinmeden önce kaydedilir.
+        _scope?.ServiceProvider.GetRequiredService<PlaybackService>().DisposeAsync().AsTask().Wait(TimeSpan.FromSeconds(5));
+
         if (Account is { } account)
         {
             account.RememberForNextStart();
@@ -138,7 +147,11 @@ public sealed class WorkspaceHost(
         }
     }
 
-    private void OnPreferencesChanged(object? sender, EventArgs e) => Apply(((PreferencesService)sender!).Current);
+    private void OnPreferencesChanged(object? sender, EventArgs e)
+    {
+        Apply(((PreferencesService)sender!).Current);
+        PreferencesChanged?.Invoke(this, EventArgs.Empty);
+    }
 
     private void OnStorageLost(object? sender, EventArgs e) => Dispatcher.UIThread.Post(async () =>
     {

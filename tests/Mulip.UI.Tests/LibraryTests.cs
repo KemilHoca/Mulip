@@ -87,7 +87,7 @@ public sealed class LibraryTests : IDisposable
         SelectRow(shell, 1);
 
         var song = shell.Library.SelectedSong!;
-        Assert.Equal(("Gece Yolu", "Sessiz Harita", "4:15"), (song.Title, song.Artist, song.Duration));
+        Assert.Equal(("Gece Yolu", "Sessiz Harita", "0:32"), (song.Title, song.Artist, song.Duration));
         Assert.True(shell.Find<StackPanel>("SongDetails").IsVisible);
         shell.Capture("ayrinti");
     }
@@ -102,7 +102,7 @@ public sealed class LibraryTests : IDisposable
 
         shell.Click("UpdateSong");
         Assert.Equal("Gece Yolu", shell.Find<TextBox>("TitleBox").Text);
-        Assert.Equal("4:15", shell.Find<TextBox>("DurationBox").Text);
+        Assert.Equal("0:32", shell.Find<TextBox>("DurationBox").Text);
         Assert.Equal("Sessiz Harita", Form(shell).ArtistName);
         shell.Find<TextBox>("TitleBox").Text = "Sabah Yolu";
         shell.Click("SaveForm");

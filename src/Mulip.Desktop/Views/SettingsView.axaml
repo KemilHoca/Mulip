@@ -84,6 +84,43 @@
         </StackPanel>
       </Border>
 
+      <Border x:Name="PlayerSettings" Classes="card">
+        <StackPanel Spacing="{DynamicResource Space.S}">
+          <TextBlock Classes="h3" Text="{DynamicResource Str.Settings_Player}" />
+          <TextBlock Classes="label" Text="{DynamicResource Str.Settings_Equalizer}" />
+          <ComboBox x:Name="EqualizerPreset" MinWidth="220" ItemsSource="{Binding Presets}" SelectedItem="{Binding Preset}"
+                    DisplayMemberBinding="{Binding Label, DataType={x:Type vm:IChoice}}"
+                    AutomationProperties.Name="{DynamicResource Str.Settings_Equalizer}" />
+          <Grid x:Name="CustomEqualizer" ColumnDefinitions="64,*,64" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12"
+                IsVisible="{Binding IsCustomEqualizer}">
+            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str.Settings_Bass}" />
+            <Slider Grid.Column="1" Minimum="-12" Maximum="12" SmallChange="1" Value="{Binding Bass, Mode=TwoWay}" AutomationProperties.Name="{DynamicResource Str.Settings_Bass}" />
+            <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="{Binding BassText}" />
+            <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="{DynamicResource Str.Settings_Mid}" />
+            <Slider Grid.Row="1" Grid.Column="1" Minimum="-12" Maximum="12" SmallChange="1" Value="{Binding Mid, Mode=TwoWay}" AutomationProperties.Name="{DynamicResource Str.Settings_Mid}" />
+            <TextBlock Grid.Row="1" Grid.Column="2" VerticalAlignment="Center" Text="{Binding MidText}" />
+            <TextBlock Grid.Row="2" VerticalAlignment="Center" Text="{DynamicResource Str.Settings_Treble}" />
+            <Slider Grid.Row="2" Grid.Column="1" Minimum="-12" Maximum="12" SmallChange="1" Value="{Binding Treble, Mode=TwoWay}" AutomationProperties.Name="{DynamicResource Str.Settings_Treble}" />
+            <TextBlock Grid.Row="2" Grid.Column="2" VerticalAlignment="Center" Text="{Binding TrebleText}" />
+          </Grid>
+          <TextBlock Classes="label" Margin="0,8,0,0" Text="{DynamicResource Str.Settings_Crossfade}" />
+          <Grid ColumnDefinitions="*,80" ColumnSpacing="12">
+            <Slider x:Name="Crossfade" Maximum="12" SmallChange="1" LargeChange="2" TickFrequency="1" IsSnapToTickEnabled="True"
+                    Value="{Binding Crossfade, Mode=TwoWay}" AutomationProperties.Name="{DynamicResource Str.Settings_Crossfade}" />
+            <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{Binding CrossfadeText}" />
+          </Grid>
+          <TextBlock Classes="label" Margin="0,8,0,0" Text="{DynamicResource Str.Settings_Normalization}" />
+          <TextBlock Classes="muted" Text="{DynamicResource Str.Settings_NormalizationHint}" />
+          <ComboBox x:Name="Normalization" MinWidth="220" ItemsSource="{Binding Normalizations}" SelectedItem="{Binding Normalization}"
+                    DisplayMemberBinding="{Binding Label, DataType={x:Type vm:IChoice}}"
+                    AutomationProperties.Name="{DynamicResource Str.Settings_Normalization}" />
+          <CheckBox x:Name="ArtworkBackground" Margin="0,8,0,0" Content="{DynamicResource Str.Settings_ArtworkBackground}"
+                    IsChecked="{Binding UsesArtworkBackground}" />
+          <CheckBox x:Name="CloseToTray" Content="{DynamicResource Str.Settings_CloseToTray}" IsChecked="{Binding ClosesToTray}" />
+          <TextBlock Classes="muted" Text="{DynamicResource Str.Settings_CloseToTrayHint}" />
+        </StackPanel>
+      </Border>
+
       <Border Classes="card">
         <StackPanel Spacing="{DynamicResource Space.S}" DataContext="{Binding Integrity}" x:DataType="vm:IntegrityViewModel">
           <StackPanel Orientation="Horizontal" Spacing="8">

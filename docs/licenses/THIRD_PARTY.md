@@ -11,9 +11,18 @@
 | NSec.Cryptography / libsodium | 26.4.0 / 1.0.22 | MIT / ISC | Şifreleme |
 | z440.atl.core (ATL) | 7.23.0 | MIT | Müzik etiketleri |
 | Ude.NetStandard (ATL'nin bağımlılığı) | 1.2.0 | MPL 1.1, GPL 2.0 veya LGPL 2.1; **MPL 1.1 seçildi** | Yazı kodlaması tanıma |
+| SoundFlow / miniaudio | 1.4.2 / pakette gelen | MIT / MIT veya Unlicense (MIT seçildi) | FLAC çözme ve ses aygıtı |
 | SkiaSharp / Skia | 3.119.4 | MIT / BSD 3-Clause | Kapakları JPG yapma |
 | Plus Jakarta Sans | - | SIL OFL 1.1 | Yazı tipi |
 | FFmpeg | n8.1.3-1018-g945159fc5b | LGPL 3.0 | Ses ve video dönüştürme |
+
+## Mulip'in kendi içeriği
+
+Demo'daki dört melodi ve kapakları `tools/demo-music/Generate.cs`, uygulama simgesini `tools/app-icon/Generate.cs` üretir. Hazır kayıt, örnekleme veya başka bir eser kullanılmaz.
+
+## Yalnız geliştirmede
+
+Google Tink 1.16.1 (Apache-2.0), şifreli müzik biçimini karşılaştırmak için kullanılır; uygulamayla dağıtılmaz.
 
 ## FFmpeg
 
@@ -24,7 +33,7 @@
 ### Dağıtımdan önce yapılacaklar
 
 - [ ] Dağıtılan ikili dosyalara **tam karşılık gelen** FFmpeg ve LGPL bağımlılıklarının kaynak kodunu, derleme betikleriyle birlikte uygulamanın indirildiği yerde sunmak.
-- [ ] Paketteki bütün kitaplıkların lisans bildirimlerini çıkarmak.
+- [ ] Paketteki bütün kitaplıkların lisans bildirimlerini çıkarmak. SoundFlow paketindeki `SOUNDFLOW-THIRD-PARTY-NOTICES.txt` de eklenir.
 - [ ] H.264 ve AAC patent durumunu hedef ülkeler için değerlendirmek.
 
 ## H.264

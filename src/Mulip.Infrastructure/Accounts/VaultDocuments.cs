@@ -16,6 +16,7 @@ internal static class VaultDocuments
     public const string AlbumTracks = "album-tracks";
     public const string Genres = "genres";
     public const string SongGenres = "song-genres";
+    public const string Playback = "playback";
     public const string Integrity = "integrity";
 
     /// <summary>Birlikte tutarlı olması gereken belgeler; önceki sürüme hep birlikte dönülür.</summary>

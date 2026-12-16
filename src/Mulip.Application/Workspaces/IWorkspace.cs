@@ -1,6 +1,7 @@
 using Mulip.Application.Import;
 using Mulip.Application.Integrity;
 using Mulip.Application.Library;
+using Mulip.Application.Playback;
 using Mulip.Application.Preferences;
 
 namespace Mulip.Application.Workspaces;
@@ -16,6 +17,9 @@ public interface IWorkspace
 
     /// <summary>Müzik dosyaları. Gerçek hesaplarda şifreli medya biçimi gelene kadar <c>null</c>.</summary>
     IMediaStore? Media { get; }
+
+    /// <summary>Son kuyruk, konum ve ses düzeyi.</summary>
+    IPlaybackStateStore PlaybackState { get; }
 
     IWorkspaceInspector Inspector { get; }
 

@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Mulip.Desktop.Composition;
 using Mulip.Desktop.Services;
 using Mulip.Infrastructure.Storage;
+using Mulip.Platform;
 
 namespace Mulip.Desktop;
 
@@ -12,8 +13,18 @@ internal static class Program
     [STAThread]
     public static void Main(string[] args)
     {
+        var paths = MulipDataPaths.ForCurrentUser();
+
+        // Tepsideki Mulip yeniden açılmak istenirse ikinci bir kopya değil, çalışan pencere görünür.
+        using var instance = PlatformServices.CreateSingleInstance(paths.RootDirectory);
+        if (!instance.IsFirst)
+        {
+            return;
+        }
+
         using var services = new ServiceCollection()
-            .AddMulip(MulipDataPaths.ForCurrentUser(), CultureInfo.CurrentUICulture)
+            .AddMulip(paths, CultureInfo.CurrentUICulture)
+            .AddSingleton(instance)
             .BuildServiceProvider();
 
         // Henüz pencere yok; karşılama ekranı doğru dille açılsın diye tercihi önce okunur.

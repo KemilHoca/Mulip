@@ -17,12 +17,6 @@
       <Setter Property="ToolTip.Tip" Value="{Binding ToolTip}" />
       <Setter Property="ToolTip.Placement" Value="Right" />
     </Style>
-    <Style Selector="Border#NotificationToast">
-      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
-    </Style>
-    <Style Selector="Border#NotificationToast.failed">
-      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Error}" />
-    </Style>
     <Style Selector="Thumb#SidePanelResizer">
       <Setter Property="Background" Value="Transparent" />
     </Style>
@@ -31,7 +25,8 @@
     </Style>
   </UserControl.Styles>
 
-  <Grid RowDefinitions="Auto,*,Auto">
+  <Panel>
+  <Grid RowDefinitions="Auto,*,Auto" IsEnabled="{Binding !Player.IsFullScreen}">
     <!-- Bildirim satırı: yalnız tercih dosyasında sorun olduğunda görünür -->
     <Border x:Name="NoticeBar" Grid.Row="0" Padding="16,6"
             Background="{DynamicResource Brush.Surface}"
@@ -102,17 +97,25 @@
       </Border>
 
       <!-- İçerik -->
-      <ContentControl x:Name="PageHost" Grid.Column="1" Content="{Binding CurrentPage}"
+      <ContentControl x:Name="PageHost" Grid.Column="1" Margin="0,0,0,48" Content="{Binding CurrentPage}"
                       HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+
+      <!-- İşlem sonucu mesajı. Sayfanın altında ona ayrılmış boşlukta durur; düğmeleri örtmez ve yerinden oynatmaz. -->
+      <views:NotificationToast x:Name="Toast" Grid.Column="1" Margin="32,0,32,3" VerticalAlignment="Bottom"
+                               DataContext="{Binding Notifications}" />
 
       <!-- Sağ panel -->
       <Grid x:Name="SidePanel" Grid.Column="2" Width="{Binding SidePanelWidth}"
             IsVisible="{Binding IsSidePanelVisible}">
         <Border Padding="{DynamicResource Padding.Panel}" Background="{DynamicResource Brush.Surface}">
-          <StackPanel Spacing="{DynamicResource Space.M}">
-            <TextBlock Classes="h3" Text="{DynamicResource Str.Panel_Title}" />
-            <TextBlock Classes="muted" Text="{DynamicResource Str.Panel_Empty}" />
-          </StackPanel>
+          <TabControl x:Name="SidePanelTabs" Classes="panel" SelectedIndex="{Binding SidePanelTab}">
+            <TabItem Header="{DynamicResource Str.Panel_NowPlaying}">
+              <views:NowPlayingView DataContext="{Binding Player}" />
+            </TabItem>
+            <TabItem Header="{DynamicResource Str.Panel_Queue}">
+              <views:QueueView DataContext="{Binding Player}" />
+            </TabItem>
+          </TabControl>
         </Border>
         <Thumb x:Name="SidePanelResizer" Width="6" HorizontalAlignment="Left" Cursor="SizeWestEast"
                Focusable="True"
@@ -127,45 +130,20 @@
       </Grid>
     </Grid>
 
-    <!-- Alt alan: oynatıcı gelene kadar yalnız durum metni -->
-    <Border Grid.Row="2" Padding="16,12" Background="{DynamicResource Brush.Surface}"
+    <!-- Alt oynatıcı: sayfa değişince sıfırlanmaz -->
+    <Border Grid.Row="2" Padding="16,10" Background="{DynamicResource Brush.Surface}"
             BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,1,0,0">
-      <DockPanel>
-        <Button x:Name="SidePanelToggle" DockPanel.Dock="Right" Classes="icon"
-                Command="{Binding ToggleSidePanelCommand}"
-                ToolTip.Tip="{Binding SidePanelToggleToolTip}" ToolTip.ShowOnDisabled="True"
-                AutomationProperties.Name="{Binding SidePanelToggleToolTip}">
-          <Path Classes="icon" Data="{DynamicResource Icon.Panel}" />
-        </Button>
-        <Panel>
-          <TextBlock Classes="muted" VerticalAlignment="Center" Text="{DynamicResource Str.Player_NotReady}"
-                     IsVisible="{Binding Notifications.Current, Converter={x:Static ObjectConverters.IsNull}}" />
-          <!-- İşlem sonucu mesajı; liste ve düğmelerin üstüne binmesin diye alt çubukta -->
-          <Border x:Name="NotificationToast" Margin="0,-1,16,-1"
-                  HorizontalAlignment="Left" VerticalAlignment="Center" Padding="12,0,4,0"
-                  Background="{DynamicResource Brush.SurfaceHover}"
-                  BorderThickness="1"
-                  Classes.failed="{Binding Notifications.Current.IsError, FallbackValue=False}"
-                  CornerRadius="{DynamicResource Radius.Panel}"
-                  IsVisible="{Binding Notifications.Current, Converter={x:Static ObjectConverters.IsNotNull}}">
-            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
-              <Panel Grid.Column="0" VerticalAlignment="Center">
-                <Path Classes="icon" Data="{DynamicResource Icon.Done}"
-                      IsVisible="{Binding !Notifications.Current.IsError, FallbackValue=False}" />
-                <Path Classes="icon" Data="{DynamicResource Icon.Error}"
-                      IsVisible="{Binding Notifications.Current.IsError, FallbackValue=False}" />
-              </Panel>
-              <TextBlock Grid.Column="1" Text="{Binding Notifications.Current.Text, FallbackValue=''}"
-                         TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
-              <Button Grid.Column="2" Classes="icon" Command="{Binding DismissNotificationCommand}"
-                      ToolTip.Tip="{DynamicResource Str.Notice_Dismiss}"
-                      AutomationProperties.Name="{DynamicResource Str.Notice_Dismiss}">
-                <Path Classes="icon" Data="{DynamicResource Icon.Close}" />
-              </Button>
-            </Grid>
-          </Border>
-        </Panel>
-      </DockPanel>
+      <views:PlayerBar x:Name="PlayerBar" />
     </Border>
   </Grid>
+
+  <ContentControl x:Name="FullScreenHost" Content="{Binding Player.FullScreen}"
+                  HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+    <ContentControl.ContentTemplate>
+      <DataTemplate DataType="vm:PlayerViewModel">
+        <views:FullScreenPlayerView />
+      </DataTemplate>
+    </ContentControl.ContentTemplate>
+  </ContentControl>
+  </Panel>
 </UserControl>

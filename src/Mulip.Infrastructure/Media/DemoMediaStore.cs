@@ -37,6 +37,10 @@ public sealed class DemoMediaStore(MulipDataPaths paths) : IMediaStore
         ? Path.Combine(paths.DemoMusicDirectory, $"{id:D}.flac")
         : Path.Combine(paths.DemoArtworkDirectory, $"{id:D}.jpg");
 
+    // Paylaşım izni sayesinde çalan bir şarkı da kalıcı olarak silinebilir.
+    public Stream OpenAudio(Guid id) => new FileStream(
+        PathOf(MediaKind.Audio, id), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, 64 * 1024);
+
     public bool Delete(MediaKind kind, Guid id)
     {
         try

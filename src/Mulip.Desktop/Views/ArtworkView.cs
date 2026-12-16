@@ -115,7 +115,7 @@ public sealed class ArtworkView : Control
         InvalidateVisual();
     }
 
-    private static Bitmap? TryDecode(string path, int width)
+    internal static Bitmap? TryDecode(string path, int width)
     {
         try
         {

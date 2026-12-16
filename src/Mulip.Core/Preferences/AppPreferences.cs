@@ -1,3 +1,5 @@
+using Mulip.Core.Playback;
+
 namespace Mulip.Core.Preferences;
 
 public enum ThemeMode
@@ -25,6 +27,14 @@ public sealed record AppPreferences
 
     /// <summary>Boşsa kullanıcı henüz seçim yapmamıştır ve işletim sisteminin dili kullanılır.</summary>
     public UiLanguage? Language { get; init; }
+
+    public AudioSettings Audio { get; init; } = AudioSettings.Default;
+
+    /// <summary>Tam ekran oynatıcının arka planı kapağın renklerinden oluşur.</summary>
+    public bool UsesArtworkBackground { get; init; } = true;
+
+    /// <summary>Pencerenin kapatma düğmesi uygulamadan çıkmak yerine sistem tepsisine küçültür.</summary>
+    public bool ClosesToTray { get; init; }
 
     /// <summary>Dekoratif hareketleri kapatır.</summary>
     public bool ReduceMotion { get; init; }

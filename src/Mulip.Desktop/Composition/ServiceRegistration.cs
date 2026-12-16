@@ -5,12 +5,14 @@ using Mulip.Application.Demo;
 using Mulip.Application.Import;
 using Mulip.Application.Integrity;
 using Mulip.Application.Library;
+using Mulip.Application.Playback;
 using Mulip.Application.Preferences;
 using Mulip.Application.Security;
 using Mulip.Application.Workspaces;
 using Mulip.Desktop.Services;
 using Mulip.Desktop.ViewModels;
 using Mulip.Infrastructure.Accounts;
+using Mulip.Infrastructure.Audio;
 using Mulip.Infrastructure.Demo;
 using Mulip.Infrastructure.Media;
 using Mulip.Infrastructure.Preferences;
@@ -48,6 +50,8 @@ public static class ServiceRegistration
         services.AddSingleton<IArtworkProcessor, ArtworkProcessor>();
         services.AddSingleton<IVideoConverter, VideoConverter>();
         services.AddSingleton<ImportScanner>();
+        services.AddSingleton<IDemoMedia, EmbeddedDemoMedia>();
+        services.AddSingleton(provider => PlaybackEngineFactory.Create(provider.GetRequiredService<TimeProvider>()));
         services.AddSingleton<Func<IWorkspace>>(_ => () => new DemoWorkspace(paths));
 
         services.AddSingleton(new LocalizationService(systemCulture));
@@ -56,6 +60,9 @@ public static class ServiceRegistration
         services.AddSingleton<NotificationService>();
         services.AddSingleton<IFilePicker, FilePicker>();
         services.AddSingleton<WorkspaceHost>();
+        services.AddSingleton(_ => PlatformServices.CreateMediaControls());
+        services.AddSingleton(_ => PlatformServices.CreatePowerEvents());
+        services.AddSingleton<SystemIntegration>();
         services.AddSingleton<WelcomeViewModel>();
         services.AddSingleton<MainViewModel>();
 
@@ -75,6 +82,14 @@ public static class ServiceRegistration
         services.AddScoped<DemoWorkspaceService>();
         services.AddScoped<NavigationService>();
         services.AddScoped<DemoResetFlow>();
+        services.AddScoped(provider => new PlaybackService(
+            provider.GetRequiredService<IWorkspace>(),
+            provider.GetRequiredService<LibraryService>(),
+            provider.GetRequiredService<IPlaybackEngine>(),
+            provider.GetRequiredService<PreferencesService>(),
+            provider.GetRequiredService<TimeProvider>(),
+            Random.Shared));
+        services.AddScoped<PlayerViewModel>();
         services.AddScoped<LibraryViewModel>();
         services.AddScoped<ImportViewModel>();
         services.AddScoped<TrashViewModel>();
@@ -99,6 +114,8 @@ public static class ServiceRegistration
         public IPreferencesStore Preferences => inner.Preferences;
 
         public IMediaStore? Media => inner.Media;
+
+        public IPlaybackStateStore PlaybackState => inner.PlaybackState;
 
         public IWorkspaceInspector Inspector => inner.Inspector;
 

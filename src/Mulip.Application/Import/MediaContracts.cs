@@ -129,6 +129,10 @@ public interface IMediaStore
 
     string PathOf(MediaKind kind, Guid id);
 
+    /// <summary>Müziği ileri sarılabilir akış olarak açar. Şifreli hesaplar da ileride aynı yoldan açılacak.</summary>
+    /// <exception cref="IOException">Dosya yok veya okunamıyor.</exception>
+    Stream OpenAudio(Guid id);
+
     /// <returns>Dosya artık yoksa <c>true</c>.</returns>
     bool Delete(MediaKind kind, Guid id);
 

@@ -1,5 +1,6 @@
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace Mulip.Desktop.Services;
 
@@ -29,5 +30,6 @@ public sealed partial class NotificationService : ObservableObject
 
     public void ShowError(string text) => Current = new Notification(text, IsError: true);
 
+    [RelayCommand]
     public void Dismiss() => Current = null;
 }

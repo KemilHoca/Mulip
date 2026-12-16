@@ -1,0 +1,86 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mulip.Desktop.ViewModels"
+             xmlns:views="using:Mulip.Desktop.Views"
+             x:Class="Mulip.Desktop.Views.PlayerBar"
+             x:DataType="vm:ShellViewModel">
+  <Grid ColumnDefinitions="*,2*,Auto" ColumnSpacing="12">
+    <!-- Şarkı -->
+    <Panel VerticalAlignment="Center">
+      <TextBlock Classes="muted caption" VerticalAlignment="Center" Text="{DynamicResource Str.Player_Empty}" IsVisible="{Binding !Player.HasSong}" />
+      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" IsVisible="{Binding Player.HasSong}">
+        <views:ArtworkView Width="48" Height="48" Path="{Binding Player.Song.ArtworkPath, FallbackValue={x:Null}}" />
+        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+          <TextBlock x:Name="PlayerTitle" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding Player.Song.Title, FallbackValue=''}" />
+          <TextBlock Classes="muted caption" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Text="{Binding Player.Song.Artist, FallbackValue=''}" />
+        </StackPanel>
+      </Grid>
+    </Panel>
+
+    <!-- Denetimler -->
+    <StackPanel Grid.Column="1" VerticalAlignment="Center" DataContext="{Binding Player}" x:DataType="vm:PlayerViewModel">
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="4">
+        <Button x:Name="Shuffle" Classes="icon" Classes.active="{Binding IsShuffled}" Command="{Binding ToggleShuffleCommand}"
+                ToolTip.Tip="{Binding ShuffleText}" AutomationProperties.Name="{Binding ShuffleText}">
+          <Path Classes="icon" Data="{DynamicResource Icon.Shuffle}" />
+        </Button>
+        <Button x:Name="Previous" Classes="icon" Command="{Binding PreviousCommand}"
+                ToolTip.Tip="{DynamicResource Str.Player_Previous}" AutomationProperties.Name="{DynamicResource Str.Player_Previous}">
+          <Path Classes="icon filled" Data="{DynamicResource Icon.Previous}" />
+        </Button>
+        <Button x:Name="PlayPause" Classes="icon play" Command="{Binding TogglePlayCommand}"
+                ToolTip.Tip="{Binding PlayText}" AutomationProperties.Name="{Binding PlayText}">
+          <Panel>
+            <Path Classes="icon filled" Data="{DynamicResource Icon.Play}" IsVisible="{Binding !IsPlaying}" />
+            <Path Classes="icon strong" Data="{DynamicResource Icon.Pause}" IsVisible="{Binding IsPlaying}" />
+          </Panel>
+        </Button>
+        <Button x:Name="Next" Classes="icon" Command="{Binding NextCommand}"
+                ToolTip.Tip="{DynamicResource Str.Player_Next}" AutomationProperties.Name="{DynamicResource Str.Player_Next}">
+          <Path Classes="icon filled" Data="{DynamicResource Icon.Next}" />
+        </Button>
+        <Button x:Name="Repeat" Classes="icon" Classes.active="{Binding IsRepeating}" Command="{Binding CycleRepeatCommand}"
+                ToolTip.Tip="{Binding RepeatText}" AutomationProperties.Name="{Binding RepeatText}">
+          <Panel>
+            <Path Classes="icon" Data="{DynamicResource Icon.Repeat}" />
+            <TextBlock Text="1" FontSize="9" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding IsRepeatingOne}" />
+          </Panel>
+        </Button>
+      </StackPanel>
+      <Grid ColumnDefinitions="44,*,44" ColumnSpacing="8">
+        <TextBlock Classes="muted caption" TextAlignment="Right" VerticalAlignment="Center" Text="{Binding PositionText}" />
+        <views:SeekSlider x:Name="SeekBar" Grid.Column="1" IsEnabled="{Binding HasSong}"
+                          Maximum="{Binding DurationSeconds}" Position="{Binding PositionSeconds}" SeekCommand="{Binding SeekCommand}"
+                          AutomationProperties.Name="{DynamicResource Str.Player_Seek}" />
+        <TextBlock Grid.Column="2" Classes="muted caption" VerticalAlignment="Center" Text="{Binding DurationText}" />
+      </Grid>
+    </StackPanel>
+
+    <!-- Ses ve görünüm -->
+    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+      <Button x:Name="Mute" Classes="icon" Command="{Binding Player.ToggleMuteCommand}"
+              ToolTip.Tip="{Binding Player.MuteText}" AutomationProperties.Name="{Binding Player.MuteText}">
+        <Panel>
+          <Path Classes="icon" Data="{DynamicResource Icon.Volume}" IsVisible="{Binding !Player.IsMuted}" />
+          <Path Classes="icon" Data="{DynamicResource Icon.Muted}" IsVisible="{Binding Player.IsMuted}" />
+        </Panel>
+      </Button>
+      <Slider x:Name="Volume" Width="88" VerticalAlignment="Center" Maximum="100" SmallChange="5" LargeChange="10"
+              Value="{Binding Player.Volume, Mode=TwoWay}" AutomationProperties.Name="{DynamicResource Str.Player_Volume}" />
+      <views:SleepTimerButton x:Name="SleepTimer" DataContext="{Binding Player}" Margin="4,0,0,0" />
+      <Button x:Name="EnterFullScreen" Classes="icon" Command="{Binding Player.EnterFullScreenCommand}"
+              ToolTip.Tip="{DynamicResource Str.Player_FullScreen}" AutomationProperties.Name="{DynamicResource Str.Player_FullScreen}">
+        <Path Classes="icon" Data="{DynamicResource Icon.Expand}" />
+      </Button>
+      <Button x:Name="QueueToggle" Classes="icon" Command="{Binding ToggleQueueCommand}" IsVisible="{Binding HasRoomForSidePanel}"
+              ToolTip.Tip="{DynamicResource Str.Player_QueueToggle}" AutomationProperties.Name="{DynamicResource Str.Player_QueueToggle}">
+        <Path Classes="icon" Data="{DynamicResource Icon.Queue}" />
+      </Button>
+      <Button x:Name="SidePanelToggle" Classes="icon" Command="{Binding ToggleSidePanelCommand}"
+              ToolTip.Tip="{Binding SidePanelToggleToolTip}" ToolTip.ShowOnDisabled="True"
+              AutomationProperties.Name="{Binding SidePanelToggleToolTip}">
+        <Path Classes="icon" Data="{DynamicResource Icon.Panel}" />
+      </Button>
+    </StackPanel>
+  </Grid>
+</UserControl>

@@ -1,6 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
+    <TargetFramework>$(MulipPlatformFramework)</TargetFramework>
     <OutputType>WinExe</OutputType>
+    <ApplicationIcon>Assets\Mulip.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <NeutralLanguage>tr</NeutralLanguage>
   </PropertyGroup>

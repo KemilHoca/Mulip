@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Mulip.Application.Integrity;
+using Mulip.Application.Playback;
 using Mulip.Application.Preferences;
 using Mulip.Core.Preferences;
 using Mulip.Infrastructure.Security;
@@ -43,6 +44,30 @@ internal sealed class EncryptedPreferencesStore(AccountVault vault) : IPreferenc
             return new(AppPreferences.Default, PreferencesLoadStatus.Unavailable);
         }
     }
+}
+
+/// <summary>Oynatma durumu kişisel dinleme bilgisidir; hesapta şifreli saklanır. Okunamazsa kuyruk boş başlar.</summary>
+internal sealed class EncryptedPlaybackStateStore(AccountVault vault) : IPlaybackStateStore
+{
+    public async Task<PlaybackState> LoadAsync(CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var content = await vault.ReadAsync(VaultDocuments.Playback, cancellationToken).ConfigureAwait(false);
+            return content is not null && VaultDocument<PlaybackState>.Parse(content) is var state && state.IsValid()
+                ? state
+                : PlaybackState.Default;
+        }
+        catch (Exception exception) when (exception
+            is VaultDamagedException or JsonException or NewerFormatException or IOException or UnauthorizedAccessException)
+        {
+            return PlaybackState.Default;
+        }
+    }
+
+    public Task SaveAsync(PlaybackState state, CancellationToken cancellationToken = default) => vault.CommitAsync(
+        new Dictionary<string, byte[]> { [VaultDocuments.Playback] = VaultDocument<PlaybackState>.Serialize(state) },
+        cancellationToken: cancellationToken);
 }
 
 internal sealed class EncryptedIntegrityStore(AccountVault vault) : IIntegrityStore

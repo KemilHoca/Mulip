@@ -68,7 +68,7 @@ Akademik çekirdek, nihai ürünün atılacak bir demosu değil; aynı mimari ve
 
 ### Aşama 7 — Oynatıcı ve ses
 
-- LibVLCSharp temel motoru, şifreli akış bağdaştırıcısı prototipi, seek, oynatma durumu, kuyruk, sistem kontrolleri, EQ, crossfade, uyku zamanlayıcısı ve tam ekran.
+- SoundFlow temel motoru (karar: Belge 02 §10.3), şifreli müzik biçimi prototipi, seek, oynatma durumu, kuyruk, sistem kontrolleri, EQ, crossfade, uyku zamanlayıcısı ve tam ekran.
 - Kabul kapısı: Windows/Linux/macOS üzerinde şifreli sesin rastgele konumdan oynatılması, bütünlük, bellek ve performans testleri.
 
 ### Aşama 8 — Kütüphane organizasyonu

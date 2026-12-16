@@ -4,6 +4,7 @@ using Mulip.Application.Accounts;
 using Mulip.Application.Import;
 using Mulip.Application.Integrity;
 using Mulip.Application.Library;
+using Mulip.Application.Playback;
 using Mulip.Application.Preferences;
 using Mulip.Application.Security;
 using Mulip.Infrastructure.Security;
@@ -37,6 +38,7 @@ internal sealed class AccountSession : IAccountSession, IWorkspaceInspector
         Profile = profile;
         Library = new EncryptedLibraryRepository(vault);
         Preferences = new EncryptedPreferencesStore(vault);
+        PlaybackState = new EncryptedPlaybackStateStore(vault);
         IntegrityHistory = new EncryptedIntegrityStore(vault);
         _vault.StorageLost += (_, _) => StorageLost?.Invoke(this, EventArgs.Empty);
     }
@@ -57,6 +59,8 @@ internal sealed class AccountSession : IAccountSession, IWorkspaceInspector
 
     /// <summary>Şifresiz müzik yazılmasın diye, şifreli medya biçimi incelenene kadar yoktur.</summary>
     public IMediaStore? Media => null;
+
+    public IPlaybackStateStore PlaybackState { get; }
 
     public IIntegrityStore IntegrityHistory { get; }
 

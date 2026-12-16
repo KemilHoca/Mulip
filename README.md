@@ -2,7 +2,7 @@
 
 Mulip (Music Library), kendi müzik koleksiyonunu bilgisayarında düzenlemek isteyenler için C# ve Avalonia ile geliştirilen, internetsiz çalışan bir masaüstü müzik kütüphanesidir.
 
-> **Durum:** Şarkı kütüphanesi, şifreli hesaplar ve müzik içe aktarma çalışıyor. Müzik dosyası şimdilik yalnız demo alanına eklenir. Uygulama henüz müzik **çalmaz.**
+> **Durum:** Şarkı kütüphanesi, şifreli hesaplar ve müzik içe aktarma ve oynatıcı çalışıyor. Müzik dosyası şimdilik yalnız demo alanına eklenir ve orada çalınır.
 >
 > Şifreleme bağımsız bir güvenlik incelemesinden geçmedi. Tek kopyası Mulip'te olan önemli veri saklamayın.
 
@@ -18,13 +18,15 @@ Mulip (Music Library), kendi müzik koleksiyonunu bilgisayarında düzenlemek is
 - Çöp Kutusu: geri yükleme, kalıcı silme, 30 gün sonra kendiliğinden temizleme
 - Müzik dosyası veya klasörü içe aktarma (MP3, WAV, FLAC, M4A, OGG, WMA): ön izleme, toplu düzenleme, durdurma, devam ve geri alma
 - Kapak, albüm, tür ve teknik dosya bilgisi
+- Oynatıcı: kuyruk, karıştırma, tekrar, tam ekran, uyku zamanlayıcısı, EQ, yumuşak geçiş ve ses düzeyi eşitleme
+- Windows medya tuşları, medya kutusu ve isteğe bağlı sistem tepsisi
 - Her değişikliğin JSON dosyasına kaydı ve yeniden açılışta yüklenmesi
 - Koyu/açık/sistem teması, Türkçe ve İngilizce arayüz
 
 **Planlananlar**
 - Çöp Kutusu'nda arama, toplu seçim ve saklama süresi ayarı; geri al/yinele
 - Albüm, çalma listesi ve favoriler
-- Oynatıcı, gerçek hesaplarda şifreli müzik, yedekleme ve `docs/specs` içindeki diğer özellikler
+- Gerçek hesaplarda şifreli müzik, yedekleme ve `docs/specs` içindeki diğer özellikler
 
 ### Kısa kullanım örneği
 
@@ -64,7 +66,16 @@ Uygulama şimdiye kadar yalnız Windows 11 üzerinde denendi. Linux ve macOS hed
 
 ## Demo hesabı
 
-Karşılama ekranının altındaki **Demo'yu aç** bağlantısına tıklayın; parola gerekmez. Bir hesabın parola ekranındaysanız önce **Hesaplara dön** deyin. İlk girişte 12 uydurma örnek şarkı oluşturulur. Yaptığınız değişiklikler kalıcıdır; örnekler yalnız **Ayarlar > Demo Verilerini Sıfırla** ile geri gelir.
+Karşılama ekranının altındaki **Demo'yu aç** bağlantısına tıklayın; parola gerekmez. Bir hesabın parola ekranındaysanız önce **Hesaplara dön** deyin. İlk girişte 12 uydurma örnek şarkı oluşturulur; ilk dördü Mulip'in kendi ürettiği kısa melodilerdir ve çalınabilir. Demo'yu eski bir sürümde açtıysanız melodiler **Demo Verilerini Sıfırla** ile gelir. Yaptığınız değişiklikler kalıcıdır; örnekler yalnız **Ayarlar > Demo Verilerini Sıfırla** ile geri gelir.
+
+## Müzik dinleme
+
+1. Kütüphanede bir şarkıya çift tıklayın, seçip **Enter**'a basın veya kapağının üzerindeki oynat düğmesini kullanın. Kuyruk, ekranda gördüğünüz listenin sırasıyla kurulur.
+2. Sağ tık menüsünden **Sıradaki çalsın** veya **Kuyruğa ekle** deyin. Alt çubuktaki kuyruk düğmesiyle listeyi açıp sürükleyerek sıralayın.
+3. **Boşluk** oynatır ve duraklatır, **Esc** tam ekrandan çıkar. Klavyenin medya tuşları da çalışır.
+4. Ay simgesi uyku zamanlayıcısıdır. EQ, yumuşak geçiş, ses düzeyi eşitleme ve tepsiye küçültme **Ayarlar > Oynatıcı** bölümündedir.
+
+Soluk görünen kayıtların müzik dosyası yoktur. Uygulama açılınca son şarkı ve konum geri gelir, ama müzik kendiliğinden başlamaz.
 
 ## Hesaplar
 
@@ -85,7 +96,7 @@ Mulip kendi FLAC kopyasını oluşturur; **kaynak dosyalarınız değişmez, ta�
 
 ## Veriler nerede?
 
-Gerçek hesaplar `%LOCALAPPDATA%\Mulip\MulipData\Accounts` altında veya sizin seçtiğiniz klasörde, şifreli dosyalardadır. Dosya düzeni ve korumanın sınırları: [docs/security](docs/security/Hesap_ve_Sifreli_Depolama_Notlari.md).
+Gerçek hesaplar `%LOCALAPPDATA%\Mulip\MulipData\Accounts` altında veya sizin seçtiğiniz klasörde, şifreli dosyalardadır. Dosya düzeni ve korumanın sınırları: [docs/security](docs/security/Hesap_ve_Sifreli_Depolama_Notlari.md). İncelemeyi bekleyen şifreli müzik biçimi: [Sifreli_Muzik_Bicimi.md](docs/security/Sifreli_Muzik_Bicimi.md).
 
 Aşağıdaki JSON dosyaları demo alanınındır ve şifresizdir.
 
@@ -100,6 +111,7 @@ Klasör: `%LOCALAPPDATA%\Mulip\MulipData\Demo`
 | `library.previous.json` | Son kayıttan bir önceki sağlam sürüm |
 | `demo.json` | Örnek verinin bir kez oluşturulduğunu belirten işaret |
 | `settings.json` | Tema, dil, menü ve panel tercihleri |
+| `playback.json` | Son kuyruk, konum ve ses düzeyi |
 | `integrity.json` | Veri bütünlüğü kontrollerinin geçmişi |
 
 - **İlk açılış:** Demo alanı hiç kurulmamışsa örnek şarkılar yazılır.
@@ -121,6 +133,14 @@ Klasör: `%LOCALAPPDATA%\Mulip\MulipData\Demo`
 4. `Mulip.Application/Library/LibraryService.cs`, `AddSongAsync`: `SongValidator` ile doğrular, yeni UUID verir ve **kaydı listeye ekler** (`Songs = [.. library.Songs, song]`).
 5. `Mulip.Infrastructure/Library/JsonLibraryRepository.cs`, `SaveAsync`: JSON dosyasına yazar.
 6. Kayıt başarılıysa `Changed` olayı yayılır; `LibraryViewModel.Refresh` ekrandaki listeyi yeniler.
+
+### Çift tıklamadan hoparlöre
+
+1. `Views/LibraryView.axaml.cs`: çift tıklama `PlayRowCommand` komutunu çağırır.
+2. `Mulip.Application/Playback/PlaybackService.cs`, `PlayFrom`: kuyruğu kurar ve motora "bu parçayı çal" der. Kuyruk kuralları `Mulip.Core/Playback/PlaybackQueue.cs` içindedir.
+3. `Mulip.Infrastructure/Audio/Voice.cs`: dosyayı kendi iş parçacığında çözer ve iki saniyelik tampona yazar.
+4. `Mulip.Infrastructure/Audio/PlaybackEngine.cs`, `Render`: ses kartı her istediğinde parçaları karıştırır; geçiş, EQ ve ses düzeyini uygular.
+5. `PlayerViewModel`, saniyede dört kez konumu okuyup ekranı yeniler.
 
 ### Kayıt kayboluyorsa: yazma mı, okuma mı?
 
@@ -144,8 +164,8 @@ Bağımlılık yönü: `Desktop → Application → Core`. `Infrastructure` ve `
 |---|---|
 | `src/Mulip.Core` | Temel kavramlar ve kurallar |
 | `src/Mulip.Application` | Kullanım senaryoları ve sözleşmeler |
-| `src/Mulip.Infrastructure` | JSON, şifreleme ve dosya işlemleri |
-| `src/Mulip.Platform` | Windows güvenli deposu (DPAPI) ve oturum kimliği |
+| `src/Mulip.Infrastructure` | JSON, şifreleme, ses ve dosya işlemleri |
+| `src/Mulip.Platform` | Windows güvenli deposu (DPAPI), oturum kimliği, medya tuşları ve uyku bildirimi |
 | `src/Mulip.Desktop` | Pencereler, sayfalar, tema ve dil |
 | `tests/Mulip.UnitTests` | Kural, arama, Çöp Kutusu ve katman testleri |
 | `tests/Mulip.IntegrationTests` | Gerçek JSON dosyalarıyla kayıt ve kurtarma testleri |
@@ -169,6 +189,9 @@ Bağımlılık yönü: `Desktop → Application → Core`. `Infrastructure` ve `
 | `src/Mulip.Application/Library/LibraryQueries.cs` | Arama, filtre ve sıralama |
 | `src/Mulip.Application/Accounts/AccountService.cs` | Hesap listesi, oluşturma ve açma |
 | `src/Mulip.Application/Import/ImportService.cs` | İçe aktarma oturumu, durdurma ve çökme kurtarma |
+| `src/Mulip.Application/Playback/PlaybackService.cs` | Oynatmanın merkezî durumu |
+| `src/Mulip.Infrastructure/Audio/PlaybackEngine.cs` | Ses karıştırma, geçiş ve EQ |
+| `src/Mulip.Desktop/Services/SystemIntegration.cs` | Medya tuşları, tepsi ve uyku |
 | `src/Mulip.Infrastructure/Media/AudioConverter.cs` | FLAC'a dönüştürme ve doğrulama |
 | `src/Mulip.Infrastructure/Security/KeyEnvelope.cs` | Parolayla korunan anahtar zarfı |
 | `src/Mulip.Infrastructure/Accounts/AccountVault.cs` | Çökmeye dayanıklı şifreli dosyalar |
@@ -181,7 +204,7 @@ Bağımlılık yönü: `Desktop → Application → Core`. `Infrastructure` ve `
 
 ## Sürümler ve lisanslar
 
-Hedef: .NET 10 (`net10.0`), geliştirmede SDK 10.0.401. Sürümler `Directory.Packages.props` içinde sabittir.
+Hedef: .NET 10 (`net10.0`; Windows'ta masaüstü projeleri `net10.0-windows10.0.19041.0`), geliştirmede SDK 10.0.401. Sürümler `Directory.Packages.props` içinde sabittir.
 
 | Paket | Sürüm | Lisans |
 |---|---|---|
@@ -191,6 +214,7 @@ Hedef: .NET 10 (`net10.0`), geliştirmede SDK 10.0.401. Sürümler `Directory.Pa
 | NSec.Cryptography (libsodium ile) | 26.4.0 | MIT (libsodium: ISC) |
 | System.Security.Cryptography.ProtectedData | 10.0.16 | MIT |
 | z440.atl.core (Ude.NetStandard ile) | 7.23.0 | MIT (Ude: MPL 1.1) |
+| SoundFlow (miniaudio ile) | 1.4.2 | MIT (miniaudio: MIT veya Unlicense) |
 | SkiaSharp | 3.119.4 | MIT |
 | FFmpeg (ayrı program) | n8.1.3-1018 | LGPL 3.0 |
 | Avalonia.Headless.XUnit (test) | 12.2.2 | MIT |

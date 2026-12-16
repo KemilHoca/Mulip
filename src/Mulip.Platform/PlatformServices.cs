@@ -1,3 +1,6 @@
+using System.Security.Cryptography;
+using System.Text;
+using Mulip.Application.Playback;
 using Mulip.Application.Security;
 
 namespace Mulip.Platform;
@@ -19,8 +22,51 @@ public sealed class UnknownBootIdentity : IBootIdentity
     public string? Current => null;
 }
 
+/// <summary>Medya kutusu, uyku bildirimi ve tek pencere desteği henüz yazılmamış sistemler.</summary>
+public sealed class UnavailableSystemIntegration : ISystemMediaControls, IPowerEvents, ISingleInstance
+{
+    public event EventHandler<MediaCommand>? CommandReceived { add { } remove { } }
+
+    public event EventHandler<TimeSpan>? SeekRequested { add { } remove { } }
+
+    public event EventHandler? Suspending { add { } remove { } }
+
+    public event EventHandler? ActivationRequested { add { } remove { } }
+
+    public bool IsFirst => true;
+
+    public void Attach(nint window)
+    {
+    }
+
+    public void Show(MediaDisplay? display)
+    {
+    }
+
+    public void Dispose()
+    {
+    }
+}
+
 public static class PlatformServices
 {
+    public static ISystemMediaControls CreateMediaControls() =>
+#if WINDOWS
+        new WindowsMediaControls();
+#else
+        new UnavailableSystemIntegration();
+#endif
+
+    public static IPowerEvents CreatePowerEvents() =>
+        OperatingSystem.IsWindows() ? new WindowsPowerEvents() : new UnavailableSystemIntegration();
+
+    /// <param name="dataFolder">Farklı veri klasörü kullanan Mulip'ler birbirini engellemez.</param>
+    public static ISingleInstance CreateSingleInstance(string dataFolder)
+    {
+        var name = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(dataFolder.ToUpperInvariant())), 0, 8);
+        return OperatingSystem.IsWindows() ? new WindowsSingleInstance($"Mulip-{name}") : new UnavailableSystemIntegration();
+    }
+
     public static ISecureKeyStore CreateSecureKeyStore(string folder) =>
         OperatingSystem.IsWindows() ? new WindowsSecureKeyStore(folder) : new UnavailableSecureKeyStore();
 

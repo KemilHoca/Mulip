@@ -1,0 +1,30 @@
+[
+  {
+    "name": "gece-yolu-1",
+    "frames": 1140300,
+    "sha256": "c95d77d01d18620c8d4a999a64d969711375b8faed10f101091b42a64926d90d",
+    "trackGain": -4.4,
+    "trackPeak": 0.699842
+  },
+  {
+    "name": "gece-yolu-2",
+    "frames": 1415209,
+    "sha256": "833b4ec649ba0c61b9c8bffad487ccc17ca67104f63b698357218c7700101df4",
+    "trackGain": 0.2,
+    "trackPeak": 0.451856
+  },
+  {
+    "name": "ilk-isik",
+    "frames": 1014300,
+    "sha256": "a1c9761944547c89a5d5f873c558bbcd3407a89249774c83f1f94281f002fece",
+    "trackGain": -5.7,
+    "trackPeak": 0.803526
+  },
+  {
+    "name": "sehrin-sarkisi",
+    "frames": 1077300,
+    "sha256": "e13cc8e7629afd1726662dfc6b62b7e4680f5c2508cececa6975ca86f3317c4e",
+    "trackGain": -6.3,
+    "trackPeak": 0.851138
+  }
+]

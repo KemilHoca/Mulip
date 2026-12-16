@@ -4,23 +4,12 @@ using Mulip.Application.Demo;
 using Mulip.Application.Import;
 using Mulip.Application.Integrity;
 using Mulip.Application.Library;
+using Mulip.Application.Playback;
 using Mulip.Application.Workspaces;
 using Mulip.Core.Library;
 using Mulip.Desktop.Services;
 
 namespace Mulip.Desktop.ViewModels;
-
-/// <summary>Listedeki ve ayrıntı kartındaki şarkı. Satırı tanımlayan, adı değil <see cref="Id"/> değeridir.</summary>
-public sealed record SongRow(Guid Id, string Title, string Artist, string Duration, string AddedAt, string ModifiedAt)
-{
-    public string? ArtworkPath { get; init; }
-
-    /// <summary>Albüm, yayın tarihi ve türler; hiçbiri yoksa boştur.</summary>
-    public string Profile { get; init; } = "";
-
-    /// <summary>Kaynak ve arşiv dosyasının teknik bilgisi; müzik dosyası yoksa bunu söyler.</summary>
-    public string Technical { get; init; } = "";
-}
 
 /// <summary><paramref name="ArtistId"/> boşsa "Tüm sanatçılar" seçeneğidir.</summary>
 public sealed record ArtistFilter(Guid? ArtistId, string Label);
@@ -33,6 +22,7 @@ public sealed partial class LibraryViewModel : PageViewModel, IDisposable
 
     private readonly IWorkspace _workspace;
     private readonly LibraryService _library;
+    private readonly PlaybackService _playback;
     private readonly IntegrityService _integrity;
     private readonly ImportService _import;
     private readonly DemoWorkspaceService _demo;
@@ -49,6 +39,7 @@ public sealed partial class LibraryViewModel : PageViewModel, IDisposable
     public LibraryViewModel(
         IWorkspace workspace,
         LibraryService library,
+        PlaybackService playback,
         IntegrityService integrity,
         ImportService import,
         DemoWorkspaceService demo,
@@ -59,6 +50,7 @@ public sealed partial class LibraryViewModel : PageViewModel, IDisposable
     {
         _workspace = workspace;
         _library = library;
+        _playback = playback;
         _integrity = integrity;
         _import = import;
         _demo = demo;
@@ -68,16 +60,20 @@ public sealed partial class LibraryViewModel : PageViewModel, IDisposable
         _localization = localization;
 
         _library.Changed += (_, _) => Refresh();
+        _playback.Changed += OnPlaybackChanged;
         _localization.LanguageChanged += OnLanguageChanged;
     }
 
     public void Dispose()
     {
         _pendingSearch?.Cancel();
+        _playback.Changed -= OnPlaybackChanged;
         _localization.LanguageChanged -= OnLanguageChanged;
     }
 
     private void OnLanguageChanged(object? sender, EventArgs e) => Refresh();
+
+    private void OnPlaybackChanged(object? sender, EventArgs e) => CurrentSongId = _playback.Queue.Current()?.SongId;
 
     [ObservableProperty]
     public partial IReadOnlyList<SongRow> Songs { get; private set; } = [];
@@ -109,6 +105,14 @@ public sealed partial class LibraryViewModel : PageViewModel, IDisposable
     }
 
     public bool HasSelection => SelectedSong is not null;
+
+    /// <summary>Oynatıcıdaki şarkı; listede işaretlenir.</summary>
+    [ObservableProperty]
+    public partial Guid? CurrentSongId { get; private set; }
+
+    public bool CanPlaySelected => SelectedSong?.CanPlay == true;
+
+    public string? PlayHint => SelectionHint ?? SelectedSong?.Hint;
 
     public string? SelectionHint => HasSelection ? null : _localization["Library_SelectFirst"];
 
@@ -168,6 +172,7 @@ public sealed partial class LibraryViewModel : PageViewModel, IDisposable
         var report = _workspace.IsDemo ? await _demo.OpenAsync() : await _library.LoadAsync();
         IsLoading = false;
         Refresh();
+        await _playback.LoadAsync();
         await _import.LoadAsync();
 
         var messages = new List<string>();
@@ -201,6 +206,37 @@ public sealed partial class LibraryViewModel : PageViewModel, IDisposable
         else if (repaired > 0)
         {
             _notifications.ShowInfo(string.Join(" ", messages.Append(_localization.Format("Integrity_Repaired", repaired))));
+        }
+    }
+
+    /// <summary>Seçili şarkıdan başlar; kuyruk, ekranda görünen listenin sırasıyla kurulur.</summary>
+    [RelayCommand(CanExecute = nameof(CanPlaySelected))]
+    private void Play() => PlayRow(SelectedSong);
+
+    [RelayCommand]
+    private void PlayRow(SongRow? row)
+    {
+        if (row is not null)
+        {
+            _playback.PlayFrom([.. Songs.Select(song => song.Id)], row.Id);
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanPlaySelected))]
+    private void PlayNext()
+    {
+        if (SelectedSong is { } song && _playback.PlayNext(song.Id))
+        {
+            _notifications.ShowInfo(_localization.Format("Message_PlayNext", song.Title));
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanPlaySelected))]
+    private void Enqueue()
+    {
+        if (SelectedSong is { } song && _playback.Enqueue(song.Id))
+        {
+            _notifications.ShowInfo(_localization.Format("Message_Enqueued", song.Title));
         }
     }
 
@@ -412,6 +448,11 @@ public sealed partial class LibraryViewModel : PageViewModel, IDisposable
         OnPropertyChanged(nameof(SelectedSong));
         OnPropertyChanged(nameof(HasSelection));
         OnPropertyChanged(nameof(SelectionHint));
+        OnPropertyChanged(nameof(CanPlaySelected));
+        OnPropertyChanged(nameof(PlayHint));
+        PlayCommand.NotifyCanExecuteChanged();
+        PlayNextCommand.NotifyCanExecuteChanged();
+        EnqueueCommand.NotifyCanExecuteChanged();
         UpdateCommand.NotifyCanExecuteChanged();
         DeleteCommand.NotifyCanExecuteChanged();
     }

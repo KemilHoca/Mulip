@@ -330,7 +330,7 @@ public sealed class AccountTests : IDisposable
 
         var demoWorkspace = new DemoWorkspace(_paths);
         var demoLibrary = new LibraryService(demoWorkspace.Library, _clock);
-        var demo = new DemoWorkspaceService(demoWorkspace, demoLibrary, new DemoWorkspaceMarker(_paths, _clock), _clock);
+        var demo = new DemoWorkspaceService(demoWorkspace, demoLibrary, new DemoWorkspaceMarker(_paths, _clock), new EmbeddedDemoMedia(), _clock);
         await demo.OpenAsync();
         await demoLibrary.AddAsync("Demo şarkısı");
         await demo.ResetAsync();
@@ -341,7 +341,7 @@ public sealed class AccountTests : IDisposable
 
         await using var session = await OpenAsync(accounts, id, new(CredentialKind.Password, Password));
         var library = await LibraryOf(session);
-        var wrongDemo = new DemoWorkspaceService(session, library, new DemoWorkspaceMarker(_paths, _clock), _clock);
+        var wrongDemo = new DemoWorkspaceService(session, library, new DemoWorkspaceMarker(_paths, _clock), new EmbeddedDemoMedia(), _clock);
         await Assert.ThrowsAsync<InvalidOperationException>(wrongDemo.ResetAsync);
         await Assert.ThrowsAsync<InvalidOperationException>(() => wrongDemo.OpenAsync());
         Assert.Equal(["Gerçek"], library.Titles());

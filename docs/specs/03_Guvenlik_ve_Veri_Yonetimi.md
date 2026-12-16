@@ -42,7 +42,9 @@ CSPRNG için işletim sisteminin güvenli rastgele sayı kaynağı veya .NET `Ra
 
 Müzik/video büyük olduğundan komple RAM'e alınmaz. Medya oynatıcı random seek gerektirir; sırf sıralı akış şifreleme bu kullanım için yeterli değildir.
 
-**Teknik aday:** dosya başına DEK ile XChaCha20-Poly1305 kullanılarak bağımsız authenticated chunks. Her blok için 24-byte nonce benzersiz olmalı; AAD en az file UUID, format version, chunk index ve plaintext length'i bağlamalıdır. Beklenen chunk count/total length, authenticated footer veya encrypted/authenticated manifest ile doğrulanmalıdır. Böylece chunk swap/reorder, modify, missing/truncation saptanabilir ve gerekli blok random-access decrypt edilebilir.
+**[TEKNİK KARAR] (Aşama 7, kullanıcı onaylı):** Müzik dosyaları için Google Tink'in yayımlanmış ve akademik olarak incelenmiş `AES256_GCM_HKDF_1MB` akış şifrelemesi uygulandı. Dosya anahtarı Master Key ile sarılır; dosya, hesap ve dosya UUID'sine bağlanır. Parça değişikliği, sıra değişimi ve eksik son saptanır. **[DOĞRULAMA]** Bağımsız inceleme bitene kadar uygulamaya bağlanmaz ve gerçek hesaplara müzik eklenemez. Biçim, sınırlar ve inceleme listesi: `docs/security/Sifreli_Muzik_Bicimi.md`.
+
+**Bırakılan aday:** dosya başına DEK ile XChaCha20-Poly1305 kullanılarak bağımsız authenticated chunks. Her blok için 24-byte nonce benzersiz olmalı; AAD en az file UUID, format version, chunk index ve plaintext length'i bağlamalıdır. Beklenen chunk count/total length, authenticated footer veya encrypted/authenticated manifest ile doğrulanmalıdır. Böylece chunk swap/reorder, modify, missing/truncation saptanabilir ve gerekli blok random-access decrypt edilebilir.
 
 Bu bir dosya formatı/protokol tasarımıdır; kodlama aracı kendi başına kriptografik protokol icat edip üretime alamaz. Üretim öncesi bağımsız güvenlik incelemesi ve prototype şarttır. LibVLCSharp custom Stream: read/seek/length/dispose/concurrent access gerçek dosyayla test edilir. Şifresiz kalıcı medya dosyası oluşturulmaz. Motor dosya yolu şart koşarsa yalnız restricted temporary directory, kısa ömür ve lock/startup cleanup uygulanır; bu yol tercih değil fallback ve güvenlik incelemesi gerektirir.
 

@@ -1,9 +1,13 @@
+using System.Security.Cryptography;
 using System.Text.Json;
 using Mulip.Application.Demo;
+using Mulip.Application.Import;
 using Mulip.Application.Library;
 using Mulip.Core.Library;
+using Mulip.Infrastructure.Audio;
 using Mulip.Infrastructure.Demo;
 using Mulip.Infrastructure.Library;
+using Mulip.Infrastructure.Media;
 using Mulip.Infrastructure.Storage;
 using Mulip.Infrastructure.Workspaces;
 using Mulip.Tests.Shared;
@@ -229,6 +233,38 @@ public sealed class DemoLibraryFileTests : IDisposable
             Directory.GetFiles(_paths.DemoDirectory).Select(Path.GetFileName).Order());
     }
 
+    [Fact]
+    public async Task Demo_melodies_are_installed_complete_and_replaced_on_reset()
+    {
+        var (library, _) = await OpenAsync();
+        using var audio = new SoundFlowAudio();
+        var store = new DemoMediaStore(_paths);
+        Assert.Equal(4, library.Current.Media.Count);
+        foreach (var media in library.Current.Media)
+        {
+            var path = store.PathOf(MediaKind.Audio, media.Id);
+            Assert.Equal(media.Sha256, Convert.ToHexStringLower(SHA256.HashData(await File.ReadAllBytesAsync(path, Token))));
+            Assert.Equal(media.Archive.SizeBytes, new FileInfo(path).Length);
+            using var stream = store.OpenAudio(media.Id);
+            using var decoder = audio.Open(stream);
+            var song = library.Current.Songs.Single(song => song.Id == media.SongId);
+            Assert.Equal(song.Duration.TotalSeconds, decoder.LengthFrames / (double)decoder.SampleRate, 0.5);
+            Assert.True(File.Exists(store.PathOf(MediaKind.Artwork, song.ArtworkId!.Value)));
+        }
+
+        // Sıfırlama, çalan (açık) dosyaya rağmen eskileri kaldırır; artık dosya birikmez.
+        using (store.OpenAudio(library.Current.Media[0].Id))
+        {
+            var reset = new LibraryService(new JsonLibraryRepository(_paths), _clock, store);
+            await reset.LoadAsync(Token);
+            Assert.True((await Demo(reset).ResetAsync()).Succeeded);
+            library = reset;
+        }
+
+        Assert.Equal(library.Current.Media.Select(media => media.Id).Order(), store.List(MediaKind.Audio).Order());
+        Assert.Equal(4, store.List(MediaKind.Artwork).Count);
+    }
+
     /// <summary>Uygulamanın kapatılıp yeniden açılmasına karşılık gelir: bütün nesneler baştan kurulur.</summary>
     private async Task<(LibraryService Library, LibraryOpenReport Report)> OpenAsync()
     {
@@ -237,7 +273,7 @@ public sealed class DemoLibraryFileTests : IDisposable
     }
 
     private DemoWorkspaceService Demo(LibraryService library) =>
-        new(new DemoWorkspace(_paths), library, new DemoWorkspaceMarker(_paths, _clock), _clock);
+        new(new DemoWorkspace(_paths), library, new DemoWorkspaceMarker(_paths, _clock), new EmbeddedDemoMedia(), _clock);
 
     private Task<string> ReadLibraryTextAsync() => File.ReadAllTextAsync(_paths.DemoLibraryFile, Token);
 }

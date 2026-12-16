@@ -1,0 +1,89 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mulip.Desktop.ViewModels"
+             xmlns:views="using:Mulip.Desktop.Views"
+             x:Class="Mulip.Desktop.Views.FullScreenPlayerView"
+             x:DataType="vm:PlayerViewModel">
+  <Panel>
+    <views:ArtworkBackground Cover="{DynamicResource Brush.Background}" Path="{Binding BackgroundArtwork}" ReducesMotion="{Binding ReducesMotion}" />
+    <Grid RowDefinitions="Auto,*,Auto" Margin="32,20,32,28">
+      <Button x:Name="LeaveFullScreen" Classes="icon" HorizontalAlignment="Right" Command="{Binding LeaveFullScreenCommand}"
+              ToolTip.Tip="{DynamicResource Str.Player_FullScreenExit}" AutomationProperties.Name="{DynamicResource Str.Player_FullScreenExit}">
+        <Path Classes="icon" Data="{DynamicResource Icon.Close}" />
+      </Button>
+
+      <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="24" Margin="0,8,0,20">
+        <Grid RowDefinitions="*,Auto" RowSpacing="20">
+          <Viewbox Stretch="Uniform" MaxHeight="560">
+            <views:ArtworkView Width="480" Height="480" DecodeWidth="1000" Path="{Binding Song.ArtworkPath, FallbackValue={x:Null}}" />
+          </Viewbox>
+          <StackPanel Grid.Row="1" Spacing="4" HorizontalAlignment="Center">
+            <TextBlock Classes="h1" TextAlignment="Center" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"
+                       Text="{Binding Song.Title, FallbackValue=''}" />
+            <TextBlock FontSize="{DynamicResource FontSize.H3}" TextAlignment="Center" TextWrapping="Wrap" Text="{Binding Song.Artist, FallbackValue=''}" />
+            <TextBlock TextAlignment="Center" TextWrapping="Wrap" Text="{Binding Song.Profile, FallbackValue=''}"
+                       IsVisible="{Binding Song.Profile, Converter={x:Static StringConverters.IsNotNullOrEmpty}, FallbackValue=False}" />
+          </StackPanel>
+        </Grid>
+        <Border Grid.Column="1" Width="320" Classes="card" IsVisible="{Binding IsFullScreenQueueOpen}">
+          <views:QueueView />
+        </Border>
+      </Grid>
+
+      <StackPanel Grid.Row="2" MaxWidth="760">
+        <views:NotificationToast DataContext="{Binding Notifications}" HorizontalAlignment="Center" Margin="0,0,0,12" />
+        <Grid ColumnDefinitions="52,*,52" ColumnSpacing="8">
+          <TextBlock TextAlignment="Right" VerticalAlignment="Center" Text="{Binding PositionText}" />
+          <views:SeekSlider Grid.Column="1" Maximum="{Binding DurationSeconds}" Position="{Binding PositionSeconds}"
+                            SeekCommand="{Binding SeekCommand}" AutomationProperties.Name="{DynamicResource Str.Player_Seek}" />
+          <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="{Binding DurationText}" />
+        </Grid>
+        <Grid ColumnDefinitions="*,Auto,*" Margin="0,8,0,0">
+          <views:SleepTimerButton HorizontalAlignment="Left" VerticalAlignment="Center" />
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12">
+            <Button Classes="icon" VerticalAlignment="Center" Classes.active="{Binding IsShuffled}" Command="{Binding ToggleShuffleCommand}"
+                    ToolTip.Tip="{Binding ShuffleText}" AutomationProperties.Name="{Binding ShuffleText}">
+              <Path Classes="icon" Data="{DynamicResource Icon.Shuffle}" />
+            </Button>
+            <Button Classes="icon" VerticalAlignment="Center" Command="{Binding PreviousCommand}"
+                    ToolTip.Tip="{DynamicResource Str.Player_Previous}" AutomationProperties.Name="{DynamicResource Str.Player_Previous}">
+              <Path Classes="icon filled" Data="{DynamicResource Icon.Previous}" />
+            </Button>
+            <Button x:Name="FullScreenPlayPause" Classes="icon play large" Command="{Binding TogglePlayCommand}"
+                    ToolTip.Tip="{Binding PlayText}" AutomationProperties.Name="{Binding PlayText}">
+              <Panel>
+                <Path Classes="icon filled" Data="{DynamicResource Icon.Play}" IsVisible="{Binding !IsPlaying}" />
+                <Path Classes="icon strong" Data="{DynamicResource Icon.Pause}" IsVisible="{Binding IsPlaying}" />
+              </Panel>
+            </Button>
+            <Button Classes="icon" VerticalAlignment="Center" Command="{Binding NextCommand}"
+                    ToolTip.Tip="{DynamicResource Str.Player_Next}" AutomationProperties.Name="{DynamicResource Str.Player_Next}">
+              <Path Classes="icon filled" Data="{DynamicResource Icon.Next}" />
+            </Button>
+            <Button Classes="icon" VerticalAlignment="Center" Classes.active="{Binding IsRepeating}" Command="{Binding CycleRepeatCommand}"
+                    ToolTip.Tip="{Binding RepeatText}" AutomationProperties.Name="{Binding RepeatText}">
+              <Panel>
+                <Path Classes="icon" Data="{DynamicResource Icon.Repeat}" />
+                <TextBlock Text="1" FontSize="9" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding IsRepeatingOne}" />
+              </Panel>
+            </Button>
+          </StackPanel>
+          <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+            <Button Classes="icon" Command="{Binding ToggleMuteCommand}" ToolTip.Tip="{Binding MuteText}" AutomationProperties.Name="{Binding MuteText}">
+              <Panel>
+                <Path Classes="icon" Data="{DynamicResource Icon.Volume}" IsVisible="{Binding !IsMuted}" />
+                <Path Classes="icon" Data="{DynamicResource Icon.Muted}" IsVisible="{Binding IsMuted}" />
+              </Panel>
+            </Button>
+            <Slider Width="88" VerticalAlignment="Center" Maximum="100" SmallChange="5" LargeChange="10"
+                    Value="{Binding Volume, Mode=TwoWay}" AutomationProperties.Name="{DynamicResource Str.Player_Volume}" />
+            <Button x:Name="FullScreenQueue" Classes="icon" Classes.active="{Binding IsFullScreenQueueOpen}" Command="{Binding ToggleFullScreenQueueCommand}"
+                    ToolTip.Tip="{DynamicResource Str.Player_QueueToggle}" AutomationProperties.Name="{DynamicResource Str.Player_QueueToggle}">
+              <Path Classes="icon" Data="{DynamicResource Icon.Queue}" />
+            </Button>
+          </StackPanel>
+        </Grid>
+      </StackPanel>
+    </Grid>
+  </Panel>
+</UserControl>

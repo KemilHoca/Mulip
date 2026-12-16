@@ -1,0 +1,23 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mulip.Desktop.ViewModels"
+             xmlns:views="using:Mulip.Desktop.Views"
+             x:Class="Mulip.Desktop.Views.SleepTimerButton"
+             x:DataType="vm:PlayerViewModel">
+  <Button Classes="icon" Classes.active="{Binding HasSleepTimer}"
+          ToolTip.Tip="{Binding SleepText}" AutomationProperties.Name="{Binding SleepText}">
+    <Button.Flyout>
+      <MenuFlyout Placement="TopEdgeAlignedRight">
+        <MenuItem Header="{DynamicResource Str.Sleep_15}" Command="{Binding SleepAfterCommand}" CommandParameter="15" />
+        <MenuItem Header="{DynamicResource Str.Sleep_30}" Command="{Binding SleepAfterCommand}" CommandParameter="30" />
+        <MenuItem Header="{DynamicResource Str.Sleep_45}" Command="{Binding SleepAfterCommand}" CommandParameter="45" />
+        <MenuItem Header="{DynamicResource Str.Sleep_60}" Command="{Binding SleepAfterCommand}" CommandParameter="60" />
+        <MenuItem Header="{DynamicResource Str.Sleep_EndOfTrack}" Command="{Binding SleepAtEndOfTrackCommand}" />
+        <MenuItem Header="{DynamicResource Str.Sleep_Custom}" Command="{Binding SleepCustomCommand}" />
+        <Separator IsVisible="{Binding HasSleepTimer}" />
+        <MenuItem Header="{DynamicResource Str.Sleep_Cancel}" Command="{Binding CancelSleepCommand}" IsVisible="{Binding HasSleepTimer}" />
+      </MenuFlyout>
+    </Button.Flyout>
+    <Path Classes="icon" Data="{DynamicResource Icon.Sleep}" />
+  </Button>
+</UserControl>

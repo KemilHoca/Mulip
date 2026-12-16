@@ -1,0 +1,50 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mulip.Desktop.ViewModels"
+             xmlns:views="using:Mulip.Desktop.Views"
+             x:Class="Mulip.Desktop.Views.QueueView"
+             x:DataType="vm:PlayerViewModel">
+  <Grid RowDefinitions="Auto,*" RowSpacing="8">
+    <DockPanel IsVisible="{Binding HasQueue}">
+      <Button x:Name="ClearQueue" DockPanel.Dock="Right" Classes="action quiet" Content="{DynamicResource Str.Player_QueueClear}"
+              ToolTip.Tip="{DynamicResource Str.Player_QueueClearHint}" Command="{Binding ClearQueueCommand}" />
+      <TextBlock Classes="muted caption" VerticalAlignment="Center" Text="{Binding QueueCountText}" />
+    </DockPanel>
+    <TextBlock Classes="muted" Text="{DynamicResource Str.Player_QueueEmpty}" IsVisible="{Binding !HasQueue}" />
+    <ListBox x:Name="QueueList" Grid.Row="1" Classes="rows" ItemsSource="{Binding Queue}" DoubleTapped="OnDoubleTapped"
+             PointerMoved="OnDragMoved" PointerCaptureLost="OnDragEnded"
+             IsVisible="{Binding HasQueue}" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+             AutomationProperties.Name="{DynamicResource Str.Panel_Queue}">
+      <ListBox.Styles>
+        <Style Selector="ListBoxItem" x:DataType="vm:QueueRow">
+          <Setter Property="Padding" Value="0" />
+          <Setter Property="AutomationProperties.Name" Value="{Binding Title}" />
+        </Style>
+      </ListBox.Styles>
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="vm:QueueRow">
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" VerticalAlignment="Center" Background="Transparent">
+            <Border Width="24" Height="40" Background="Transparent" Cursor="SizeNorthSouth"
+                    PointerPressed="OnHandlePressed"
+                    ToolTip.Tip="{DynamicResource Str.Player_QueueReorder}">
+              <Panel>
+                <Path Classes="icon" Width="14" Height="14" Stretch="Uniform" Data="{DynamicResource Icon.Grip}" IsVisible="{Binding !IsCurrent}" />
+                <Path Classes="icon" Width="14" Height="14" Stretch="Uniform" Data="{DynamicResource Icon.Volume}" IsVisible="{Binding IsCurrent}" />
+              </Panel>
+            </Border>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Classes="song" Classes.current="{Binding IsCurrent}">
+              <TextBlock FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding Title}" />
+              <TextBlock Classes="muted caption" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Text="{Binding Artist}" />
+            </StackPanel>
+            <Button Grid.Column="2" Classes="icon" CommandParameter="{Binding}"
+                    Command="{Binding $parent[ListBox].((vm:PlayerViewModel)DataContext).RemoveQueueItemCommand}"
+                    ToolTip.Tip="{DynamicResource Str.Player_QueueRemove}"
+                    AutomationProperties.Name="{DynamicResource Str.Player_QueueRemove}">
+              <Path Classes="icon" Width="12" Height="12" Stretch="Uniform" Data="{DynamicResource Icon.Close}" />
+            </Button>
+          </Grid>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+  </Grid>
+</UserControl>
