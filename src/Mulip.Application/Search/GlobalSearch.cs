@@ -49,8 +49,9 @@ public static class GlobalSearch
     private static readonly ConditionalWeakTable<LibraryData, Names> Cache = [];
 
     /// <summary>
-    /// Sıra: tam eşleşme, baştan, kelime başından, içinde geçen; eşitlikte ada göre. Söz araması en az iki kelime ister
-    /// ve adı zaten eşleşen şarkıyı yinelemez.
+    /// Sıra: tam eşleşme, baştan, kelime başından, içinde geçen; eşitlikte ada göre. Şarkılarda önce adı eşleşenler,
+    /// sonra eşleşen sanatçının (birincil veya konuk), albümün ve türün şarkıları gelir. Albümlerde de eşleşen
+    /// sanatçının albümleri eklenir. Söz araması en az iki kelime ister ve zaten bulunan şarkıyı yinelemez.
     /// </summary>
     public static SearchResults Find(
         LibraryData library, string? text, IReadOnlyDictionary<Guid, IReadOnlyList<(string Line, string Folded)>> lyrics,
@@ -63,15 +64,45 @@ public static class GlobalSearch
         }
 
         var names = Cache.GetValue(library, static data => new Names(data));
-        var songs = Match(names.Songs, searched, cancellationToken);
+        var index = LibraryIndex.Of(library);
+        var artists = Match(names.Artists, searched, cancellationToken);
+        var albums = Match(names.Albums, searched, cancellationToken);
+        var genres = Match(names.Genres, searched, cancellationToken);
+
+        // Adı eşleşen şarkılar başta; ardından ilişkili şarkılar, her grup kendi içinde ada göre.
+        var songs = Match(names.Songs, searched, cancellationToken).ToList();
+        var found = songs.ToHashSet();
+        AddSongs(artists.SelectMany(artist => index.SongsOfArtist(artist)));
+        AddSongs(albums.SelectMany(album => index.TracksOfAlbum(album).Select(track => index.Songs[track.SongId])));
+        AddSongs(library.SongGenres.Where(relation => genres.Contains(relation.GenreId)).Select(relation => index.Songs[relation.SongId]));
+
+        // Sanatçının albümleri, adı eşleşen albümlerin arkasından.
+        var artistIds = artists.ToHashSet();
+        var relatedAlbums = library.Albums
+            .Where(album => !albums.Contains(album.Id) && index.ArtistsOfAlbum(album.Id).Any(artist => artistIds.Contains(artist.Id)))
+            .OrderBy(album => album.Title, StringComparer.CurrentCultureIgnoreCase)
+            .Select(album => album.Id);
+
         return new SearchResults
         {
             Songs = songs,
-            Artists = Match(names.Artists, searched, cancellationToken),
-            Albums = Match(names.Albums, searched, cancellationToken),
+            Artists = artists,
+            Albums = [.. albums, .. relatedAlbums],
             Playlists = Match(names.Playlists, searched, cancellationToken),
-            Lyrics = searched.Contains(' ') ? MatchLyrics(library, searched, lyrics, [.. songs], cancellationToken) : [],
+            Lyrics = searched.Contains(' ') ? MatchLyrics(library, searched, lyrics, found, cancellationToken) : [],
         };
+
+        void AddSongs(IEnumerable<Song> related)
+        {
+            foreach (var song in related.OrderBy(song => song.Title, StringComparer.CurrentCultureIgnoreCase))
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                if (found.Add(song.Id))
+                {
+                    songs.Add(song.Id);
+                }
+            }
+        }
     }
 
     private static IReadOnlyList<Guid> Match(
@@ -120,6 +151,15 @@ public static class GlobalSearch
 
         public IReadOnlyList<(Guid Id, string Name, string Folded)> Albums { get; } =
             [.. library.Albums.Select(album => (album.Id, album.Title, SearchText.Fold(album.Title)))];
+
+        /// <summary>Tür iki dilde aranır; İngilizce adı varsa ayrı satır olur.</summary>
+        public IReadOnlyList<(Guid Id, string Name, string Folded)> Genres { get; } =
+        [
+            .. library.Genres.SelectMany(genre => new[] { genre.Name, genre.EnglishName }
+                .OfType<string>()
+                .Where(name => name.Length > 0)
+                .Select(name => (genre.Id, name, SearchText.Fold(name)))),
+        ];
 
         public IReadOnlyList<(Guid Id, string Name, string Folded)> Playlists { get; } =
             [.. library.Playlists.Select(playlist => (playlist.Id, playlist.Name, SearchText.Fold(playlist.Name)))];

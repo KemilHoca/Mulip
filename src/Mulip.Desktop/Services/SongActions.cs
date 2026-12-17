@@ -1,5 +1,6 @@
 using Mulip.Application.Library;
 using Mulip.Application.Playback;
+using Mulip.Application.Preferences;
 using Mulip.Core.Library;
 using Mulip.Core.Playback;
 using Mulip.Desktop.ViewModels;
@@ -23,7 +24,8 @@ public sealed class SongActions(
     LyricsActions lyrics,
     VideoActions videos,
     VideoPlayerViewModel video,
-    MusicExportActions exports)
+    MusicExportActions exports,
+    PreferencesService preferences)
 {
     public LyricsActions Lyrics => lyrics;
 
@@ -38,10 +40,16 @@ public sealed class SongActions(
     public PlaybackService Playback => playback;
 
     /// <summary>Kuyruğu verilen sırayla kurar ve seçilen şarkıdan başlar.</summary>
-    public void Play(IReadOnlyList<Guid> order, Guid start) => playback.PlayFrom(order, start);
+    /// <param name="playlistId">Şarkılar bir çalma listesinden çalınıyorsa o liste; "son dinlenen listeler" için.</param>
+    public void Play(IReadOnlyList<Guid> order, Guid start, Guid? playlistId = null)
+    {
+        playback.PlayFrom(order, start);
+        RememberPlaylist(playlistId);
+    }
 
     /// <summary>Koleksiyonu baştan çalar; dosyası olmayan şarkıları atlar.</summary>
-    public void PlayAll(IReadOnlyList<Guid> order, bool isShuffled)
+    /// <param name="playlistId">Çalınan koleksiyon bir çalma listesiyse o liste.</param>
+    public void PlayAll(IReadOnlyList<Guid> order, bool isShuffled, Guid? playlistId = null)
     {
         var playable = order.Where(playback.HasFile).ToList();
         if (playable.Count == 0)
@@ -57,6 +65,16 @@ public sealed class SongActions(
         }
 
         playback.PlayFrom(playable, isShuffled ? playable[Random.Shared.Next(playable.Count)] : playable[0]);
+        RememberPlaylist(playlistId);
+    }
+
+    /// <summary>Ana ekrandaki "Son dinlenen çalma listeleri" bölümü için listeyi tercihlerin başına yazar.</summary>
+    private void RememberPlaylist(Guid? playlistId)
+    {
+        if (playlistId is { } id && preferences.Current.Home.RecentPlaylists.FirstOrDefault() != id)
+        {
+            _ = preferences.UpdateAsync(current => current with { Home = current.Home.WithPlayedPlaylist(id) });
+        }
     }
 
     public void PlayNext(IReadOnlyList<SongRow> songs)
@@ -104,19 +122,6 @@ public sealed class SongActions(
         {
             notifications.ShowUndo(localization.Format("Message_Updated", saved.Song.Title));
         }
-    }
-
-    /// <returns>Eklenen şarkının kimliği; vazgeçildiyse <c>null</c>.</returns>
-    public async Task<Guid?> AddAsync()
-    {
-        Guid? addedId = null;
-        var form = new SongFormViewModel(library.Current, edited: null, artwork, files, localization, async (draft, image) =>
-        {
-            var result = await SaveAsync(() => artwork.ApplyAsync(image, id => library.AddSongAsync(WithArtwork(draft, id))));
-            addedId = result.Id;
-            return result;
-        });
-        return await dialogs.ShowAsync(form) ? addedId : null;
     }
 
     public async Task TrashAsync(IReadOnlyList<SongRow> songs)

@@ -39,6 +39,7 @@ public sealed partial class LibraryViewModel : PageViewModel, IDisposable
     private readonly SongActions _actions;
     private readonly DialogService _dialogs;
     private readonly NotificationService _notifications;
+    private readonly NavigationService _navigation;
     private readonly LocalizationService _localization;
     private readonly TimeProvider _clock;
     private CancellationTokenSource? _pendingSearch;
@@ -62,6 +63,7 @@ public sealed partial class LibraryViewModel : PageViewModel, IDisposable
         SongActions actions,
         DialogService dialogs,
         NotificationService notifications,
+        NavigationService navigation,
         LocalizationService localization,
         TimeProvider clock)
     {
@@ -78,6 +80,7 @@ public sealed partial class LibraryViewModel : PageViewModel, IDisposable
         _actions = actions;
         _dialogs = dialogs;
         _notifications = notifications;
+        _navigation = navigation;
         _localization = localization;
         _clock = clock;
         List = new SongListViewModel(actions, localization) { View = View };
@@ -216,10 +219,10 @@ public sealed partial class LibraryViewModel : PageViewModel, IDisposable
         }
     }
 
-    /// <summary>Filtre düğmesinin yanındaki sayı; sanatçı filtresi ayrıca göründüğü için sayılmaz.</summary>
+    /// <summary>Filtreler düğmesinin yanında yazan, etkin filtre sayısı.</summary>
     public int MoreFilterCount => new[]
     {
-        _filters.AlbumId is not null, _filters.GenreId is not null, _filters.OnlyFavorites, _filters.AddedAfter is not null,
+        _filters.ArtistId is not null, _filters.AlbumId is not null, _filters.GenreId is not null, _filters.OnlyFavorites, _filters.AddedAfter is not null,
         _filters.Duration != DurationRange.All, _filters.Membership != AlbumMembership.All,
     }.Count(isActive => isActive);
 
@@ -387,26 +390,12 @@ public sealed partial class LibraryViewModel : PageViewModel, IDisposable
         }
     }
 
+    /// <summary>
+    /// "Şarkı Ekle" İçe Aktar sayfasını açar. Elle, dosyasız kayıt oluşturma kaldırıldı (karar: 18.12.2026); şarkılar
+    /// müzik dosyasıyla birlikte içe aktarılır.
+    /// </summary>
     [RelayCommand(CanExecute = nameof(IsReady))]
-    private async Task AddAsync()
-    {
-        if (await _actions.AddAsync() is not { } id)
-        {
-            return;
-        }
-
-        // Yeni şarkı etkin filtreye uymuyorsa kaybolmuş gibi görünmesin.
-        if (Songs.All(song => song.Id != id))
-        {
-            ClearFilters();
-        }
-
-        List.Select(id);
-        if (LibraryQueries.FindSong(_library.Current, id) is { } saved)
-        {
-            _notifications.ShowUndo(_localization.Format("Message_Added", saved.Song.Title));
-        }
-    }
+    private void Add() => _navigation.NavigateTo(AppPage.Import);
 
     [RelayCommand]
     private void ClearFilters()

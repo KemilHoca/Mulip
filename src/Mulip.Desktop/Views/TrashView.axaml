@@ -19,7 +19,7 @@
       <ComboBox x:Name="TrashKind" MinWidth="160" MinHeight="{DynamicResource Density.ControlHeight}" CornerRadius="{DynamicResource Radius.Control}"
                 ItemsSource="{Binding Kinds}" SelectedItem="{Binding SelectedKind}" DisplayMemberBinding="{Binding Label, DataType={x:Type vm:IChoice}}"
                 AutomationProperties.Name="{DynamicResource Str.Trash_AllKinds}" />
-      <ComboBox x:Name="TrashSort" MinWidth="170" MinHeight="{DynamicResource Density.ControlHeight}" CornerRadius="{DynamicResource Radius.Control}"
+      <ComboBox x:Name="TrashSort" Classes="sort" MinWidth="170" MinHeight="{DynamicResource Density.ControlHeight}" CornerRadius="{DynamicResource Radius.Control}"
                 ItemsSource="{Binding Sorts}" SelectedItem="{Binding SelectedSort}" DisplayMemberBinding="{Binding Label, DataType={x:Type vm:IChoice}}"
                 AutomationProperties.Name="{DynamicResource Str.Sort_Label}" />
       <CheckBox x:Name="CheckAll" Content="{DynamicResource Str.Trash_CheckAll}" IsChecked="{Binding AreAllChecked}" />

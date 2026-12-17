@@ -155,7 +155,8 @@ public sealed partial class CollectionActions(
     private void Open(CollectionCard card) => navigation.OpenDetail(PageOf(card.Kind), card.Id);
 
     [RelayCommand]
-    private void Play(CollectionCard card) => songs.PlayAll(SongsOf(card.Kind, card.Id), isShuffled: false);
+    private void Play(CollectionCard card) =>
+        songs.PlayAll(SongsOf(card.Kind, card.Id), isShuffled: false, card.Kind == LibraryEntity.Playlist ? card.Id : null);
 
     public bool CanExport => songs.Exports.IsAvailable;
 

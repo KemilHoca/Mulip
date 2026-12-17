@@ -28,7 +28,7 @@ public enum DurationRange
 }
 
 /// <summary>Birlikte uygulanan filtreler; boş bırakılan alan hiçbir şeyi elemez.</summary>
-/// <param name="Title">Şarkı adında aranan metin.</param>
+/// <param name="Title">Aranan metin: şarkı adında, sonra sanatçı, konuk sanatçı ve albüm adında aranır.</param>
 /// <param name="ArtistId">Yalnız bu sanatçının birincil olduğu şarkılar.</param>
 public sealed record SongQuery(string? Title = null, Guid? ArtistId = null)
 {
@@ -52,8 +52,9 @@ public static class LibraryQueries
     private const int LongSeconds = 6 * 60;
 
     /// <summary>
-    /// Aramada önce tam eşleşen, sonra baştan eşleşen, sonra içinde geçen adlar gelir; bunların içinde ve arama
-    /// yokken seçilen sıra geçerlidir. Varsayılan, en yeni eklenen şarkının üstte olmasıdır.
+    /// Aramada önce adı tam eşleşen, sonra baştan eşleşen, sonra adında geçen şarkılar gelir; en sonda adı değil
+    /// sanatçısı, konuk sanatçısı veya albümü eşleşen şarkılar. Bunların içinde ve arama yokken seçilen sıra geçerlidir.
+    /// Varsayılan, en yeni eklenen şarkının üstte olmasıdır.
     /// </summary>
     public static IReadOnlyList<SongSummary> FindSongs(
         LibraryData library, SongQuery query, SongSort sort = SongSort.Added, bool isReversed = false,
@@ -62,11 +63,12 @@ public static class LibraryQueries
         var index = LibraryIndex.Of(library);
         var searched = SearchText.Fold(query.Title ?? "");
         var matches = library.Songs.Where(song => Matches(index, query, song))
-            .Select(song => (Song: song, Rank: Rank(song.Title, searched)))
-            .Where(match => match.Rank is not null);
+            .Select(song => (Song: song, Rank: SearchRank(index, song, searched)))
+            .Where(match => match.Rank is not null)
+            .ToDictionary(match => match.Song.Id, match => match.Rank!.Value);
 
-        return [.. Sort(index, matches.Select(match => match.Song), sort, isReversed, playsOf)
-            .OrderBy(song => Rank(song.Title, searched))
+        return [.. Sort(index, library.Songs.Where(song => matches.ContainsKey(song.Id)), sort, isReversed, playsOf)
+            .OrderBy(song => matches[song.Id])
             .Select(song => new SongSummary(song, index.PrimaryArtistOf(song.Id)))];
     }
 
@@ -177,6 +179,21 @@ public static class LibraryQueries
 
     private static bool IsSameName(string left, string right) =>
         string.Equals(left.Trim(), right, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Şarkı adındaki eşleşme 0–2; ad değil de sanatçı veya albüm eşleşiyorsa 3; hiçbiri değilse boş.</summary>
+    private static int? SearchRank(LibraryIndex index, Song song, string searched)
+    {
+        if (Rank(song.Title, searched) is { } rank)
+        {
+            return rank;
+        }
+
+        var related = index.GuestsOf(song.Id).Prepend(index.PrimaryArtistOf(song.Id))
+            .Where(artist => artist.Id != Artist.Unknown.Id)
+            .Select(artist => artist.Name)
+            .Append(index.AlbumOf(song.Id)?.Title ?? "");
+        return related.Any(name => name.Length > 0 && Rank(name, searched) is not null) ? 3 : null;
+    }
 
     private static int? Rank(string title, string searched)
     {

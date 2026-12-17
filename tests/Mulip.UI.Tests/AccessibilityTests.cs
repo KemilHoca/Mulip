@@ -64,7 +64,9 @@ public sealed class AccessibilityTests
         }
 
         await ShowAsync(shell, AppPage.Library);
-        shell.Click("AddSong");
+        shell.VisibleTexts();
+        shell.Click(shell.Find<ListBox>("SongList").ContainerFromIndex(0)!);
+        shell.Click("UpdateSong");
         Collect("Şarkı formu");
         shell.Dialogs.CloseCurrent();
 

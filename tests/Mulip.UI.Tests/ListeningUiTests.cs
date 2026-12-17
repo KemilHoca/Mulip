@@ -306,6 +306,33 @@ public sealed class ListeningUiTests
     }
 
     [AvaloniaFact]
+    public async Task Played_playlists_appear_on_home_most_recent_first()
+    {
+        using var shell = await ShellFixture.OpenAsync(page: AppPage.Home);
+        var home = shell.ViewModel.Home;
+        Assert.DoesNotContain(home.Shelves, shelf => shelf.Section == HomeSection.RecentPlaylists);
+
+        // Biri liste sayfasından "Çal", öteki kartın oynat düğmesinden.
+        var first = shell.Service.Current.Playlists[0];
+        var songs = LibraryIndex.Of(shell.Service.Current).TracksOfPlaylist(first.Id).Select(track => track.SongId).ToList();
+        Assert.True((await shell.Service.AddPlaylistAsync(new CollectionDraft("İkinci Liste"), songs)).Succeeded);
+        var second = shell.Service.Current.Playlists.Single(playlist => playlist.Name == "İkinci Liste");
+        home.Actions.OpenCommand.Execute(home.Actions.ToCard(first));
+        var page = Assert.IsType<CollectionViewModel>(shell.ViewModel.CurrentPage);
+        page.PlayAllCommand.Execute(null);
+        await shell.WaitAsync(() => shell.Store.Saved?.Home.RecentPlaylists.Count == 1);
+        home.Actions.PlayCommand.Execute(home.Actions.ToCard(second));
+        await shell.WaitAsync(() => shell.Store.Saved?.Home.RecentPlaylists.Count == 2);
+
+        shell.ViewModel.SelectedNavigationItem = shell.Page(AppPage.Home);
+        shell.VisibleTexts();
+        Assert.Equal([second.Id, first.Id], Shelf().Cards.Select(card => card.Id));
+        Assert.Contains("Son dinlenen çalma listeleri", shell.VisibleTexts());
+
+        HomeShelf Shelf() => home.Shelves.Single(shelf => shelf.Section == HomeSection.RecentPlaylists);
+    }
+
+    [AvaloniaFact]
     public async Task Pages_are_readable_in_the_light_theme_and_in_english()
     {
         using var shell = await ShellFixture.OpenAsync(

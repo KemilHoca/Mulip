@@ -16,14 +16,14 @@ Mulip makes its own copy. Your source files are never changed, moved or deleted.
 
 # Library
 ## Adding, updating and deleting songs
-- The Add Song button on the Library page creates an entry without a music file.
+- The Add Song button on the Library page opens the Import page; songs are added together with their music files.
 - Select a song and choose Update or Delete. The right-click menu has the same actions.
 - A deleted song goes to the Trash and can be restored.
 ## Working with several songs
 Select one by one with Ctrl, or a range with Shift. When you choose Update, only the fields you tick are changed.
 ## Search and filters
-Ctrl+F searches the whole library: songs, artists, albums, playlists and lyrics. Accents are ignored.
-The filters on the Library page work together. Clear Filters removes them all.
+Ctrl+F searches the whole library: songs, artists, albums, genres, playlists and lyrics. Typing an artist's name also brings their profile, songs and albums. Accents are ignored.
+The search box on the Library page looks at song titles, artists and albums. The artist, album, genre and other filters are under the Filters button and work together. Clear Filters removes them all.
 ## Albums, artists and playlists
 - Add a song to an album or playlist from the right-click menu.
 - Drag songs to reorder them in an album or playlist.

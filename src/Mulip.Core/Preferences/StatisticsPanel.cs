@@ -51,6 +51,9 @@ public enum HomeSection
     Welcome,
     QuickAccess,
     RecentlyPlayed,
+
+    /// <summary>Son dinlenen çalma listeleri (18.12.2026'da eklendi).</summary>
+    RecentPlaylists,
     Discovery,
     FavoriteSongs,
     FavoriteArtists,
@@ -84,6 +87,9 @@ public sealed record HomeLayout
     public const int MinItems = 5;
     public const int MaxItems = 30;
 
+    /// <summary>"Son dinlenen listeler" eklenmeden önceki bölümler.</summary>
+    private static readonly HomeSection[] FirstSections = [.. Enum.GetValues<HomeSection>().Where(section => section != HomeSection.RecentPlaylists)];
+
     public static HomeLayout Default { get; } = new();
 
     /// <summary>Görünen bölümler, kullanıcının sırasıyla.</summary>
@@ -97,6 +103,42 @@ public sealed record HomeLayout
 
     /// <summary>"Son açılan liste" düğmesi için.</summary>
     public Guid? LastPlaylistId { get; init; }
+
+    /// <summary>Çalınan çalma listeleri, en son çalınan başta; "Son dinlenen listeler" bölümü için.</summary>
+    public IReadOnlyList<Guid> RecentPlaylists { get; init => field = value ?? []; } = [];
+
+    /// <summary>
+    /// Bu düzen kaydedilirken uygulamada var olan bölümler. Sonradan eklenen bir bölüm, eski düzende kullanıcının
+    /// gizlediği bir bölüm sanılmasın diye tutulur; bilgisi olmayan eski düzenler ilk bölüm listesini bilir.
+    /// </summary>
+    public IReadOnlyList<HomeSection> KnownSections { get; init => field = value ?? FirstSections; } = FirstSections;
+
+    /// <summary>Çalınan listeyi başa alır; liste en çok <see cref="MaxItems"/> kayıt tutar.</summary>
+    public HomeLayout WithPlayedPlaylist(Guid playlistId) =>
+        this with { RecentPlaylists = [playlistId, .. RecentPlaylists.Where(id => id != playlistId).Take(MaxItems - 1)] };
+
+    /// <summary>
+    /// Düzen kaydedildikten sonra eklenen bölümleri varsayılan yerlerine koyar: önündeki bölümün hemen arkasına, o yoksa
+    /// sona. Kullanıcının gizlediği bölümlere dokunmaz.
+    /// </summary>
+    public HomeLayout WithNewSections()
+    {
+        var all = Enum.GetValues<HomeSection>();
+        if (all.All(KnownSections.Contains))
+        {
+            return this;
+        }
+
+        var sections = Sections.ToList();
+        foreach (var added in all.Where(section => !KnownSections.Contains(section) && !Sections.Contains(section)))
+        {
+            var before = Array.IndexOf(all, added) - 1;
+            var at = before >= 0 ? sections.IndexOf(all[before]) : -1;
+            sections.Insert(at >= 0 ? at + 1 : sections.Count, added);
+        }
+
+        return this with { Sections = sections, KnownSections = all };
+    }
 
     private static IReadOnlyList<T> Clean<T>(IReadOnlyList<T>? value)
         where T : struct, Enum =>

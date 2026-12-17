@@ -104,7 +104,7 @@ public sealed record AppPreferences
 
     public StatisticsBoard Statistics { get; init => field = value ?? StatisticsBoard.Default; } = StatisticsBoard.Default;
 
-    public HomeLayout Home { get; init => field = value ?? HomeLayout.Default; } = HomeLayout.Default;
+    public HomeLayout Home { get; init => field = (value ?? HomeLayout.Default).WithNewSections(); } = HomeLayout.Default.WithNewSections();
 
     public LibraryViewSettings LibraryView { get; init; } = LibraryViewSettings.Default;
 

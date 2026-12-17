@@ -20,18 +20,22 @@ public sealed class LibraryTests : IDisposable
     public void Dispose() => ShellFixture.DeleteFolder(_root);
 
     [AvaloniaFact]
-    public async Task Add_button_creates_selects_and_saves_the_song()
+    public async Task Add_button_opens_the_import_page()
+    {
+        using var shell = await OpenAsync();
+        shell.Click("AddSong");
+        Assert.IsType<ImportViewModel>(shell.ViewModel.CurrentPage);
+        Assert.False(shell.Dialogs.IsOpen);
+    }
+
+    [AvaloniaFact]
+    public async Task Added_song_is_listed_and_saved()
     {
         using (var shell = await OpenAsync())
         {
             await AddAsync(shell, "Iğdır'ın Çiçeği", "Yeni Topluluk", "3:45");
-
-            Assert.Equal("Iğdır'ın Çiçeği", shell.Library.SelectedSong!.Title);
-            var texts = shell.VisibleTexts();
-            Assert.Contains("13 şarkı", texts);
-            Assert.Contains("“Iğdır'ın Çiçeği” eklendi.", texts);
+            Assert.Contains("13 şarkı", shell.VisibleTexts());
             Assert.Contains("Iğdır'ın Çiçeği", await ReadFileAsync());
-            shell.Capture("sarki-eklendi");
         }
 
         using var reopened = await OpenAsync();
@@ -43,7 +47,11 @@ public sealed class LibraryTests : IDisposable
     {
         using var shell = await OpenAsync();
         var before = await ReadFileAsync();
-        shell.Click("AddSong");
+        await AddAsync(shell, "Dosyasız", "", "3:00");
+        before = await ReadFileAsync();
+        SelectRow(shell, 0);
+        shell.Click("UpdateSong");
+        shell.Find<TextBox>("TitleBox").Text = "";
         shell.Find<TextBox>("DurationBox").Text = "-3:00";
 
         shell.Click("SaveForm");
@@ -57,7 +65,7 @@ public sealed class LibraryTests : IDisposable
 
         shell.Click("CancelForm");
         await shell.WaitAsync(() => !shell.Dialogs.IsOpen);
-        Assert.Equal(12, shell.Library.Songs.Count);
+        Assert.Equal(13, shell.Library.Songs.Count);
     }
 
     [AvaloniaFact]
@@ -177,25 +185,39 @@ public sealed class LibraryTests : IDisposable
         Assert.Equal(12, shell.Library.Songs.Count);
         Assert.Equal("", shell.Find<TextBox>("SearchBox").Text);
 
+        // Sanatçı seçimi Filtreler düğmesinin altındadır ve sayıya girer.
+        shell.Click("MoreFilters");
         shell.Find<ComboBox>("ArtistFilter").SelectedIndex = 1;
         shell.VisibleTexts();
+        Assert.Equal("Filtreler (1)", shell.Library.FilterText);
         var artist = shell.Library.SelectedArtistFilter!;
         Assert.NotNull(artist.ArtistId);
         Assert.All(shell.Library.Songs, song => Assert.StartsWith(song.Artist, artist.Label));
         Assert.InRange(shell.Library.Songs.Count, 1, 11);
 
+        // Açık panelin dışına ilk tıklama yalnız paneli kapatır; bu yüzden önce kapatılır.
+        shell.Find<Button>("MoreFilters").Flyout!.Hide();
         shell.Click("ClearFilters");
         Assert.Equal(12, shell.Library.Songs.Count);
+        Assert.Null(shell.Library.SelectedArtistFilter?.ArtistId);
+        Assert.Equal("Filtreler", shell.Library.FilterText);
+        if (!shell.Find<Button>("MoreFilters").Flyout!.IsOpen)
+        {
+            shell.Click("MoreFilters");
+        }
+
+        shell.VisibleTexts();
         Assert.Equal(0, shell.Find<ComboBox>("ArtistFilter").SelectedIndex);
+        shell.Find<Button>("MoreFilters").Flyout!.Hide();
     }
 
     [AvaloniaFact]
     public async Task Ambiguous_artist_name_asks_the_user()
     {
         using var shell = await OpenAsync();
-        shell.Click("AddSong");
-        shell.Find<TextBox>("TitleBox").Text = "Deneme";
-        shell.Find<TextBox>("DurationBox").Text = "1:00";
+        SelectRow(shell, 0);
+        shell.Click("UpdateSong");
+        var title = Form(shell).SongTitle;
         Form(shell).ArtistName = "Kuzey Atölyesi";
         Assert.Equal(3, Form(shell).ArtistChoices.Count);
         Assert.Null(Form(shell).SelectedArtist);
@@ -208,7 +230,7 @@ public sealed class LibraryTests : IDisposable
         shell.Click("SaveForm");
         await shell.WaitAsync(() => !shell.Dialogs.IsOpen);
 
-        Assert.Equal(("Deneme", "Kuzey Atölyesi"),
+        Assert.Equal((title, "Kuzey Atölyesi"),
             (shell.Library.SelectedSong!.Title, shell.Library.SelectedSong.Artist));
     }
 
@@ -250,7 +272,7 @@ public sealed class LibraryTests : IDisposable
     {
         using var shell = await OpenAsync();
         await AddAsync(shell, "Geçici", "", "1:00");
-        Assert.Equal("Bilinmeyen Sanatçı", shell.Library.SelectedSong!.Artist);
+        Assert.Equal("Bilinmeyen Sanatçı", shell.Library.Songs.Single(song => song.Title == "Geçici").Artist);
         shell.ViewModel.SelectedNavigationItem = shell.Page(AppPage.Settings);
         shell.VisibleTexts();
 
@@ -305,7 +327,8 @@ public sealed class LibraryTests : IDisposable
     public async Task Dialogs_work_with_the_keyboard()
     {
         using var shell = await OpenAsync();
-        var add = shell.Find<Button>("AddSong");
+        SelectRow(shell, 0);
+        var add = shell.Find<Button>("UpdateSong");
         add.Focus();
 
         shell.Window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
@@ -353,15 +376,12 @@ public sealed class LibraryTests : IDisposable
         await shell.WaitAsync(() => shell.Library.HasActiveFilter && shell.Library.Songs.Count == expected);
     }
 
+    /// <summary>Elle ekleme formu kaldırıldı; testler kaydı hizmet katmanından ekler (içe aktarmanın son adımı da budur).</summary>
     private static async Task AddAsync(ShellFixture shell, string title, string artist, string duration)
     {
-        shell.Click("AddSong");
-        shell.Find<TextBox>("TitleBox").Text = title;
-        shell.Find<AutoCompleteBox>("ArtistBox").Text = artist;
-        shell.Find<TextBox>("DurationBox").Text = duration;
-        Dispatcher.UIThread.RunJobs();
-        shell.Click("SaveForm");
-        await shell.WaitAsync(() => !shell.Dialogs.IsOpen);
+        var count = shell.Library.Songs.Count;
+        Assert.True((await shell.Service.AddSongAsync(new Mulip.Application.Library.SongDraft(title, artist, duration))).Succeeded);
+        await shell.WaitAsync(() => shell.Library.Songs.Count == count + 1);
     }
 
     private Task<ShellFixture> OpenAsync() => ShellFixture.OpenAsync(root: _root);

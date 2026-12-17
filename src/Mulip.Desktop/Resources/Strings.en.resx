@@ -29,7 +29,7 @@
   <data name="Library_Add" xml:space="preserve"><value>Add Song</value></data>
   <data name="Library_Update" xml:space="preserve"><value>Edit</value></data>
   <data name="Library_Delete" xml:space="preserve"><value>Delete</value></data>
-  <data name="Library_Search" xml:space="preserve"><value>Search by song title</value></data>
+  <data name="Library_Search" xml:space="preserve"><value>Search songs, artists or albums</value></data>
   <data name="Library_ArtistFilter" xml:space="preserve"><value>Filter by artist</value></data>
   <data name="Library_AllArtists" xml:space="preserve"><value>All artists</value></data>
   <data name="Library_ClearFilters" xml:space="preserve"><value>Clear Filters</value></data>
@@ -37,7 +37,7 @@
   <data name="Library_CountFiltered" xml:space="preserve"><value>Showing {0} of {1} songs</value></data>
   <data name="Library_Loading" xml:space="preserve"><value>Loading library…</value></data>
   <data name="Library_EmptyTitle" xml:space="preserve"><value>Your library is empty</value></data>
-  <data name="Library_EmptyText" xml:space="preserve"><value>Use the “Add Song” button to create your first entry.</value></data>
+  <data name="Library_EmptyText" xml:space="preserve"><value>Use the “Add Song” button to add your music files; the Import page opens.</value></data>
   <data name="Library_NoResultsTitle" xml:space="preserve"><value>No results found</value></data>
   <data name="Library_NoResultsText" xml:space="preserve"><value>Change the search text or clear the filters.</value></data>
   <data name="Library_NoSelection" xml:space="preserve"><value>Select a song from the list to view, edit or delete it.</value></data>
@@ -48,7 +48,6 @@
   <data name="Song_AddedAt" xml:space="preserve"><value>Added</value></data>
   <data name="Song_ModifiedAt" xml:space="preserve"><value>Last modified</value></data>
   <data name="Song_Id" xml:space="preserve"><value>Record ID (UUID)</value></data>
-  <data name="Form_AddTitle" xml:space="preserve"><value>Add song</value></data>
   <data name="Form_EditTitle" xml:space="preserve"><value>Edit song</value></data>
   <data name="Form_Save" xml:space="preserve"><value>Save</value></data>
   <data name="Form_Required" xml:space="preserve"><value>(required)</value></data>
@@ -66,7 +65,6 @@
   <data name="Error_NotReady" xml:space="preserve"><value>Changes are not possible because the library file could not be opened.</value></data>
   <data name="Error_SaveFailed" xml:space="preserve"><value>The change could not be saved. Check disk space and folder permissions, then try again.</value></data>
   <data name="Error_ChangedOutside" xml:space="preserve"><value>The library file was changed outside the app. The latest version was loaded; try again.</value></data>
-  <data name="Message_Added" xml:space="preserve"><value>“{0}” was added.</value></data>
   <data name="Message_Updated" xml:space="preserve"><value>“{0}” was updated.</value></data>
   <data name="Message_Trashed" xml:space="preserve"><value>“{0}” was moved to the trash.</value></data>
   <data name="Message_Restored" xml:space="preserve"><value>“{0}” was restored.</value></data>
@@ -781,7 +779,7 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Search_ForgetAll" xml:space="preserve"><value>Clear all</value></data>
   <data name="Search_Forget" xml:space="preserve"><value>Forget this search</value></data>
   <data name="Search_Start" xml:space="preserve"><value>What would you like to listen to?</value></data>
-  <data name="Search_StartHint" xml:space="preserve"><value>A part of the name is enough, and accents don't matter.</value></data>
+  <data name="Search_StartHint" xml:space="preserve"><value>Songs, artists, albums, genres, playlists and lyrics are searched. A part of the name is enough, and accents don't matter.</value></data>
   <data name="Search_ShowAll" xml:space="preserve"><value>See all</value></data>
   <data name="History_Today" xml:space="preserve"><value>Today</value></data>
   <data name="History_Yesterday" xml:space="preserve"><value>Yesterday</value></data>
@@ -959,6 +957,7 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Home_RecentlyAdded" xml:space="preserve"><value>Recently added</value></data>
   <data name="Home_MostPlayed" xml:space="preserve"><value>Most played</value></data>
   <data name="Home_TopArtists" xml:space="preserve"><value>Artists you play often</value></data>
+  <data name="Home_RecentPlaylists" xml:space="preserve"><value>Recently played playlists</value></data>
   <data name="Home_RecentAlbums" xml:space="preserve"><value>Recently played albums</value></data>
   <data name="Home_QuickRandomSong" xml:space="preserve"><value>Random song</value></data>
   <data name="Home_QuickContinue" xml:space="preserve"><value>Continue listening</value></data>
@@ -1261,7 +1260,7 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Hint_Home3Title" xml:space="preserve"><value>Arrange the home screen</value></data>
   <data name="Hint_Home3" xml:space="preserve"><value>Hide or reorder sections and choose how many items they show.</value></data>
   <data name="Hint_Library1Title" xml:space="preserve"><value>Add a song</value></data>
-  <data name="Hint_Library1" xml:space="preserve"><value>Creates an entry by hand. To add your music files, use the Import page.</value></data>
+  <data name="Hint_Library1" xml:space="preserve"><value>Add your music files on the Import page. Mulip never changes the file itself; it makes its own copy.</value></data>
   <data name="Hint_Library2Title" xml:space="preserve"><value>Search and filter</value></data>
   <data name="Hint_Library2" xml:space="preserve"><value>The list narrows as you type. The filters next to it work together with the search.</value></data>
   <data name="Hint_Library3Title" xml:space="preserve"><value>Right-click</value></data>

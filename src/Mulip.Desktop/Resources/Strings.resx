@@ -29,7 +29,7 @@
   <data name="Library_Add" xml:space="preserve"><value>Şarkı Ekle</value></data>
   <data name="Library_Update" xml:space="preserve"><value>Güncelle</value></data>
   <data name="Library_Delete" xml:space="preserve"><value>Sil</value></data>
-  <data name="Library_Search" xml:space="preserve"><value>Şarkı adına göre ara</value></data>
+  <data name="Library_Search" xml:space="preserve"><value>Şarkı, sanatçı veya albüm ara</value></data>
   <data name="Library_ArtistFilter" xml:space="preserve"><value>Sanatçıya göre filtrele</value></data>
   <data name="Library_AllArtists" xml:space="preserve"><value>Tüm sanatçılar</value></data>
   <data name="Library_ClearFilters" xml:space="preserve"><value>Filtreleri Temizle</value></data>
@@ -37,7 +37,7 @@
   <data name="Library_CountFiltered" xml:space="preserve"><value>{1} şarkıdan {0} tanesi gösteriliyor</value></data>
   <data name="Library_Loading" xml:space="preserve"><value>Kütüphane yükleniyor…</value></data>
   <data name="Library_EmptyTitle" xml:space="preserve"><value>Kütüphaneniz boş</value></data>
-  <data name="Library_EmptyText" xml:space="preserve"><value>İlk kaydınızı oluşturmak için “Şarkı Ekle” düğmesini kullanın.</value></data>
+  <data name="Library_EmptyText" xml:space="preserve"><value>Müzik dosyalarınızı eklemek için “Şarkı Ekle” düğmesini kullanın; İçe Aktar sayfası açılır.</value></data>
   <data name="Library_NoResultsTitle" xml:space="preserve"><value>Sonuç bulunamadı</value></data>
   <data name="Library_NoResultsText" xml:space="preserve"><value>Arama metnini değiştirin veya filtreleri temizleyin.</value></data>
   <data name="Library_NoSelection" xml:space="preserve"><value>Ayrıntıları görmek, güncellemek veya silmek için listeden bir şarkı seçin.</value></data>
@@ -48,7 +48,6 @@
   <data name="Song_AddedAt" xml:space="preserve"><value>Eklenme</value></data>
   <data name="Song_ModifiedAt" xml:space="preserve"><value>Son değişiklik</value></data>
   <data name="Song_Id" xml:space="preserve"><value>Kayıt kimliği (UUID)</value></data>
-  <data name="Form_AddTitle" xml:space="preserve"><value>Şarkı ekle</value></data>
   <data name="Form_EditTitle" xml:space="preserve"><value>Şarkıyı güncelle</value></data>
   <data name="Form_Save" xml:space="preserve"><value>Kaydet</value></data>
   <data name="Form_Required" xml:space="preserve"><value>(zorunlu)</value></data>
@@ -66,7 +65,6 @@
   <data name="Error_NotReady" xml:space="preserve"><value>Kütüphane dosyası açılamadığı için değişiklik yapılamıyor.</value></data>
   <data name="Error_SaveFailed" xml:space="preserve"><value>Değişiklik kaydedilemedi. Disk alanını ve klasör iznini kontrol edip yeniden deneyin.</value></data>
   <data name="Error_ChangedOutside" xml:space="preserve"><value>Kütüphane dosyası uygulama dışında değişmiş. Son hâli yüklendi; işlemi yeniden deneyin.</value></data>
-  <data name="Message_Added" xml:space="preserve"><value>“{0}” eklendi.</value></data>
   <data name="Message_Updated" xml:space="preserve"><value>“{0}” güncellendi.</value></data>
   <data name="Message_Trashed" xml:space="preserve"><value>“{0}” Çöp Kutusu'na taşındı.</value></data>
   <data name="Message_Restored" xml:space="preserve"><value>“{0}” geri yüklendi.</value></data>
@@ -781,7 +779,7 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Search_ForgetAll" xml:space="preserve"><value>Tümünü temizle</value></data>
   <data name="Search_Forget" xml:space="preserve"><value>Bu aramayı unut</value></data>
   <data name="Search_Start" xml:space="preserve"><value>Ne dinlemek istersiniz?</value></data>
-  <data name="Search_StartHint" xml:space="preserve"><value>Adın bir bölümü yeter; Türkçe harfler önemli değildir. “sarki” yazınca “şarkı” da bulunur.</value></data>
+  <data name="Search_StartHint" xml:space="preserve"><value>Şarkı, sanatçı, albüm, tür, çalma listesi ve söz aranır. Adın bir bölümü yeter; Türkçe harfler önemli değildir: “sarki” yazınca “şarkı” da bulunur.</value></data>
   <data name="Search_ShowAll" xml:space="preserve"><value>Tümünü gör</value></data>
   <data name="History_Today" xml:space="preserve"><value>Bugün</value></data>
   <data name="History_Yesterday" xml:space="preserve"><value>Dün</value></data>
@@ -959,6 +957,7 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Home_RecentlyAdded" xml:space="preserve"><value>Son eklenenler</value></data>
   <data name="Home_MostPlayed" xml:space="preserve"><value>En çok çalınanlar</value></data>
   <data name="Home_TopArtists" xml:space="preserve"><value>Sık dinlenen sanatçılar</value></data>
+  <data name="Home_RecentPlaylists" xml:space="preserve"><value>Son dinlenen çalma listeleri</value></data>
   <data name="Home_RecentAlbums" xml:space="preserve"><value>Son dinlenen albümler</value></data>
   <data name="Home_QuickRandomSong" xml:space="preserve"><value>Rastgele şarkı</value></data>
   <data name="Home_QuickContinue" xml:space="preserve"><value>Dinlemeye devam et</value></data>
@@ -1261,7 +1260,7 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Hint_Home3Title" xml:space="preserve"><value>Ana ekranı düzenleyin</value></data>
   <data name="Hint_Home3" xml:space="preserve"><value>Bölümleri gizleyebilir, sıralayabilir ve kaç öğe görüneceğini seçebilirsiniz.</value></data>
   <data name="Hint_Library1Title" xml:space="preserve"><value>Şarkı ekleyin</value></data>
-  <data name="Hint_Library1" xml:space="preserve"><value>Elle kayıt oluşturur. Müzik dosyalarınızı eklemek için İçe Aktar sayfasını kullanın.</value></data>
+  <data name="Hint_Library1" xml:space="preserve"><value>Müzik dosyalarınızı İçe Aktar sayfasından ekleyin. Mulip dosyanın kendisine dokunmaz, kendi kopyasını oluşturur.</value></data>
   <data name="Hint_Library2Title" xml:space="preserve"><value>Arayın ve süzün</value></data>
   <data name="Hint_Library2" xml:space="preserve"><value>Yazdıkça liste daralır. Yandaki filtreler aramayla birlikte çalışır.</value></data>
   <data name="Hint_Library3Title" xml:space="preserve"><value>Sağ tıklayın</value></data>

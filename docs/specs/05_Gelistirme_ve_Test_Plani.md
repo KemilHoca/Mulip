@@ -123,8 +123,8 @@ Akademik çekirdek, nihai ürünün atılacak bir demosu değil; aynı mimari ve
 
 ## 3. Üniversite değerlendirme ölçütleriyle eşleştirme
 
-- **CRUD — 20 puan:** ekle/listele/ayrıntı/seçili kaydı güncelle/seçili kaydı sil. Kanıt: CRUD ekranı ve testler.
-- **Doğrulama — 10 puan:** zorunlu alanlar, geçersiz tür/değer, açık hata mesajı. Kanıt: geçersiz giriş senaryoları.
+- **CRUD — 20 puan:** ekle/listele/ayrıntı/seçili kaydı güncelle/seçili kaydı sil. Kanıt: CRUD ekranı ve testler. Ekleme, 18.12.2026'dan beri "Şarkı Ekle" → İçe Aktar ile yapılır (elle, dosyasız kayıt kaldırıldı; Belge 01 §6). Kod yolu: `LibraryViewModel.Add` → İçe Aktar sayfası → `ImportService` → `LibraryService`.
+- **Doğrulama — 10 puan:** zorunlu alanlar, geçersiz tür/değer, açık hata mesajı. Kanıt: geçersiz giriş senaryoları; şarkı güncelleme formunda (`SongValidator`).
 - **Arama/filtre — 10 puan:** başlık arama, ilgili filtre ve temizleme. Kanıt: sorgu/filtre gösterimi.
 - **JSON kalıcılığı — 20 puan:** ekle/güncelle/sil kaydı, açılışta yükleme, dosya yoksa boş liste. Kanıt: kapat/aç testi.
 - **Arayüz geri bildirimi — 10 puan:** düğmeler, sonuç mesajları, silme onayı, seçim olmadan güncelleme/silme engeli. Kanıt: arayüz testi/gösterimi.

@@ -1,6 +1,18 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:views="using:Mulip.Desktop.Views">
+        xmlns:views="using:Mulip.Desktop.Views"
+        xmlns:vm="using:Mulip.Desktop.ViewModels">
+  <!-- Sıralama kutuları kapalıyken "Sıralama: Son eklenen" gibi ne seçildiğini ve neyin seçimi olduğunu birlikte yazar. -->
+  <Style Selector="ComboBox.sort">
+    <Setter Property="SelectionBoxItemTemplate">
+      <DataTemplate x:DataType="vm:IChoice">
+        <TextBlock TextTrimming="CharacterEllipsis">
+          <Run Text="{DynamicResource Str.Sort_Label}" /><Run Text=": " /><Run Text="{Binding Label}" />
+        </TextBlock>
+      </DataTemplate>
+    </Setter>
+  </Style>
+
   <Style Selector="Window">
     <Setter Property="FontFamily" Value="{DynamicResource Font.Main}" />
     <Setter Property="FontSize" Value="{DynamicResource FontSize.Body}" />

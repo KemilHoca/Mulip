@@ -49,6 +49,70 @@ public sealed class GlobalSearchTests
     }
 
     [Fact]
+    public void Artist_album_and_genre_bring_their_songs_after_title_matches()
+    {
+        var library = Songs("Rüzgâr", "Yağmur", "Kar", "Toprak", "Ateş");
+        var (wind, rain, snow, soil, fire) = (library.Songs[0].Id, library.Songs[1].Id, library.Songs[2].Id, library.Songs[3].Id, library.Songs[4].Id);
+        var (artist, guest) = (Guid.NewGuid(), Guid.NewGuid());
+        var (album, other) = (Guid.NewGuid(), Guid.NewGuid());
+        var genre = Guid.NewGuid();
+        library = library with
+        {
+            Artists =
+            [
+                Artist.Unknown,
+                new Artist { Id = artist, Name = "Rüzgâr Ekibi", LastModifiedAt = Now },
+                new Artist { Id = guest, Name = "Konuk", LastModifiedAt = Now },
+            ],
+            SongArtists =
+            [
+                SongArtistRelation.CreatePrimary(rain, artist, Now),
+                SongArtistRelation.CreatePrimary(snow, guest, Now),
+                new SongArtistRelation { Id = Guid.NewGuid(), SongId = snow, ArtistId = artist, Role = ArtistRole.Guest, Order = 1, LastModifiedAt = Now },
+            ],
+            Albums = [new Album { Id = album, Title = "Mevsimler", LastModifiedAt = Now }, new Album { Id = other, Title = "Başka", LastModifiedAt = Now }],
+            AlbumTracks = [Track(album, soil), Track(other, rain)],
+            Genres = [new Genre { Id = genre, Name = "Halk Müziği", EnglishName = "Folk", LastModifiedAt = Now }],
+            SongGenres = [new SongGenre { Id = Guid.NewGuid(), SongId = fire, GenreId = genre, LastModifiedAt = Now }],
+        };
+
+        // Adı eşleşen şarkı önce; sonra sanatçının birincil ve konuk olduğu şarkılar.
+        var results = Find(library, "ruzgar", NoLyrics);
+        Assert.Equal([wind, snow, rain], results.Songs);
+        Assert.Equal([artist], results.Artists);
+        Assert.Equal([other], results.Albums);
+
+        Assert.Equal([soil], Find(library, "mevsim", NoLyrics).Songs);
+        Assert.Equal([fire], Find(library, "folk", NoLyrics).Songs);
+        Assert.Equal([fire], Find(library, "halk", NoLyrics).Songs);
+    }
+
+    [Fact]
+    public void Library_search_box_also_matches_artist_and_album_after_titles()
+    {
+        var library = Songs("Deniz", "Gemi", "Liman");
+        var (sea, ship, port) = (library.Songs[0].Id, library.Songs[1].Id, library.Songs[2].Id);
+        var artist = Guid.NewGuid();
+        var album = Guid.NewGuid();
+        library = library with
+        {
+            Artists = [Artist.Unknown, new Artist { Id = artist, Name = "Denizciler", LastModifiedAt = Now }],
+            SongArtists = [SongArtistRelation.CreatePrimary(ship, artist, Now)],
+            Albums = [new Album { Id = album, Title = "Deniz Kıyısı", LastModifiedAt = Now }],
+            AlbumTracks = [Track(album, port)],
+        };
+
+        var found = LibraryQueries.FindSongs(library, new SongQuery("deniz"), SongSort.Title, false).Select(song => song.Song.Id);
+        Assert.Equal([sea, ship, port], found);
+        Assert.Empty(LibraryQueries.FindSongs(library, new SongQuery("bilinmeyen"), SongSort.Title, false));
+    }
+
+    private static AlbumTrack Track(Guid album, Guid song) => new()
+    {
+        Id = Guid.NewGuid(), AlbumId = album, SongId = song, DiscNumber = 1, TrackNumber = 1, LastModifiedAt = Now,
+    };
+
+    [Fact]
     public void Ten_thousand_songs_are_searched_quickly()
     {
         var library = Songs([.. Enumerable.Range(0, 10_000).Select(i => $"Gecenin Şarkısı {i}")]);

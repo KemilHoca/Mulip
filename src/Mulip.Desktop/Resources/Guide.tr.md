@@ -16,14 +16,14 @@ Mulip kendi kopyasını oluşturur. Kaynak dosyalarınız değişmez, taşınmaz
 
 # Kütüphane
 ## Şarkı ekleme, güncelleme ve silme
-- Kütüphane sayfasındaki Şarkı Ekle düğmesi, müzik dosyası olmadan kayıt oluşturur.
+- Kütüphane sayfasındaki Şarkı Ekle düğmesi İçe Aktar sayfasını açar; şarkılar müzik dosyasıyla birlikte eklenir.
 - Şarkıyı seçip Güncelle veya Sil deyin. Aynı işlemler sağ tık menüsündedir.
 - Silinen şarkı Çöp Kutusu'na gider ve geri alınabilir.
 ## Birden çok şarkıyla çalışma
 Ctrl tuşuyla tek tek, Shift tuşuyla aralık seçin. Güncelle dediğinizde yalnız işaretlediğiniz alanlar değişir.
 ## Arama ve filtre
-Ctrl+F bütün kütüphanede arar: şarkı, sanatçı, albüm, liste ve söz. Türkçe karakter yazmanız gerekmez; sarki yazınca Şarkı bulunur.
-Kütüphane sayfasındaki filtreler birlikte çalışır. Filtreleri Temizle hepsini kaldırır.
+Ctrl+F bütün kütüphanede arar: şarkı, sanatçı, albüm, tür, liste ve söz. Bir sanatçının adını yazınca profili, şarkıları ve albümleri de gelir. Türkçe karakter yazmanız gerekmez; sarki yazınca Şarkı bulunur.
+Kütüphane sayfasındaki arama kutusu şarkı adına, sanatçıya ve albüme bakar. Sanatçı, albüm, tür ve diğer filtreler Filtreler düğmesinin altındadır ve birlikte çalışır. Filtreleri Temizle hepsini kaldırır.
 ## Albüm, sanatçı ve çalma listesi
 - Şarkıyı sağ tık menüsünden albüme veya listeye ekleyin.
 - Albüm ve listede şarkıları sürükleyerek sıralayın.

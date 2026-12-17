@@ -42,19 +42,22 @@ public sealed partial class ImageFieldViewModel(
     private void Remove() => (NewPath, IsRemoved) = (null, current is not null);
 }
 
-/// <summary>Şarkı ekleme ve güncelleme formu. Kurallar burada değil, <see cref="SongValidator"/> içindedir.</summary>
+/// <summary>
+/// Şarkı güncelleme formu. Yeni şarkı bu formla değil, İçe Aktar ile eklenir. Kurallar burada değil,
+/// <see cref="SongValidator"/> içindedir.
+/// </summary>
 public sealed partial class SongFormViewModel : DialogViewModel
 {
     private readonly LibraryData _library;
     private readonly LocalizationService _localization;
     private readonly Func<SongDraft, string?, Task<LibraryResult>> _save;
 
-    /// <param name="edited">Boşsa yeni kayıt eklenir.</param>
+    /// <param name="edited">Güncellenen şarkı.</param>
     /// <param name="save">Kaydı yapan işlem: taslak ve varsa yeni kapak dosyası. Başarısız olursa form açık kalır.</param>
     public SongFormViewModel(
-        LibraryData library, SongSummary? edited, ArtworkService artwork, IFilePicker files, LocalizationService localization,
+        LibraryData library, SongSummary edited, ArtworkService artwork, IFilePicker files, LocalizationService localization,
         Func<SongDraft, string?, Task<LibraryResult>> save)
-        : base(localization[edited is null ? "Form_AddTitle" : "Form_EditTitle"])
+        : base(localization["Form_EditTitle"])
     {
         _library = library;
         _localization = localization;
@@ -69,29 +72,26 @@ public sealed partial class SongFormViewModel : DialogViewModel
         var index = LibraryIndex.Of(library);
         var artists = ProfileOptions.Artists(index, localization);
         var albums = ProfileOptions.Albums(index, localization);
-        var song = edited?.Song;
+        var song = edited.Song;
         Guests = new(localization["Import_Guests"], artists,
-            song is null ? [] : index.GuestsOf(song.Id).Select(guest => artists.First(option => option.Profile.Id == guest.Id)),
+            index.GuestsOf(song.Id).Select(guest => artists.First(option => option.Profile.Id == guest.Id)),
             localization, isMultiple: true);
         Album = new(localization["Import_Album"], albums,
-            song is not null && index.AlbumOf(song.Id) is { } album ? [albums.First(option => option.Profile.Id == album.Id)] : [],
+            index.AlbumOf(song.Id) is { } album ? [albums.First(option => option.Profile.Id == album.Id)] : [],
             localization, isMultiple: false);
         Genres = new(localization["Import_Genres"], ProfileOptions.Genres(index, localization),
-            song is null ? [] : index.GenresOfSong(song.Id).Select(genre => ProfileOptions.ToOption(genre, localization)),
+            index.GenresOfSong(song.Id).Select(genre => ProfileOptions.ToOption(genre, localization)),
             localization, isMultiple: true);
-        Image = new(ArtworkSource.From(artwork.Store, song?.ArtworkId), "Import_ChooseArtwork", files, localization);
+        Image = new(ArtworkSource.From(artwork.Store, song.ArtworkId), "Import_ChooseArtwork", files, localization);
 
-        if (edited is not null)
-        {
-            SongTitle = edited.Song.Title;
-            Duration = edited.Song.Duration.ToString();
-            HasMusicFile = library.Media.Any(media => media.SongId == edited.Song.Id);
-            ArtistName = edited.Artist.Id == Artist.Unknown.Id ? "" : edited.Artist.Name;
-            SelectedArtist = ArtistChoices.FirstOrDefault(choice => choice.Id == edited.Artist.Id);
-            ReleaseDate = edited.Song.ReleaseDate?.ToString() ?? "";
-            Description = edited.Song.Description;
-            Notes = edited.Song.Notes;
-        }
+        SongTitle = song.Title;
+        Duration = song.Duration.ToString();
+        HasMusicFile = library.Media.Any(media => media.SongId == song.Id);
+        ArtistName = edited.Artist.Id == Artist.Unknown.Id ? "" : edited.Artist.Name;
+        SelectedArtist = ArtistChoices.FirstOrDefault(choice => choice.Id == edited.Artist.Id);
+        ReleaseDate = song.ReleaseDate?.ToString() ?? "";
+        Description = song.Description;
+        Notes = song.Notes;
     }
 
     public IReadOnlyList<string> ArtistNames { get; }

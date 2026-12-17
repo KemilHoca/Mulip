@@ -16,7 +16,7 @@ namespace Mulip.Desktop.ViewModels;
 /// <summary>Ana ekran bölümlerinin içeriği; ana ekran ve "Tümünü Gör" sayfası aynı kaynağı kullanır.</summary>
 public sealed class HomeShelves(
     LibraryService library, ListeningInsights insights, MixService mix, PlaybackService playback, IWorkspace workspace,
-    CollectionActions actions, LocalizationService localization)
+    CollectionActions actions, PreferencesService preferences, LocalizationService localization)
 {
     private LibraryIndex Index => LibraryIndex.Of(library.Current);
 
@@ -57,6 +57,10 @@ public sealed class HomeShelves(
         HomeSection.FavoriteAlbums => [.. Favorites(LibraryEntity.Album).Take(count).Select(id => actions.ToCard(Index.Albums[id]))],
         HomeSection.FavoritePlaylists => [.. Favorites(LibraryEntity.Playlist).Take(count).Select(id => actions.ToCard(Index.Playlists[id]))],
         HomeSection.TopArtists => [.. insights.Top(StatisticsSubject.Artists, count).Select(id => actions.ToCard(Index.Artists[id]))],
+
+        // Silinen veya Çöp Kutusu'ndaki listeler atlanır.
+        HomeSection.RecentPlaylists => [.. preferences.Current.Home.RecentPlaylists
+            .Where(Index.Playlists.ContainsKey).Take(count).Select(id => actions.ToCard(Index.Playlists[id]))],
         _ => [.. insights.RecentSongs().Select(id => Index.AlbumOf(id)).OfType<Album>().DistinctBy(album => album.Id).Take(count).Select(actions.ToCard)],
     };
 

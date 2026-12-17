@@ -384,11 +384,8 @@ public sealed class AccountUiTests : IDisposable
     private static async Task AddSongAsync(ShellFixture shell, string title)
     {
         shell.ViewModel.SelectedNavigationItem = shell.Page(AppPage.Library);
-        shell.Click("AddSong");
-        shell.Find<TextBox>("TitleBox").Text = title;
-        shell.Find<TextBox>("DurationBox").Text = "1:00";
-        shell.Click("SaveForm");
-        await shell.WaitAsync(() => !shell.Dialogs.IsOpen);
+        Assert.True((await shell.Service.AddSongAsync(new Mulip.Application.Library.SongDraft(title, "", "1:00"))).Succeeded);
+        await shell.WaitAsync(() => shell.Library.Songs.Any(song => song.Title == title));
     }
 
     private static void OpenSettings(ShellFixture shell)

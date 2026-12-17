@@ -13,7 +13,7 @@
       <TextBox x:Name="CollectionSearch" Width="220" MinHeight="{DynamicResource Density.ControlHeight}" VerticalContentAlignment="Center"
                CornerRadius="{DynamicResource Radius.Control}" PlaceholderText="{DynamicResource Str.Collection_Search}"
                Text="{Binding SearchText}" AutomationProperties.Name="{DynamicResource Str.Collection_Search}" />
-      <ComboBox x:Name="CollectionSort" MinWidth="170" MinHeight="{DynamicResource Density.ControlHeight}" CornerRadius="{DynamicResource Radius.Control}"
+      <ComboBox x:Name="CollectionSort" Classes="sort" MinWidth="170" MinHeight="{DynamicResource Density.ControlHeight}" CornerRadius="{DynamicResource Radius.Control}"
                 ItemsSource="{Binding Sorts}" SelectedItem="{Binding SelectedSort}"
                 DisplayMemberBinding="{Binding Label, DataType={x:Type vm:IChoice}}" AutomationProperties.Name="{DynamicResource Str.Sort_Label}" />
       <TextBlock Classes="muted caption" VerticalAlignment="Center" Text="{Binding CountText}" />

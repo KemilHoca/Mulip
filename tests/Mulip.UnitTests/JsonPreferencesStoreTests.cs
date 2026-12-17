@@ -55,6 +55,35 @@ public sealed class JsonPreferencesStoreTests : IDisposable
         Assert.Equivalent(saved, loaded.Preferences, strict: true);
     }
 
+    [Fact]
+    public async Task Older_home_layout_gets_the_new_section_but_a_hidden_one_stays_hidden()
+    {
+        // 18.12.2026 öncesi dosya: bölüm listesi var, "knownSections" yok.
+        await WriteSettings("""{ "schemaVersion": 1, "preferences": { "home": { "sections": ["Welcome", "RecentlyPlayed", "MostPlayed"] } } }""");
+        var home = (await _store.LoadAsync(Token)).Preferences.Home;
+        Assert.Equal([HomeSection.Welcome, HomeSection.RecentlyPlayed, HomeSection.RecentPlaylists, HomeSection.MostPlayed], home.Sections);
+
+        // Kullanıcı yeni bölümü gizlerse sonraki açılışta geri gelmez.
+        await _store.SaveAsync(AppPreferences.Default with { Home = home with { Sections = [HomeSection.Welcome] } }, Token);
+        Assert.Equal([HomeSection.Welcome], (await _store.LoadAsync(Token)).Preferences.Home.Sections);
+        Assert.Contains(HomeSection.RecentPlaylists, AppPreferences.Default.Home.Sections);
+    }
+
+    [Fact]
+    public void Played_playlist_moves_to_the_front_once()
+    {
+        var (a, b) = (Guid.NewGuid(), Guid.NewGuid());
+        var layout = HomeLayout.Default.WithPlayedPlaylist(a).WithPlayedPlaylist(b).WithPlayedPlaylist(a);
+        Assert.Equal([a, b], layout.RecentPlaylists);
+
+        foreach (var _ in Enumerable.Range(0, 40))
+        {
+            layout = layout.WithPlayedPlaylist(Guid.NewGuid());
+        }
+
+        Assert.Equal(HomeLayout.MaxItems, layout.RecentPlaylists.Count);
+    }
+
     [Theory]
     [InlineData("{ bozuk")]
     [InlineData("")]

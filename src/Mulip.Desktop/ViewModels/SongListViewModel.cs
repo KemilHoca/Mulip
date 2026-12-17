@@ -239,7 +239,7 @@ public sealed partial class SongListViewModel : ObservableObject, IDisposable
     {
         if (row is not null)
         {
-            _actions.Play([.. Songs.Select(song => song.Id)], row.Id);
+            _actions.Play([.. Songs.Select(song => song.Id)], row.Id, Context.PlaylistId);
         }
     }
 

@@ -11,7 +11,7 @@
       <TextBlock Classes="h1" VerticalAlignment="Center" Text="{DynamicResource Str.Nav_Favorites}" />
     </views:HeaderPanel>
     <DockPanel Grid.Row="1">
-      <ComboBox x:Name="FavoriteSort" DockPanel.Dock="Right" MinWidth="190" ItemsSource="{Binding Sorts}" SelectedItem="{Binding SelectedSort}"
+      <ComboBox x:Name="FavoriteSort" Classes="sort" DockPanel.Dock="Right" MinWidth="190" ItemsSource="{Binding Sorts}" SelectedItem="{Binding SelectedSort}"
                 DisplayMemberBinding="{Binding Label, DataType={x:Type vm:IChoice}}" AutomationProperties.Name="{DynamicResource Str.Sort_Label}" />
       <TabStrip x:Name="FavoriteTabs" Classes="panel" SelectedIndex="{Binding Tab}">
         <TabStripItem Content="{DynamicResource Str.Favorite_Songs}" />

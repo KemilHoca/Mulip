@@ -51,24 +51,24 @@
     <Grid Grid.Row="1" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12" IsVisible="{Binding IsReady}">
       <!-- Arama, filtre, sıralama ve görünüm -->
       <WrapPanel Grid.Row="0" ItemSpacing="8" LineSpacing="8">
-        <TextBox x:Name="SearchBox" Width="160" MinHeight="{DynamicResource Density.ControlHeight}"
+        <TextBox x:Name="SearchBox" Width="230" MinHeight="{DynamicResource Density.ControlHeight}"
                  VerticalContentAlignment="Center" CornerRadius="{DynamicResource Radius.Control}"
                  PlaceholderText="{DynamicResource Str.Library_Search}" Text="{Binding SearchText}"
                  AutomationProperties.Name="{DynamicResource Str.Library_Search}" />
-        <ComboBox x:Name="ArtistFilter" Width="140" MinHeight="{DynamicResource Density.ControlHeight}"
-                  CornerRadius="{DynamicResource Radius.Control}"
-                  ItemsSource="{Binding ArtistFilters}" SelectedItem="{Binding SelectedArtistFilter}"
-                  AutomationProperties.Name="{DynamicResource Str.Library_ArtistFilter}">
-          <ComboBox.ItemTemplate>
-            <DataTemplate x:DataType="vm:ArtistFilter">
-              <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
-            </DataTemplate>
-          </ComboBox.ItemTemplate>
-        </ComboBox>
         <Button x:Name="MoreFilters" Classes="action" Content="{Binding FilterText}">
           <Button.Flyout>
             <Flyout Placement="BottomEdgeAlignedLeft">
               <StackPanel Classes="options" Width="260" Spacing="{DynamicResource Space.S}">
+                <!-- Sanatçı seçimi de bir filtredir; ayrı kutuda ne işe yaradığı anlaşılmıyordu. -->
+                <TextBlock Classes="label" Text="{DynamicResource Str.Song_Artist}" />
+                <ComboBox x:Name="ArtistFilter" ItemsSource="{Binding ArtistFilters}" SelectedItem="{Binding SelectedArtistFilter}"
+                          AutomationProperties.Name="{DynamicResource Str.Library_ArtistFilter}">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ArtistFilter">
+                      <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
                 <TextBlock Classes="label" Text="{DynamicResource Str.Import_Album}" />
                 <ComboBox x:Name="AlbumFilter" ItemsSource="{Binding AlbumFilters}" SelectedItem="{Binding SelectedAlbum}" />
                 <TextBlock Classes="label" Text="{DynamicResource Str.Filter_Genre}" />
@@ -84,7 +84,7 @@
             </Flyout>
           </Button.Flyout>
         </Button>
-        <ComboBox x:Name="SongSort" MinWidth="126" MinHeight="{DynamicResource Density.ControlHeight}" CornerRadius="{DynamicResource Radius.Control}"
+        <ComboBox x:Name="SongSort" Classes="sort" MinWidth="126" MinHeight="{DynamicResource Density.ControlHeight}" CornerRadius="{DynamicResource Radius.Control}"
                   ItemsSource="{Binding Sorts}" SelectedItem="{Binding SelectedSort}"
                   DisplayMemberBinding="{Binding Label, DataType={x:Type vm:IChoice}}"
                   ToolTip.Tip="{DynamicResource Str.Sort_Label}" AutomationProperties.Name="{DynamicResource Str.Sort_Label}" />

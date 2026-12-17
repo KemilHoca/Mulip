@@ -56,7 +56,8 @@ Ana pencere: solda sabit/daraltılabilir navigasyon, ortada içerik, altta kalı
 
 - Sol menü varsayılan geniştir; daraltılmış durumda ikon ve tooltip kullanır. Tercih hesap bazında saklanır.
 - Sağ panel varsayılan açık; yeniden boyutlandırılabilir, tek hareketle kapanır/açılır, pencere daralınca gizlenir. Sekmeler: Şimdi Çalıyor, Kuyruk, Şarkı Sözleri, Sanatçı. Sekme sırası/görünürlüğü kullanıcı tarafından düzenlenebilir.
-- Ana ekran: zaman bazlı karşılama, profil, şarkı/albüm/sanatçı sayıları, hızlı erişim, favori şarkılar/sanatçılar/albümler/listeler, son eklenenler, son çalınanlar, en çok çalınanlar, sık dinlenen sanatçılar, son dinlenen albümler, Kişisel Keşif.
+- Ana ekran: zaman bazlı karşılama, profil, şarkı/albüm/sanatçı sayıları, hızlı erişim, favori şarkılar/sanatçılar/albümler/listeler, son eklenenler, son çalınanlar, son dinlenen çalma listeleri, en çok çalınanlar, sık dinlenen sanatçılar, son dinlenen albümler, Kişisel Keşif.
+- **[KARAR — 18.12.2026]** "Son dinlenen çalma listeleri": bir çalma listesinden şarkı çalınınca (liste sayfasındaki Çal/Karıştır, liste kartındaki oynat düğmesi veya listedeki bir şarkıya çift tıklama) liste bu bölümün başına geçer; en çok 30 liste tutulur. Kayıt bu tarihten sonra başlar; geçmiş dinlemelerden türetilmez, çünkü geçmiş şarkının hangi listeden çalındığını saklamaz. Önceden düzenlenmiş ana ekranlarda bölüm "Son çalınanlar"ın arkasına kendiliğinden eklenir.
 - Ana ekran bölümleri gizlenebilir, gösterilebilir ve sıralanabilir. Koleksiyon rafları varsayılan 10 öğe gösterir; sayı ayarlanır, yatay kaydırma ve “Tümünü Gör” bulunur. “Son çalınanlar” listesinde her şarkı yalnızca bir kez görünür; tekrar dinleme onu en üste taşır. Son eklenenler silindiğinde listeden çıkar; geri yüklenen kayıt tekrar eklenme tarihine göre yerini alır.
 - Hızlı erişim: rastgele şarkı, son dinlemeye devam, favorileri oynat, karıştır, son açılan liste. Öğeler sıralanabilir/gizlenebilir.
 - Arka plan varsayılan olarak kapaklardan türetilen yumuşak renk geçişleri kullanabilir; düz arka plan seçeneği ve efekt kapatma/yoğunluk ayarı bulunur. Ana ekran hafif, tam ekran oynatıcı daha belirgin; diğer sayfalar sade kalır.
@@ -74,6 +75,8 @@ Ana pencere: solda sabit/daraltılabilir navigasyon, ortada içerik, altta kalı
 
 ## 6. Müzik kütüphanesi ve şarkı kayıtları
 
+**[KARAR — 18.12.2026]** Elle, müzik dosyası olmadan şarkı kaydı oluşturma kaldırıldı. Kütüphane'deki "Şarkı Ekle" düğmesi İçe Aktar sayfasını açar; şarkılar dosyasıyla birlikte eklenir. Şarkı formu yalnız güncellemede kullanılır; doğrulama kuralları (ad, süre, tarih) aynen geçerlidir. Akademik "Ekleme" ölçütü içe aktarmayla karşılanır (bkz. Belge 05 §3). Etkisi: şifreli medya etkinleşene kadar gerçek hesaplara şarkı eklenemez; İçe Aktar orada nedenini yazar.
+
 ### 6.1 Görünüm ve sıralama
 
 - Varsayılan kapaklı liste: kare kapak, şarkı adı, birincil sanatçı, albüm, süre ve isteğe bağlı sütunlar.
@@ -84,7 +87,7 @@ Ana pencere: solda sabit/daraltılabilir navigasyon, ortada içerik, altta kalı
 
 ### 6.2 Filtreler ve toplu metadata
 
-Birleşik filtreler: sanatçı, albüm, tür, favori, eklenme tarihi, süre, albümlü/bağımsız. “Filtreleri temizle” bulunur. Filtre kaydetme özelliği **[AÇIK]**; varsayılan kapsamda kayıtlı filtreler garanti edilmez.
+Birleşik filtreler: sanatçı, albüm, tür, favori, eklenme tarihi, süre, albümlü/bağımsız. Hepsi "Filtreler" düğmesinin altındadır; düğme etkin filtre sayısını gösterir. Sıralama kutusu kapalıyken "Sıralama: Son eklenen" biçiminde neyi seçtiğini yazar (karar: 18.12.2026). “Filtreleri temizle” bulunur. Filtre kaydetme özelliği **[AÇIK]**; varsayılan kapsamda kayıtlı filtreler garanti edilmez.
 
 Toplu işlemler: favori, listeye ekle, albüme ekle/çıkar, Çöp Kutusu, metadata düzenleme, dışa aktarma. Toplu metadata yalnızca kullanıcı tarafından açıkça işaretlenen alanları değiştirir; önce etki ön izlemesi gösterilir. Ortak düzenlenebilir alanlar: birincil sanatçı, konuk sanatçılar, albüm, türler, çıkış tarihi, favori, açıklama/notlar. Şarkı adı, UUID, süre, teknik bilgi, bireysel kapak, söz ve video/Canvas ilişkileri bu toplu işlemle değiştirilmez. Birincil ve konuk sanatçı alanları birbirinden bağımsızdır.
 
@@ -206,7 +209,7 @@ Video modları tam ekran, uygulama içi pencere ve PiP'tir; mod değişiminde ye
 
 ## 13. Arama
 
-Tek arama alanı şarkı, sanatçı, albüm, liste ve söz metnini arar. İsim araması tek kelimeyle çalışır; söz araması en az iki kelime ister. Söz sonucu “Şarkı sözü eşleşmesi” olarak etiketlenir; tıklama şarkıyı açar, otomatik eşleşme satırına atlamaz. Varsayılan tüm içerik tipleri; içerik tipi filtreleriyle daraltma. Sonuç sırası: tam eşleşme, baştan eşleşme, içerikte eşleşme, söz eşleşmesi; kendi içinde uygun alaka sırası. Türkçe aksan/diakritik duyarsız: `sarki` → `şarkı`, `cagri` → `çağrı`. `artist:`, `album:`, `genre:` sözdizimi v1'de yok; görsel filtre kullanılır. Debounce 250–300 ms; eski sorgular iptal edilir. Son 10 sorgu hesap bazında saklanır; tek tek/tümü temizlenir. Hover hızlı oynat/favori; sağ tık menü; çoklu seçim desteklenir. Sonuç yoksa açıklama, sorguyu değiştirme/filtre temizleme ve şarkı aramasında içe aktarma kısayolu gösterilir.
+Tek arama alanı şarkı, sanatçı, albüm, tür, liste ve söz metnini arar. **[KARAR — 18.12.2026]** Sanatçı adı eşleşince sanatçı profilinin yanında onun birincil veya konuk olduğu şarkılar ve albümleri de gelir; albüm ve tür adı eşleşince o albümün ve türün şarkıları gelir. Adı eşleşen şarkılar bu ilişkili şarkılardan önce sıralanır. Kütüphane sayfasındaki arama kutusu da şarkı adından sonra sanatçı, konuk sanatçı ve albüm adına bakar. İsim araması tek kelimeyle çalışır; söz araması en az iki kelime ister. Söz sonucu “Şarkı sözü eşleşmesi” olarak etiketlenir; tıklama şarkıyı açar, otomatik eşleşme satırına atlamaz. Varsayılan tüm içerik tipleri; içerik tipi filtreleriyle daraltma. Sonuç sırası: tam eşleşme, baştan eşleşme, içerikte eşleşme, söz eşleşmesi; kendi içinde uygun alaka sırası. Türkçe aksan/diakritik duyarsız: `sarki` → `şarkı`, `cagri` → `çağrı`. `artist:`, `album:`, `genre:` sözdizimi v1'de yok; görsel filtre kullanılır. Debounce 250–300 ms; eski sorgular iptal edilir. Son 10 sorgu hesap bazında saklanır; tek tek/tümü temizlenir. Hover hızlı oynat/favori; sağ tık menü; çoklu seçim desteklenir. Sonuç yoksa açıklama, sorguyu değiştirme/filtre temizleme ve şarkı aramasında içe aktarma kısayolu gösterilir.
 
 Arama indeksi ayrı, şifreli ve yeniden oluşturulabilir türetilmiş veridir; kaynak değildir. İndeks bozuk/yoksa JSON'dan yeniden kurulur. İndeks yazımı başarısızsa JSON kaydı korunur ve indeks bayat olarak işaretlenir; geçici JSON fallback kullanılabilir.
 

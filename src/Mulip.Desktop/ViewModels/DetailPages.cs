@@ -97,10 +97,10 @@ public abstract partial class DetailPageViewModel : LibraryPageViewModel
     private void Back() => Navigation.GoBack();
 
     [RelayCommand]
-    private void PlayAll() => _songs.PlayAll([.. List.Songs.Select(song => song.Id)], isShuffled: false);
+    private void PlayAll() => _songs.PlayAll([.. List.Songs.Select(song => song.Id)], isShuffled: false, List.Context.PlaylistId);
 
     [RelayCommand]
-    private void ShuffleAll() => _songs.PlayAll([.. List.Songs.Select(song => song.Id)], isShuffled: true);
+    private void ShuffleAll() => _songs.PlayAll([.. List.Songs.Select(song => song.Id)], isShuffled: true, List.Context.PlaylistId);
 }
 
 /// <summary>Albüm veya çalma listesi sayfası.</summary>

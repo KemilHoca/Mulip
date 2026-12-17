@@ -47,7 +47,7 @@ Mulip (Music Library), kendi müzik koleksiyonunu bilgisayarında düzenlemek is
 
 ### Kısa kullanım örneği
 
-1. Karşılama ekranında **Demo'yu aç** deyin. **Kütüphane** sayfasında **Şarkı Ekle** düğmesine basın; ad olarak `Deneme`, süre olarak `3:45` yazıp kaydedin.
+1. Karşılama ekranında **Demo'yu aç** deyin. **Kütüphane** sayfasında **Şarkı Ekle** düğmesine basın; İçe Aktar sayfası açılır. Bir müzik dosyası seçip onaylayın.
 2. Listeden şarkıyı seçin; ayrıntıları altta görünür. **Güncelle** ile değiştirin.
 3. Arama kutusuna `gece` yazın; aynı adlı iki "Gece Yolu" şarkısı listelenir.
 4. Birini seçip **Sil** deyin ve onaylayın. Yalnız o kayıt Çöp Kutusu'na gider.
