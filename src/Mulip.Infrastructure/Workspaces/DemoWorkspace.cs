@@ -4,6 +4,7 @@ using Mulip.Application.Integrity;
 using Mulip.Application.Library;
 using Mulip.Application.Playback;
 using Mulip.Application.Preferences;
+using Mulip.Application.Storage;
 using Mulip.Application.Videos;
 using Mulip.Application.Workspaces;
 using Mulip.Core.Library;
@@ -40,6 +41,8 @@ public sealed class DemoWorkspace(MulipDataPaths paths) : IWorkspace, IWorkspace
     IVideoStore? IWorkspace.Videos => Videos;
 
     public IPlaybackStateStore PlaybackState { get; } = new JsonPlaybackStateStore(paths.DemoPlaybackFile);
+
+    public IDocumentStore Documents { get; } = new JsonDocumentStore(paths.DemoDirectory);
 
     public IWorkspaceInspector Inspector => this;
 

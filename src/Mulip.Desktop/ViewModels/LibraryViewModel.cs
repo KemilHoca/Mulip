@@ -4,6 +4,7 @@ using Mulip.Application.Demo;
 using Mulip.Application.Import;
 using Mulip.Application.Integrity;
 using Mulip.Application.Library;
+using Mulip.Application.Listening;
 using Mulip.Application.Playback;
 using Mulip.Application.Preferences;
 using Mulip.Application.Workspaces;
@@ -31,6 +32,8 @@ public sealed partial class LibraryViewModel : PageViewModel, IDisposable
     private readonly IntegrityService _integrity;
     private readonly ImportService _import;
     private readonly DemoWorkspaceService _demo;
+    private readonly WorkspaceData _data;
+    private readonly ListeningInsights _insights;
     private readonly DemoResetFlow _demoReset;
     private readonly PreferencesService _preferences;
     private readonly SongActions _actions;
@@ -51,6 +54,9 @@ public sealed partial class LibraryViewModel : PageViewModel, IDisposable
         IntegrityService integrity,
         ImportService import,
         DemoWorkspaceService demo,
+        WorkspaceData data,
+        ListeningInsights insights,
+        ListeningHistory history,
         DemoResetFlow demoReset,
         PreferencesService preferences,
         SongActions actions,
@@ -65,6 +71,8 @@ public sealed partial class LibraryViewModel : PageViewModel, IDisposable
         _integrity = integrity;
         _import = import;
         _demo = demo;
+        _data = data;
+        _insights = insights;
         _demoReset = demoReset;
         _preferences = preferences;
         _actions = actions;
@@ -76,6 +84,13 @@ public sealed partial class LibraryViewModel : PageViewModel, IDisposable
         List.PropertyChanged += (_, _) => NotifySelectionChanged();
 
         _library.Changed += (_, _) => Refresh();
+        history.Changed += (_, _) =>
+        {
+            if (View.Sort == SongSort.Plays)
+            {
+                Refresh();
+            }
+        };
         _localization.LanguageChanged += OnLanguageChanged;
     }
 
@@ -329,6 +344,7 @@ public sealed partial class LibraryViewModel : PageViewModel, IDisposable
         var report = _workspace.IsDemo ? await _demo.OpenAsync() : await _library.LoadAsync();
         IsLoading = false;
         Refresh();
+        await _data.LoadAsync();
         await _playback.LoadAsync();
         await _import.LoadAsync();
 
@@ -352,6 +368,11 @@ public sealed partial class LibraryViewModel : PageViewModel, IDisposable
         if (messages.Count > 0)
         {
             _notifications.ShowInfo(string.Join(" ", messages));
+        }
+
+        if (_data.DamagedMonths > 0)
+        {
+            _notifications.ShowError(_localization.Format("History_Damaged", _data.DamagedMonths));
         }
 
         var findings = await _integrity.StartAsync(report);
@@ -518,7 +539,7 @@ public sealed partial class LibraryViewModel : PageViewModel, IDisposable
             ];
 
             var details = new SongDetails(library, _workspace.Artwork, _localization);
-            var songs = LibraryQueries.FindSongs(library, _filters with { Title = _appliedSearch }, View.Sort, View.IsReversed);
+            var songs = LibraryQueries.FindSongs(library, _filters with { Title = _appliedSearch }, View.Sort, View.IsReversed, _insights.PlaysOf);
             List.View = View;
             List.Context = new SongListContext { Arrange = IsCustomSort && !HasActiveFilter && !IsReversed ? ArrangeAsync : null };
             List.Show(songs.Select(details.ToRow), View.Grouping switch

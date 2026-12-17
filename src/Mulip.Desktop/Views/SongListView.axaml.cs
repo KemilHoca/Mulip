@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Data.Converters;
 using Avalonia.Input;
@@ -18,6 +19,8 @@ public sealed partial class SongListView : UserControl
 {
     private static readonly FuncTemplate<Panel?> RowsPanel = new(() => new VirtualizingStackPanel());
     private static readonly FuncTemplate<Panel?> TilesPanel = new(() => new VirtualizingTilePanel { TileWidth = 168, TileHeight = 212 });
+
+    private static readonly FuncTemplate<Panel?> ShelfPanel = new(() => new VirtualizingTilePanel { TileWidth = 160, TileHeight = 212, IsSingleRow = true });
 
     private SongListViewModel? _viewModel;
     private bool _isApplyingSelection;
@@ -68,7 +71,8 @@ public sealed partial class SongListView : UserControl
 
     private void ApplyLayout()
     {
-        var panel = _viewModel!.IsGrid ? TilesPanel : RowsPanel;
+        ScrollViewer.SetHorizontalScrollBarVisibility(SongList, _viewModel!.IsShelf ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled);
+        var panel = _viewModel.IsShelf ? ShelfPanel : _viewModel.IsGrid ? TilesPanel : RowsPanel;
         if (SongList.ItemsPanel != panel)
         {
             SongList.ItemsPanel = panel;

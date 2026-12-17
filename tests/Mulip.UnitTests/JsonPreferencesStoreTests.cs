@@ -43,13 +43,16 @@ public sealed class JsonPreferencesStoreTests : IDisposable
             SidePanelTabs = [SidePanelTab.Lyrics, SidePanelTab.NowPlaying],
             IsCanvasInFront = false,
             VideoVolume = 35,
+            RecentSearches = ["gece yolu"],
+            Statistics = new() { Panels = [new(Guid.NewGuid(), "Songs", "Plays", ChartKind.Donut)], ComparesPrevious = true },
+            Home = new() { Sections = [HomeSection.Discovery, HomeSection.Welcome], ItemsPerShelf = 20, LastPlaylistId = Guid.NewGuid() },
         };
 
         await _store.SaveAsync(saved, Token);
 
         var loaded = await _store.LoadAsync(Token);
-        Assert.Equal(saved.SidePanelTabs, loaded.Preferences.SidePanelTabs);
-        Assert.Equal(new(saved, PreferencesLoadStatus.Loaded), loaded with { Preferences = loaded.Preferences with { SidePanelTabs = saved.SidePanelTabs } });
+        Assert.Equal(PreferencesLoadStatus.Loaded, loaded.Status);
+        Assert.Equivalent(saved, loaded.Preferences, strict: true);
     }
 
     [Theory]

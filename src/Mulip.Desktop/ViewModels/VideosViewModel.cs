@@ -65,7 +65,7 @@ public sealed partial class VideosViewModel : LibraryPageViewModel
         base.Dispose();
     }
 
-    protected override void Update() => Videos =
+    protected override void Update() => Videos = Videos.Keep(
     [
         .. Library.Current.Videos.OrderByDescending(video => video.AddedAt)
             .Select(video => new VideoRow(
@@ -73,7 +73,7 @@ public sealed partial class VideosViewModel : LibraryPageViewModel
                 string.Join(", ", Index.SongsOfVideo(video.Id).Select(relation => Index.Songs[relation.SongId].Title)),
                 video.Description, ArtworkSource.From(_workspace.Artwork, video.PosterId)))
             .Where(row => LibraryQueries.NameContains(row.Title, SearchText) || LibraryQueries.NameContains(row.Songs, SearchText)),
-    ];
+    ]);
 
     partial void OnSearchTextChanged(string? value) => Refresh();
 

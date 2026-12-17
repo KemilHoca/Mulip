@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Mulip.Application.Library;
+using Mulip.Application.Listening;
 using Mulip.Application.Workspaces;
 using Mulip.Core.Library;
 using Mulip.Desktop.Services;
@@ -11,13 +12,15 @@ namespace Mulip.Desktop.ViewModels;
 public abstract partial class DetailPageViewModel : LibraryPageViewModel
 {
     private readonly SongActions _songs;
+    private readonly ListeningInsights _insights;
 
     protected DetailPageViewModel(
         LibraryService library, LocalizationService localization, IWorkspace workspace, NavigationService navigation,
-        SongActions songs, CollectionActions actions)
+        SongActions songs, CollectionActions actions, ListeningInsights insights)
         : base(library, localization)
     {
         _songs = songs;
+        _insights = insights;
         Workspace = workspace;
         Navigation = navigation;
         Actions = actions;
@@ -39,6 +42,9 @@ public abstract partial class DetailPageViewModel : LibraryPageViewModel
     public bool HasSongs => List.Songs.Count > 0;
 
     public virtual string EmptyText => Localization["Collection_NoSongs"];
+
+    /// <summary>Dinlenme sayısı, süre ve son dinleme; hiç dinlenmediyse boş.</summary>
+    public string ListeningText { get; private set; } = "";
 
     public bool CanEdit => Card?.IsProtected == false;
 
@@ -71,6 +77,9 @@ public abstract partial class DetailPageViewModel : LibraryPageViewModel
         }
 
         ShowDetails();
+        ListeningText = _insights.Of(Actions.SongsOf(Card.Kind, Id)) is { } listening
+            ? Localization.Format("Collection_Listening", listening.Plays, Localization.Duration(listening.Time), listening.LastAt.ToLocalTime().ToString("d MMMM yyyy", Localization.Culture))
+            : "";
     }
 
     protected SongRow RowOf(Guid songId) =>
@@ -89,8 +98,8 @@ public abstract partial class DetailPageViewModel : LibraryPageViewModel
 /// <summary>Albüm veya çalma listesi sayfası.</summary>
 public sealed partial class CollectionViewModel(
     LibraryService library, LocalizationService localization, IWorkspace workspace, NavigationService navigation,
-    SongActions songs, CollectionActions actions)
-    : DetailPageViewModel(library, localization, workspace, navigation, songs, actions)
+    SongActions songs, CollectionActions actions, ListeningInsights insights)
+    : DetailPageViewModel(library, localization, workspace, navigation, songs, actions, insights)
 {
     private SongSort _sort = SongSort.Custom;
 
@@ -175,8 +184,9 @@ public sealed record GalleryImage(Guid Id, ArtworkSource Artwork, bool IsMain);
 /// <summary>Sanatçı sayfası: profil, galeri ve tüm / birincil / konuk şarkı sekmeleri.</summary>
 public sealed partial class ArtistViewModel(
     LibraryService library, LocalizationService localization, IWorkspace workspace, NavigationService navigation,
-    SongActions songs, CollectionActions actions, ArtworkService artwork, DialogService dialogs, IFilePicker files)
-    : DetailPageViewModel(library, localization, workspace, navigation, songs, actions)
+    SongActions songs, CollectionActions actions, ArtworkService artwork, DialogService dialogs, IFilePicker files,
+    ListeningInsights insights)
+    : DetailPageViewModel(library, localization, workspace, navigation, songs, actions, insights)
 {
     public string Biography { get; private set; } = "";
 

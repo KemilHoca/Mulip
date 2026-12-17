@@ -14,6 +14,12 @@
       <Border x:Name="AccountSettings" Classes="card" IsVisible="{Binding Account.IsAvailable}">
         <StackPanel Spacing="{DynamicResource Space.S}" DataContext="{Binding Account}" x:DataType="vm:AccountSettingsViewModel">
           <TextBlock Classes="h3" Text="{DynamicResource Str.Settings_Account}" />
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <views:ArtworkView Width="72" Height="72" IsRound="True" DecodeWidth="160" Source="{Binding Photo}" />
+            <Button x:Name="ChangeProfilePhoto" Classes="action" VerticalAlignment="Center" Content="{DynamicResource Str.Settings_ChangePhoto}" Command="{Binding ChangePhotoCommand}" />
+            <Button x:Name="RemoveProfilePhoto" Classes="link" VerticalAlignment="Center" Content="{DynamicResource Str.Settings_RemovePhoto}" Command="{Binding RemovePhotoCommand}"
+                    IsVisible="{Binding HasPhoto}" />
+          </StackPanel>
           <TextBlock Classes="label" Text="{DynamicResource Str.Create_Name}" />
           <TextBox x:Name="ProfileName" Text="{Binding Name}" AutomationProperties.Name="{DynamicResource Str.Create_Name}" />
           <TextBlock Classes="error" Text="{Binding NameError}"
@@ -105,6 +111,47 @@
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
+        </StackPanel>
+      </Border>
+
+      <Border x:Name="ListeningSettings" Classes="card">
+        <StackPanel Spacing="{DynamicResource Space.S}" DataContext="{Binding Listening}" x:DataType="vm:ListeningSettingsViewModel">
+          <TextBlock Classes="h3" Text="{DynamicResource Str.Settings_Listening}" />
+          <CheckBox x:Name="ShowsGoals" Content="{DynamicResource Str.Settings_ShowsGoals}" IsChecked="{Binding ShowsGoals}" />
+          <CheckBox x:Name="CelebratesGoals" Content="{DynamicResource Str.Settings_CelebratesGoals}" IsChecked="{Binding CelebratesGoals}" />
+          <TextBlock Classes="muted" Text="{Binding ResetText}" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button x:Name="ResetStatistics" Classes="action" Content="{DynamicResource Str.Settings_ResetStatistics}" Command="{Binding ResetStatisticsCommand}" />
+            <Button x:Name="RestoreStatistics" Classes="link" VerticalAlignment="Center" Content="{DynamicResource Str.Settings_RestoreStatistics}" Command="{Binding RestoreStatisticsCommand}"
+                    IsVisible="{Binding IsReset}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <Border x:Name="ExportSettings" Classes="card">
+        <StackPanel Spacing="{DynamicResource Space.S}" DataContext="{Binding Listening}" x:DataType="vm:ListeningSettingsViewModel">
+          <TextBlock Classes="h3" Text="{DynamicResource Str.Export_Heading}" />
+          <TextBlock Classes="muted" Text="{DynamicResource Str.Export_Hint}" />
+          <WrapPanel ItemSpacing="8" LineSpacing="8">
+            <ComboBox x:Name="ExportContent" Width="200" ItemsSource="{Binding Contents}" SelectedIndex="{Binding ContentIndex}" AutomationProperties.Name="{DynamicResource Str.Export_What}" />
+            <ComboBox x:Name="ExportPeriod" Width="160" ItemsSource="{Binding Periods}" SelectedIndex="{Binding PeriodIndex}" AutomationProperties.Name="{DynamicResource Str.Stats_Period}" />
+            <CalendarDatePicker SelectedDate="{Binding From}" IsVisible="{Binding IsCustom}" AutomationProperties.Name="{DynamicResource Str.History_From}" />
+            <CalendarDatePicker SelectedDate="{Binding To}" IsVisible="{Binding IsCustom}" AutomationProperties.Name="{DynamicResource Str.History_To}" />
+            <ComboBox x:Name="ExportFormat" Width="100" ItemsSource="{Binding FormatNames}" SelectedIndex="{Binding FormatIndex}" AutomationProperties.Name="{DynamicResource Str.Export_Format}" />
+          </WrapPanel>
+          <ItemsControl ItemsSource="{Binding Parts}" IsVisible="{Binding IsStatistics}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel ItemSpacing="16" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:ExportPart">
+                <CheckBox Content="{Binding Title}" IsChecked="{Binding IsIncluded}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Button x:Name="Export" Classes="action primary" Content="{DynamicResource Str.Export_Action}" Command="{Binding ExportCommand}" />
         </StackPanel>
       </Border>
 

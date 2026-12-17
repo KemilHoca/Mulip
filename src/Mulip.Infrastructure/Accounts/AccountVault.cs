@@ -107,6 +107,9 @@ internal sealed partial class AccountVault : IDisposable
     public Task<byte[]?> ReadPreviousAsync(string name, CancellationToken cancellationToken = default) =>
         ReadFromAsync(() => _previous, name, cancellationToken);
 
+    public IReadOnlyList<string> NamesStartingWith(string prefix) =>
+        [.. _manifest.Files.Select(file => file.Name).Where(name => name.StartsWith(prefix, StringComparison.Ordinal)).Order(StringComparer.Ordinal)];
+
     /// <summary>Verilen belgeleri tek bölünmez işlem olarak kaydeder; diğer belgelerin dosyaları değişmez.</summary>
     /// <param name="keepPrevious">Bozuk sürümün "önceki sağlam sürüm" yerine geçmemesi için.</param>
     /// <exception cref="LibraryChangedOutsideException">Klasör başka bir yerden değiştirildi.</exception>

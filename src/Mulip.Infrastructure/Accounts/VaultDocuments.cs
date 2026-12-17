@@ -1,3 +1,5 @@
+using Mulip.Application.Storage;
+
 namespace Mulip.Infrastructure.Accounts;
 
 /// <summary>Hesap klasöründeki belgelerin adları ve yerleri (Belge 03 §9).</summary>
@@ -55,6 +57,11 @@ internal static class VaultDocuments
     public static string DirectoryOf(string name) => name switch
     {
         Profile => "",
+
+        // Ör. history-2026-12 → History/2026/12
+        _ when name.StartsWith(DocumentNames.HistoryPrefix, StringComparison.Ordinal) =>
+            Path.Combine("History", name.Substring(DocumentNames.HistoryPrefix.Length, 4), name[^2..]),
+        DocumentNames.SearchIndex => "Index",
         Trash or TrashedArtists or TrashedAlbums or TrashedPlaylists or TrashedImages
             or TrashedVideos or TrashedCanvases or TrashedLyrics => "Trash",
         Tombstones => "Tombstones",

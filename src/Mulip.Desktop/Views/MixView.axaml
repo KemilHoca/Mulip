@@ -1,0 +1,113 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mulip.Desktop.ViewModels"
+             xmlns:views="using:Mulip.Desktop.Views"
+             x:Class="Mulip.Desktop.Views.MixView"
+             x:DataType="vm:MixViewModel">
+  <Grid RowDefinitions="Auto,*" RowSpacing="12" Margin="{DynamicResource Padding.Page}">
+    <DockPanel>
+      <Button x:Name="StartMix" DockPanel.Dock="Right" Classes="action primary" Content="{DynamicResource Str.Mix_Start}" Command="{Binding StartCommand}" />
+      <TextBlock Classes="h1" VerticalAlignment="Center" Text="{DynamicResource Str.Nav_Mix}" />
+    </DockPanel>
+    <ScrollViewer Grid.Row="1">
+      <StackPanel Spacing="20" Margin="0,0,12,16">
+        <TextBlock Classes="muted" Text="{DynamicResource Str.Mix_Intro}" />
+        <Border Classes="card">
+          <StackPanel Spacing="4">
+            <DockPanel>
+              <TextBlock DockPanel.Dock="Right" FontWeight="SemiBold" Text="{Binding DiscoveryText}" />
+              <TextBlock Classes="h3" Text="{DynamicResource Str.Mix_Share}" />
+            </DockPanel>
+            <TextBlock Classes="muted caption" Text="{DynamicResource Str.Mix_ShareHint}" />
+            <Slider x:Name="DiscoveryShare" Maximum="50" SmallChange="1" LargeChange="5" Value="{Binding Discovery}" AutomationProperties.Name="{DynamicResource Str.Mix_Share}" />
+          </StackPanel>
+        </Border>
+
+        <StackPanel Spacing="8">
+          <TextBlock Classes="h3" Text="{DynamicResource Str.Mix_Discovery}" />
+          <TextBlock Classes="muted" Text="{DynamicResource Str.Mix_DiscoveryHint}" IsVisible="{Binding HasSuggestions}" />
+          <TextBlock Classes="muted" Text="{Binding NoSuggestionsText}" IsVisible="{Binding !HasSuggestions}" />
+          <ItemsControl x:Name="Suggestions" ItemsSource="{Binding Suggestions}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <views:ResponsivePanel MinItemWidth="300" Spacing="8" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:SuggestionRow">
+                <Border Classes="card" Padding="10">
+                  <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="4">
+                    <views:ArtworkView Width="52" Height="52" DecodeWidth="120" Source="{Binding Song.Artwork}" />
+                    <StackPanel Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center">
+                      <TextBlock FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding Song.Title}" />
+                      <TextBlock Classes="muted caption" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Text="{Binding Song.AllArtists}" />
+                      <TextBlock Classes="caption" Foreground="{DynamicResource Brush.AccentText}" TextTrimming="CharacterEllipsis" Text="{Binding Reason}" ToolTip.Tip="{Binding Reason}" />
+                    </StackPanel>
+                    <Button Grid.Column="2" Classes="icon" VerticalAlignment="Center" CommandParameter="{Binding}" ToolTip.Tip="{DynamicResource Str.Library_Play}"
+                            Command="{Binding $parent[views:MixView].((vm:MixViewModel)DataContext).PlaySuggestionCommand}"
+                            AutomationProperties.Name="{DynamicResource Str.Library_Play}">
+                      <Path Classes="icon" Data="{DynamicResource Icon.Play}" />
+                    </Button>
+                    <Button Grid.Column="3" Classes="icon" VerticalAlignment="Center" CommandParameter="{Binding}" ToolTip.Tip="{DynamicResource Str.Library_Enqueue}"
+                            Command="{Binding $parent[views:MixView].((vm:MixViewModel)DataContext).EnqueueSuggestionCommand}"
+                            AutomationProperties.Name="{DynamicResource Str.Library_Enqueue}">
+                      <Path Classes="icon" Data="{DynamicResource Icon.Queue}" />
+                    </Button>
+                    <Button Grid.Column="4" Classes="icon hide" VerticalAlignment="Center" CommandParameter="{Binding}" ToolTip.Tip="{DynamicResource Str.Mix_Hide}"
+                            Command="{Binding $parent[views:MixView].((vm:MixViewModel)DataContext).HideSuggestionCommand}"
+                            AutomationProperties.Name="{DynamicResource Str.Mix_Hide}">
+                      <Path Classes="icon" Width="14" Height="14" Stretch="Uniform" Data="{DynamicResource Icon.Close}" />
+                    </Button>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+
+        <StackPanel Spacing="8">
+          <DockPanel>
+            <Button x:Name="ResetMix" DockPanel.Dock="Right" Classes="link" Content="{DynamicResource Str.Mix_Reset}" Command="{Binding ResetCommand}" />
+            <TextBlock Classes="h3" VerticalAlignment="Center" Text="{DynamicResource Str.Mix_Relations}" />
+          </DockPanel>
+          <TextBlock Classes="muted" Text="{DynamicResource Str.Mix_RelationsHint}" IsVisible="{Binding HasGenres}" />
+          <TextBlock Classes="muted" Text="{DynamicResource Str.Mix_NoGenres}" IsVisible="{Binding !HasGenres}" />
+          <views:ResponsivePanel MinItemWidth="340" IsVisible="{Binding HasGenres}">
+            <Border Classes="card" Padding="4">
+              <views:GenreGraphView x:Name="GenreGraph" Height="420" Graph="{Binding Graph}" SelectCommand="{Binding SelectCommand}"
+                                    Ink="{DynamicResource Brush.Text}" MutedInk="{DynamicResource Brush.TextMuted}" Accent="{DynamicResource Brush.Accent}"
+                                    Surface="{DynamicResource Brush.Surface}" AutomationProperties.Name="{DynamicResource Str.Mix_Relations}" />
+            </Border>
+            <Border Classes="card" Height="428">
+              <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,8">
+                  <ComboBox x:Name="MixGenre" HorizontalAlignment="Stretch" MinHeight="{DynamicResource Density.ControlHeight}" CornerRadius="{DynamicResource Radius.Control}"
+                            ItemsSource="{Binding Genres}" SelectedItem="{Binding SelectedGenre}"
+                            DisplayMemberBinding="{Binding Label, DataType={x:Type vm:IChoice}}" AutomationProperties.Name="{DynamicResource Str.Mix_Genre}" />
+                  <CheckBox x:Name="ExcludeGenre" Content="{DynamicResource Str.Mix_Exclude}" IsChecked="{Binding IsSelectedExcluded}" />
+                </StackPanel>
+                <ScrollViewer>
+                  <ItemsControl x:Name="GenreLinks" ItemsSource="{Binding Links}" Margin="0,0,12,0">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:GenreLinkRow">
+                        <Grid ColumnDefinitions="2*,3*,44,28" ColumnSpacing="8">
+                          <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{Binding Name}" ToolTip.Tip="{Binding Name}" />
+                          <Slider Grid.Column="1" Maximum="100" SmallChange="5" LargeChange="10" Value="{Binding Strength}" AutomationProperties.Name="{Binding Name}" />
+                          <TextBlock Grid.Column="2" VerticalAlignment="Center" TextAlignment="Right" Text="{Binding PercentText}" />
+                          <Button Grid.Column="3" Classes="icon small" VerticalAlignment="Center" Command="{Binding ResetCommand}" IsVisible="{Binding IsManual}"
+                                  ToolTip.Tip="{DynamicResource Str.Mix_ResetLink}" AutomationProperties.Name="{DynamicResource Str.Mix_ResetLink}">
+                            <Path Classes="icon" Width="14" Height="14" Stretch="Uniform" Data="{DynamicResource Icon.Undo}" />
+                          </Button>
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </ScrollViewer>
+              </DockPanel>
+            </Border>
+          </views:ResponsivePanel>
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

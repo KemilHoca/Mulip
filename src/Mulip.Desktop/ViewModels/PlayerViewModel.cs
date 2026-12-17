@@ -4,6 +4,7 @@ using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Mulip.Application.Library;
+using Mulip.Application.Mix;
 using Mulip.Application.Playback;
 using Mulip.Application.Preferences;
 using Mulip.Application.Workspaces;
@@ -14,7 +15,7 @@ using Mulip.Desktop.Services;
 namespace Mulip.Desktop.ViewModels;
 
 /// <summary>Kuyruk listesindeki satır. Aynı şarkı iki kez bulunabildiği için sıranın kendi kimliğini taşır.</summary>
-public sealed partial class QueueRow(Guid id, string title, string artist, string duration) : ObservableObject
+public sealed partial class QueueRow(Guid id, string title, string artist, string duration, string? reason = null) : ObservableObject
 {
     public Guid Id { get; } = id;
 
@@ -23,6 +24,9 @@ public sealed partial class QueueRow(Guid id, string title, string artist, strin
     public string Artist { get; } = artist;
 
     public string Duration { get; } = duration;
+
+    /// <summary>Smart Mix'in bu şarkıyı seçme nedeni.</summary>
+    public string? Reason { get; } = reason;
 
     [ObservableProperty]
     public partial bool IsCurrent { get; set; }
@@ -44,7 +48,8 @@ public sealed partial class PlayerViewModel : ObservableObject, IDisposable
     private readonly TimeProvider _clock;
     private readonly DispatcherTimer _timer;
     private (LibraryData Library, Guid? SongId, string Language) _shownSong;
-    private (LibraryData Library, string Language) _shownQueue;
+    private readonly MixService _mix;
+    private (LibraryData Library, string Language, object? Reasons) _shownQueue;
 
     public PlayerViewModel(
         PlaybackService playback,
@@ -58,8 +63,10 @@ public sealed partial class PlayerViewModel : ObservableObject, IDisposable
         TimeProvider clock,
         LyricsViewModel lyrics,
         VideoPlayerViewModel video,
-        CanvasViewModel canvas)
+        CanvasViewModel canvas,
+        MixService mix)
     {
+        _mix = mix;
         Lyrics = lyrics;
         Video = video;
         Canvas = canvas;
@@ -129,7 +136,9 @@ public sealed partial class PlayerViewModel : ObservableObject, IDisposable
 
     public bool IsShuffled => _playback.Queue.IsShuffled;
 
-    public string ShuffleText => _localization[IsShuffled ? "Player_ShuffleOn" : "Player_ShuffleOff"];
+    public bool IsSmart => _playback.Queue.Mode == ShuffleMode.Smart;
+
+    public string ShuffleText => _localization[$"Player_Shuffle{_playback.Queue.Mode}"];
 
     public bool IsRepeating => _playback.Queue.Repeat != RepeatMode.Off;
 
@@ -229,7 +238,11 @@ public sealed partial class PlayerViewModel : ObservableObject, IDisposable
     private void ToggleMute() => _playback.ToggleMute();
 
     [RelayCommand]
-    private void ToggleShuffle() => _playback.ToggleShuffle();
+    private void CycleShuffle() => _playback.CycleShuffle();
+
+    /// <summary>Çalan şarkı ve elle eklenenler yerinde kalır, gerisi yeniden seçilir.</summary>
+    [RelayCommand]
+    private void RebuildMix() => _playback.RebuildMix();
 
     [RelayCommand]
     private void CycleRepeat() => _playback.CycleRepeat();
@@ -357,15 +370,18 @@ public sealed partial class PlayerViewModel : ObservableObject, IDisposable
     private void RefreshQueue(LibraryData library, string language)
     {
         var queue = _playback.Queue;
-        if (!ReferenceEquals(_shownQueue.Library, library) || _shownQueue.Language != language || !Queue.Select(row => row.Id).SequenceEqual(queue.Items.Select(item => item.Id)))
+        var reasons = IsSmart ? _mix.Reasons : null;
+        if (!ReferenceEquals(_shownQueue.Library, library) || !ReferenceEquals(_shownQueue.Reasons, reasons) || _shownQueue.Language != language || !Queue.Select(row => row.Id).SequenceEqual(queue.Items.Select(item => item.Id)))
         {
-            _shownQueue = (library, language);
+            _shownQueue = (library, language, reasons);
+            var index = LibraryIndex.Of(library);
             var songs = LibraryQueries.FindSongs(library, new SongQuery()).ToDictionary(summary => summary.Song.Id);
             Queue = [.. queue.Items.Where(item => songs.ContainsKey(item.SongId)).Select(item => new QueueRow(
                 item.Id,
                 songs[item.SongId].Song.Title,
                 _localization.NameOf(songs[item.SongId].Artist),
-                songs[item.SongId].Song.Duration.ToString()))];
+                songs[item.SongId].Song.Duration.ToString(),
+                IsSmart && !item.IsManual ? _mix.ReasonOf(item.SongId).Describe(_localization, index) : null))];
         }
 
         foreach (var row in Queue)

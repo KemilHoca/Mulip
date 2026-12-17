@@ -1,14 +1,19 @@
 using System.Globalization;
+using Avalonia.Platform;
 using Microsoft.Extensions.DependencyInjection;
 using Mulip.Application.Accounts;
 using Mulip.Application.Demo;
 using Mulip.Application.Import;
 using Mulip.Application.Integrity;
 using Mulip.Application.Library;
+using Mulip.Application.Listening;
 using Mulip.Application.Lyrics;
+using Mulip.Application.Mix;
 using Mulip.Application.Playback;
 using Mulip.Application.Preferences;
+using Mulip.Application.Search;
 using Mulip.Application.Security;
+using Mulip.Application.Storage;
 using Mulip.Application.Videos;
 using Mulip.Application.Workspaces;
 using Mulip.Desktop.Services;
@@ -54,6 +59,8 @@ public static class ServiceRegistration
         services.AddSingleton<IVideoConverter, VideoConverter>();
         services.AddSingleton<IVideoPlayerFactory, VideoPlayerFactory>();
         services.AddSingleton<ImportScanner>();
+        services.AddSingleton<IReportRenderer>(_ => new ReportRenderer(isBold => AssetLoader.Open(
+            new Uri($"avares://Mulip.Desktop/Assets/Fonts/PlusJakartaSans-{(isBold ? "SemiBold" : "Regular")}.ttf"))));
         services.AddSingleton<IDemoMedia, EmbeddedDemoMedia>();
         services.AddSingleton(provider => PlaybackEngineFactory.Create(provider.GetRequiredService<TimeProvider>()));
         services.AddSingleton<Func<IWorkspace>>(_ => () => new DemoWorkspace(paths));
@@ -96,7 +103,24 @@ public static class ServiceRegistration
             provider.GetRequiredService<IPlaybackEngine>(),
             provider.GetRequiredService<PreferencesService>(),
             provider.GetRequiredService<TimeProvider>(),
+            Random.Shared,
+            provider.GetRequiredService<ListeningHistory>(),
+            provider.GetRequiredService<MixService>()));
+        services.AddScoped(provider => new ListeningHistory(provider.GetRequiredService<IWorkspace>().Documents));
+        services.AddScoped<ListeningInsights>();
+        services.AddScoped(provider => new GoalService(
+            provider.GetRequiredService<IWorkspace>().Documents,
+            provider.GetRequiredService<ListeningHistory>(),
+            provider.GetRequiredService<TimeProvider>(),
+            () => CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek));
+        services.AddScoped(provider => new MixService(
+            provider.GetRequiredService<IWorkspace>().Documents,
+            provider.GetRequiredService<ListeningHistory>(),
+            provider.GetRequiredService<LibraryService>(),
+            provider.GetRequiredService<TimeProvider>(),
             Random.Shared));
+        services.AddScoped<LyricsIndex>();
+        services.AddScoped<WorkspaceData>();
         services.AddScoped<ArtworkService>();
         services.AddScoped<AlbumGainService>();
         services.AddScoped<LyricsService>();
@@ -108,6 +132,13 @@ public static class ServiceRegistration
         services.AddScoped<CollectionActions>();
         services.AddScoped<CollectionPageViewModel>();
         services.AddScoped<FavoritesViewModel>();
+        services.AddScoped<HomeShelves>();
+        services.AddScoped<HomeViewModel>();
+        services.AddScoped<ShelfPageViewModel>();
+        services.AddScoped<SearchViewModel>();
+        services.AddScoped<StatisticsViewModel>();
+        services.AddScoped<MixViewModel>();
+        services.AddScoped<HistoryViewModel>();
         services.AddScoped<ArtistViewModel>();
         services.AddScoped<CollectionViewModel>();
         services.AddScoped<GenreSettingsViewModel>();
@@ -123,6 +154,7 @@ public static class ServiceRegistration
         services.AddScoped<TrashViewModel>();
         services.AddScoped<AccountSettingsViewModel>();
         services.AddScoped<IntegrityViewModel>();
+        services.AddScoped<ListeningSettingsViewModel>();
         services.AddScoped<SettingsViewModel>();
         services.AddScoped<ShellViewModel>();
 
@@ -150,6 +182,8 @@ public static class ServiceRegistration
         public IVideoStore? Videos => inner.Videos;
 
         public IPlaybackStateStore PlaybackState => inner.PlaybackState;
+
+        public IDocumentStore Documents => inner.Documents;
 
         public IWorkspaceInspector Inspector => inner.Inspector;
 

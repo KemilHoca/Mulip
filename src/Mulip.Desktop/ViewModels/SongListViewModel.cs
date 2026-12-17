@@ -61,7 +61,10 @@ public sealed partial class SongListViewModel : ObservableObject, IDisposable
         nameof(ShowsReleaseDate), nameof(ShowsAddedAt))]
     public partial LibraryViewSettings View { get; set; } = LibraryViewSettings.Default;
 
-    public bool IsGrid => View.Layout == SongLayout.Grid;
+    /// <summary>Ana ekran rafı: kartlar tek satırda.</summary>
+    public bool IsShelf { get; init; }
+
+    public bool IsGrid => IsShelf || View.Layout == SongLayout.Grid;
 
     public bool IsCompact => View.Layout == SongLayout.Compact;
 
@@ -162,8 +165,12 @@ public sealed partial class SongListViewModel : ObservableObject, IDisposable
             var rows = songs.ToList();
             if (group is null || IsGrid)
             {
-                Songs = rows;
-                Items = rows;
+                // Aynı satırlar yeniden kurulmaz; kaydırma ve o anda yapılan tıklama korunur.
+                if (!ReferenceEquals(Items, Songs) || !rows.SequenceEqual(Songs))
+                {
+                    Songs = rows;
+                    Items = rows;
+                }
             }
             else
             {

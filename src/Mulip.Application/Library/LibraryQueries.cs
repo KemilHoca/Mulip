@@ -56,7 +56,8 @@ public static class LibraryQueries
     /// yokken seçilen sıra geçerlidir. Varsayılan, en yeni eklenen şarkının üstte olmasıdır.
     /// </summary>
     public static IReadOnlyList<SongSummary> FindSongs(
-        LibraryData library, SongQuery query, SongSort sort = SongSort.Added, bool isReversed = false)
+        LibraryData library, SongQuery query, SongSort sort = SongSort.Added, bool isReversed = false,
+        Func<Guid, int>? playsOf = null)
     {
         var index = LibraryIndex.Of(library);
         var searched = SearchText.Fold(query.Title ?? "");
@@ -64,13 +65,15 @@ public static class LibraryQueries
             .Select(song => (Song: song, Rank: Rank(song.Title, searched)))
             .Where(match => match.Rank is not null);
 
-        return [.. Sort(index, matches.Select(match => match.Song), sort, isReversed)
+        return [.. Sort(index, matches.Select(match => match.Song), sort, isReversed, playsOf)
             .OrderBy(song => Rank(song.Title, searched))
             .Select(song => new SongSummary(song, index.PrimaryArtistOf(song.Id)))];
     }
 
     /// <summary>Eşit kalan şarkılarda en yeni eklenen üsttedir.</summary>
-    public static IEnumerable<Song> Sort(LibraryIndex index, IEnumerable<Song> songs, SongSort sort, bool isReversed)
+    /// <param name="playsOf">Dinlenme sayısı; yalnız ona göre sıralarken gerekir.</param>
+    public static IEnumerable<Song> Sort(
+        LibraryIndex index, IEnumerable<Song> songs, SongSort sort, bool isReversed, Func<Guid, int>? playsOf = null)
     {
         var newest = songs.OrderByDescending(song => song.AddedAt);
         var sorted = sort switch
@@ -85,6 +88,7 @@ public static class LibraryQueries
                 .ThenBy(song => TrackKey(index, song)),
             SongSort.Duration => newest.OrderBy(song => song.Duration),
             SongSort.ReleaseDate => newest.OrderBy(song => song.ReleaseDate is null).ThenByDescending(song => song.ReleaseDate),
+            SongSort.Plays => newest.OrderByDescending(song => playsOf?.Invoke(song.Id) ?? 0),
 
             // Özel sırası olmayan (sonradan eklenen) şarkılar en üsttedir.
             SongSort.Custom => newest.OrderBy(song => index.OrderOf(LibraryEntity.Song, song.Id) ?? int.MinValue),

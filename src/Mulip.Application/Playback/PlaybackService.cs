@@ -1,8 +1,10 @@
 using Mulip.Application.Import;
 using Mulip.Application.Library;
+using Mulip.Application.Listening;
 using Mulip.Application.Preferences;
 using Mulip.Application.Workspaces;
 using Mulip.Core.Library;
+using Mulip.Core.Listening;
 using Mulip.Core.Playback;
 
 namespace Mulip.Application.Playback;
@@ -46,6 +48,8 @@ public sealed class PlaybackService : IAsyncDisposable
     private readonly PreferencesService _preferences;
     private readonly TimeProvider _clock;
     private readonly Random _random;
+    private readonly ListeningHistory? _history;
+    private readonly IQueueMixer? _mixer;
     private HashSet<Guid> _playable = [];
     private LibraryData? _playableSource;
     private Guid? _token;
@@ -56,13 +60,19 @@ public sealed class PlaybackService : IAsyncDisposable
     private DateTimeOffset _lastTick;
     private PlaybackState? _savedState;
     private int _failuresInRow;
+    private ListeningAttempt? _attempt;
+
+    /// <summary>Motor aynı şarkı için yeniden başlatıldıysa önceki bölümün süresi.</summary>
+    private TimeSpan _attemptBase;
     private bool _isLoaded;
     private bool _isDisposed;
 
     public PlaybackService(
         IWorkspace workspace, LibraryService library, IPlaybackEngine engine, PreferencesService preferences,
-        TimeProvider clock, Random random)
+        TimeProvider clock, Random random, ListeningHistory? history = null, IQueueMixer? mixer = null)
     {
+        _history = history;
+        _mixer = mixer;
         _media = workspace.Media;
         _store = workspace.PlaybackState;
         _library = library;
@@ -126,6 +136,12 @@ public sealed class PlaybackService : IAsyncDisposable
         Status = Queue.Current() is null ? PlaybackStatus.Stopped : PlaybackStatus.Paused;
         _savedState = state;
         _isLoaded = true;
+        if (state.Listening is { } interrupted && interrupted.Listened >= ListeningRules.MinRecorded && _history is not null)
+        {
+            // Uygulama çökmüş: son saklanan süre geçmişe yazılır.
+            await _history.AddAsync(interrupted.ToEvent(ListeningEnd.Interrupted, interrupted.SeenAt));
+        }
+
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
@@ -145,7 +161,13 @@ public sealed class PlaybackService : IAsyncDisposable
             (songs, start) = ([startSongId], 0);
         }
 
+        var mode = Queue.Mode;
         Queue = Queue.Start(songs, start, _random);
+        if (mode == ShuffleMode.Smart && _mixer is not null)
+        {
+            Queue = Queue.SetSmart(_mixer.Order);
+        }
+
         _failuresInRow = 0;
         PlayCurrent(TimeSpan.Zero);
         _ = SaveAsync();
@@ -221,6 +243,7 @@ public sealed class PlaybackService : IAsyncDisposable
 
     public void Seek(TimeSpan position)
     {
+        Observe();
         var target = TimeSpan.FromSeconds(Math.Clamp(position.TotalSeconds, 0, Math.Max(0, Duration.TotalSeconds)));
         if (_token is null)
         {
@@ -229,6 +252,7 @@ public sealed class PlaybackService : IAsyncDisposable
         else
         {
             _engine.Seek(target);
+            _attempt = _attempt is null ? null : _attempt with { Position = target };
         }
 
         Changed?.Invoke(this, EventArgs.Empty);
@@ -249,7 +273,43 @@ public sealed class PlaybackService : IAsyncDisposable
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
-    public void ToggleShuffle() => ChangeQueue(Queue.SetShuffle(!Queue.IsShuffled, _random));
+    /// <summary>Kapalı → rastgele → Smart Mix → kapalı.</summary>
+    public void CycleShuffle() => SetShuffle(Queue.Mode switch
+    {
+        ShuffleMode.Off => ShuffleMode.Random,
+        ShuffleMode.Random when _mixer is not null => ShuffleMode.Smart,
+        _ => ShuffleMode.Off,
+    });
+
+    public void SetShuffle(ShuffleMode mode) => ChangeQueue(mode == ShuffleMode.Smart && _mixer is not null
+        ? Queue.SetSmart(_mixer.Order)
+        : Queue.SetShuffle(mode != ShuffleMode.Off, _random));
+
+    /// <summary>Smart Mix sırasını yeniler. Çalan şarkı, öncesi ve elle eklenenler yerinde kalır.</summary>
+    public void RebuildMix()
+    {
+        if (Queue.Mode == ShuffleMode.Smart)
+        {
+            SetShuffle(ShuffleMode.Smart);
+        }
+    }
+
+    /// <summary>Verilen şarkılardan yeni bir Smart Mix başlatır.</summary>
+    /// <returns>Çalınabilecek şarkı yoksa <c>false</c>.</returns>
+    public bool StartMix(IReadOnlyList<Guid> songIds, int limit)
+    {
+        var order = _mixer?.Order([.. songIds.Where(HasFile)], null).Take(limit).ToList() ?? [];
+        if (order.Count == 0)
+        {
+            return false;
+        }
+
+        Queue = Queue.Start(order, 0, _random) with { IsShuffled = true, IsSmart = true };
+        _failuresInRow = 0;
+        PlayCurrent(TimeSpan.Zero);
+        _ = SaveAsync();
+        return true;
+    }
 
     public void CycleRepeat() => ChangeQueue(Queue with
     {
@@ -285,6 +345,7 @@ public sealed class PlaybackService : IAsyncDisposable
     /// <summary>Saniyede birkaç kez çağrılır: motor olaylarını işler, sıradakini hazırlar, zamanlayıcıyı yürütür.</summary>
     public void Tick()
     {
+        Observe();
         while (!_isDisposed && _engine.TryTakeEvent(out var engineEvent))
         {
             Handle(engineEvent);
@@ -329,10 +390,14 @@ public sealed class PlaybackService : IAsyncDisposable
         _library.Changed -= OnLibraryChanged;
         _preferences.Changed -= OnPreferencesChanged;
 
-        // Konum, motor durmadan önce okunur.
-        var saving = SaveAsync();
+        // Konum, motor durmadan önce okunur. Süren dinleme geçmişe yazılır ve kuyruk durumundan çıkar.
+        Observe();
+        var position = Position;
+        var recording = EndAttempt(ListeningEnd.Stopped);
+        var saving = SaveAsync(position);
         _engine.Stop();
         await saving.ConfigureAwait(false);
+        await recording.ConfigureAwait(false);
     }
 
     private void Handle(EngineEvent engineEvent)
@@ -340,14 +405,17 @@ public sealed class PlaybackService : IAsyncDisposable
         switch (engineEvent.Kind)
         {
             case EngineEventKind.TrackStarted when _prepared is { } prepared && prepared.Token == engineEvent.Token:
+                FinishAttempt();
                 _token = prepared.Token;
                 _prepared = null;
                 _failuresInRow = 0;
-                Queue = Queue.MoveTo(prepared.ItemId);
+                MoveForward(prepared.ItemId);
+                BeginAttempt(TimeSpan.Zero);
                 Changed?.Invoke(this, EventArgs.Empty);
                 break;
 
             case EngineEventKind.Ended when engineEvent.Token == _token:
+                FinishAttempt();
                 HandleEnd();
                 break;
 
@@ -373,7 +441,7 @@ public sealed class PlaybackService : IAsyncDisposable
         }
         else if (next is not null)
         {
-            Queue = Queue.MoveTo(next.Id);
+            MoveForward(next.Id);
             PlayCurrent(TimeSpan.Zero);
         }
         else
@@ -383,9 +451,21 @@ public sealed class PlaybackService : IAsyncDisposable
         }
     }
 
+    /// <summary>Smart Mix'te bütün şarkılar bir kez çalınca yeni tur yeni sırayla başlar.</summary>
+    private void MoveForward(Guid itemId)
+    {
+        var isNewRound = Queue.Mode == ShuffleMode.Smart && Queue.Items.Count > 1 && Queue.Items[0].Id == itemId && Queue.CurrentId == Queue.Items[^1].Id;
+        Queue = Queue.MoveTo(itemId);
+        if (isNewRound)
+        {
+            Queue = Queue.SetSmart(_mixer!.Order);
+        }
+    }
+
     /// <summary>Bozuk dosya müziği durdurmaz; ama bütün kuyruk bozuksa sonsuza kadar denenmez.</summary>
     private void HandleFailure()
     {
+        _ = EndAttempt(ListeningEnd.Stopped);
         _token = null;
         _failuresInRow++;
         ProblemOccurred?.Invoke(this, PlaybackProblem.FileFailed);
@@ -402,6 +482,8 @@ public sealed class PlaybackService : IAsyncDisposable
 
     private void PlayCurrent(TimeSpan start)
     {
+        Observe();
+        _ = EndAttempt(ListeningEnd.Skipped);
         if (Queue.Current() is not { } item || CreateTrack(item) is not { } track)
         {
             StopAt(Queue.Current());
@@ -413,12 +495,15 @@ public sealed class PlaybackService : IAsyncDisposable
         _restoredPosition = TimeSpan.Zero;
         _engine.SetFade(1);
         _engine.Play(track, start, startPaused: false);
+        BeginAttempt(start);
         SetStatus(PlaybackStatus.Loading);
     }
 
     /// <summary>Çalmayı bitirir; verilen şarkı baştan başlamaya hazır bekler.</summary>
     private void StopAt(QueueItem? item)
     {
+        Observe();
+        _ = EndAttempt(ListeningEnd.Stopped);
         _engine.Stop();
         _token = null;
         _prepared = null;
@@ -573,12 +658,66 @@ public sealed class PlaybackService : IAsyncDisposable
         _engine.Apply(settings);
         if (changesGain && _token is not null && Queue.Current() is { } item && CreateTrack(item) is { } track)
         {
-            // Yeni düzey hemen duyulsun diye aynı yerden devam edilir.
+            // Yeni düzey hemen duyulsun diye aynı yerden devam edilir; dinleme bölünmez.
+            Observe();
+            _attemptBase = _attempt?.Listened ?? TimeSpan.Zero;
             var position = Position;
             _token = track.Token;
             _prepared = null;
             _engine.Play(track, position, startPaused: !IsActive);
         }
+    }
+
+    private void BeginAttempt(TimeSpan start)
+    {
+        _attemptBase = TimeSpan.Zero;
+        var now = _clock.GetUtcNow();
+        _attempt = _history is not null && Queue.Current() is { } item && ListeningHistory.Describe(_library.Current, item.SongId, TimeSpan.Zero) is { } song
+            ? new ListeningAttempt
+            {
+                Id = Guid.NewGuid(), SongId = item.SongId, StartedAt = now, SeenAt = now, StartPosition = start, Position = start, Song = song,
+            }
+            : null;
+    }
+
+    /// <summary>Duyulan süreyi motordan okur. Parça değişmişse okunmaz; yeni parçanın süresi eskisine yazılmasın.</summary>
+    private void Observe()
+    {
+        if (_attempt is { } attempt && _engine.Snapshot is var snapshot && snapshot.Token is { } token && token == _token && !snapshot.IsLoading)
+        {
+            _attempt = attempt with
+            {
+                Listened = _attemptBase + snapshot.Listened,
+                Position = snapshot.Position,
+                SeenAt = _clock.GetUtcNow(),
+                Song = snapshot.Duration > TimeSpan.Zero ? attempt.Song with { Duration = snapshot.Duration } : attempt.Song,
+            };
+        }
+    }
+
+    /// <summary>
+    /// Şarkı kendi sonuna ulaştı. Son okumadan sonra çalan kısım da duyulmuştur; yumuşak geçişte sıradakinin üstüne
+    /// binen son saniyeler sayılmaz.
+    /// </summary>
+    private void FinishAttempt()
+    {
+        if (_attempt is { } attempt)
+        {
+            var end = attempt.Song.Duration - TimeSpan.FromSeconds(_appliedSettings.CrossfadeSeconds);
+            var rest = end - attempt.Position;
+            _attempt = rest > TimeSpan.Zero ? attempt with { Listened = attempt.Listened + rest, Position = end } : attempt;
+        }
+
+        _ = EndAttempt(ListeningEnd.Finished);
+    }
+
+    private Task EndAttempt(ListeningEnd end)
+    {
+        var attempt = _attempt;
+        _attempt = null;
+        return attempt is not null && attempt.Listened >= ListeningRules.MinRecorded
+            ? _history!.AddAsync(attempt.ToEvent(end, _clock.GetUtcNow()))
+            : Task.CompletedTask;
     }
 
     private HashSet<Guid> Playable()
@@ -598,7 +737,7 @@ public sealed class PlaybackService : IAsyncDisposable
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
-    private async Task SaveAsync()
+    private async Task SaveAsync(TimeSpan? position = null)
     {
         // Yüklenmemiş durum, kayıtlı kuyruğun üzerine yazılmaz.
         if (!_isLoaded)
@@ -610,9 +749,10 @@ public sealed class PlaybackService : IAsyncDisposable
         var state = new PlaybackState
         {
             Queue = Queue,
-            PositionSeconds = Position.TotalSeconds,
+            PositionSeconds = (position ?? Position).TotalSeconds,
             Volume = Volume,
             IsMuted = IsMuted,
+            Listening = _attempt is { } attempt && attempt.Listened >= ListeningRules.MinRecorded ? attempt : null,
         };
         if (state == _savedState)
         {

@@ -104,6 +104,8 @@ Hesap kayıt defteri yalnızca hesap UUID'si, görünen ad, bilinen son klasör 
 
 Manifest encrypted/authenticated; file UUID/type/expected size/chunk count/version/wrapped DEK/metadata. AES-GCM/AEAD tag gerçek içerik integrity'sidir; boyut/hash yalnız ön kontrol değil, tam kriptografik doğrulamanın yerine geçmez. En az iki geçerli manifest sürümü korunur; yeni manifest doğrulanıp atomik aktif edilmeden eskisi silinmez.
 
+**[TEKNİK KARAR — 17.12.2026, Aşama 10]** Dinleme geçmişi, hedefler, Smart Mix ayarı ve söz dizini, diğer hesap belgeleriyle aynı şifreli kasada ve manifest'te tutulur. Klasöre sonradan konan veya başka adla kopyalanan belge açılmaz. Profil fotoğrafı küçültülmüş JPG olarak `Artwork` içinde şifrelidir; değişince eskisi silinir. Dosya adlarından yalnız hangi ayda dinleme olduğu anlaşılır, içeriği anlaşılmaz. Dışa aktarılan CSV, JSON, PDF ve PNG dosyaları kullanıcının seçtiği yere **şifresiz** yazılır; ekran bunu söyler. CSV'de formül gibi başlayan metinlerin önüne kesme işareti konur.
+
 ## 10. Güvenli yazma ve kurtarma
 
 Tek JSON dosyası değiştiğinde yalnızca o dosya yeniden şifrelenir. İşlem sırası: serileştirme, yeni nonce ile şifreleme, geçici dosyaya yazma, diske aktarmayı tamamlama, şifre çözerek doğrulama, atomik değiştirme ve manifest/işlem günlüğünü güncellemedir. Birden fazla dosyayı etkileyen işlemler işlem günlüğü ve kurtarma durumuyla yönetilir. İşlem ortasında eski geçerli veri korunur. Açılışta geçici dosyalar kontrollü incelenir; tanınmayan dosyalar otomatik silinmez.

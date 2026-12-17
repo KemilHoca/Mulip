@@ -84,7 +84,7 @@
   <data name="Confirm_EmptyTitle" xml:space="preserve"><value>Çöp Kutusu boşaltılsın mı?</value></data>
   <data name="Confirm_EmptyText" xml:space="preserve"><value>{0} öğe kalıcı olarak silinecek. Bu işlem geri alınamaz.</value></data>
   <data name="Confirm_ResetTitle" xml:space="preserve"><value>Demo verileri sıfırlansın mı?</value></data>
-  <data name="Confirm_ResetText" xml:space="preserve"><value>Eklediğiniz, değiştirdiğiniz ve çöpe attığınız bütün şarkılar ve Mulip'teki müzik kopyaları kaldırılacak, örnek şarkılar geri gelecek. Kaynak dosyalarınız yerinde kalır. Tema ve dil ayarlarınız değişmez.</value></data>
+  <data name="Confirm_ResetText" xml:space="preserve"><value>Eklediğiniz, değiştirdiğiniz ve çöpe attığınız bütün şarkılar, Mulip'teki müzik kopyaları, dinleme geçmişiniz, hedefleriniz ve Smart Mix ayarlarınız kaldırılacak; örnekler geri gelecek. Kaynak dosyalarınız yerinde kalır. Tema ve dil ayarlarınız değişmez.</value></data>
   <data name="Confirm_ResetAction" xml:space="preserve"><value>Sıfırla</value></data>
   <data name="Trash_Info" xml:space="preserve"><value>Öğeler silindikten {0} gün sonra kalıcı olarak kaldırılır.</value></data>
   <data name="Trash_Empty" xml:space="preserve"><value>Çöp Kutusu boş</value></data>
@@ -346,8 +346,6 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Player_Volume" xml:space="preserve"><value>Ses düzeyi</value></data>
   <data name="Player_Mute" xml:space="preserve"><value>Sesi kapat</value></data>
   <data name="Player_Unmute" xml:space="preserve"><value>Sesi aç</value></data>
-  <data name="Player_ShuffleOn" xml:space="preserve"><value>Karıştırma açık</value></data>
-  <data name="Player_ShuffleOff" xml:space="preserve"><value>Karıştırma kapalı</value></data>
   <data name="Player_RepeatOff" xml:space="preserve"><value>Tekrar kapalı</value></data>
   <data name="Player_RepeatAll" xml:space="preserve"><value>Tüm kuyruk tekrarlanıyor</value></data>
   <data name="Player_RepeatOne" xml:space="preserve"><value>Tek şarkı tekrarlanıyor</value></data>
@@ -755,4 +753,268 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Canvas_Range" xml:space="preserve"><value>{0:0.0} – {1:0.0} sn ({2:0.0} saniye)</value></data>
   <data name="Canvas_Preparing" xml:space="preserve"><value>Canvas hazırlanıyor</value></data>
   <data name="Canvas_Use" xml:space="preserve"><value>Canvas Yap</value></data>
+  <data name="Nav_Search" xml:space="preserve"><value>Ara</value></data>
+  <data name="Nav_Statistics" xml:space="preserve"><value>İstatistikler</value></data>
+  <data name="Nav_History" xml:space="preserve"><value>Dinleme Geçmişi</value></data>
+  <data name="Time_Seconds" xml:space="preserve"><value>{0} sn</value></data>
+  <data name="Time_Minutes" xml:space="preserve"><value>{0} dk</value></data>
+  <data name="Time_Hours" xml:space="preserve"><value>{0} sa</value></data>
+  <data name="Time_HoursMinutes" xml:space="preserve"><value>{0} sa {1} dk</value></data>
+  <data name="Search_Hint" xml:space="preserve"><value>Şarkı, sanatçı, albüm, liste veya söz</value></data>
+  <data name="Search_Clear" xml:space="preserve"><value>Aramayı temizle</value></data>
+  <data name="Search_Filters" xml:space="preserve"><value>Sonuç türü</value></data>
+  <data name="Search_All" xml:space="preserve"><value>Tümü</value></data>
+  <data name="Search_KindSong" xml:space="preserve"><value>Şarkılar</value></data>
+  <data name="Search_KindArtist" xml:space="preserve"><value>Sanatçılar</value></data>
+  <data name="Search_KindAlbum" xml:space="preserve"><value>Albümler</value></data>
+  <data name="Search_KindPlaylist" xml:space="preserve"><value>Çalma Listeleri</value></data>
+  <data name="Search_KindLyrics" xml:space="preserve"><value>Sözler</value></data>
+  <data name="Search_LyricsMatch" xml:space="preserve"><value>Şarkı sözü eşleşmesi</value></data>
+  <data name="Search_NoResults" xml:space="preserve"><value>“{0}” için sonuç bulunamadı</value></data>
+  <data name="Search_NoResultsHint" xml:space="preserve"><value>Daha kısa yazmayı veya yalnız bir bölümünü aramayı deneyin.</value></data>
+  <data name="Search_OtherResults" xml:space="preserve"><value>Seçili türde sonuç yok, ama diğer türlerde var.</value></data>
+  <data name="Search_MoreWords" xml:space="preserve"><value>Şarkı sözlerinde aramak için en az iki kelime yazın.</value></data>
+  <data name="Search_ShowAllTypes" xml:space="preserve"><value>Bütün türleri göster</value></data>
+  <data name="Search_Import" xml:space="preserve"><value>Yeni şarkı içe aktar</value></data>
+  <data name="Search_Recent" xml:space="preserve"><value>Son aramalar</value></data>
+  <data name="Search_ForgetAll" xml:space="preserve"><value>Tümünü temizle</value></data>
+  <data name="Search_Forget" xml:space="preserve"><value>Bu aramayı unut</value></data>
+  <data name="Search_Start" xml:space="preserve"><value>Ne dinlemek istersiniz?</value></data>
+  <data name="Search_StartHint" xml:space="preserve"><value>Adın bir bölümü yeter; Türkçe harfler önemli değildir. “sarki” yazınca “şarkı” da bulunur.</value></data>
+  <data name="Search_ShowAll" xml:space="preserve"><value>Tümünü gör</value></data>
+  <data name="History_Today" xml:space="preserve"><value>Bugün</value></data>
+  <data name="History_Yesterday" xml:space="preserve"><value>Dün</value></data>
+  <data name="History_RangeAll" xml:space="preserve"><value>Bütün tarihler</value></data>
+  <data name="History_RangeToday" xml:space="preserve"><value>Bugün</value></data>
+  <data name="History_RangeWeek" xml:space="preserve"><value>Bu hafta</value></data>
+  <data name="History_RangeMonth" xml:space="preserve"><value>Bu ay</value></data>
+  <data name="History_RangeYear" xml:space="preserve"><value>Bu yıl</value></data>
+  <data name="History_RangeCustom" xml:space="preserve"><value>Özel aralık</value></data>
+  <data name="History_Range" xml:space="preserve"><value>Tarih aralığı</value></data>
+  <data name="History_AllArtists" xml:space="preserve"><value>Bütün sanatçılar</value></data>
+  <data name="History_AllAlbums" xml:space="preserve"><value>Bütün albümler</value></data>
+  <data name="History_Search" xml:space="preserve"><value>Şarkı ara</value></data>
+  <data name="History_Count" xml:space="preserve"><value>{0} dinleme · {1}</value></data>
+  <data name="History_Empty" xml:space="preserve"><value>Henüz dinleme yok. Çaldığınız şarkılar burada görünür.</value></data>
+  <data name="History_NoResults" xml:space="preserve"><value>Bu filtrelere uyan dinleme yok.</value></data>
+  <data name="History_ClearFilters" xml:space="preserve"><value>Filtreleri temizle</value></data>
+  <data name="History_ShowMore" xml:space="preserve"><value>Daha eskileri göster</value></data>
+  <data name="History_DeleteSelected" xml:space="preserve"><value>Seçilenleri sil</value></data>
+  <data name="History_DeleteAll" xml:space="preserve"><value>Tümünü sil</value></data>
+  <data name="History_NotCounted" xml:space="preserve"><value>Kısa dinleme; sayıya eklenmez</value></data>
+  <data name="History_From" xml:space="preserve"><value>Başlangıç</value></data>
+  <data name="History_To" xml:space="preserve"><value>Bitiş</value></data>
+  <data name="History_Damaged" xml:space="preserve"><value>Dinleme geçmişinin {0} aylık dosyası okunamadı. Bozuk dosyalar silinmedi, yanına ayrıldı; diğer aylar duruyor.</value></data>
+  <data name="Confirm_ClearHistoryTitle" xml:space="preserve"><value>Dinleme geçmişi silinsin mi?</value></data>
+  <data name="Confirm_ClearHistoryText" xml:space="preserve"><value>{0} dinlemenin hepsi silinecek ve istatistikler sıfırdan başlayacak. Şarkılarınız etkilenmez. Hemen ardından çıkan mesajdan geri alabilirsiniz.</value></data>
+  <data name="Message_HistoryDeleted" xml:space="preserve"><value>{0} dinleme silindi</value></data>
+  <data name="Stats_PeriodDay" xml:space="preserve"><value>Bugün</value></data>
+  <data name="Stats_PeriodWeek" xml:space="preserve"><value>Bu hafta</value></data>
+  <data name="Stats_PeriodMonth" xml:space="preserve"><value>Bu ay</value></data>
+  <data name="Stats_PeriodYear" xml:space="preserve"><value>Bu yıl</value></data>
+  <data name="Stats_PeriodAll" xml:space="preserve"><value>Tüm zamanlar</value></data>
+  <data name="Stats_PeriodCustom" xml:space="preserve"><value>Özel aralık</value></data>
+  <data name="Stats_Period" xml:space="preserve"><value>Dönem</value></data>
+  <data name="Stats_Step" xml:space="preserve"><value>Zaman adımı</value></data>
+  <data name="Stats_StepAuto" xml:space="preserve"><value>Otomatik adım</value></data>
+  <data name="Stats_StepHour" xml:space="preserve"><value>Saatlik</value></data>
+  <data name="Stats_StepDay" xml:space="preserve"><value>Günlük</value></data>
+  <data name="Stats_StepWeek" xml:space="preserve"><value>Haftalık</value></data>
+  <data name="Stats_StepMonth" xml:space="preserve"><value>Aylık</value></data>
+  <data name="Stats_StepYear" xml:space="preserve"><value>Yıllık</value></data>
+  <data name="Stats_SubjectOverTime" xml:space="preserve"><value>Zaman içinde</value></data>
+  <data name="Stats_SubjectHourOfDay" xml:space="preserve"><value>Günün saatleri</value></data>
+  <data name="Stats_SubjectWeekday" xml:space="preserve"><value>Haftanın günleri</value></data>
+  <data name="Stats_SubjectSongs" xml:space="preserve"><value>En çok dinlenen şarkılar</value></data>
+  <data name="Stats_SubjectArtists" xml:space="preserve"><value>En çok dinlenen sanatçılar</value></data>
+  <data name="Stats_SubjectAlbums" xml:space="preserve"><value>En çok dinlenen albümler</value></data>
+  <data name="Stats_SubjectGenres" xml:space="preserve"><value>Türler</value></data>
+  <data name="Stats_MetricTime" xml:space="preserve"><value>süre</value></data>
+  <data name="Stats_MetricPlays" xml:space="preserve"><value>dinlenme sayısı</value></data>
+  <data name="Stats_MetricArtists" xml:space="preserve"><value>farklı sanatçı</value></data>
+  <data name="Stats_CardTitle" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="Stats_TotalTime" xml:space="preserve"><value>Dinleme süresi</value></data>
+  <data name="Stats_Plays" xml:space="preserve"><value>Dinlenme</value></data>
+  <data name="Stats_Songs" xml:space="preserve"><value>Farklı şarkı</value></data>
+  <data name="Stats_Artists" xml:space="preserve"><value>Farklı sanatçı</value></data>
+  <data name="Stats_Streak" xml:space="preserve"><value>Kesintisiz gün</value></data>
+  <data name="Stats_Days" xml:space="preserve"><value>{0} gün</value></data>
+  <data name="Stats_LongestStreak" xml:space="preserve"><value>En uzun: {0} gün</value></data>
+  <data name="Stats_Up" xml:space="preserve"><value>▲ {0:P0} fazla</value></data>
+  <data name="Stats_Down" xml:space="preserve"><value>▼ {0:P0} az</value></data>
+  <data name="Stats_NewData" xml:space="preserve"><value>Önceki dönemde yoktu</value></data>
+  <data name="Stats_NoChange" xml:space="preserve"><value>Önceki dönemle aynı</value></data>
+  <data name="Stats_Previous" xml:space="preserve"><value>Önceki dönem</value></data>
+  <data name="Stats_Compare" xml:space="preserve"><value>Önceki dönemle karşılaştır</value></data>
+  <data name="Stats_Other" xml:space="preserve"><value>Diğer</value></data>
+  <data name="Stats_WeekOf" xml:space="preserve"><value>{0} haftası</value></data>
+  <data name="Stats_AddCard" xml:space="preserve"><value>Grafik ekle</value></data>
+  <data name="Stats_Subject" xml:space="preserve"><value>Ne gösterilsin?</value></data>
+  <data name="Stats_Metric" xml:space="preserve"><value>Neye göre?</value></data>
+  <data name="Stats_Chart" xml:space="preserve"><value>Grafik türü</value></data>
+  <data name="Stats_Add" xml:space="preserve"><value>Ekle</value></data>
+  <data name="Stats_ResetBoard" xml:space="preserve"><value>Varsayılan düzen</value></data>
+  <data name="Stats_Remove" xml:space="preserve"><value>Grafiği kaldır</value></data>
+  <data name="Stats_Table" xml:space="preserve"><value>Tablo olarak göster</value></data>
+  <data name="Stats_NoData" xml:space="preserve"><value>Bu dönemde dinleme yok.</value></data>
+  <data name="Stats_Empty" xml:space="preserve"><value>Henüz istatistik yok. Bir şarkıyı en az 30 saniye dinleyince grafikler dolmaya başlar.</value></data>
+  <data name="Stats_OpenHistory" xml:space="preserve"><value>Dinleme geçmişi</value></data>
+  <data name="Stats_YearSummary" xml:space="preserve"><value>Yıl özeti</value></data>
+  <data name="Stats_More" xml:space="preserve"><value>Diğer işlemler</value></data>
+  <data name="Chart_Column" xml:space="preserve"><value>Sütun</value></data>
+  <data name="Chart_Line" xml:space="preserve"><value>Çizgi</value></data>
+  <data name="Chart_Area" xml:space="preserve"><value>Alan</value></data>
+  <data name="Chart_Bar" xml:space="preserve"><value>Yatay çubuk</value></data>
+  <data name="Chart_Donut" xml:space="preserve"><value>Halka</value></data>
+  <data name="Goal_Heading" xml:space="preserve"><value>Hedefler</value></data>
+  <data name="Goal_Add" xml:space="preserve"><value>Hedef ekle</value></data>
+  <data name="Goal_Edit" xml:space="preserve"><value>Hedefi düzenle</value></data>
+  <data name="Goal_Remove" xml:space="preserve"><value>Hedefi sil</value></data>
+  <data name="Goal_None" xml:space="preserve"><value>Günlük, haftalık veya aylık bir dinleme hedefi koyabilirsiniz.</value></data>
+  <data name="Goal_PeriodDaily" xml:space="preserve"><value>Her gün</value></data>
+  <data name="Goal_PeriodWeekly" xml:space="preserve"><value>Her hafta</value></data>
+  <data name="Goal_PeriodMonthly" xml:space="preserve"><value>Her ay</value></data>
+  <data name="Goal_MetricMinutes" xml:space="preserve"><value>Dakika</value></data>
+  <data name="Goal_MetricPlays" xml:space="preserve"><value>Dinlenme sayısı</value></data>
+  <data name="Goal_MetricArtists" xml:space="preserve"><value>Farklı sanatçı</value></data>
+  <data name="Goal_TargetMinutes" xml:space="preserve"><value>{0} dakika</value></data>
+  <data name="Goal_TargetPlays" xml:space="preserve"><value>{0} dinleme</value></data>
+  <data name="Goal_TargetArtists" xml:space="preserve"><value>{0} farklı sanatçı</value></data>
+  <data name="Goal_Title" xml:space="preserve"><value>{0} {1}</value></data>
+  <data name="Goal_Progress" xml:space="preserve"><value>{0:0} / {1}</value></data>
+  <data name="Goal_Completed" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="Goal_Celebrate" xml:space="preserve"><value>Hedef tamam: {0}</value></data>
+  <data name="Goal_Period" xml:space="preserve"><value>Ne sıklıkta?</value></data>
+  <data name="Goal_Metric" xml:space="preserve"><value>Ne ölçülsün?</value></data>
+  <data name="Goal_Target" xml:space="preserve"><value>Hedef</value></data>
+  <data name="Goal_InvalidTarget" xml:space="preserve"><value>1 ile {0} arasında bir sayı yazın.</value></data>
+  <data name="Goal_Completions" xml:space="preserve"><value>Tamamlanan hedefler</value></data>
+  <data name="Goal_ClearCompletions" xml:space="preserve"><value>Tamamlananları temizle</value></data>
+  <data name="Confirm_RemoveGoalTitle" xml:space="preserve"><value>Hedef silinsin mi?</value></data>
+  <data name="Confirm_RemoveGoalText" xml:space="preserve"><value>“{0}” hedefi silinecek. Tamamladığınız dönemler kayıtta kalır.</value></data>
+  <data name="Confirm_ClearGoalsTitle" xml:space="preserve"><value>Tamamlanan hedefler temizlensin mi?</value></data>
+  <data name="Confirm_ClearGoalsText" xml:space="preserve"><value>Yalnız tamamlanma kayıtları silinir. Hedefleriniz ve dinleme geçmişiniz kalır. Bu işlem geri alınamaz.</value></data>
+  <data name="Year_Title" xml:space="preserve"><value>Yıl özeti</value></data>
+  <data name="Year_Year" xml:space="preserve"><value>Yıl</value></data>
+  <data name="Year_LongestStreak" xml:space="preserve"><value>En uzun seri</value></data>
+  <data name="Year_BusiestDay" xml:space="preserve"><value>En çok dinlenen gün</value></data>
+  <data name="Year_TopSongs" xml:space="preserve"><value>Şarkılar</value></data>
+  <data name="Year_TopArtists" xml:space="preserve"><value>Sanatçılar</value></data>
+  <data name="Year_TopAlbums" xml:space="preserve"><value>Albümler</value></data>
+  <data name="Year_TopGenres" xml:space="preserve"><value>Türler</value></data>
+  <data name="Year_Empty" xml:space="preserve"><value>Bu yıl için dinleme yok.</value></data>
+  <data name="Year_Months" xml:space="preserve"><value>Aylara göre dinleme süresi</value></data>
+  <data name="Common_Close" xml:space="preserve"><value>Kapat</value></data>
+  <data name="Stats_Sample" xml:space="preserve"><value>Demo'nun ilk 90 günlük dinleme geçmişi ve hedefleri örnektir. Siz dinledikçe kendi dinlemeleriniz de eklenir.</value></data>
+  <data name="Player_ShuffleOff" xml:space="preserve"><value>Karıştırma kapalı</value></data>
+  <data name="Player_ShuffleRandom" xml:space="preserve"><value>Karıştırma açık: rastgele</value></data>
+  <data name="Player_ShuffleSmart" xml:space="preserve"><value>Smart Mix açık: dinleme alışkanlığınıza göre</value></data>
+  <data name="Nav_Mix" xml:space="preserve"><value>Smart Mix</value></data>
+  <data name="Mix_Start" xml:space="preserve"><value>Smart Mix başlat</value></data>
+  <data name="Mix_Started" xml:space="preserve"><value>Smart Mix başladı: {0} şarkı</value></data>
+  <data name="Mix_NothingToPlay" xml:space="preserve"><value>Çalınabilecek şarkı yok. Kütüphaneye müzik ekleyin veya dışladığınız türleri gözden geçirin.</value></data>
+  <data name="Mix_Intro" xml:space="preserve"><value>Smart Mix, dinleme geçmişinize, favorilerinize ve türlerin yakınlığına göre sıralar. Her şey bu bilgisayarda hesaplanır; internet veya yapay zekâ kullanılmaz.</value></data>
+  <data name="Mix_Share" xml:space="preserve"><value>Keşif payı</value></data>
+  <data name="Mix_ShareHint" xml:space="preserve"><value>Mix'in ne kadarı az dinlediğiniz ama zevkinize yakın şarkılardan oluşsun?</value></data>
+  <data name="Mix_Discovery" xml:space="preserve"><value>Kişisel Keşif</value></data>
+  <data name="Mix_DiscoveryHint" xml:space="preserve"><value>Kütüphanenizde az dinlediğiniz, zevkinize yakın şarkılar.</value></data>
+  <data name="Mix_NoTaste" xml:space="preserve"><value>Öneriler, birkaç şarkı dinledikten sonra burada görünür.</value></data>
+  <data name="Mix_NothingNew" xml:space="preserve"><value>Şu an yeni bir öneri yok. Kütüphaneye şarkı ekledikçe burası dolar.</value></data>
+  <data name="Mix_Hide" xml:space="preserve"><value>Bu öneriyi gizle</value></data>
+  <data name="Mix_Hidden" xml:space="preserve"><value>“{0}” önerisi gizlendi; dinleme alışkanlığınız değişirse yeniden görünebilir</value></data>
+  <data name="Mix_Relations" xml:space="preserve"><value>Tür ilişkileri</value></data>
+  <data name="Mix_RelationsHint" xml:space="preserve"><value>Bir türe tıklayın, sonra diğer türlere ne kadar yakın olduğunu kaydırıcılarla değiştirin. Sizin ayarınız, Mulip'in öğrendiklerinden önce gelir.</value></data>
+  <data name="Mix_NoGenres" xml:space="preserve"><value>Tür ilişkilerini düzenlemek için şarkılarınıza en az iki farklı tür ekleyin.</value></data>
+  <data name="Mix_Genre" xml:space="preserve"><value>Tür</value></data>
+  <data name="Mix_Exclude" xml:space="preserve"><value>Bu türü hiç önerme</value></data>
+  <data name="Mix_ResetLink" xml:space="preserve"><value>Mulip'in değerine dön</value></data>
+  <data name="Mix_Reset" xml:space="preserve"><value>Varsayılana dön</value></data>
+  <data name="Mix_ResetDone" xml:space="preserve"><value>Tür ilişkileri ve keşif payı varsayılana döndü</value></data>
+  <data name="Mix_Rebuild" xml:space="preserve"><value>Yeniden oluştur</value></data>
+  <data name="Mix_RebuildHint" xml:space="preserve"><value>Çalan şarkı, öncesi ve elle ekledikleriniz yerinde kalır; gerisi yeniden seçilir.</value></data>
+  <data name="Mix_ReasonLovedGenre" xml:space="preserve"><value>Çok dinlediğiniz tür: {0}</value></data>
+  <data name="Mix_ReasonLovedArtist" xml:space="preserve"><value>Dinlediğiniz sanatçı: {0}</value></data>
+  <data name="Mix_ReasonFavorite" xml:space="preserve"><value>Favorilerinizden</value></data>
+  <data name="Mix_ReasonForgottenFavorite" xml:space="preserve"><value>Uzun süredir çalmadığınız favori</value></data>
+  <data name="Mix_ReasonRelatedGenre" xml:space="preserve"><value>Sevdiğiniz türe yakın: {0}</value></data>
+  <data name="Mix_ReasonNeverPlayed" xml:space="preserve"><value>Az dinlediğiniz bir şarkı</value></data>
+  <data name="Mix_ReasonGoodFlow" xml:space="preserve"><value>Sıradaki şarkılarla uyumlu</value></data>
+  <data name="Nav_Home" xml:space="preserve"><value>Ana Ekran</value></data>
+  <data name="Nav_Shelf" xml:space="preserve"><value>Tümü</value></data>
+  <data name="Sort_Plays" xml:space="preserve"><value>En çok dinlenen</value></data>
+  <data name="Home_Morning" xml:space="preserve"><value>Günaydın</value></data>
+  <data name="Home_Afternoon" xml:space="preserve"><value>İyi günler</value></data>
+  <data name="Home_Evening" xml:space="preserve"><value>İyi akşamlar</value></data>
+  <data name="Home_Night" xml:space="preserve"><value>İyi geceler</value></data>
+  <data name="Home_Counts" xml:space="preserve"><value>{0} şarkı · {1} albüm · {2} sanatçı</value></data>
+  <data name="Home_Welcome" xml:space="preserve"><value>Karşılama</value></data>
+  <data name="Home_QuickAccess" xml:space="preserve"><value>Hızlı erişim</value></data>
+  <data name="Home_RecentlyPlayed" xml:space="preserve"><value>Son çalınanlar</value></data>
+  <data name="Home_Discovery" xml:space="preserve"><value>Kişisel Keşif</value></data>
+  <data name="Home_FavoriteSongs" xml:space="preserve"><value>Favori şarkılar</value></data>
+  <data name="Home_FavoriteArtists" xml:space="preserve"><value>Favori sanatçılar</value></data>
+  <data name="Home_FavoriteAlbums" xml:space="preserve"><value>Favori albümler</value></data>
+  <data name="Home_FavoritePlaylists" xml:space="preserve"><value>Favori çalma listeleri</value></data>
+  <data name="Home_RecentlyAdded" xml:space="preserve"><value>Son eklenenler</value></data>
+  <data name="Home_MostPlayed" xml:space="preserve"><value>En çok çalınanlar</value></data>
+  <data name="Home_TopArtists" xml:space="preserve"><value>Sık dinlenen sanatçılar</value></data>
+  <data name="Home_RecentAlbums" xml:space="preserve"><value>Son dinlenen albümler</value></data>
+  <data name="Home_QuickRandomSong" xml:space="preserve"><value>Rastgele şarkı</value></data>
+  <data name="Home_QuickContinue" xml:space="preserve"><value>Dinlemeye devam et</value></data>
+  <data name="Home_QuickPlayFavorites" xml:space="preserve"><value>Favorileri çal</value></data>
+  <data name="Home_QuickShuffle" xml:space="preserve"><value>Hepsini karıştır</value></data>
+  <data name="Home_QuickSmartMix" xml:space="preserve"><value>Smart Mix</value></data>
+  <data name="Home_QuickLastPlaylist" xml:space="preserve"><value>Son açılan liste</value></data>
+  <data name="Home_ShowAll" xml:space="preserve"><value>Tümünü Gör</value></data>
+  <data name="Home_ShelfEmpty" xml:space="preserve"><value>Burada gösterilecek bir şey kalmadı.</value></data>
+  <data name="Home_Empty" xml:space="preserve"><value>Kütüphaneniz boş. Müziğinizi ekleyince burada favorileriniz, son dinledikleriniz ve öneriler görünür.</value></data>
+  <data name="Home_NoShelves" xml:space="preserve"><value>Gösterilecek bölüm yok. Sağ üstteki düğmeyle bölümleri açabilirsiniz.</value></data>
+  <data name="Home_Customize" xml:space="preserve"><value>Ana ekranı düzenle</value></data>
+  <data name="Home_Sections" xml:space="preserve"><value>Bölümler</value></data>
+  <data name="Home_Items" xml:space="preserve"><value>Rafta gösterilen öğe sayısı</value></data>
+  <data name="Home_Backdrop" xml:space="preserve"><value>Arka plan renkleri</value></data>
+  <data name="Home_BackdropOff" xml:space="preserve"><value>Kapalı (düz)</value></data>
+  <data name="Home_BackdropLight" xml:space="preserve"><value>Hafif</value></data>
+  <data name="Home_BackdropStrong" xml:space="preserve"><value>Belirgin</value></data>
+  <data name="Home_Reset" xml:space="preserve"><value>Varsayılana dön</value></data>
+  <data name="Settings_ChangePhoto" xml:space="preserve"><value>Fotoğraf seç</value></data>
+  <data name="Settings_RemovePhoto" xml:space="preserve"><value>Fotoğrafı kaldır</value></data>
+  <data name="Settings_ChoosePhoto" xml:space="preserve"><value>Profil fotoğrafı seçin</value></data>
+  <data name="Collection_Listening" xml:space="preserve"><value>{0} dinlenme · {1} · son dinleme {2}</value></data>
+  <data name="Settings_Listening" xml:space="preserve"><value>Dinleme istatistikleri</value></data>
+  <data name="Settings_ShowsGoals" xml:space="preserve"><value>İstatistiklerde hedefleri göster (gizleyince hedefleriniz silinmez)</value></data>
+  <data name="Settings_CelebratesGoals" xml:space="preserve"><value>Hedef tamamlanınca bildir</value></data>
+  <data name="Settings_StatisticsAll" xml:space="preserve"><value>İstatistikler bütün dinleme geçmişinizi sayıyor.</value></data>
+  <data name="Settings_StatisticsSince" xml:space="preserve"><value>İstatistikler {0} anından sonrasını sayıyor. Dinleme geçmişiniz duruyor.</value></data>
+  <data name="Settings_ResetStatistics" xml:space="preserve"><value>İstatistikleri sıfırla</value></data>
+  <data name="Settings_RestoreStatistics" xml:space="preserve"><value>Bütün geçmişi yeniden say</value></data>
+  <data name="Confirm_ResetStatisticsTitle" xml:space="preserve"><value>İstatistikler sıfırlansın mı?</value></data>
+  <data name="Confirm_ResetStatisticsText" xml:space="preserve"><value>İstatistikler, ana ekrandaki “en çok çalınanlar” ve dinlenme sayıları sıfırdan başlar. Dinleme geçmişiniz silinmez; isterseniz bütün geçmişi yeniden saydırabilirsiniz.</value></data>
+  <data name="Export_Heading" xml:space="preserve"><value>Dinleme verilerini dışa aktar</value></data>
+  <data name="Export_Hint" xml:space="preserve"><value>Kaydedilen dosya şifresizdir; dinleme bilgilerinizi içerir.</value></data>
+  <data name="Export_What" xml:space="preserve"><value>Ne dışa aktarılsın?</value></data>
+  <data name="Export_Format" xml:space="preserve"><value>Dosya biçimi</value></data>
+  <data name="Export_Statistics" xml:space="preserve"><value>İstatistikler</value></data>
+  <data name="Export_History" xml:space="preserve"><value>Dinleme geçmişi</value></data>
+  <data name="Export_FileStatistics" xml:space="preserve"><value>istatistik</value></data>
+  <data name="Export_FileHistory" xml:space="preserve"><value>gecmis</value></data>
+  <data name="Export_Action" xml:space="preserve"><value>Dışa aktar…</value></data>
+  <data name="Export_Title" xml:space="preserve"><value>Dışa aktarılacak dosyayı seçin</value></data>
+  <data name="Export_ReportTitle" xml:space="preserve"><value>Mulip dinleme istatistikleri</value></data>
+  <data name="Export_Summary" xml:space="preserve"><value>Özet</value></data>
+  <data name="Export_Section" xml:space="preserve"><value>Bölüm</value></data>
+  <data name="Export_Name" xml:space="preserve"><value>Ad</value></data>
+  <data name="Export_Value" xml:space="preserve"><value>Değer (süre: saniye)</value></data>
+  <data name="Export_Text" xml:space="preserve"><value>Yazılışı</value></data>
+  <data name="Export_Date" xml:space="preserve"><value>Tarih</value></data>
+  <data name="Export_Time" xml:space="preserve"><value>Saat</value></data>
+  <data name="Export_Guests" xml:space="preserve"><value>Konuk sanatçılar</value></data>
+  <data name="Export_Seconds" xml:space="preserve"><value>Dinlenen saniye</value></data>
+  <data name="Export_Counted" xml:space="preserve"><value>Sayıldı mı?</value></data>
+  <data name="Export_Yes" xml:space="preserve"><value>Evet</value></data>
+  <data name="Export_No" xml:space="preserve"><value>Hayır</value></data>
+  <data name="Export_Done" xml:space="preserve"><value>Dosya kaydedildi</value></data>
+  <data name="Export_Failed" xml:space="preserve"><value>Dosya kaydedilemedi. Klasöre yazma izninizi ve boş alanı kontrol edin.</value></data>
+  <data name="Export_Nothing" xml:space="preserve"><value>Seçilen dönemde dışa aktarılacak dinleme yok.</value></data>
+  <data name="Home_OpenLibrary" xml:space="preserve"><value>Kütüphaneye git</value></data>
 </root>

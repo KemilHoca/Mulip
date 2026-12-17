@@ -89,13 +89,16 @@ public abstract class LibraryPageViewModel : PageViewModel, IDisposable
     /// <summary>Gösterilen değerleri kütüphaneden yeniden hesaplar.</summary>
     protected abstract void Update();
 
-    private void OnChanged(object? sender, EventArgs e)
+    /// <summary>Kütüphane dışındaki bir veri değiştiğinde de çağrılır.</summary>
+    protected void RefreshIfActive()
     {
         if (_isActive)
         {
             Refresh();
         }
     }
+
+    private void OnChanged(object? sender, EventArgs e) => RefreshIfActive();
 }
 
 /// <summary>Kartların ortak işlemleri: açma, çalma, favori, düzenleme ve silme.</summary>
@@ -332,7 +335,7 @@ public sealed partial class CollectionPageViewModel : LibraryPageViewModel
         };
         var sorted = cards.Where(card => LibraryQueries.NameContains(card.Title, Search))
             .OrderBy(card => card.Title, StringComparer.CurrentCultureIgnoreCase);
-        Cards = Sort switch
+        Cards = Cards.Keep(Sort switch
         {
             CollectionSort.SongCount => [.. sorted.OrderByDescending(card => card.SongCount)],
             CollectionSort.Newest => [.. sorted.OrderByDescending(card => _page == AppPage.Albums
@@ -340,7 +343,7 @@ public sealed partial class CollectionPageViewModel : LibraryPageViewModel
                 : index.Playlists[card.Id].CreatedAt.ToString("O"), StringComparer.Ordinal)],
             CollectionSort.Custom => [.. sorted.OrderBy(card => index.OrderOf(LibraryEntity.Artist, card.Id) ?? int.MaxValue)],
             _ => [.. sorted],
-        };
+        });
     }
 
     [RelayCommand]
@@ -466,7 +469,7 @@ public sealed partial class FavoritesViewModel : LibraryPageViewModel
                 LibraryEntity.Album => Actions.ToCard(index.Albums[id]),
                 _ => Actions.ToCard(index.Playlists[id]),
             });
-            Cards = [.. _sort == CollectionSort.Name ? cards.OrderBy(card => card.Title, StringComparer.CurrentCultureIgnoreCase) : cards];
+            Cards = Cards.Keep([.. _sort == CollectionSort.Name ? cards.OrderBy(card => card.Title, StringComparer.CurrentCultureIgnoreCase) : cards]);
         }
     }
 

@@ -2,12 +2,16 @@ namespace Mulip.Desktop.Services;
 
 public enum AppPage
 {
+    Home,
+    Search,
     Library,
     Artists,
     Albums,
     Playlists,
     Favorites,
     Videos,
+    Mix,
+    Statistics,
     Import,
     Trash,
     Settings,
@@ -16,6 +20,12 @@ public enum AppPage
     Artist,
     Album,
     Playlist,
+
+    /// <summary>İstatistiklerden açılan dinleme geçmişi.</summary>
+    History,
+
+    /// <summary>Ana ekran rafının "Tümünü Gör" sayfası.</summary>
+    Shelf,
 }
 
 /// <summary>Etkin sayfanın tek kaynağı. Ayrıntı sayfalarından geri dönebilmek için gezilen yolu tutar.</summary>
@@ -25,7 +35,7 @@ public sealed class NavigationService
 
     private readonly List<(AppPage Page, Guid? Id)> _history = [];
 
-    public AppPage CurrentPage { get; private set; } = AppPage.Library;
+    public AppPage CurrentPage { get; private set; } = AppPage.Home;
 
     public Guid? DetailId { get; private set; }
 
@@ -41,6 +51,8 @@ public sealed class NavigationService
         AppPage.Artist => AppPage.Artists,
         AppPage.Album => AppPage.Albums,
         AppPage.Playlist => AppPage.Playlists,
+        AppPage.History => AppPage.Statistics,
+        AppPage.Shelf => AppPage.Home,
         _ => page,
     };
 

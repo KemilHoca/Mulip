@@ -1,5 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
@@ -17,6 +19,11 @@ public sealed partial class CardGridView : UserControl
         AvaloniaProperty.Register<CardGridView, CollectionActions?>(nameof(Actions));
 
     public static readonly StyledProperty<bool> CanArrangeProperty = AvaloniaProperty.Register<CardGridView, bool>(nameof(CanArrange));
+
+    public static readonly StyledProperty<bool> IsShelfProperty = AvaloniaProperty.Register<CardGridView, bool>(nameof(IsShelf));
+
+    private static readonly FuncTemplate<Panel?> TilesPanel = new(() => new VirtualizingTilePanel { TileWidth = 270, TileHeight = 104 });
+    private static readonly FuncTemplate<Panel?> ShelfPanel = new(() => new VirtualizingTilePanel { TileWidth = 270, TileHeight = 104, IsSingleRow = true });
 
     public CardGridView()
     {
@@ -52,6 +59,23 @@ public sealed partial class CardGridView : UserControl
     {
         get => GetValue(CanArrangeProperty);
         set => SetValue(CanArrangeProperty, value);
+    }
+
+    /// <summary>Kartları tek satırda, yatay kaydırmayla gösterir.</summary>
+    public bool IsShelf
+    {
+        get => GetValue(IsShelfProperty);
+        set => SetValue(IsShelfProperty, value);
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == IsShelfProperty)
+        {
+            CardList.ItemsPanel = IsShelf ? ShelfPanel : TilesPanel;
+            ScrollViewer.SetHorizontalScrollBarVisibility(CardList, IsShelf ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled);
+        }
     }
 
     private CollectionCard? Selected => CardList.SelectedItem as CollectionCard;

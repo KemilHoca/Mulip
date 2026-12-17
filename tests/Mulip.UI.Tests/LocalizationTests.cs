@@ -3,9 +3,13 @@ using Mulip.Application.Accounts;
 using Mulip.Application.Import;
 using Mulip.Application.Integrity;
 using Mulip.Application.Library;
+using Mulip.Application.Listening;
+using Mulip.Application.Mix;
+using Mulip.Application.Search;
 using Mulip.Application.Videos;
 using Mulip.Application.Playback;
 using Mulip.Core.Library;
+using Mulip.Core.Listening;
 using Mulip.Core.Playback;
 using Mulip.Core.Preferences;
 using Mulip.Desktop.Services;
@@ -65,6 +69,21 @@ public sealed partial class LocalizationTests
         Assert.Empty(Enum.GetValues<RepeatMode>().Select(mode => $"Player_Repeat{mode}").Except(keys));
         Assert.Empty(Enum.GetValues<EqualizerPreset>().Select(preset => $"Eq_{preset}").Except(keys));
         Assert.Empty(Enum.GetValues<NormalizationMode>().Select(mode => $"Normalization_{mode}").Except(keys));
+        Assert.Empty(Enum.GetValues<SearchKind>().Select(kind => $"Search_Kind{kind}").Except(keys));
+        Assert.Empty(Enum.GetValues<HistoryRange>().Select(range => $"History_Range{range}").Except(keys));
+        Assert.Empty(Enum.GetValues<StatisticsPeriod>().Select(period => $"Stats_Period{period}").Except(keys));
+        Assert.Empty(Enum.GetValues<StatisticsStep>().Select(step => $"Stats_Step{step}").Except(keys));
+        Assert.Empty(Enum.GetValues<StatisticsSubject>().Select(subject => $"Stats_Subject{subject}").Except(keys));
+        Assert.Empty(Enum.GetValues<StatisticsMetric>().Select(metric => $"Stats_Metric{metric}").Except(keys));
+        Assert.Empty(Enum.GetValues<ChartKind>().Select(kind => $"Chart_{kind}").Except(keys));
+        Assert.Empty(Enum.GetValues<GoalPeriod>().Select(period => $"Goal_Period{period}").Except(keys));
+        Assert.Empty(Enum.GetValues<GoalMetric>().SelectMany(metric => new[] { $"Goal_Metric{metric}", $"Goal_Target{metric}" }).Except(keys));
+        Assert.Empty(Enum.GetValues<ShuffleMode>().Select(mode => $"Player_Shuffle{mode}").Except(keys));
+        Assert.Empty(Enum.GetValues<MixReasonKind>().Select(kind => $"Mix_Reason{kind}").Except(keys));
+        Assert.Empty(Enum.GetValues<HomeSection>().Select(section => $"Home_{section}").Except(keys));
+        Assert.Empty(Enum.GetValues<QuickAction>().Select(action => $"Home_Quick{action}").Except(keys));
+        Assert.Empty(Enum.GetValues<BackdropStrength>().Select(strength => $"Home_Backdrop{strength}").Except(keys));
+        Assert.Empty(Enum.GetValues<ExportContent>().SelectMany(content => new[] { $"Export_{content}", $"Export_File{content}" }).Except(keys));
         Assert.Empty(Enum.GetValues<IntegrityTrigger>().Select(trigger => $"Trigger_{trigger}").Except(keys));
     }
 
@@ -94,7 +113,7 @@ public sealed partial class LocalizationTests
         return root.FullName;
     }
 
-    [GeneratedRegex(@"""((?:Nav|Common|Artist|Library|Song|Form|Message|Confirm|Trash|Problem|Panel|Notice|Welcome|Unlock|Create|Recovery|Account|Settings|Shell|Device|Integrity|Workspace|Import|Player|Sleep|Playback|Tray|Filter|View|Favorite|Menu|Collection|Album|Picker|Lyrics|Video|Canvas|Image|Bulk|Undo)_\w+)""")]
+    [GeneratedRegex(@"""((?:Nav|Common|Artist|Library|Song|Form|Message|Confirm|Trash|Problem|Panel|Notice|Welcome|Unlock|Create|Recovery|Account|Settings|Shell|Device|Integrity|Workspace|Import|Player|Sleep|Playback|Tray|Filter|View|Favorite|Menu|Collection|Album|Picker|Lyrics|Video|Canvas|Image|Bulk|Undo|Search|History|Stats|Goal|Year|Mix|Home|Export|Time|Chart)_\w+)""")]
     private static partial Regex CodeKey();
 
     [GeneratedRegex(@"DynamicResource Str\.(\w+)")]

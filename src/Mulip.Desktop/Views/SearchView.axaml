@@ -1,0 +1,125 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mulip.Desktop.ViewModels"
+             xmlns:views="using:Mulip.Desktop.Views"
+             x:Class="Mulip.Desktop.Views.SearchView"
+             x:DataType="vm:SearchViewModel">
+  <Grid RowDefinitions="Auto,Auto,*" RowSpacing="12" Margin="{DynamicResource Padding.Page}">
+    <TextBox x:Name="SearchBox" MinHeight="44" FontSize="16" VerticalContentAlignment="Center"
+             CornerRadius="{DynamicResource Radius.Control}" PlaceholderText="{DynamicResource Str.Search_Hint}" Text="{Binding Text}"
+             KeyDown="OnSearchKeyDown" AutomationProperties.Name="{DynamicResource Str.Search_Hint}">
+      <TextBox.InnerLeftContent>
+        <Path Classes="icon" Margin="12,0,0,0" Data="{DynamicResource Icon.Search}" />
+      </TextBox.InnerLeftContent>
+      <TextBox.InnerRightContent>
+        <Button x:Name="ClearSearch" Classes="icon" Command="{Binding ClearTextCommand}" IsVisible="{Binding HasText}"
+                ToolTip.Tip="{DynamicResource Str.Search_Clear}" AutomationProperties.Name="{DynamicResource Str.Search_Clear}">
+          <Path Classes="icon" Width="16" Height="16" Stretch="Uniform" Data="{DynamicResource Icon.Close}" />
+        </Button>
+      </TextBox.InnerRightContent>
+    </TextBox>
+    <TabStrip x:Name="SearchFilters" Grid.Row="1" Classes="panel" ItemsSource="{Binding Filters}" SelectedIndex="{Binding FilterIndex}"
+              IsVisible="{Binding HasText}" AutomationProperties.Name="{DynamicResource Str.Search_Filters}">
+      <TabStrip.ItemTemplate>
+        <DataTemplate x:DataType="vm:SearchFilter">
+          <TextBlock Text="{Binding Label}" />
+        </DataTemplate>
+      </TabStrip.ItemTemplate>
+    </TabStrip>
+
+    <ScrollViewer Grid.Row="2" IsVisible="{Binding HasText}">
+      <StackPanel Spacing="16" Margin="0,0,8,16">
+        <StackPanel Spacing="8" IsVisible="{Binding HasSongs}">
+          <DockPanel IsVisible="{Binding ShowsAll}">
+            <Button x:Name="MoreSongs" DockPanel.Dock="Right" Classes="link" Content="{DynamicResource Str.Search_ShowAll}"
+                    Command="{Binding ShowKindCommand}" CommandParameter="Song" IsVisible="{Binding HasMoreSongs}" />
+            <TextBlock Classes="h3" Text="{DynamicResource Str.Search_KindSong}" />
+          </DockPanel>
+          <views:SongListView x:Name="SearchSongs" DataContext="{Binding List}" />
+        </StackPanel>
+        <StackPanel Spacing="8" IsVisible="{Binding Artists.Count}">
+          <TextBlock Classes="h3" Text="{DynamicResource Str.Search_KindArtist}" IsVisible="{Binding ShowsAll}" />
+          <views:CardGridView x:Name="SearchArtists" Cards="{Binding Artists}" Actions="{Binding Actions}" IsShelf="{Binding ShowsAll}" />
+        </StackPanel>
+        <StackPanel Spacing="8" IsVisible="{Binding Albums.Count}">
+          <TextBlock Classes="h3" Text="{DynamicResource Str.Search_KindAlbum}" IsVisible="{Binding ShowsAll}" />
+          <views:CardGridView Cards="{Binding Albums}" Actions="{Binding Actions}" IsShelf="{Binding ShowsAll}" />
+        </StackPanel>
+        <StackPanel Spacing="8" IsVisible="{Binding Playlists.Count}">
+          <TextBlock Classes="h3" Text="{DynamicResource Str.Search_KindPlaylist}" IsVisible="{Binding ShowsAll}" />
+          <views:CardGridView Cards="{Binding Playlists}" Actions="{Binding Actions}" IsShelf="{Binding ShowsAll}" />
+        </StackPanel>
+        <StackPanel Spacing="8" IsVisible="{Binding Lyrics.Count}">
+          <DockPanel IsVisible="{Binding ShowsAll}">
+            <Button DockPanel.Dock="Right" Classes="link" Content="{DynamicResource Str.Search_ShowAll}"
+                    Command="{Binding ShowKindCommand}" CommandParameter="Lyrics" IsVisible="{Binding HasMoreLyrics}" />
+            <TextBlock Classes="h3" Text="{DynamicResource Str.Search_KindLyrics}" />
+          </DockPanel>
+          <ItemsControl x:Name="SearchLyrics" ItemsSource="{Binding Lyrics}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:LyricsResult">
+                <Button Classes="quiet" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="12,6" IsEnabled="{Binding Song.CanPlay}"
+                        CornerRadius="{DynamicResource Radius.Control}" CommandParameter="{Binding}" ToolTip.Tip="{Binding Song.Hint}" ToolTip.ShowOnDisabled="True"
+                        Command="{Binding $parent[views:SearchView].((vm:SearchViewModel)DataContext).OpenLyricsCommand}">
+                  <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                    <views:ArtworkView Width="40" Height="40" Source="{Binding Song.Artwork}" />
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                      <TextBlock Foreground="{DynamicResource Brush.Text}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis">
+                        <Run Text="{Binding Song.Title}" /><Run Text=" · " /><Run Text="{Binding Song.AllArtists}" />
+                      </TextBlock>
+                      <TextBlock Classes="muted" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Text="{Binding Line}" />
+                    </StackPanel>
+                    <Border Grid.Column="2" Classes="chip" Padding="8,3" VerticalAlignment="Center">
+                      <TextBlock Classes="caption" Text="{DynamicResource Str.Search_LyricsMatch}" />
+                    </Border>
+                  </Grid>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+
+        <StackPanel Spacing="8" Margin="0,32,0,0" IsVisible="{Binding HasNoResults}">
+          <TextBlock Classes="h3" TextWrapping="Wrap" Text="{Binding NoResultsText}" />
+          <TextBlock Classes="muted" Text="{DynamicResource Str.Search_NoResultsHint}" />
+          <TextBlock Classes="muted" Text="{DynamicResource Str.Search_MoreWords}" IsVisible="{Binding NeedsMoreWords}" />
+          <TextBlock Classes="muted" Text="{DynamicResource Str.Search_OtherResults}" IsVisible="{Binding HasOtherResults}" />
+          <WrapPanel ItemSpacing="8" LineSpacing="8" Margin="0,8,0,0">
+            <Button x:Name="ShowAllTypes" Classes="action" Content="{DynamicResource Str.Search_ShowAllTypes}" Command="{Binding ClearFilterCommand}"
+                    IsVisible="{Binding HasOtherResults}" />
+            <Button x:Name="SearchImport" Classes="action" Content="{DynamicResource Str.Search_Import}" Command="{Binding OpenImportCommand}"
+                    IsVisible="{Binding CanImport}" />
+          </WrapPanel>
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+
+    <StackPanel Grid.Row="1" Grid.RowSpan="2" Spacing="8" Margin="0,16,0,0" IsVisible="{Binding ShowsRecent}">
+      <DockPanel MaxWidth="640" HorizontalAlignment="Left" Width="640">
+        <Button x:Name="ForgetAll" DockPanel.Dock="Right" Classes="link" Content="{DynamicResource Str.Search_ForgetAll}" Command="{Binding ForgetAllCommand}" />
+        <TextBlock Classes="h3" Text="{DynamicResource Str.Search_Recent}" />
+      </DockPanel>
+      <ItemsControl x:Name="RecentSearches" ItemsSource="{Binding Recent}" Width="640" HorizontalAlignment="Left">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="x:String">
+            <DockPanel>
+              <Button DockPanel.Dock="Right" Classes="icon" CommandParameter="{Binding}" ToolTip.Tip="{DynamicResource Str.Search_Forget}"
+                      Command="{Binding $parent[views:SearchView].((vm:SearchViewModel)DataContext).ForgetCommand}"
+                      AutomationProperties.Name="{DynamicResource Str.Search_Forget}">
+                <Path Classes="icon" Width="14" Height="14" Stretch="Uniform" Data="{DynamicResource Icon.Close}" />
+              </Button>
+              <Button Classes="quiet" HorizontalAlignment="Stretch" MinHeight="40" CornerRadius="{DynamicResource Radius.Control}" CommandParameter="{Binding}"
+                      Command="{Binding $parent[views:SearchView].((vm:SearchViewModel)DataContext).UseRecentCommand}">
+                <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" />
+              </Button>
+            </DockPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+    <StackPanel Grid.Row="1" Grid.RowSpan="2" Spacing="8" Margin="0,24,0,0" IsVisible="{Binding ShowsHint}">
+      <TextBlock Classes="h3" Text="{DynamicResource Str.Search_Start}" />
+      <TextBlock Classes="muted" Text="{DynamicResource Str.Search_StartHint}" />
+    </StackPanel>
+  </Grid>
+</UserControl>

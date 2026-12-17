@@ -21,6 +21,7 @@
           <TextBlock Classes="muted caption" Text="{Binding KindText}" />
           <TextBlock x:Name="DetailTitle" Classes="h1" TextWrapping="Wrap" Text="{Binding Card.Title, FallbackValue=''}" />
           <TextBlock Classes="muted" Text="{Binding Facts}" IsVisible="{Binding Facts, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          <TextBlock x:Name="ListeningInfo" Classes="muted caption" Text="{Binding ListeningText}" IsVisible="{Binding ListeningText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
           
           <WrapPanel ItemSpacing="8" LineSpacing="8" Margin="0,4,0,0">
             <Button x:Name="PlayAll" Classes="action primary" Content="{DynamicResource Str.Player_Play}" Command="{Binding PlayAllCommand}" IsEnabled="{Binding HasSongs}" />

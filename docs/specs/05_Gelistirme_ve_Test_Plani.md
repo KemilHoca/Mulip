@@ -93,7 +93,9 @@ Akademik çekirdek, nihai ürünün atılacak bir demosu değil; aynı mimari ve
 - Yerel kural tabanlı Kişisel Keşif ve Smart Mix.
 - Ana ekran (Belge 01 §4): bölümlerinin çoğu dinleme geçmişine dayandığı için bu aşamadadır.
 - Dinlenme sayısına göre sıralama; sanatçı, albüm ve liste istatistikleri.
+- Hesaplara şifreli profil fotoğrafı (Belge 04 §7).
 - Kabul kapısı: tekrar/seek süre hesabı, saat dilimi davranışı, indeks kurtarma ve manuel kuyruk önceliği.
+- Gerçek hesaplara müzik eklenemediği için (Belge 03 §5) orada dinleme, istatistik ve öneri henüz oluşmaz; yapıları şifreli ve testlidir.
 
 ### Aşama 11 — Yedekleme ve birleştirme
 
@@ -107,6 +109,7 @@ Akademik çekirdek, nihai ürünün atılacak bir demosu değil; aynı mimari ve
 
 ### Aşama 12 — Yayın kalitesi ve dağıtım
 
+- Daha önce hiçbir aşamada yazmayan özellikler: vurgu rengi, arayüz ölçeği, yoğunluk ve yazı boyutu, pencere konumunu hatırlama, bildirim düzeyleri, geçmişi ve sesleri, yardım balonları (Belge 01 §5); uygulama içi kılavuz ve hata raporları (Belge 01 §18).
 - Erişilebilirlik, yerelleştirme, performans, güvenlik, lisans denetimi, kurulum paketleri, taşınabilir paket ve kullanıcı kılavuzu.
 - Windows Portable ZIP/EXE + Installer; macOS DMG; Linux AppImage/DEB.
 - .NET çalışma zamanı uygulamayla birlikte dağıtılır; yerel FFmpeg ve işletim sistemi bağımlılıkları ayrıca belgelenip paketlenir/kurulur.

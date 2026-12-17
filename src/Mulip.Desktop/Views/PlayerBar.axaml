@@ -28,9 +28,12 @@
     <!-- Denetimler -->
     <StackPanel Grid.Column="1" VerticalAlignment="Center" DataContext="{Binding Player}" x:DataType="vm:PlayerViewModel">
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="4">
-        <Button x:Name="Shuffle" Classes="icon" Classes.active="{Binding IsShuffled}" Command="{Binding ToggleShuffleCommand}"
+        <Button x:Name="Shuffle" Classes="icon" Classes.active="{Binding IsShuffled}" Command="{Binding CycleShuffleCommand}"
                 ToolTip.Tip="{Binding ShuffleText}" AutomationProperties.Name="{Binding ShuffleText}">
-          <Path Classes="icon" Data="{DynamicResource Icon.Shuffle}" />
+          <Panel>
+            <Path Classes="icon" Data="{DynamicResource Icon.Shuffle}" IsVisible="{Binding !IsSmart}" />
+            <Path Classes="icon" Data="{DynamicResource Icon.Mix}" IsVisible="{Binding IsSmart}" />
+          </Panel>
         </Button>
         <Button x:Name="Previous" Classes="icon" Command="{Binding PreviousCommand}"
                 ToolTip.Tip="{DynamicResource Str.Player_Previous}" AutomationProperties.Name="{DynamicResource Str.Player_Previous}">

@@ -1,0 +1,377 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Headless.XUnit;
+using Avalonia.Input;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using Mulip.Core.Preferences;
+using Mulip.Desktop.Services;
+using Mulip.Desktop.ViewModels;
+using Mulip.Desktop.Views;
+
+namespace Mulip.UI.Tests;
+
+/// <summary>Arama, dinleme geçmişi ve istatistik ekranları.</summary>
+public sealed class ListeningUiTests
+{
+    [AvaloniaFact]
+    public async Task One_box_searches_every_kind_and_remembers_the_query()
+    {
+        using var shell = await ShellFixture.OpenAsync();
+        shell.Window.KeyPress(Key.F, RawInputModifiers.Control, PhysicalKey.F, null);
+        await shell.WaitAsync(() => shell.ViewModel.CurrentPage is SearchViewModel);
+        await shell.WaitAsync(() => shell.Find<TextBox>("SearchBox").IsFocused);
+        Assert.Contains("Ne dinlemek istersiniz?", shell.VisibleTexts());
+
+        // Türkçe harf ve büyük-küçük harf önemli değildir.
+        shell.Window.KeyTextInput("gece yolu");
+        await shell.WaitAsync(() => shell.ViewModel.Search is { HasSongs: true, IsSearching: false });
+        Assert.Equal(2, shell.ViewModel.Search.List.Songs.Count);
+        Assert.Contains("Şarkılar (2)", shell.VisibleTexts());
+        shell.Capture("10-arama");
+
+        shell.Window.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
+        Assert.Equal(["gece yolu"], shell.Store.Saved!.RecentSearches);
+
+        // Söz eşleşmesi etiketlenir ve tıklanınca şarkı çalar.
+        shell.ViewModel.Search.Text = "ince bir isik";
+        await shell.WaitAsync(() => shell.ViewModel.Search.Lyrics.Count == 1);
+        Assert.Contains("Şarkı sözü eşleşmesi", shell.VisibleTexts());
+        Assert.Contains("Pencerede ince bir ışık", shell.VisibleTexts());
+        shell.Capture("10-arama-soz");
+        shell.Click(shell.Find<ItemsControl>("SearchLyrics").GetVisualDescendants().OfType<Button>().Single());
+        await shell.WaitAsync(() => shell.Player.Song?.Title == "İlk Işık");
+
+        shell.ViewModel.Search.Text = "olmayan";
+        await shell.WaitAsync(() => shell.ViewModel.Search.HasNoResults);
+        shell.Capture("10-arama-bos");
+        shell.Click("SearchImport");
+        Assert.IsType<ImportViewModel>(shell.ViewModel.CurrentPage);
+
+        shell.ViewModel.OpenSearchCommand.Execute(null);
+        shell.ViewModel.Search.ClearTextCommand.Execute(null);
+        await shell.WaitAsync(() => shell.ViewModel.Search.ShowsRecent);
+        Assert.Equal("ince bir isik", shell.ViewModel.Search.Recent[0]);
+        shell.Capture("10-arama-son");
+    }
+
+    [AvaloniaFact]
+    public async Task Filters_narrow_the_search()
+    {
+        using var shell = await ShellFixture.OpenAsync();
+        shell.ViewModel.OpenSearchCommand.Execute(null);
+        shell.ViewModel.Search.Text = "ku";
+        await shell.WaitAsync(() => shell.ViewModel.Search.Artists.Count == 2);
+        shell.Capture("10-arama-genel");
+        shell.ViewModel.Search.FilterIndex = 1;
+        Assert.Empty(shell.ViewModel.Search.Artists);
+        shell.ViewModel.Search.FilterIndex = 2;
+        Assert.False(shell.ViewModel.Search.HasSongs);
+        Assert.Equal(2, shell.ViewModel.Search.Artists.Count);
+    }
+
+    [AvaloniaFact]
+    public async Task Statistics_show_the_sample_history_and_the_board_can_be_changed()
+    {
+        using var shell = await ShellFixture.OpenAsync();
+        shell.Window.Height = 1500;
+        shell.ViewModel.SelectedNavigationItem = shell.Page(AppPage.Statistics);
+        var page = shell.ViewModel.Statistics;
+        Assert.False(page.IsEmpty);
+        Assert.Contains("Her gün 30 dakika", shell.VisibleTexts());
+        Assert.True(shell.Find<TextBlock>("SampleNote").IsVisible);
+        shell.Capture("10-istatistik");
+
+        page.SelectedPeriod = page.Periods.First(choice => choice.Value == Application.Listening.StatisticsPeriod.Year);
+        page.ComparesPrevious = true;
+        shell.Capture("10-istatistik-yil");
+
+        Assert.Equal(6, page.Cards.Count);
+        await page.Cards[0].RemoveCommand.ExecuteAsync(null);
+        await page.Cards[0].MoveCommand.ExecuteAsync("down");
+        Assert.Equal(["Artists", "Songs", "Genres", "Albums", "HourOfDay"], page.Cards.Select(card => card.Panel.Subject));
+        page.Cards[0].SelectedChart = page.Cards[0].Charts.First(choice => choice.Value == ChartKind.Donut);
+        page.Cards[1].ToggleTableCommand.Execute(null);
+        await Task.Delay(400, TestContext.Current.CancellationToken);
+        shell.Capture("10-istatistik-pano");
+
+        // Arka plandaki yenileme tablo görünümünü bozmaz.
+        await shell.Service.SetFavoriteAsync(Core.Library.LibraryEntity.Song, [shell.Service.Current.Songs[5].Id], isFavorite: true);
+        Assert.True(page.Cards[1].ShowsTable);
+
+        // Grafik klavyeyle gezilir.
+        var chart = shell.Window.GetVisualDescendants().OfType<ChartView>().First(item => item.IsEffectivelyVisible);
+        chart.Focus();
+        shell.Window.KeyPress(Key.Down, RawInputModifiers.None, PhysicalKey.ArrowDown, null);
+        Assert.Equal(0, chart.SelectedIndex);
+
+        shell.Click("ResetBoard");
+        Assert.Equal(6, page.Cards.Count);
+
+        shell.Click("OpenYear");
+        Assert.IsType<YearSummaryViewModel>(shell.Dialogs.Current);
+        shell.Capture("10-yil-ozeti");
+        shell.Click("CloseYear");
+    }
+
+    [AvaloniaFact]
+    public async Task A_goal_can_be_added()
+    {
+        using var shell = await ShellFixture.OpenAsync();
+        shell.ViewModel.SelectedNavigationItem = shell.Page(AppPage.Statistics);
+        shell.Click("AddGoal");
+        var form = Assert.IsType<GoalFormViewModel>(shell.Dialogs.Current);
+        form.Target = "0";
+        shell.Click("SaveGoal");
+        Assert.NotNull(form.Error);
+        form.Target = "45";
+        shell.Capture("10-hedef");
+        shell.Click("SaveGoal");
+        await shell.WaitAsync(() => shell.ViewModel.Statistics.Goals.Count == 3);
+        Assert.Contains("Her gün 45 dakika", shell.VisibleTexts());
+    }
+
+    [AvaloniaFact]
+    public async Task History_is_grouped_by_day_and_deletion_can_be_undone()
+    {
+        using var shell = await ShellFixture.OpenAsync();
+        shell.ViewModel.SelectedNavigationItem = shell.Page(AppPage.Statistics);
+        shell.Click("OpenHistory");
+        var page = Assert.IsType<HistoryViewModel>(shell.ViewModel.CurrentPage);
+        Assert.IsType<HistoryDay>(page.Items[0]);
+        shell.Capture("10-gecmis");
+
+        var all = page.Items.OfType<HistoryRow>().Count();
+        page.SelectedArtist = page.Artists.First(choice => choice.Label == "Sessiz Harita");
+        Assert.All(page.Items.OfType<HistoryRow>(), row => Assert.Equal("Sessiz Harita", row.Artist));
+        page.ClearFiltersCommand.Execute(null);
+
+        var list = shell.Find<ListBox>("HistoryList");
+        list.Selection.Select(1);
+        Assert.True(page.HasSelection);
+        shell.Click("DeleteSelectedHistory");
+        await shell.WaitAsync(() => page.Items.OfType<HistoryRow>().Count() == all - 1);
+        shell.Click("UndoLast");
+        await shell.WaitAsync(() => page.Items.OfType<HistoryRow>().Count() == all);
+
+        shell.Click("DeleteAllHistory");
+        shell.Click("ConfirmDialog");
+        await shell.WaitAsync(() => page.IsEmpty);
+        Assert.Equal(12, shell.Service.Current.Songs.Count);
+        shell.Click("UndoLast");
+        await shell.WaitAsync(() => page.Items.OfType<HistoryRow>().Count() == all);
+    }
+
+    [AvaloniaFact]
+    public async Task Shuffle_button_has_three_states_and_the_mix_explains_itself()
+    {
+        using var shell = await ShellFixture.OpenAsync();
+        var button = shell.Find<Button>("Shuffle");
+        shell.Library.List.PlayRowCommand.Execute(shell.Library.Songs.First(song => song.CanPlay));
+        shell.Click(button);
+        Assert.Equal("Karıştırma açık: rastgele", ToolTip.GetTip(button));
+        shell.Click(button);
+        Assert.Equal("Smart Mix açık: dinleme alışkanlığınıza göre", ToolTip.GetTip(button));
+        shell.Click("QueueToggle");
+        Assert.Contains(shell.Player.Queue, row => row.Reason is not null);
+        shell.Capture("10-smart-kuyruk");
+        var playing = shell.Player.Song!.Id;
+        shell.Click("RebuildMix");
+        Assert.Equal(playing, shell.Player.Song.Id);
+        shell.Click(button);
+        Assert.Equal("Karıştırma kapalı", ToolTip.GetTip(button));
+        Assert.All(shell.Player.Queue, row => Assert.Null(row.Reason));
+    }
+
+    [AvaloniaFact]
+    public async Task Genre_relations_are_edited_on_the_graph()
+    {
+        using var shell = await ShellFixture.OpenAsync();
+        shell.Window.Height = 1100;
+        shell.ViewModel.SelectedNavigationItem = shell.Page(AppPage.Mix);
+        var page = shell.ViewModel.Mix;
+        Assert.True(page.HasGenres);
+        shell.Capture("10-smart-mix");
+
+        var graph = shell.Find<GenreGraphView>("GenreGraph");
+        graph.BringIntoView();
+        Dispatcher.UIThread.RunJobs();
+        AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+        var other = page.Graph!.Nodes.ToList().FindIndex(node => node.Id != page.Graph.SelectedId);
+        var point = graph.TranslatePoint(graph.At(other), shell.Window)!.Value;
+        shell.Window.MouseDown(point, MouseButton.Left);
+        shell.Window.MouseUp(point, MouseButton.Left);
+        Assert.Equal(page.Graph.Nodes[other].Id, page.SelectedGenre!.Value);
+
+        // Elle verilen bağ kaydedilir ve tek tuşla geri döner.
+        var link = page.Links[0];
+        link.Strength = 95;
+        await shell.WaitAsync(() => page.Graph!.Lines.Any(line => line.IsManual && Math.Abs(line.Strength - 0.95) < 0.001));
+        Assert.True(link.IsManual);
+        shell.Capture("10-tur-iliskileri");
+        await link.ResetCommand.ExecuteAsync(null);
+        Assert.False(link.IsManual);
+
+        page.IsSelectedExcluded = true;
+        await shell.WaitAsync(() => page.Graph!.Nodes[other].IsExcluded);
+        shell.Click("ResetMix");
+        await shell.WaitAsync(() => !page.Graph!.Nodes[other].IsExcluded);
+        shell.Click("UndoLast");
+        await shell.WaitAsync(() => page.Graph!.Nodes[other].IsExcluded);
+
+        shell.Click("StartMix");
+        await shell.WaitAsync(() => shell.Player.IsSmart);
+        Assert.True(shell.Player.HasSong);
+    }
+
+    [AvaloniaFact]
+    public async Task Home_is_the_first_page_and_can_be_customized()
+    {
+        using var shell = await ShellFixture.OpenAsync(page: AppPage.Home);
+        shell.Window.Height = 1300;
+        var home = shell.ViewModel.Home;
+        Assert.Equal(AppPage.Home, shell.ViewModel.SelectedNavigationItem!.Page);
+        Assert.Equal(
+            [HomeSection.RecentlyPlayed, HomeSection.FavoriteSongs], home.Shelves.Select(shelf => shelf.Section).Take(2));
+        Assert.Contains("12 şarkı", string.Join(' ', shell.VisibleTexts()) + home.CountsText);
+        shell.Capture("10-ana-ekran");
+
+        // Son çalınanlarda her şarkı bir kez görünür.
+        var recent = home.Shelves[0].List!.Songs;
+        Assert.Equal(recent.Count, recent.DistinctBy(song => song.Id).Count());
+
+        home.RunCommand.Execute(home.QuickActions.Single(item => item.Action == QuickAction.PlayFavorites));
+        await shell.WaitAsync(() => shell.Player.HasSong);
+        Assert.True(home.HasBackdrop);
+        home.Shelves[0].ShowAllCommand.Execute(null);
+        Assert.IsType<ShelfPageViewModel>(shell.ViewModel.CurrentPage);
+        Assert.Contains("Son çalınanlar", shell.VisibleTexts());
+        shell.Click("ShelfBack");
+        Assert.IsType<HomeViewModel>(shell.ViewModel.CurrentPage);
+
+        shell.Click("CustomizeHome");
+        var settings = Assert.IsType<HomeSettingsViewModel>(shell.Dialogs.Current);
+        shell.Capture("10-ana-ekran-duzenle");
+        settings.Sections.Single(row => row.Title == "Son çalınanlar").IsVisible = false;
+        await settings.Sections.Single(row => row.Title == "Favori sanatçılar").MoveCommand.ExecuteAsync("up");
+        settings.ItemsPerShelf = 5;
+        settings.BackdropIndex = (int)BackdropStrength.Off;
+        shell.Click("CloseHomeSettings");
+        Assert.DoesNotContain(home.Shelves, shelf => shelf.Section == HomeSection.RecentlyPlayed);
+        Assert.All(home.Shelves.Where(shelf => shelf.HasSongs), shelf => Assert.True(shelf.List!.Songs.Count <= 5));
+        Assert.False(home.HasBackdrop);
+        Assert.Equal(5, shell.Store.Saved!.Home.ItemsPerShelf);
+    }
+
+    [AvaloniaFact]
+    public async Task Last_opened_playlist_is_offered_on_home()
+    {
+        using var shell = await ShellFixture.OpenAsync(page: AppPage.Home);
+        var home = shell.ViewModel.Home;
+        Assert.False(home.QuickActions.Single(item => item.Action == QuickAction.LastPlaylist).IsEnabled);
+        var playlist = shell.Service.Current.Playlists[0];
+        home.Actions.OpenCommand.Execute(home.Actions.ToCard(playlist));
+        shell.ViewModel.SelectedNavigationItem = shell.Page(AppPage.Home);
+        var item = home.QuickActions.Single(item => item.Action == QuickAction.LastPlaylist);
+        Assert.Equal(playlist.Name, item.Title);
+        home.RunCommand.Execute(item);
+        Assert.IsType<CollectionViewModel>(shell.ViewModel.CurrentPage);
+    }
+
+    [AvaloniaFact]
+    public async Task Pages_are_readable_in_the_light_theme_and_in_english()
+    {
+        using var shell = await ShellFixture.OpenAsync(
+            stored: new(AppPreferences.Default with { Theme = ThemeMode.Light, Language = UiLanguage.English }, Application.Preferences.PreferencesLoadStatus.Loaded),
+            page: AppPage.Home);
+        shell.Window.Height = 1100;
+        shell.Capture("10-acik-ana-ekran");
+        foreach (var page in (AppPage[])[AppPage.Statistics, AppPage.Mix, AppPage.Search])
+        {
+            shell.ViewModel.SelectedNavigationItem = shell.Page(page);
+            shell.Capture($"10-acik-{page}");
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task Listening_data_is_exported_from_settings()
+    {
+        using var shell = await ShellFixture.OpenAsync();
+        shell.Window.Height = 1300;
+        shell.ViewModel.SelectedNavigationItem = shell.Page(AppPage.Settings);
+        var settings = shell.ViewModel.Settings.Listening;
+        shell.Click("Export");
+        await shell.WaitAsync(() => shell.Files.SavedFile is not null);
+        var (name, extension, pdf) = shell.Files.SavedFile!.Value;
+        Assert.Equal("pdf", extension);
+        Assert.StartsWith("Mulip-istatistik-", name, StringComparison.Ordinal);
+        Assert.Equal("%PDF"u8.ToArray(), pdf[..4]);
+        shell.Capture("10-ayarlar-disa-aktar");
+
+        settings.FormatIndex = 1;
+        await settings.ExportCommand.ExecuteAsync(null);
+        Assert.Equal([0x89, (byte)'P', (byte)'N', (byte)'G'], shell.Files.SavedFile!.Value.Content[..4]);
+        if (Environment.GetEnvironmentVariable("MULIP_SCREENSHOT_DIR") is { Length: > 0 } directory)
+        {
+            await File.WriteAllBytesAsync(Path.Combine(directory, "10-rapor-demo.png"), shell.Files.SavedFile.Value.Content, TestContext.Current.CancellationToken);
+        }
+
+        settings.ContentIndex = (int)ExportContent.History;
+        Assert.Equal([ExportFormat.Csv, ExportFormat.Json], settings.Formats);
+        await settings.ExportCommand.ExecuteAsync(null);
+        var text = System.Text.Encoding.UTF8.GetString(shell.Files.SavedFile!.Value.Content);
+        Assert.Contains("Uzak İskele", text);
+        Assert.Equal("csv", shell.Files.SavedFile.Value.Extension);
+    }
+
+    [AvaloniaFact]
+    public async Task Statistics_reset_keeps_the_history()
+    {
+        using var shell = await ShellFixture.OpenAsync();
+        var settings = shell.ViewModel.Settings.Listening;
+        shell.ViewModel.SelectedNavigationItem = shell.Page(AppPage.Settings);
+        shell.Click("ResetStatistics");
+        shell.Click("ConfirmDialog");
+        await shell.WaitAsync(() => settings.IsReset);
+        shell.ViewModel.SelectedNavigationItem = shell.Page(AppPage.Statistics);
+        Assert.True(shell.ViewModel.Statistics.IsEmpty);
+        shell.Click("OpenHistory");
+        Assert.False(shell.ViewModel.History.IsEmpty);
+        settings.RestoreStatisticsCommand.Execute(null);
+        shell.ViewModel.SelectedNavigationItem = shell.Page(AppPage.Statistics);
+        Assert.False(shell.ViewModel.Statistics.IsEmpty);
+    }
+
+    [AvaloniaFact]
+    public async Task Listening_info_is_shown_on_pages_and_songs_are_sorted_by_plays()
+    {
+        using var shell = await ShellFixture.OpenAsync();
+        shell.Library.SelectedSort = shell.Library.Sorts.Single(choice => choice.Value == Core.Library.SongSort.Plays);
+        Assert.Equal("Uzak İskele", shell.Library.Songs[0].Title);
+        var actions = shell.ViewModel.Collections.Actions;
+        actions.OpenCommand.Execute(actions.ToCard(shell.Service.Current.Albums[0]));
+        Assert.Contains(shell.VisibleTexts(), text => text.Contains("son dinleme", StringComparison.Ordinal));
+    }
+
+    [AvaloniaFact]
+    public async Task Large_result_lists_create_only_visible_rows()
+    {
+        using var shell = await ShellFixture.OpenAsync();
+        var sample = shell.Service.Current;
+        var artist = sample.SongArtists[0].ArtistId;
+        var now = DateTimeOffset.UtcNow;
+        var songs = Enumerable.Range(0, 5000).Select(i => sample.Songs[0] with { Id = Guid.NewGuid(), Title = $"Deneme {i}", ArtworkId = null, AddedAt = now.AddSeconds(-i) }).ToList();
+        Assert.True((await shell.Service.ReplaceAllAsync(sample with
+        {
+            Songs = [.. sample.Songs, .. songs],
+            SongArtists = [.. sample.SongArtists, .. songs.Select(song => Core.Library.SongArtistRelation.CreatePrimary(song.Id, artist, now))],
+        })).Succeeded);
+
+        shell.ViewModel.OpenSearchCommand.Execute(null);
+        shell.ViewModel.Search.FilterIndex = 1;
+        shell.ViewModel.Search.Text = "deneme";
+        await shell.WaitAsync(() => shell.ViewModel.Search.List.Songs.Count == 5000);
+        Assert.InRange(shell.Find<SongListView>("SearchSongs").GetVisualDescendants().OfType<ListBoxItem>().Count(), 5, 60);
+    }
+}

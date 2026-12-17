@@ -18,7 +18,10 @@ public sealed record PlaybackState
 
     public bool IsMuted { get; init; }
 
-    public bool IsValid() => SchemaVersion == 1 && Queue is not null && Queue.IsConsistent();
+    /// <summary>Süren dinleme; uygulama düzgün kapanınca boştur.</summary>
+    public ListeningAttempt? Listening { get; init; }
+
+    public bool IsValid() => SchemaVersion == 1 && Queue is not null && Queue.IsConsistent() && Listening?.IsValid() != false;
 }
 
 public interface IPlaybackStateStore

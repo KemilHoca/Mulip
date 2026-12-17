@@ -172,7 +172,7 @@ Favori şarkılar otomatik koleksiyonudur; favori sanatçı, albüm, liste kolek
 
 Normal, Random ve Smart Mix modları bulunur. Smart Mix v1'de çevrimdışı, açıklanabilir, yerel kural tabanlıdır; makine öğrenmesi yoktur. Tür benzerliği/ilişki grafiği, sanatçı çeşitliliği, dinleme geçmişi, favoriler, alışkanlıklar ve keşif puanlamaya katılır. Kullanıcı tür ilişkilerini grafik üzerinde düzenler; sistem davranıştan öğrenebilir. Manuel tercihler ve dışlanan türler öğrenmenin üzerinde önceliklidir; dışlanan tür asla önerilmez. Yeni alışkanlıklar zamanla daha fazla ağırlık kazanır; eski alışkanlıklar tamamen silinmez. Kullanıcı öneriyi gizlediğinde, öneri koşulları değişene kadar tekrar gösterilmez. Kullanıcı Smart Mix kuyruğuna elle ekleme, silme, sıralama ve yeniden oluşturma komutlarını kontrol eder; yeni eklenen şarkılar mevcut manuel sırayı bozmadan sona eklenir. Bir kez atlamak beğenmeme sayılmaz; tekrar eden skip davranışı skoru yavaşça azaltır ama şarkıyı kalıcı engellemez. Az dinlenen favoriler araya eklenebilir, öncelik garantisi yoktur.
 
-Mix ağırlıklı olarak kullanıcının sevdiği türlerden seçer, daha küçük bir kısmı ilişkili keşif içerir. Sabit 80/20 oranı kesinleşmiş değildir; oran ayarlanabilir olmalı ve nihai algoritma belgelenmelidir. Aynı sanatçının arka arkaya gelmesi kesin yasak değildir; müzikal uyum ve tekrar cezası birlikte değerlendirilir. Geçerli kuyrukta hiçbir şarkı tekrar etmez; tüm şarkılar bir kez çalındıktan sonra yeni tur başlar. Tek atlama beğenmeme sayılmaz; tekrarlanan atlamalar skoru kademeli azaltır ancak kalıcı engel oluşturmaz. Az dinlenen favoriler araya serpiştirilebilir; özel öncelik garantisi yoktur.
+Mix ağırlıklı olarak kullanıcının sevdiği türlerden seçer, daha küçük bir kısmı ilişkili keşif içerir. Sabit 80/20 oranı kesinleşmiş değildir; oran ayarlanabilir olmalı ve nihai algoritma belgelenmelidir **[17.12.2026: varsayılan keşif payı %20, ayar %0–50; algoritma `docs/Smart_Mix.md`]**. Aynı sanatçının arka arkaya gelmesi kesin yasak değildir; müzikal uyum ve tekrar cezası birlikte değerlendirilir. Geçerli kuyrukta hiçbir şarkı tekrar etmez; tüm şarkılar bir kez çalındıktan sonra yeni tur başlar. Tek atlama beğenmeme sayılmaz; tekrarlanan atlamalar skoru kademeli azaltır ancak kalıcı engel oluşturmaz. Az dinlenen favoriler araya serpiştirilebilir; özel öncelik garantisi yoktur.
 
 ## 11. Şarkı sözleri
 
@@ -212,6 +212,13 @@ Geçmiş aylık dosyalara ayrılabilir (`History/YYYY/MM`). UI tek kronolojik li
 Grafikler: çizgi, sütun, yatay çubuk, pasta/halka, alan. Grafik tipi ve seçenekleri değişebilir; veri noktası seçilerek ayrıntı açılabilir; animasyon kapatılabilir. İstatistik panosu kart/graph ekleme-kaldırma/sıralama destekler; varsayılan düzene döner. Hedefler günlük/haftalık/aylık; dinleme süresi ve farklı sanatçı sayısı gibi ölçütler. Bir defalık tamamlama bildirimi, tekrarsız; kutlama kapatılabilir. Hedef alanı gizlenince hedefler korunur; hedef geçmişi ayrı sıfırlanabilir.
 
 İstatistik dışa aktarma yalnız Ayarlar alanındaki ayrı dışa aktarma bölümünden PDF/görsel/CSV/JSON; dinleme geçmişi CSV/JSON ayrı. Tarih aralığı ve veri tipi seçilir. Hedefler günlük/haftalık/aylık dönemlerde birden fazla oluşturulabilir, düzenlenebilir ve silinebilir; tamamlanma bildirimi bir kez gösterilir, kutlama bildirimi ayrıca kapatılabilir. Hedef alanı gizlense hedefler korunur; hedef geçmişi ayrı sıfırlanır. Streak günleri kullanıcının yerel saat dilimine göre hesaplanır; ham olay zamanları UTC kalır.
+
+**[ONAYLANDI — 17.12.2026, Aşama 10]**
+- Dinleme, başladığı yerel güne yazılır. Bir saniyeden kısa denemeler kaydedilmez; eşiğe ulaşmayanlar geçmişte görünür, sayıya girmez.
+- Çöpteki veya silinmiş şarkı toplam süre ve sayılarda kalır; "en çok dinlenenler" listelerinde ve önerilerde görünmez, geri yüklenince döner.
+- Geçmişi silme, çıkan mesajdan geri alınır. Mesaj kapanınca silme kesindir; birleştirme (Aşama 11) için yalnız kimlikler saklanır.
+- Geçmiş bu sürümle başlar; önceki dinlemeler kaydedilmediği için yoktur.
+- Demo'nun ilk kurulumunda ve sıfırlanınca 90 günlük örnek geçmiş ve iki örnek hedef gelir; istatistik sayfasında örnek olduğu yazar.
 
 ## 15. Çöp Kutusu, geri alma ve silme
 

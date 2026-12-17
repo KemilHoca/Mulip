@@ -1,11 +1,14 @@
 using Mulip.Application.Import;
 using Mulip.Application.Integrity;
 using Mulip.Application.Library;
+using Mulip.Application.Listening;
 using Mulip.Application.Playback;
 using Mulip.Application.Preferences;
+using Mulip.Application.Storage;
 using Mulip.Application.Videos;
 using Mulip.Application.Workspaces;
 using Mulip.Core.Library;
+using Mulip.Core.Listening;
 using Mulip.Core.Playback;
 using Mulip.Core.Preferences;
 using Mulip.Infrastructure.Playback;
@@ -23,6 +26,7 @@ public sealed class PlaybackTests
     private readonly PreferencesService _preferences;
     private readonly List<PlaybackProblem> _problems = [];
     private Guid[] _songs = [];
+    private ListeningHistory _history = null!;
     private PlaybackService _player = null!;
 
     public PlaybackTests()
@@ -143,8 +147,8 @@ public sealed class PlaybackTests
         _player.Enqueue(_songs[0]);
         _player.MoveInQueue(_player.Queue.Items[0].Id, 2);
         _player.RemoveFromQueue(_player.Queue.Items[0].Id);
-        _player.ToggleShuffle();
-        _player.ToggleShuffle();
+        _player.CycleShuffle();
+        _player.CycleShuffle();
         Assert.Equal(["C", "A", "A"], QueueTitles);
         _player.ClearQueue();
 
@@ -160,18 +164,18 @@ public sealed class PlaybackTests
         _player.PlayFrom(_songs, _songs[7]);
         var original = QueueTitles;
 
-        _player.ToggleShuffle();
+        _player.CycleShuffle();
         Assert.Equal("H", QueueTitles[0]);
         Assert.NotEqual(original, QueueTitles);
         Assert.Equal(original.Order(), QueueTitles.Order());
 
         // Karışıkken eklenen şarkı, sıra geri açılınca da çalan şarkının arkasında kalır.
         _player.PlayNext(_songs[0]);
-        _player.ToggleShuffle();
+        _player.CycleShuffle();
         Assert.Equal([.. original[..8], "A", .. original[8..]], QueueTitles);
         Assert.Equal("H", Current);
 
-        _player.ToggleShuffle();
+        _player.CycleShuffle();
         _player.PlayFrom(_songs, _songs[3]);
         Assert.Equal("D", QueueTitles[0]);
         Assert.True(_player.Queue.IsShuffled);
@@ -376,6 +380,77 @@ public sealed class PlaybackTests
     }
 
     /// <summary>Zamanı küçük adımlarla ilerletir ve her adımda uygulama gibi <c>Tick</c> çağırır.</summary>
+    [Fact]
+    public async Task Every_listen_is_recorded_with_the_time_really_heard()
+    {
+        await StartAsync();
+        var start = _clock.Now;
+        _player.PlayFrom(_songs, _songs[0]);
+
+        // 1 dakika dinle, 10 dakika duraklat, ileri sar, sonuna kadar dinle: 1 dk + 1 dk.
+        Advance(minutes: 1);
+        _player.Pause();
+        Advance(minutes: 10);
+        _player.Resume();
+        _player.Seek(TimeSpan.FromMinutes(2));
+        Advance(minutes: 1.5);
+        var first = Assert.Single(_history.Events);
+        Assert.Equal(("A", 120.0, ListeningEnd.Finished, true), (first.Song.Title, Math.Round(first.Listened.TotalSeconds, 1), first.End, first.IsCounted()));
+        Assert.Equal((start, start.AddMinutes(12)), (first.StartedAt, first.EndedAt));
+
+        // Sıradakine elle geçmek atlamadır; 30 saniyeden azı sayılmaz ama geçmişte durur.
+        _player.Seek(TimeSpan.Zero);
+        _player.Next();
+        Assert.Equal((ListeningEnd.Skipped, 30.0), (_history.Events[1].End, Math.Round(_history.Events[1].Listened.TotalSeconds, 1)));
+        Advance(minutes: 0.2);
+        _player.PlayFrom(_songs, _songs[0]);
+        Assert.Equal(("C", false), (_history.Events[2].Song.Title, _history.Events[2].IsCounted()));
+
+        // Hiç duyulmadan geçilen şarkı geçmişe girmez.
+        _player.Next();
+        Assert.Equal(3, _history.Events.Count);
+    }
+
+    [Fact]
+    public async Task Repeat_creates_separate_listens_and_crossfade_is_not_counted_twice()
+    {
+        await StartAsync();
+        _player.CycleRepeat();
+        _player.CycleRepeat();
+        _player.PlayFrom([_songs[0]], _songs[0]);
+        Advance(minutes: 9.1);
+        Assert.Equal([180, 180, 180], _history.Events.Select(item => (int)Math.Round(item.Listened.TotalSeconds)));
+        Assert.Equal(3, _history.Events.Select(item => item.Id).Distinct().Count());
+
+        // Ses dengeleme değişince motor yeniden başlar; dinleme bölünmez.
+        Advance(minutes: 0.9);
+        await _preferences.UpdateAsync(current => current with { Audio = current.Audio with { Normalization = NormalizationMode.Off } });
+        Advance(minutes: 0.5);
+        await _player.DisposeAsync();
+        Assert.Equal((90, ListeningEnd.Stopped), ((int)Math.Round(_history.Events[^1].Listened.TotalSeconds), _history.Events[^1].End));
+        Assert.Null(_workspace.State.Listening);
+    }
+
+    [Fact]
+    public async Task Listening_survives_a_crash_and_is_not_added_twice()
+    {
+        await StartAsync();
+        _player.PlayFrom(_songs, _songs[1]);
+        Advance(minutes: 1.2);
+
+        // Çökme: oynatıcı kapatılmadan yeniden açılır. Son saklanan süre (en çok 30 saniye eski) yazılır.
+        var saved = _workspace.State;
+        Assert.NotNull(saved.Listening);
+        await OpenPlayerAsync();
+        var listened = Assert.Single(_history.Events);
+        Assert.Equal(("B", ListeningEnd.Interrupted), (listened.Song.Title, listened.End));
+        Assert.InRange(listened.Listened.TotalSeconds, 42, 72);
+
+        _workspace.Restore(saved);
+        await OpenPlayerAsync();
+        Assert.Single(_history.Events);
+    }
+
     private void Advance(double minutes)
     {
         for (var remaining = TimeSpan.FromMinutes(minutes); remaining > TimeSpan.Zero;)
@@ -419,7 +494,9 @@ public sealed class PlaybackTests
 
     private async Task OpenPlayerAsync()
     {
-        _player = new PlaybackService(_workspace, _library, _engine, _preferences, _clock, new Random(5));
+        _history = new ListeningHistory(_workspace.Documents);
+        await _history.LoadAsync(TestContext.Current.CancellationToken);
+        _player = new PlaybackService(_workspace, _library, _engine, _preferences, _clock, new Random(5), _history);
         _player.ProblemOccurred += (_, problem) => _problems.Add(problem);
         await _player.LoadAsync(TestContext.Current.CancellationToken);
     }
@@ -446,6 +523,8 @@ public sealed class PlaybackTests
 
         public IPlaybackStateStore PlaybackState => this;
 
+        public IDocumentStore Documents { get; } = new MemoryDocuments();
+
         public IWorkspaceInspector Inspector => throw new NotSupportedException();
 
         public IIntegrityStore IntegrityHistory => throw new NotSupportedException();
@@ -471,6 +550,8 @@ public sealed class PlaybackTests
         }
 
         Task<PlaybackState> IPlaybackStateStore.LoadAsync(CancellationToken cancellationToken) => Task.FromResult(State);
+
+        public void Restore(PlaybackState state) => State = state;
 
         Task IPlaybackStateStore.SaveAsync(PlaybackState state, CancellationToken cancellationToken)
         {

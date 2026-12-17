@@ -4,14 +4,19 @@
              xmlns:views="using:Mulip.Desktop.Views"
              x:Class="Mulip.Desktop.Views.QueueView"
              x:DataType="vm:PlayerViewModel">
-  <Grid RowDefinitions="Auto,*" RowSpacing="8">
+  <Grid RowDefinitions="Auto,Auto,*" RowSpacing="8">
     <DockPanel IsVisible="{Binding HasQueue}">
       <Button x:Name="ClearQueue" DockPanel.Dock="Right" Classes="action quiet" Content="{DynamicResource Str.Player_QueueClear}"
               ToolTip.Tip="{DynamicResource Str.Player_QueueClearHint}" Command="{Binding ClearQueueCommand}" />
       <TextBlock Classes="muted caption" VerticalAlignment="Center" Text="{Binding QueueCountText}" />
     </DockPanel>
+    <DockPanel Grid.Row="1" IsVisible="{Binding IsSmart}">
+      <Button x:Name="RebuildMix" DockPanel.Dock="Right" Classes="link" Content="{DynamicResource Str.Mix_Rebuild}" ToolTip.Tip="{DynamicResource Str.Mix_RebuildHint}"
+              Command="{Binding RebuildMixCommand}" />
+      <TextBlock FontWeight="SemiBold" VerticalAlignment="Center" Text="{DynamicResource Str.Nav_Mix}" />
+    </DockPanel>
     <TextBlock Classes="muted" Text="{DynamicResource Str.Player_QueueEmpty}" IsVisible="{Binding !HasQueue}" />
-    <ListBox x:Name="QueueList" Grid.Row="1" Classes="rows" ItemsSource="{Binding Queue}" DoubleTapped="OnDoubleTapped"
+    <ListBox x:Name="QueueList" Grid.Row="2" Classes="rows" ItemsSource="{Binding Queue}" DoubleTapped="OnDoubleTapped"
              PointerMoved="OnDragMoved" PointerCaptureLost="OnDragEnded"
              IsVisible="{Binding HasQueue}" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
              AutomationProperties.Name="{DynamicResource Str.Panel_Queue}">
@@ -32,9 +37,11 @@
                 <Path Classes="icon" Width="14" Height="14" Stretch="Uniform" Data="{DynamicResource Icon.Volume}" IsVisible="{Binding IsCurrent}" />
               </Panel>
             </Border>
-            <StackPanel Grid.Column="1" VerticalAlignment="Center" Classes="song" Classes.current="{Binding IsCurrent}">
+            <StackPanel Grid.Column="1" Margin="0,5" VerticalAlignment="Center" Classes="song" Classes.current="{Binding IsCurrent}">
               <TextBlock FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding Title}" />
               <TextBlock Classes="muted caption" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Text="{Binding Artist}" />
+              <TextBlock Classes="muted caption" FontStyle="Italic" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Text="{Binding Reason}" ToolTip.Tip="{Binding Reason}"
+                         IsVisible="{Binding Reason, Converter={x:Static ObjectConverters.IsNotNull}}" />
             </StackPanel>
             <Button Grid.Column="2" Classes="icon" CommandParameter="{Binding}"
                     Command="{Binding $parent[ListBox].((vm:PlayerViewModel)DataContext).RemoveQueueItemCommand}"

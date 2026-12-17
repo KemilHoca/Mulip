@@ -34,6 +34,9 @@ public sealed class VirtualizingTilePanel : VirtualizingPanel
         InvalidateMeasure();
     };
 
+    /// <summary>Kartlar tek satırda, yatay kaydırmayla. Raflar kısa olduğu için hepsi birden oluşturulur.</summary>
+    public bool IsSingleRow { get; init; }
+
     /// <summary>En küçük kart genişliği; kartlar satırı dolduracak kadar genişler.</summary>
     public double TileWidth
     {
@@ -49,6 +52,17 @@ public sealed class VirtualizingTilePanel : VirtualizingPanel
 
     protected override Size MeasureOverride(Size availableSize)
     {
+        if (IsSingleRow)
+        {
+            _columns = Math.Max(1, Items.Count);
+            for (var index = 0; index < Items.Count; index++)
+            {
+                Realize(index).Measure(new Size(TileWidth, TileHeight));
+            }
+
+            return new Size(Items.Count * TileWidth, Items.Count == 0 ? 0 : TileHeight);
+        }
+
         var width = double.IsFinite(availableSize.Width) ? availableSize.Width : Math.Max(TileWidth, _viewport.Width);
         _columns = Math.Max(1, (int)(width / TileWidth));
         var tile = new Size(width / _columns, TileHeight);
@@ -84,7 +98,7 @@ public sealed class VirtualizingTilePanel : VirtualizingPanel
 
     protected override Size ArrangeOverride(Size finalSize)
     {
-        var width = finalSize.Width / _columns;
+        var width = IsSingleRow ? TileWidth : finalSize.Width / _columns;
         foreach (var (index, container) in _realized)
         {
             container.Arrange(new Rect(index % _columns * width, index / _columns * TileHeight, width, TileHeight));
@@ -112,7 +126,7 @@ public sealed class VirtualizingTilePanel : VirtualizingPanel
         }
 
         var container = Realize(index);
-        var width = Bounds.Width / _columns;
+        var width = IsSingleRow ? TileWidth : Bounds.Width / _columns;
         var bounds = new Rect(index % _columns * width, index / _columns * TileHeight, width, TileHeight);
         container.Measure(bounds.Size);
         container.Arrange(bounds);

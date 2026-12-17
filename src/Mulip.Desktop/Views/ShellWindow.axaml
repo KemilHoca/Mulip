@@ -54,6 +54,36 @@
     <DataTemplate DataType="vm:CanvasFormViewModel">
       <views:CanvasFormView />
     </DataTemplate>
+    <DataTemplate DataType="vm:HomeViewModel">
+      <views:HomeView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:ShelfPageViewModel">
+      <views:ShelfPageView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:HomeSettingsViewModel">
+      <views:HomeSettingsView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:SearchViewModel">
+      <views:SearchView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:MixViewModel">
+      <views:MixView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:HistoryViewModel">
+      <views:HistoryView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:StatisticsViewModel">
+      <views:StatisticsView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:StatisticsCardFormViewModel">
+      <views:StatisticsCardFormView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:GoalFormViewModel">
+      <views:GoalFormView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:YearSummaryViewModel">
+      <views:YearSummaryView />
+    </DataTemplate>
     <DataTemplate DataType="vm:ImportViewModel">
       <views:ImportView />
     </DataTemplate>

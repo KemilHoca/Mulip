@@ -34,6 +34,7 @@ public sealed partial class ShellView : UserControl
     {
         base.OnAttachedToVisualTree(e);
         _window = TopLevel.GetTopLevel(this) as Window;
+        _window?.KeyDown += OnWindowKeyDown;
         _player = ViewModel?.Player;
         _player?.PropertyChanged += OnPlayerChanged;
         _video = ViewModel?.Video;
@@ -51,6 +52,7 @@ public sealed partial class ShellView : UserControl
 
         // Hesap kilitlenince karşılama ekranı tam ekranda kalmasın.
         ShowFullScreen(false);
+        _window?.KeyDown -= OnWindowKeyDown;
         _window = null;
     }
 
@@ -58,6 +60,15 @@ public sealed partial class ShellView : UserControl
     {
         base.OnSizeChanged(e);
         ViewModel?.OnWindowWidthChanged(e.NewSize.Width);
+    }
+
+    /// <summary>Hiçbir denetim seçili değilken tuşlar pencereye gider; kısayollar o zaman da çalışır.</summary>
+    private void OnWindowKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (!e.Handled && ReferenceEquals(e.Source, _window))
+        {
+            OnKeyDown(e);
+        }
     }
 
     /// <summary>Boşluk oynatır/duraklatır, Esc tam ekrandan çıkar. Yazı alanları ve düğmeler kendi tuşlarını önce kullanır.</summary>
@@ -82,6 +93,12 @@ public sealed partial class ShellView : UserControl
         else if (e.KeyModifiers == KeyModifiers.Control && e.Key is Key.Z or Key.Y && e.Source is not TextBox && ViewModel is { } viewModel)
         {
             (e.Key == Key.Z ? viewModel.UndoCommand : viewModel.RedoCommand).Execute(null);
+            e.Handled = true;
+        }
+        else if (e.KeyModifiers == KeyModifiers.Control && e.Key == Key.F && ViewModel is { IsCovered: false } shell)
+        {
+            shell.OpenSearchCommand.Execute(null);
+            Dispatcher.UIThread.Post(() => this.GetVisualDescendants().OfType<TextBox>().FirstOrDefault(box => box.Name == "SearchBox")?.Focus(), DispatcherPriority.Loaded);
             e.Handled = true;
         }
         else if (e.Key == Key.Space && e.Source is not (TextBox or Button))

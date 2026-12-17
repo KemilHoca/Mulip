@@ -9,10 +9,11 @@ namespace Mulip.Infrastructure.Media;
 /// </summary>
 internal static class FileInspector
 {
-    public static IEnumerable<IntegrityFinding> Inspect(IFileStore artwork, IFileStore lyrics, LibraryData library)
+    /// <param name="photoId">Hesabın profil fotoğrafı; kütüphanede kaydı olmadığı için ayrıca verilir.</param>
+    public static IEnumerable<IntegrityFinding> Inspect(IFileStore artwork, IFileStore lyrics, LibraryData library, Guid? photoId = null)
     {
         var expected = library.AllFiles().ToLookup(file => file.Kind, file => file.Id);
-        return Inspect(artwork, expected[ManagedFileKind.Artwork], ".jpg", IntegrityProblem.MissingArtwork)
+        return Inspect(artwork, expected[ManagedFileKind.Artwork].Concat(photoId is { } photo ? [photo] : Array.Empty<Guid>()), ".jpg", IntegrityProblem.MissingArtwork)
             .Concat(Inspect(lyrics, expected[ManagedFileKind.Lyrics], ".json", IntegrityProblem.MissingLyrics));
     }
 

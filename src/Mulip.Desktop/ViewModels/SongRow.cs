@@ -41,6 +41,9 @@ public sealed record SongRow(Guid Id, string Title, string Artist, string Durati
     /// <summary>Müzik dosyası var mı? Yoksa satır soluk görünür ve çalınamaz.</summary>
     public bool CanPlay { get; init; }
 
+    /// <summary>Kartın altındaki ek satır; ör. önerinin nedeni.</summary>
+    public string? Note { get; init; }
+
     /// <summary>Soluk satırın nedeni.</summary>
     public string? Hint => CanPlay ? null : Technical;
 }

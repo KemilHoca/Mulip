@@ -1,0 +1,22 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mulip.Desktop.ViewModels"
+             x:Class="Mulip.Desktop.Views.StatisticsCardFormView"
+             x:DataType="vm:StatisticsCardFormViewModel">
+  <StackPanel Width="360" Spacing="10">
+    <TextBlock Classes="h3" Text="{Binding Title}" />
+    <TextBlock Classes="label" Text="{DynamicResource Str.Stats_Subject}" />
+    <ComboBox x:Name="CardSubject" HorizontalAlignment="Stretch" ItemsSource="{Binding Subjects}" SelectedIndex="{Binding SubjectIndex}"
+              DisplayMemberBinding="{Binding Label, DataType={x:Type vm:IChoice}}" AutomationProperties.Name="{DynamicResource Str.Stats_Subject}" />
+    <TextBlock Classes="label" Text="{DynamicResource Str.Stats_Metric}" />
+    <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Metrics}" SelectedIndex="{Binding MetricIndex}"
+              DisplayMemberBinding="{Binding Label, DataType={x:Type vm:IChoice}}" AutomationProperties.Name="{DynamicResource Str.Stats_Metric}" />
+    <TextBlock Classes="label" Text="{DynamicResource Str.Stats_Chart}" />
+    <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Charts}" SelectedIndex="{Binding ChartIndex}"
+              DisplayMemberBinding="{Binding Label, DataType={x:Type vm:IChoice}}" AutomationProperties.Name="{DynamicResource Str.Stats_Chart}" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{DynamicResource Space.S}" Margin="0,8,0,0">
+      <Button Classes="action" IsCancel="True" Content="{DynamicResource Str.Common_Cancel}" Command="{Binding CancelCommand}" />
+      <Button x:Name="SaveCard" Classes="action primary initial-focus" IsDefault="True" Content="{DynamicResource Str.Stats_Add}" Command="{Binding AddCommand}" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

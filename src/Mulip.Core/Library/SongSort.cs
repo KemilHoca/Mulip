@@ -8,5 +8,6 @@ public enum SongSort
     Album,
     Duration,
     ReleaseDate,
+    Plays,
     Custom,
 }

@@ -67,7 +67,7 @@ Hesabın görünen adı ve klasörü, parola girmeden listelenebilmesi için `Ac
 
 ## Henüz yapılmayanlar
 
-Şifreli müzik/video biçimi (ayrı inceleme kapısı), `.mylibrary` yedeği, hesabı silme, hesap klasörünü uygulama içinden taşıma, profil fotoğrafı ve Master Key yenileme.
+Şifreli müzik/video biçimi (ayrı inceleme kapısı), `.mylibrary` yedeği, hesabı silme, hesap klasörünü uygulama içinden taşıma ve Master Key yenileme.
 
 ## Ölçüm
 
@@ -86,3 +86,11 @@ Geliştirme bilgisayarında, 10.000 şarkıyla, Release derlemede tek çalışt�
 - Görünen: söz dosyası sayısı, yaklaşık boyutu ve değişme zamanı. İkinci kopyası yoktur; bozuk metin açılmaz ve bildirilir, boş söz gibi gösterilmez.
 - Kullanıcının dışa aktardığı TXT/LRC dosyası şifresizdir.
 - Video ve Canvas hesaplara yazılamaz.
+
+## Dinleme verileri ve profil fotoğrafı (Aşama 10)
+
+- Dinleme geçmişi (`History/YYYY/MM`), hedefler, Smart Mix ayarı ve söz dizini, hesabın diğer belgeleriyle aynı kasada ve manifesttedir. Manifestte olmayan dosya açılmaz; başka aya kopyalanan dosya geçmişe karışmaz.
+- Görünen: hangi aylarda dinleme olduğu, dosyaların yaklaşık boyutu ve değişme zamanı. Şarkı adları, saatler ve söz metni görünmez.
+- Bozuk ay kenara ayrılır ve kullanıcıya bildirilir; diğer aylar açılır. Bozuk söz dizini yeniden kurulur.
+- Profil fotoğrafı `Artwork` içindedir; kimliği şifreli profil belgesindedir. Değiştirilince eskisi silinir.
+- Kullanıcının dışa aktardığı PDF, PNG, CSV ve JSON dosyaları şifresizdir.

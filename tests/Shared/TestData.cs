@@ -9,6 +9,10 @@ internal sealed class ManualClock : TimeProvider
     public DateTimeOffset Now { get; set; } = new(2026, 12, 16, 10, 0, 0, TimeSpan.Zero);
 
     public override DateTimeOffset GetUtcNow() => Now;
+
+    public TimeZoneInfo Zone { get; set; } = TimeZoneInfo.Utc;
+
+    public override TimeZoneInfo LocalTimeZone => Zone;
 }
 
 internal static class TestData

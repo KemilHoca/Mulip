@@ -133,6 +133,8 @@
                 </Panel>
                 <TextBlock FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding Title}" />
                 <TextBlock Classes="muted caption" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Text="{Binding AllArtists}" />
+                <TextBlock Classes="caption" Foreground="{DynamicResource Brush.AccentText}" TextTrimming="CharacterEllipsis" Text="{Binding Note}" ToolTip.Tip="{Binding Note}"
+                           IsVisible="{Binding Note, Converter={x:Static ObjectConverters.IsNotNull}}" />
               </StackPanel>
             </DataTemplate>
           </views:SongTemplateSelector.Tile>

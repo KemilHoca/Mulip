@@ -233,6 +233,8 @@ public sealed partial class TrashViewModel : PageViewModel, IDisposable
         }
     }
 
+    private static object Shown(TrashRow row) => (row.Id, row.Kind, row.Title, row.Detail, row.DeletedAt, row.DaysLeft, row.Artwork);
+
     private void Refresh()
     {
         _isRefreshing = true;
@@ -243,7 +245,7 @@ public sealed partial class TrashViewModel : PageViewModel, IDisposable
                 .Select(item => (Item: item, Row: ToRow(item)))
                 .Where(pair => (_kind is null || pair.Row.Kind == _kind)
                     && (LibraryQueries.NameContains(pair.Row.Title, SearchText) || LibraryQueries.NameContains(pair.Row.Detail, SearchText)));
-            Items =
+            IReadOnlyList<TrashRow> fresh =
             [
                 .. (_sort switch
                 {
@@ -252,10 +254,16 @@ public sealed partial class TrashViewModel : PageViewModel, IDisposable
                     _ => rows.OrderByDescending(pair => pair.Item.DeletedAt),
                 }).Select(pair => pair.Row),
             ];
-            foreach (var row in Items)
+
+            // Çöp değişmediyse satırlar aynı kalır; arka plandaki kayıt, yapılan tıklamayı düşürmez.
+            if (!fresh.Select(Shown).SequenceEqual(Items.Select(Shown)))
             {
-                row.IsChecked = _checked.Contains(row.Id);
-                row.PropertyChanged += (_, _) => NotifyChecked();
+                Items = fresh;
+                foreach (var row in Items)
+                {
+                    row.IsChecked = _checked.Contains(row.Id);
+                    row.PropertyChanged += (_, _) => NotifyChecked();
+                }
             }
 
             // Açılır kutular bu sırada eski seçimi geri yazabilir; bildirim de korumanın içindedir.

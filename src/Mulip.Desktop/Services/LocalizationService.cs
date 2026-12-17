@@ -24,6 +24,11 @@ public sealed class LocalizationService(CultureInfo systemCulture)
 
     public UiLanguage Language => _language ?? SystemLanguage;
 
+    /// <summary>Gün ve ay adları arayüz diliyle aynı olsun diye: sistem başka dildeyse seçili dilin kültürü.</summary>
+    public CultureInfo Culture => CultureInfo.CurrentCulture.TwoLetterISOLanguageName == (Language == UiLanguage.Turkish ? "tr" : "en")
+        ? CultureInfo.CurrentCulture
+        : CultureInfo.GetCultureInfo(Language == UiLanguage.Turkish ? "tr-TR" : "en-GB");
+
     public event EventHandler? LanguageChanged;
 
     private UiLanguage SystemLanguage { get; } =
@@ -32,13 +37,26 @@ public sealed class LocalizationService(CultureInfo systemCulture)
     public string this[string key] => _texts[key];
 
     public string Format(string key, params object[] arguments) =>
-        string.Format(CultureInfo.CurrentCulture, _texts[key], arguments);
+        string.Format(Culture, _texts[key], arguments);
 
     /// <summary>Sanatçının ekranda görünecek adı; korumalı profil seçili dilde yazılır.</summary>
     public string NameOf(Artist artist) => artist.Id == Artist.Unknown.Id ? _texts["Artist_Unknown"] : artist.Name;
 
     /// <summary>İngilizce karşılığı girilmemiş tür, İngilizce arayüzde de Türkçe gösterilir.</summary>
     public string NameOf(Genre genre) => Language == UiLanguage.English ? genre.EnglishName ?? genre.Name : genre.Name;
+
+    /// <summary>Okunabilir süre: "2 sa 5 dk", "45 dk", "30 sn".</summary>
+    public string Duration(TimeSpan time)
+    {
+        var minutes = (long)Math.Round(time.TotalMinutes);
+        return time.TotalSeconds < 60 ? Format("Time_Seconds", (int)time.TotalSeconds)
+            : minutes < 60 ? Format("Time_Minutes", minutes)
+            : minutes % 60 == 0 ? Format("Time_Hours", minutes / 60)
+            : Format("Time_HoursMinutes", minutes / 60, minutes % 60);
+    }
+
+    /// <summary>Saat gibi süre: 3:05 veya 1:02:03.</summary>
+    public string Clock(TimeSpan time) => time.TotalHours >= 1 ? $"{(int)time.TotalHours}:{time:mm\\:ss}" : $"{time:m\\:ss}";
 
     public void AttachTo(Avalonia.Application application)
     {

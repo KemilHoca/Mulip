@@ -1,0 +1,52 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mulip.Desktop.ViewModels"
+             xmlns:views="using:Mulip.Desktop.Views"
+             x:Class="Mulip.Desktop.Views.YearSummaryView"
+             x:DataType="vm:YearSummaryViewModel">
+  <StackPanel Width="520" Spacing="16">
+    <DockPanel>
+      <ComboBox x:Name="SummaryYear" DockPanel.Dock="Right" Width="110" ItemsSource="{Binding Years}" SelectedItem="{Binding Year}"
+                AutomationProperties.Name="{DynamicResource Str.Year_Year}" />
+      <TextBlock Classes="h1" VerticalAlignment="Center" Text="{Binding Title}" />
+    </DockPanel>
+    <TextBlock Classes="muted" Text="{DynamicResource Str.Year_Empty}" IsVisible="{Binding IsEmpty}" />
+    <ItemsControl ItemsSource="{Binding Tiles}" IsVisible="{Binding !IsEmpty}">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate>
+          <views:ResponsivePanel MinItemWidth="92" Spacing="8" />
+        </ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="vm:StatisticsTile">
+          <StackPanel Spacing="2">
+            <TextBlock Classes="muted caption" Text="{Binding Label}" />
+            <TextBlock FontSize="16" FontWeight="SemiBold" Text="{Binding Value}" />
+            <TextBlock Classes="muted caption" Text="{Binding Change}" IsVisible="{Binding Change, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          </StackPanel>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+    <StackPanel Spacing="8" IsVisible="{Binding !IsEmpty}">
+      <TextBlock Classes="label" Text="{DynamicResource Str.Year_Months}" />
+      <views:ChartView Height="160" Data="{Binding Months}" Kind="Column" ReducesMotion="True" Ink="{DynamicResource Brush.Text}" MutedInk="{DynamicResource Brush.TextMuted}"
+                       Grid="{DynamicResource Brush.Border}" Surface="{DynamicResource Brush.Surface}" AutomationProperties.Name="{DynamicResource Str.Year_Months}" />
+    </StackPanel>
+    <ItemsControl ItemsSource="{Binding Tops}" IsVisible="{Binding !IsEmpty}">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate>
+          <views:ResponsivePanel MinItemWidth="200" Spacing="12" />
+        </ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate>
+          <StackPanel Spacing="4">
+            <TextBlock Classes="label" Text="{Binding Key}" />
+            <TextBlock Classes="muted" LineHeight="20" Text="{Binding Value}" />
+          </StackPanel>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+    <Button x:Name="CloseYear" Classes="action initial-focus" HorizontalAlignment="Right" IsCancel="True" Content="{DynamicResource Str.Common_Close}" Command="{Binding CancelCommand}" />
+  </StackPanel>
+</UserControl>

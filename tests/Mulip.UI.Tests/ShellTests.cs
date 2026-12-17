@@ -79,7 +79,7 @@ public sealed class ShellTests
 
         Assert.DoesNotContain("Ayarlar", shell.VisibleTexts());
         Assert.Equal(64, shell.Find<Border>("Navigation").Bounds.Width);
-        Assert.Equal("Ayarlar", ToolTip.GetTip(shell.Find<ListBox>("NavigationList").ContainerFromIndex(8)!));
+        Assert.Equal("Ayarlar", ToolTip.GetTip(shell.Find<ListBox>("NavigationList").ContainerFromIndex(shell.ViewModel.NavigationItems.Count - 1)!));
         Assert.False(shell.Store.Saved!.IsNavigationExpanded);
 
         shell.Click(shell.Find<Button>("NavigationToggle"));

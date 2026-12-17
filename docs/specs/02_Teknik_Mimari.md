@@ -151,6 +151,14 @@ JSON yazımı: serialize -> temp write -> flush/verify -> atomic replace. Öncek
 
 Search index şifreli türetilmiş veridir; source of truth değildir. Index update başarısızsa JSON kaydı geçerlidir; index stale işaretlenir ve JSON fallback veya rebuild kullanılır. Arama 250–300 ms debounce; eski istek iptal edilir.
 
+**[TEKNİK KARAR — 17.12.2026, Aşama 10]**
+- Dinleme geçmişi, hedefler, Smart Mix ayarı ve söz dizini kütüphaneden ayrı belgelerdir ve `IDocumentStore` sözleşmesiyle okunur: demo'da düz JSON, hesapta şifreli. Kütüphane şeması 4'te kalır.
+- Geçmiş UTC aya göre dosyalara bölünür (`History/YYYY/MM`). Bozuk ay kenara ayrılır, diğer aylar açılır; o an okunamayan ayın üzerine yazılmaz.
+- Süren dinleme oynatma durumuyla birlikte 30 saniyede bir saklanır. Çökmeden sonra aynı UUID ile geçmişe yazılır; iki kez eklenmez.
+- Adlar bellekte arandığı için dizin yalnız söz metinlerini tutar. Bozuk veya eksik dizin söz dosyalarından yeniden kurulur; bu sırada ad araması çalışır.
+- Grafikler `ChartView`, tür halkası `GenreGraphView` ile çizilir; PDF ve PNG raporu SkiaSharp ile üretilir. Yeni paket eklenmedi.
+- Sayfa yenilenirken değişmeyen listeler aynı kalır (`ListChanges.Keep`); kaydırma, seçim ve o andaki tıklama kaybolmaz.
+
 ## 9. İçe aktarma hattı
 
 1. Kaynak dosya seçimi/tarama.
@@ -225,7 +233,7 @@ LyricsVersion her biri bağımsız language/version/text/sync data tutar. Tek sa
 
 ## 13. Arama ve yerelleştirme
 
-Türkçe karakter folding (I/İ/ı/i ve diakritik normalize etme) kültüre duyarlı/culture-invariant testlerle ele alınır; `sarki` → `şarkı`. UI dili ve arama normalizasyonu ayrıdır. RESX veya merkezi kaynak tabanlı LocalizationService; runtime language switch. Tarih/saat/sayı kullanıcı culture/OS formatına göre. İngilizce karşılığı olmayan özel genre İngilizce UI'da Türkçe gösterilir.
+Türkçe karakter folding (I/İ/ı/i ve diakritik normalize etme) kültüre duyarlı/culture-invariant testlerle ele alınır; `sarki` → `şarkı`. UI dili ve arama normalizasyonu ayrıdır. RESX veya merkezi kaynak tabanlı LocalizationService; runtime language switch. Tarih/saat/sayı kullanıcı culture/OS formatına göre; arayüz dili sistemden farklıysa gün ve ay adları arayüz dilindedir (`LocalizationService.Culture`). İngilizce karşılığı olmayan özel genre İngilizce UI'da Türkçe gösterilir.
 
 ## 14. Yedekleme ve geri yükleme modülü
 

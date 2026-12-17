@@ -1,0 +1,87 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mulip.Desktop.ViewModels"
+             xmlns:views="using:Mulip.Desktop.Views"
+             x:Class="Mulip.Desktop.Views.HomeView"
+             x:DataType="vm:HomeViewModel">
+  <Panel>
+    <!-- Kapak renkleri yukarıdan aşağı söner; yazılar tema renginde kalır. -->
+    <views:ArtworkBackground x:Name="HomeBackdrop" Height="420" VerticalAlignment="Top" Cover="{DynamicResource Brush.Background}" Source="{Binding Backdrop}"
+                             ReducesMotion="{Binding ReducesMotion}" Opacity="{Binding BackdropOpacity}" IsVisible="{Binding HasBackdrop}">
+      <views:ArtworkBackground.OpacityMask>
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+          <GradientStop Offset="0" Color="#FF000000" />
+          <GradientStop Offset="1" Color="#00000000" />
+        </LinearGradientBrush>
+      </views:ArtworkBackground.OpacityMask>
+    </views:ArtworkBackground>
+    <ScrollViewer>
+      <StackPanel Margin="{DynamicResource Padding.Page}" Spacing="24">
+        <DockPanel>
+          <Button x:Name="CustomizeHome" DockPanel.Dock="Right" Classes="icon" VerticalAlignment="Top" Command="{Binding CustomizeCommand}"
+                  ToolTip.Tip="{DynamicResource Str.Home_Customize}" AutomationProperties.Name="{DynamicResource Str.Home_Customize}">
+            <Path Classes="icon" Data="{DynamicResource Icon.Settings}" />
+          </Button>
+          <Panel>
+            <StackPanel x:Name="HomeWelcome" Orientation="Horizontal" Spacing="16" IsVisible="{Binding ShowsWelcome}">
+              <views:ArtworkView Width="72" Height="72" IsRound="True" DecodeWidth="160" Source="{Binding Photo}" IsVisible="{Binding HasPhoto}" />
+              <StackPanel VerticalAlignment="Center" Spacing="4">
+                <TextBlock Classes="h1" Text="{Binding Greeting}" />
+                <TextBlock Classes="muted"><Run Text="{Binding Name, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding CountsText, Mode=OneWay}" /></TextBlock>
+              </StackPanel>
+            </StackPanel>
+            <TextBlock Classes="h1" Text="{DynamicResource Str.Nav_Home}" IsVisible="{Binding !ShowsWelcome}" />
+          </Panel>
+        </DockPanel>
+
+        <TextBlock Classes="muted" Text="{DynamicResource Str.Library_Loading}" IsVisible="{Binding IsLoading}" />
+        <StackPanel Spacing="12" IsVisible="{Binding IsLibraryEmpty}">
+          <TextBlock Classes="muted" Text="{DynamicResource Str.Home_Empty}" />
+          <Button x:Name="HomeImport" Classes="action primary" Content="{Binding AddMusicText}" Command="{Binding AddMusicCommand}" />
+        </StackPanel>
+
+        <ItemsControl x:Name="QuickAccess" ItemsSource="{Binding QuickActions}" IsVisible="{Binding QuickActions.Count}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <views:ResponsivePanel MinItemWidth="190" Spacing="8" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:QuickActionItem">
+              <Button Classes="action" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" MinHeight="48" IsEnabled="{Binding IsEnabled}"
+                      CommandParameter="{Binding}" Command="{Binding $parent[views:HomeView].((vm:HomeViewModel)DataContext).RunCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <Path Classes="icon" VerticalAlignment="Center" Data="{Binding Action, Converter={x:Static views:Converters.QuickActionIcon}}" />
+                  <TextBlock VerticalAlignment="Center" MaxWidth="150" TextTrimming="CharacterEllipsis" Text="{Binding Title}" />
+                </StackPanel>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <TextBlock Classes="muted" Text="{DynamicResource Str.Home_NoShelves}" IsVisible="{Binding HasNoShelves}" />
+        <ItemsControl x:Name="HomeShelves" ItemsSource="{Binding Shelves}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Spacing="20" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:HomeShelf">
+              <StackPanel Spacing="4">
+                <DockPanel>
+                  <Button DockPanel.Dock="Right" Classes="link show-all" VerticalAlignment="Center" Content="{DynamicResource Str.Home_ShowAll}" Command="{Binding ShowAllCommand}" />
+                  <TextBlock Classes="h3" FontSize="18" VerticalAlignment="Center" Text="{Binding Title}" />
+                </DockPanel>
+                <Panel Margin="-12,0,0,0">
+                  <views:SongListView DataContext="{Binding List}" IsVisible="{Binding IsShelf, FallbackValue=False}" />
+                  <views:CardGridView Cards="{Binding Cards}" Actions="{Binding Actions}" IsShelf="True" IsVisible="{Binding !HasSongs}" />
+                </Panel>
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </ScrollViewer>
+  </Panel>
+</UserControl>

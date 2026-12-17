@@ -25,6 +25,10 @@ public interface IFilePicker
 
     /// <returns>Vazgeçildiyse <c>null</c>, kaydedilemediyse <c>false</c>.</returns>
     Task<bool?> SaveTextAsync(string title, string suggestedName, string content);
+
+    /// <param name="create">İçerik ancak yer seçildikten sonra hazırlanır.</param>
+    /// <returns>Vazgeçildiyse <c>null</c>, kaydedilemediyse <c>false</c>.</returns>
+    Task<bool?> SaveFileAsync(string title, string suggestedName, string extension, Func<Task<byte[]>> create);
 }
 
 public sealed class FilePicker : IFilePicker
@@ -121,7 +125,10 @@ public sealed class FilePicker : IFilePicker
         return files.Count == 0 ? null : files[0].TryGetLocalPath();
     }
 
-    public async Task<bool?> SaveTextAsync(string title, string suggestedName, string content)
+    public Task<bool?> SaveTextAsync(string title, string suggestedName, string content) =>
+        SaveFileAsync(title, suggestedName, "txt", () => Task.FromResult(Encoding.UTF8.GetBytes(content)));
+
+    public async Task<bool?> SaveFileAsync(string title, string suggestedName, string extension, Func<Task<byte[]>> create)
     {
         if (Storage is not { } storage)
         {
@@ -132,7 +139,8 @@ public sealed class FilePicker : IFilePicker
         {
             Title = title,
             SuggestedFileName = suggestedName,
-            DefaultExtension = "txt",
+            DefaultExtension = extension,
+            FileTypeChoices = [new FilePickerFileType(extension.ToUpperInvariant()) { Patterns = [$"*.{extension}"] }],
         });
         if (file is null)
         {
@@ -141,8 +149,9 @@ public sealed class FilePicker : IFilePicker
 
         try
         {
+            var content = await create();
             await using var stream = await file.OpenWriteAsync();
-            await stream.WriteAsync(Encoding.UTF8.GetBytes(content));
+            await stream.WriteAsync(content);
             return true;
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)

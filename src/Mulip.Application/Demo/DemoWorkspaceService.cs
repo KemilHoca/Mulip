@@ -1,11 +1,14 @@
 using Mulip.Application.Library;
+using Mulip.Application.Listening;
+using Mulip.Application.Mix;
 using Mulip.Application.Workspaces;
 
 namespace Mulip.Application.Demo;
 
 /// <summary>Demo alanını açar: örnek veriyi yalnız ilk kurulumda, sonra yalnız açık sıfırlama komutuyla yazar.</summary>
 public sealed class DemoWorkspaceService(
-    IWorkspace workspace, LibraryService library, IDemoWorkspaceMarker marker, IDemoMedia media, TimeProvider clock)
+    IWorkspace workspace, LibraryService library, IDemoWorkspaceMarker marker, IDemoMedia media, TimeProvider clock,
+    ListeningHistory? history = null, GoalService? goals = null, MixService? mix = null)
 {
     public async Task<LibraryOpenReport> OpenAsync(CancellationToken cancellationToken = default)
     {
@@ -55,9 +58,34 @@ public sealed class DemoWorkspaceService(
         {
             Delete(files.Values);
             extras.Delete();
+            return result;
         }
 
+        await SeedListeningAsync(now, cancellationToken);
+
         return result;
+    }
+
+    /// <summary>Eski geçmiş, silinen kütüphanenin şarkılarına ait olduğu için örnekle değiştirilir.</summary>
+    private async Task SeedListeningAsync(DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        if (history is not null)
+        {
+            await history.LoadAsync(cancellationToken);
+            await history.ReplaceAllAsync(DemoHistory.Create(library.Current, clock));
+        }
+
+        if (goals is not null)
+        {
+            await goals.LoadAsync(cancellationToken);
+            await goals.ReplaceAllAsync(DemoHistory.CreateGoals(now));
+        }
+
+        if (mix is not null)
+        {
+            await mix.LoadAsync(cancellationToken);
+            await mix.ClearAsync();
+        }
     }
 
     private async Task<IReadOnlyDictionary<string, DemoMediaFiles>> InstallMediaAsync(CancellationToken cancellationToken)

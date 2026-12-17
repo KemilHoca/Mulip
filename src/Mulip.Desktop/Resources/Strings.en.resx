@@ -84,7 +84,7 @@
   <data name="Confirm_EmptyTitle" xml:space="preserve"><value>Empty the trash?</value></data>
   <data name="Confirm_EmptyText" xml:space="preserve"><value>{0} items will be permanently deleted. This cannot be undone.</value></data>
   <data name="Confirm_ResetTitle" xml:space="preserve"><value>Reset demo data?</value></data>
-  <data name="Confirm_ResetText" xml:space="preserve"><value>All songs you added, changed or trashed and their Mulip copies will be removed, and the sample songs will return. Your source files stay in place. Your theme and language settings will not change.</value></data>
+  <data name="Confirm_ResetText" xml:space="preserve"><value>All songs you added, changed or trashed with their Mulip copies, your listening history, goals and Smart Mix settings will be removed, and the samples will return. Your source files stay in place. Your theme and language settings will not change.</value></data>
   <data name="Confirm_ResetAction" xml:space="preserve"><value>Reset</value></data>
   <data name="Trash_Info" xml:space="preserve"><value>Items are permanently removed {0} days after deletion.</value></data>
   <data name="Trash_Empty" xml:space="preserve"><value>The trash is empty</value></data>
@@ -346,8 +346,6 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Player_Volume" xml:space="preserve"><value>Volume</value></data>
   <data name="Player_Mute" xml:space="preserve"><value>Mute</value></data>
   <data name="Player_Unmute" xml:space="preserve"><value>Unmute</value></data>
-  <data name="Player_ShuffleOn" xml:space="preserve"><value>Shuffle is on</value></data>
-  <data name="Player_ShuffleOff" xml:space="preserve"><value>Shuffle is off</value></data>
   <data name="Player_RepeatOff" xml:space="preserve"><value>Repeat is off</value></data>
   <data name="Player_RepeatAll" xml:space="preserve"><value>Repeating the queue</value></data>
   <data name="Player_RepeatOne" xml:space="preserve"><value>Repeating one song</value></data>
@@ -755,4 +753,268 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Canvas_Range" xml:space="preserve"><value>{0:0.0} – {1:0.0} s ({2:0.0} seconds)</value></data>
   <data name="Canvas_Preparing" xml:space="preserve"><value>Preparing Canvas</value></data>
   <data name="Canvas_Use" xml:space="preserve"><value>Use as Canvas</value></data>
+  <data name="Nav_Search" xml:space="preserve"><value>Search</value></data>
+  <data name="Nav_Statistics" xml:space="preserve"><value>Statistics</value></data>
+  <data name="Nav_History" xml:space="preserve"><value>Listening History</value></data>
+  <data name="Time_Seconds" xml:space="preserve"><value>{0} sec</value></data>
+  <data name="Time_Minutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="Time_Hours" xml:space="preserve"><value>{0} h</value></data>
+  <data name="Time_HoursMinutes" xml:space="preserve"><value>{0} h {1} min</value></data>
+  <data name="Search_Hint" xml:space="preserve"><value>Song, artist, album, playlist or lyrics</value></data>
+  <data name="Search_Clear" xml:space="preserve"><value>Clear search</value></data>
+  <data name="Search_Filters" xml:space="preserve"><value>Result type</value></data>
+  <data name="Search_All" xml:space="preserve"><value>All</value></data>
+  <data name="Search_KindSong" xml:space="preserve"><value>Songs</value></data>
+  <data name="Search_KindArtist" xml:space="preserve"><value>Artists</value></data>
+  <data name="Search_KindAlbum" xml:space="preserve"><value>Albums</value></data>
+  <data name="Search_KindPlaylist" xml:space="preserve"><value>Playlists</value></data>
+  <data name="Search_KindLyrics" xml:space="preserve"><value>Lyrics</value></data>
+  <data name="Search_LyricsMatch" xml:space="preserve"><value>Lyrics match</value></data>
+  <data name="Search_NoResults" xml:space="preserve"><value>No results for “{0}”</value></data>
+  <data name="Search_NoResultsHint" xml:space="preserve"><value>Try a shorter query or search for just a part of it.</value></data>
+  <data name="Search_OtherResults" xml:space="preserve"><value>Nothing in this type, but there are results in others.</value></data>
+  <data name="Search_MoreWords" xml:space="preserve"><value>Type at least two words to search in lyrics.</value></data>
+  <data name="Search_ShowAllTypes" xml:space="preserve"><value>Show all types</value></data>
+  <data name="Search_Import" xml:space="preserve"><value>Import new songs</value></data>
+  <data name="Search_Recent" xml:space="preserve"><value>Recent searches</value></data>
+  <data name="Search_ForgetAll" xml:space="preserve"><value>Clear all</value></data>
+  <data name="Search_Forget" xml:space="preserve"><value>Forget this search</value></data>
+  <data name="Search_Start" xml:space="preserve"><value>What would you like to listen to?</value></data>
+  <data name="Search_StartHint" xml:space="preserve"><value>A part of the name is enough, and accents don't matter.</value></data>
+  <data name="Search_ShowAll" xml:space="preserve"><value>See all</value></data>
+  <data name="History_Today" xml:space="preserve"><value>Today</value></data>
+  <data name="History_Yesterday" xml:space="preserve"><value>Yesterday</value></data>
+  <data name="History_RangeAll" xml:space="preserve"><value>All dates</value></data>
+  <data name="History_RangeToday" xml:space="preserve"><value>Today</value></data>
+  <data name="History_RangeWeek" xml:space="preserve"><value>This week</value></data>
+  <data name="History_RangeMonth" xml:space="preserve"><value>This month</value></data>
+  <data name="History_RangeYear" xml:space="preserve"><value>This year</value></data>
+  <data name="History_RangeCustom" xml:space="preserve"><value>Custom range</value></data>
+  <data name="History_Range" xml:space="preserve"><value>Date range</value></data>
+  <data name="History_AllArtists" xml:space="preserve"><value>All artists</value></data>
+  <data name="History_AllAlbums" xml:space="preserve"><value>All albums</value></data>
+  <data name="History_Search" xml:space="preserve"><value>Search songs</value></data>
+  <data name="History_Count" xml:space="preserve"><value>{0} plays · {1}</value></data>
+  <data name="History_Empty" xml:space="preserve"><value>Nothing yet. Songs you play will appear here.</value></data>
+  <data name="History_NoResults" xml:space="preserve"><value>No plays match these filters.</value></data>
+  <data name="History_ClearFilters" xml:space="preserve"><value>Clear filters</value></data>
+  <data name="History_ShowMore" xml:space="preserve"><value>Show older</value></data>
+  <data name="History_DeleteSelected" xml:space="preserve"><value>Delete selected</value></data>
+  <data name="History_DeleteAll" xml:space="preserve"><value>Delete all</value></data>
+  <data name="History_NotCounted" xml:space="preserve"><value>Short play; not counted</value></data>
+  <data name="History_From" xml:space="preserve"><value>From</value></data>
+  <data name="History_To" xml:space="preserve"><value>To</value></data>
+  <data name="History_Damaged" xml:space="preserve"><value>{0} monthly listening history file(s) could not be read. Damaged files were set aside, not deleted; other months are intact.</value></data>
+  <data name="Confirm_ClearHistoryTitle" xml:space="preserve"><value>Delete listening history?</value></data>
+  <data name="Confirm_ClearHistoryText" xml:space="preserve"><value>All {0} plays will be deleted and statistics will start from zero. Your songs are not affected. You can undo this from the message that follows.</value></data>
+  <data name="Message_HistoryDeleted" xml:space="preserve"><value>{0} plays deleted</value></data>
+  <data name="Stats_PeriodDay" xml:space="preserve"><value>Today</value></data>
+  <data name="Stats_PeriodWeek" xml:space="preserve"><value>This week</value></data>
+  <data name="Stats_PeriodMonth" xml:space="preserve"><value>This month</value></data>
+  <data name="Stats_PeriodYear" xml:space="preserve"><value>This year</value></data>
+  <data name="Stats_PeriodAll" xml:space="preserve"><value>All time</value></data>
+  <data name="Stats_PeriodCustom" xml:space="preserve"><value>Custom range</value></data>
+  <data name="Stats_Period" xml:space="preserve"><value>Period</value></data>
+  <data name="Stats_Step" xml:space="preserve"><value>Time step</value></data>
+  <data name="Stats_StepAuto" xml:space="preserve"><value>Automatic step</value></data>
+  <data name="Stats_StepHour" xml:space="preserve"><value>Hourly</value></data>
+  <data name="Stats_StepDay" xml:space="preserve"><value>Daily</value></data>
+  <data name="Stats_StepWeek" xml:space="preserve"><value>Weekly</value></data>
+  <data name="Stats_StepMonth" xml:space="preserve"><value>Monthly</value></data>
+  <data name="Stats_StepYear" xml:space="preserve"><value>Yearly</value></data>
+  <data name="Stats_SubjectOverTime" xml:space="preserve"><value>Over time</value></data>
+  <data name="Stats_SubjectHourOfDay" xml:space="preserve"><value>Hours of the day</value></data>
+  <data name="Stats_SubjectWeekday" xml:space="preserve"><value>Days of the week</value></data>
+  <data name="Stats_SubjectSongs" xml:space="preserve"><value>Top songs</value></data>
+  <data name="Stats_SubjectArtists" xml:space="preserve"><value>Top artists</value></data>
+  <data name="Stats_SubjectAlbums" xml:space="preserve"><value>Top albums</value></data>
+  <data name="Stats_SubjectGenres" xml:space="preserve"><value>Genres</value></data>
+  <data name="Stats_MetricTime" xml:space="preserve"><value>listening time</value></data>
+  <data name="Stats_MetricPlays" xml:space="preserve"><value>plays</value></data>
+  <data name="Stats_MetricArtists" xml:space="preserve"><value>different artists</value></data>
+  <data name="Stats_CardTitle" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="Stats_TotalTime" xml:space="preserve"><value>Listening time</value></data>
+  <data name="Stats_Plays" xml:space="preserve"><value>Plays</value></data>
+  <data name="Stats_Songs" xml:space="preserve"><value>Songs</value></data>
+  <data name="Stats_Artists" xml:space="preserve"><value>Artists</value></data>
+  <data name="Stats_Streak" xml:space="preserve"><value>Day streak</value></data>
+  <data name="Stats_Days" xml:space="preserve"><value>{0} days</value></data>
+  <data name="Stats_LongestStreak" xml:space="preserve"><value>Longest: {0} days</value></data>
+  <data name="Stats_Up" xml:space="preserve"><value>▲ {0:P0} more</value></data>
+  <data name="Stats_Down" xml:space="preserve"><value>▼ {0:P0} less</value></data>
+  <data name="Stats_NewData" xml:space="preserve"><value>None in the previous period</value></data>
+  <data name="Stats_NoChange" xml:space="preserve"><value>Same as the previous period</value></data>
+  <data name="Stats_Previous" xml:space="preserve"><value>Previous period</value></data>
+  <data name="Stats_Compare" xml:space="preserve"><value>Compare with the previous period</value></data>
+  <data name="Stats_Other" xml:space="preserve"><value>Other</value></data>
+  <data name="Stats_WeekOf" xml:space="preserve"><value>Week of {0}</value></data>
+  <data name="Stats_AddCard" xml:space="preserve"><value>Add chart</value></data>
+  <data name="Stats_Subject" xml:space="preserve"><value>What to show?</value></data>
+  <data name="Stats_Metric" xml:space="preserve"><value>Measured by</value></data>
+  <data name="Stats_Chart" xml:space="preserve"><value>Chart type</value></data>
+  <data name="Stats_Add" xml:space="preserve"><value>Add</value></data>
+  <data name="Stats_ResetBoard" xml:space="preserve"><value>Default layout</value></data>
+  <data name="Stats_Remove" xml:space="preserve"><value>Remove chart</value></data>
+  <data name="Stats_Table" xml:space="preserve"><value>Show as a table</value></data>
+  <data name="Stats_NoData" xml:space="preserve"><value>No plays in this period.</value></data>
+  <data name="Stats_Empty" xml:space="preserve"><value>No statistics yet. Charts start to fill once you listen to a song for at least 30 seconds.</value></data>
+  <data name="Stats_OpenHistory" xml:space="preserve"><value>Listening history</value></data>
+  <data name="Stats_YearSummary" xml:space="preserve"><value>Year in review</value></data>
+  <data name="Stats_More" xml:space="preserve"><value>More actions</value></data>
+  <data name="Chart_Column" xml:space="preserve"><value>Column</value></data>
+  <data name="Chart_Line" xml:space="preserve"><value>Line</value></data>
+  <data name="Chart_Area" xml:space="preserve"><value>Area</value></data>
+  <data name="Chart_Bar" xml:space="preserve"><value>Bars</value></data>
+  <data name="Chart_Donut" xml:space="preserve"><value>Donut</value></data>
+  <data name="Goal_Heading" xml:space="preserve"><value>Goals</value></data>
+  <data name="Goal_Add" xml:space="preserve"><value>Add goal</value></data>
+  <data name="Goal_Edit" xml:space="preserve"><value>Edit goal</value></data>
+  <data name="Goal_Remove" xml:space="preserve"><value>Delete goal</value></data>
+  <data name="Goal_None" xml:space="preserve"><value>You can set a daily, weekly or monthly listening goal.</value></data>
+  <data name="Goal_PeriodDaily" xml:space="preserve"><value>Every day</value></data>
+  <data name="Goal_PeriodWeekly" xml:space="preserve"><value>Every week</value></data>
+  <data name="Goal_PeriodMonthly" xml:space="preserve"><value>Every month</value></data>
+  <data name="Goal_MetricMinutes" xml:space="preserve"><value>Minutes</value></data>
+  <data name="Goal_MetricPlays" xml:space="preserve"><value>Plays</value></data>
+  <data name="Goal_MetricArtists" xml:space="preserve"><value>Different artists</value></data>
+  <data name="Goal_TargetMinutes" xml:space="preserve"><value>{0} minutes</value></data>
+  <data name="Goal_TargetPlays" xml:space="preserve"><value>{0} plays</value></data>
+  <data name="Goal_TargetArtists" xml:space="preserve"><value>{0} different artists</value></data>
+  <data name="Goal_Title" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="Goal_Progress" xml:space="preserve"><value>{0:0} / {1}</value></data>
+  <data name="Goal_Completed" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="Goal_Celebrate" xml:space="preserve"><value>Goal reached: {0}</value></data>
+  <data name="Goal_Period" xml:space="preserve"><value>How often?</value></data>
+  <data name="Goal_Metric" xml:space="preserve"><value>What to measure?</value></data>
+  <data name="Goal_Target" xml:space="preserve"><value>Target</value></data>
+  <data name="Goal_InvalidTarget" xml:space="preserve"><value>Enter a number between 1 and {0}.</value></data>
+  <data name="Goal_Completions" xml:space="preserve"><value>Completed goals</value></data>
+  <data name="Goal_ClearCompletions" xml:space="preserve"><value>Clear completed goals</value></data>
+  <data name="Confirm_RemoveGoalTitle" xml:space="preserve"><value>Delete goal?</value></data>
+  <data name="Confirm_RemoveGoalText" xml:space="preserve"><value>The goal “{0}” will be deleted. Completed periods stay on record.</value></data>
+  <data name="Confirm_ClearGoalsTitle" xml:space="preserve"><value>Clear completed goals?</value></data>
+  <data name="Confirm_ClearGoalsText" xml:space="preserve"><value>Only the completion records are deleted. Your goals and listening history stay. This cannot be undone.</value></data>
+  <data name="Year_Title" xml:space="preserve"><value>Year in review</value></data>
+  <data name="Year_Year" xml:space="preserve"><value>Year</value></data>
+  <data name="Year_LongestStreak" xml:space="preserve"><value>Longest streak</value></data>
+  <data name="Year_BusiestDay" xml:space="preserve"><value>Busiest day</value></data>
+  <data name="Year_TopSongs" xml:space="preserve"><value>Songs</value></data>
+  <data name="Year_TopArtists" xml:space="preserve"><value>Artists</value></data>
+  <data name="Year_TopAlbums" xml:space="preserve"><value>Albums</value></data>
+  <data name="Year_TopGenres" xml:space="preserve"><value>Genres</value></data>
+  <data name="Year_Empty" xml:space="preserve"><value>No plays in this year.</value></data>
+  <data name="Year_Months" xml:space="preserve"><value>Listening time by month</value></data>
+  <data name="Common_Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Stats_Sample" xml:space="preserve"><value>The demo's first 90 days of listening history and its goals are sample data. Your own plays are added as you listen.</value></data>
+  <data name="Player_ShuffleOff" xml:space="preserve"><value>Shuffle off</value></data>
+  <data name="Player_ShuffleRandom" xml:space="preserve"><value>Shuffle on: random</value></data>
+  <data name="Player_ShuffleSmart" xml:space="preserve"><value>Smart Mix on: based on your listening</value></data>
+  <data name="Nav_Mix" xml:space="preserve"><value>Smart Mix</value></data>
+  <data name="Mix_Start" xml:space="preserve"><value>Start Smart Mix</value></data>
+  <data name="Mix_Started" xml:space="preserve"><value>Smart Mix started: {0} songs</value></data>
+  <data name="Mix_NothingToPlay" xml:space="preserve"><value>There is nothing to play. Add music to your library or review the genres you excluded.</value></data>
+  <data name="Mix_Intro" xml:space="preserve"><value>Smart Mix orders songs by your listening history, favorites and how close genres are. Everything is calculated on this computer; no internet or AI is used.</value></data>
+  <data name="Mix_Share" xml:space="preserve"><value>Discovery share</value></data>
+  <data name="Mix_ShareHint" xml:space="preserve"><value>How much of the mix should be songs you rarely play but may like?</value></data>
+  <data name="Mix_Discovery" xml:space="preserve"><value>Personal Discovery</value></data>
+  <data name="Mix_DiscoveryHint" xml:space="preserve"><value>Songs in your library you rarely play that match your taste.</value></data>
+  <data name="Mix_NoTaste" xml:space="preserve"><value>Suggestions appear here after you listen to a few songs.</value></data>
+  <data name="Mix_NothingNew" xml:space="preserve"><value>Nothing new to suggest right now. Add more songs to see suggestions.</value></data>
+  <data name="Mix_Hide" xml:space="preserve"><value>Hide this suggestion</value></data>
+  <data name="Mix_Hidden" xml:space="preserve"><value>“{0}” is hidden; it may return if your listening changes</value></data>
+  <data name="Mix_Relations" xml:space="preserve"><value>Genre relations</value></data>
+  <data name="Mix_RelationsHint" xml:space="preserve"><value>Click a genre, then use the sliders to change how close it is to others. Your settings come before anything Mulip learns.</value></data>
+  <data name="Mix_NoGenres" xml:space="preserve"><value>Add at least two different genres to your songs to edit genre relations.</value></data>
+  <data name="Mix_Genre" xml:space="preserve"><value>Genre</value></data>
+  <data name="Mix_Exclude" xml:space="preserve"><value>Never suggest this genre</value></data>
+  <data name="Mix_ResetLink" xml:space="preserve"><value>Return to Mulip's value</value></data>
+  <data name="Mix_Reset" xml:space="preserve"><value>Reset to default</value></data>
+  <data name="Mix_ResetDone" xml:space="preserve"><value>Genre relations and discovery share were reset</value></data>
+  <data name="Mix_Rebuild" xml:space="preserve"><value>Rebuild</value></data>
+  <data name="Mix_RebuildHint" xml:space="preserve"><value>The current song, earlier ones and songs you added stay; the rest are chosen again.</value></data>
+  <data name="Mix_ReasonLovedGenre" xml:space="preserve"><value>A genre you play a lot: {0}</value></data>
+  <data name="Mix_ReasonLovedArtist" xml:space="preserve"><value>An artist you listen to: {0}</value></data>
+  <data name="Mix_ReasonFavorite" xml:space="preserve"><value>One of your favorites</value></data>
+  <data name="Mix_ReasonForgottenFavorite" xml:space="preserve"><value>A favorite you haven't played in a while</value></data>
+  <data name="Mix_ReasonRelatedGenre" xml:space="preserve"><value>Close to a genre you like: {0}</value></data>
+  <data name="Mix_ReasonNeverPlayed" xml:space="preserve"><value>A song you rarely play</value></data>
+  <data name="Mix_ReasonGoodFlow" xml:space="preserve"><value>Fits the songs around it</value></data>
+  <data name="Nav_Home" xml:space="preserve"><value>Home</value></data>
+  <data name="Nav_Shelf" xml:space="preserve"><value>All</value></data>
+  <data name="Sort_Plays" xml:space="preserve"><value>Most played</value></data>
+  <data name="Home_Morning" xml:space="preserve"><value>Good morning</value></data>
+  <data name="Home_Afternoon" xml:space="preserve"><value>Good afternoon</value></data>
+  <data name="Home_Evening" xml:space="preserve"><value>Good evening</value></data>
+  <data name="Home_Night" xml:space="preserve"><value>Good night</value></data>
+  <data name="Home_Counts" xml:space="preserve"><value>{0} songs · {1} albums · {2} artists</value></data>
+  <data name="Home_Welcome" xml:space="preserve"><value>Welcome</value></data>
+  <data name="Home_QuickAccess" xml:space="preserve"><value>Quick access</value></data>
+  <data name="Home_RecentlyPlayed" xml:space="preserve"><value>Recently played</value></data>
+  <data name="Home_Discovery" xml:space="preserve"><value>Personal Discovery</value></data>
+  <data name="Home_FavoriteSongs" xml:space="preserve"><value>Favorite songs</value></data>
+  <data name="Home_FavoriteArtists" xml:space="preserve"><value>Favorite artists</value></data>
+  <data name="Home_FavoriteAlbums" xml:space="preserve"><value>Favorite albums</value></data>
+  <data name="Home_FavoritePlaylists" xml:space="preserve"><value>Favorite playlists</value></data>
+  <data name="Home_RecentlyAdded" xml:space="preserve"><value>Recently added</value></data>
+  <data name="Home_MostPlayed" xml:space="preserve"><value>Most played</value></data>
+  <data name="Home_TopArtists" xml:space="preserve"><value>Artists you play often</value></data>
+  <data name="Home_RecentAlbums" xml:space="preserve"><value>Recently played albums</value></data>
+  <data name="Home_QuickRandomSong" xml:space="preserve"><value>Random song</value></data>
+  <data name="Home_QuickContinue" xml:space="preserve"><value>Continue listening</value></data>
+  <data name="Home_QuickPlayFavorites" xml:space="preserve"><value>Play favorites</value></data>
+  <data name="Home_QuickShuffle" xml:space="preserve"><value>Shuffle everything</value></data>
+  <data name="Home_QuickSmartMix" xml:space="preserve"><value>Smart Mix</value></data>
+  <data name="Home_QuickLastPlaylist" xml:space="preserve"><value>Last opened playlist</value></data>
+  <data name="Home_ShowAll" xml:space="preserve"><value>See all</value></data>
+  <data name="Home_ShelfEmpty" xml:space="preserve"><value>There is nothing left to show here.</value></data>
+  <data name="Home_Empty" xml:space="preserve"><value>Your library is empty. Once you add music, your favorites, recent plays and suggestions appear here.</value></data>
+  <data name="Home_NoShelves" xml:space="preserve"><value>No sections to show. Use the button at the top right to turn sections on.</value></data>
+  <data name="Home_Customize" xml:space="preserve"><value>Customize home</value></data>
+  <data name="Home_Sections" xml:space="preserve"><value>Sections</value></data>
+  <data name="Home_Items" xml:space="preserve"><value>Items per shelf</value></data>
+  <data name="Home_Backdrop" xml:space="preserve"><value>Background colors</value></data>
+  <data name="Home_BackdropOff" xml:space="preserve"><value>Off (plain)</value></data>
+  <data name="Home_BackdropLight" xml:space="preserve"><value>Light</value></data>
+  <data name="Home_BackdropStrong" xml:space="preserve"><value>Strong</value></data>
+  <data name="Home_Reset" xml:space="preserve"><value>Reset to default</value></data>
+  <data name="Settings_ChangePhoto" xml:space="preserve"><value>Choose photo</value></data>
+  <data name="Settings_RemovePhoto" xml:space="preserve"><value>Remove photo</value></data>
+  <data name="Settings_ChoosePhoto" xml:space="preserve"><value>Choose a profile photo</value></data>
+  <data name="Collection_Listening" xml:space="preserve"><value>{0} plays · {1} · last played {2}</value></data>
+  <data name="Settings_Listening" xml:space="preserve"><value>Listening statistics</value></data>
+  <data name="Settings_ShowsGoals" xml:space="preserve"><value>Show goals on the statistics page (hiding them does not delete them)</value></data>
+  <data name="Settings_CelebratesGoals" xml:space="preserve"><value>Notify me when a goal is reached</value></data>
+  <data name="Settings_StatisticsAll" xml:space="preserve"><value>Statistics count your whole listening history.</value></data>
+  <data name="Settings_StatisticsSince" xml:space="preserve"><value>Statistics count plays after {0}. Your listening history is kept.</value></data>
+  <data name="Settings_ResetStatistics" xml:space="preserve"><value>Reset statistics</value></data>
+  <data name="Settings_RestoreStatistics" xml:space="preserve"><value>Count the whole history again</value></data>
+  <data name="Confirm_ResetStatisticsTitle" xml:space="preserve"><value>Reset statistics?</value></data>
+  <data name="Confirm_ResetStatisticsText" xml:space="preserve"><value>Statistics, “most played” on the home page and play counts start from zero. Your listening history is not deleted; you can count it all again whenever you like.</value></data>
+  <data name="Export_Heading" xml:space="preserve"><value>Export listening data</value></data>
+  <data name="Export_Hint" xml:space="preserve"><value>The saved file is not encrypted and contains your listening data.</value></data>
+  <data name="Export_What" xml:space="preserve"><value>What to export</value></data>
+  <data name="Export_Format" xml:space="preserve"><value>File format</value></data>
+  <data name="Export_Statistics" xml:space="preserve"><value>Statistics</value></data>
+  <data name="Export_History" xml:space="preserve"><value>Listening history</value></data>
+  <data name="Export_FileStatistics" xml:space="preserve"><value>statistics</value></data>
+  <data name="Export_FileHistory" xml:space="preserve"><value>history</value></data>
+  <data name="Export_Action" xml:space="preserve"><value>Export…</value></data>
+  <data name="Export_Title" xml:space="preserve"><value>Choose where to save the export</value></data>
+  <data name="Export_ReportTitle" xml:space="preserve"><value>Mulip listening statistics</value></data>
+  <data name="Export_Summary" xml:space="preserve"><value>Summary</value></data>
+  <data name="Export_Section" xml:space="preserve"><value>Section</value></data>
+  <data name="Export_Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Export_Value" xml:space="preserve"><value>Value (time in seconds)</value></data>
+  <data name="Export_Text" xml:space="preserve"><value>Text</value></data>
+  <data name="Export_Date" xml:space="preserve"><value>Date</value></data>
+  <data name="Export_Time" xml:space="preserve"><value>Time</value></data>
+  <data name="Export_Guests" xml:space="preserve"><value>Guest artists</value></data>
+  <data name="Export_Seconds" xml:space="preserve"><value>Seconds listened</value></data>
+  <data name="Export_Counted" xml:space="preserve"><value>Counted</value></data>
+  <data name="Export_Yes" xml:space="preserve"><value>Yes</value></data>
+  <data name="Export_No" xml:space="preserve"><value>No</value></data>
+  <data name="Export_Done" xml:space="preserve"><value>File saved</value></data>
+  <data name="Export_Failed" xml:space="preserve"><value>The file could not be saved. Check that you can write to the folder and have free space.</value></data>
+  <data name="Export_Nothing" xml:space="preserve"><value>There are no plays to export in this period.</value></data>
+  <data name="Home_OpenLibrary" xml:space="preserve"><value>Go to library</value></data>
 </root>

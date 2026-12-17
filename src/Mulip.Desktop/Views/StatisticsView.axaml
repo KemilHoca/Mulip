@@ -1,0 +1,156 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mulip.Desktop.ViewModels"
+             xmlns:views="using:Mulip.Desktop.Views"
+             x:Class="Mulip.Desktop.Views.StatisticsView"
+             x:DataType="vm:StatisticsViewModel">
+  <UserControl.Styles>
+    <Style Selector="views|ChartView">
+      <Setter Property="Ink" Value="{DynamicResource Brush.Text}" />
+      <Setter Property="MutedInk" Value="{DynamicResource Brush.TextMuted}" />
+      <Setter Property="Grid" Value="{DynamicResource Brush.Border}" />
+      <Setter Property="Surface" Value="{DynamicResource Brush.Surface}" />
+    </Style>
+    <Style Selector="ComboBox, CalendarDatePicker">
+      <Setter Property="MinHeight" Value="{DynamicResource Density.ControlHeight}" />
+      <Setter Property="CornerRadius" Value="{DynamicResource Radius.Control}" />
+    </Style>
+  </UserControl.Styles>
+  <Grid RowDefinitions="Auto,Auto,*" RowSpacing="12" Margin="{DynamicResource Padding.Page}">
+    <DockPanel>
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+        <Button x:Name="OpenHistory" Classes="action" Content="{DynamicResource Str.Stats_OpenHistory}" Command="{Binding OpenHistoryCommand}" />
+        <Button x:Name="OpenYear" Classes="action" Content="{DynamicResource Str.Stats_YearSummary}" Command="{Binding OpenYearCommand}" IsVisible="{Binding !IsEmpty}" />
+      </StackPanel>
+      <TextBlock Classes="h1" VerticalAlignment="Center" Text="{DynamicResource Str.Nav_Statistics}" />
+    </DockPanel>
+    <WrapPanel Grid.Row="1" ItemSpacing="8" LineSpacing="8" IsVisible="{Binding !IsEmpty}">
+      <ComboBox x:Name="StatsPeriod" Width="150" ItemsSource="{Binding Periods}" SelectedItem="{Binding SelectedPeriod}"
+                DisplayMemberBinding="{Binding Label, DataType={x:Type vm:IChoice}}" AutomationProperties.Name="{DynamicResource Str.Stats_Period}" />
+      <CalendarDatePicker SelectedDate="{Binding From}" IsVisible="{Binding IsCustom}" AutomationProperties.Name="{DynamicResource Str.History_From}" />
+      <CalendarDatePicker SelectedDate="{Binding To}" IsVisible="{Binding IsCustom}" AutomationProperties.Name="{DynamicResource Str.History_To}" />
+      <ComboBox x:Name="StatsStep" Width="160" ItemsSource="{Binding Steps}" SelectedItem="{Binding SelectedStep}"
+                DisplayMemberBinding="{Binding Label, DataType={x:Type vm:IChoice}}" AutomationProperties.Name="{DynamicResource Str.Stats_Step}" />
+      <CheckBox x:Name="ComparePrevious" VerticalAlignment="Center" Content="{DynamicResource Str.Stats_Compare}" IsChecked="{Binding ComparesPrevious}" />
+      <TextBlock Classes="muted caption" VerticalAlignment="Center" Text="{Binding RangeText}" />
+    </WrapPanel>
+
+    <ScrollViewer x:Name="StatsScroll" Grid.Row="2">
+      <StackPanel Spacing="16" Margin="0,4,12,16">
+        <TextBlock x:Name="SampleNote" Classes="muted caption" Text="{DynamicResource Str.Stats_Sample}" IsVisible="{Binding HasSampleData}" />
+        <TextBlock Classes="muted" Margin="0,32" MaxWidth="460" TextAlignment="Center" HorizontalAlignment="Center"
+                   Text="{DynamicResource Str.Stats_Empty}" IsVisible="{Binding IsEmpty}" />
+        <ItemsControl ItemsSource="{Binding Tiles}" IsVisible="{Binding !IsEmpty}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <views:ResponsivePanel MinItemWidth="116" Spacing="12" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:StatisticsTile">
+              <Border Classes="card" Padding="12">
+                <StackPanel Spacing="2">
+                  <TextBlock Classes="muted caption" Text="{Binding Label}" />
+                  <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding Value}" />
+                  <TextBlock Classes="muted caption" Text="{Binding Change}" IsVisible="{Binding Change, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <!-- Hedefler -->
+        <Border Classes="card" IsVisible="{Binding ShowsGoals}">
+          <StackPanel Spacing="10">
+            <DockPanel>
+              <Button x:Name="AddGoal" DockPanel.Dock="Right" Classes="action" Content="{DynamicResource Str.Goal_Add}" Command="{Binding AddGoalCommand}" />
+              <TextBlock Classes="h3" VerticalAlignment="Center" Text="{DynamicResource Str.Goal_Heading}" />
+            </DockPanel>
+            <TextBlock Classes="muted" Text="{DynamicResource Str.Goal_None}" IsVisible="{Binding !HasGoals}" />
+            <ItemsControl ItemsSource="{Binding Goals}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:GoalRow">
+                  <Grid ColumnDefinitions="2*,3*,Auto,Auto,Auto,Auto" ColumnSpacing="8">
+                    <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{Binding Title}" />
+                    <ProgressBar Grid.Column="1" VerticalAlignment="Center" Maximum="1" Value="{Binding Ratio, Mode=OneWay}" AutomationProperties.Name="{Binding Title}" />
+                    <TextBlock Grid.Column="2" MinWidth="72" VerticalAlignment="Center" TextAlignment="Right" Text="{Binding ProgressText}" />
+                    <Path Grid.Column="3" Classes="icon" TextElement.Foreground="{DynamicResource Brush.AccentText}" Data="{DynamicResource Icon.Done}" Opacity="{Binding IsDone, Converter={x:Static views:Converters.VisibleOpacity}}" />
+                    <Button Grid.Column="4" Classes="icon" CommandParameter="{Binding}" ToolTip.Tip="{DynamicResource Str.Goal_Edit}"
+                            Command="{Binding $parent[views:StatisticsView].((vm:StatisticsViewModel)DataContext).EditGoalCommand}"
+                            AutomationProperties.Name="{DynamicResource Str.Goal_Edit}">
+                      <Path Classes="icon" Data="{DynamicResource Icon.Edit}" />
+                    </Button>
+                    <Button Grid.Column="5" Classes="icon" CommandParameter="{Binding}" ToolTip.Tip="{DynamicResource Str.Goal_Remove}"
+                            Command="{Binding $parent[views:StatisticsView].((vm:StatisticsViewModel)DataContext).RemoveGoalCommand}"
+                            AutomationProperties.Name="{DynamicResource Str.Goal_Remove}">
+                      <Path Classes="icon" Data="{DynamicResource Icon.Trash}" />
+                    </Button>
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Expander Header="{DynamicResource Str.Goal_Completions}" HorizontalAlignment="Stretch" IsVisible="{Binding HasCompletions}">
+              <StackPanel Spacing="6">
+                <ItemsControl ItemsSource="{Binding Completions}" />
+                <Button Classes="link" Content="{DynamicResource Str.Goal_ClearCompletions}" Command="{Binding ClearCompletionsCommand}" />
+              </StackPanel>
+            </Expander>
+          </StackPanel>
+        </Border>
+
+        <!-- Grafikler -->
+        <ItemsControl x:Name="StatsCards" ItemsSource="{Binding Cards}" IsVisible="{Binding !IsEmpty}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <views:ResponsivePanel MinItemWidth="420" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:StatisticsCardViewModel">
+              <Border Classes="card">
+                <DockPanel>
+                  <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                    <Button Classes="icon" DockPanel.Dock="Right" Margin="4,-8,-8,-8" ToolTip.Tip="{DynamicResource Str.Stats_More}"
+                            AutomationProperties.Name="{DynamicResource Str.Stats_More}">
+                      <Path Classes="icon strong" Data="{DynamicResource Icon.More}" />
+                      <Button.Flyout>
+                        <MenuFlyout>
+                          <MenuItem Header="{DynamicResource Str.Stats_Table}" ToggleType="CheckBox" IsChecked="{Binding ShowsTable, Mode=OneWay}" Command="{Binding ToggleTableCommand}" />
+                          <MenuItem Header="{DynamicResource Str.Common_MoveUp}" Command="{Binding MoveCommand}" CommandParameter="up" />
+                          <MenuItem Header="{DynamicResource Str.Common_MoveDown}" Command="{Binding MoveCommand}" CommandParameter="down" />
+                          <MenuItem Header="{DynamicResource Str.Stats_Remove}" Command="{Binding RemoveCommand}" />
+                        </MenuFlyout>
+                      </Button.Flyout>
+                    </Button>
+                    <ComboBox DockPanel.Dock="Right" Width="130" ItemsSource="{Binding Charts}" SelectedItem="{Binding SelectedChart}"
+                              DisplayMemberBinding="{Binding Label, DataType={x:Type vm:IChoice}}" AutomationProperties.Name="{DynamicResource Str.Stats_Chart}" />
+                    <TextBlock Classes="h3" FontSize="14" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0" Text="{Binding Title}" />
+                  </DockPanel>
+                  <Panel MinHeight="220">
+                    <views:ChartView Data="{Binding Data}" Kind="{Binding Chart}" ReducesMotion="{Binding ReducesMotion}" VerticalAlignment="Top"
+                                     AutomationProperties.Name="{Binding Title}" IsVisible="{Binding ShowsChart}" />
+                    <ItemsControl ItemsSource="{Binding Rows}" IsVisible="{Binding ShowsRows}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                          <DockPanel Margin="0,3">
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding Value}" />
+                            <TextBlock TextTrimming="CharacterEllipsis" Text="{Binding Key}" />
+                          </DockPanel>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Classes="muted" HorizontalAlignment="Center" VerticalAlignment="Center" Text="{DynamicResource Str.Stats_NoData}" IsVisible="{Binding !HasData}" />
+                  </Panel>
+                </DockPanel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding !IsEmpty}">
+          <Button x:Name="AddCard" Classes="action" Content="{DynamicResource Str.Stats_AddCard}" Command="{Binding AddCardCommand}" />
+          <Button x:Name="ResetBoard" Classes="link" VerticalAlignment="Center" Content="{DynamicResource Str.Stats_ResetBoard}" Command="{Binding ResetBoardCommand}" />
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

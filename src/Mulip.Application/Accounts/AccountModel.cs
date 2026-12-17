@@ -64,6 +64,9 @@ public sealed record AccountProfile
 
     public string Description { get; init; } = "";
 
+    /// <summary>Hesabın şifreli görsel deposundaki fotoğraf.</summary>
+    public Guid? PhotoId { get; init; }
+
     public required DateTimeOffset CreatedAt { get; init; }
 
     public required DateTimeOffset LastModifiedAt { get; init; }

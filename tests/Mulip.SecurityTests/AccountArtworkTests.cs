@@ -3,8 +3,12 @@ using System.Text;
 using Mulip.Application.Accounts;
 using Mulip.Application.Integrity;
 using Mulip.Application.Library;
+using Mulip.Application.Listening;
 using Mulip.Application.Lyrics;
+using Mulip.Application.Mix;
+using Mulip.Application.Search;
 using Mulip.Core.Library;
+using Mulip.Core.Listening;
 using Mulip.Core.Lyrics;
 using Mulip.Infrastructure.Accounts;
 using Mulip.Infrastructure.Media;
@@ -64,6 +68,69 @@ public sealed class AccountArtworkTests : IDisposable
         using var stream = reopened.Artwork.Open(imageId);
         using var bitmap = SKBitmap.Decode(stream);
         Assert.Equal(64, bitmap.Width);
+    }
+
+    [Fact]
+    public async Task Listening_data_and_profile_photo_are_unreadable_on_disk_and_survive_reopening()
+    {
+        var accounts = await StartAsync();
+        Guid id;
+        string folder;
+        Guid photo;
+        var at = new DateTimeOffset(2026, 12, 1, 12, 0, 0, TimeSpan.Zero);
+        await using (var session = await CreateAsync(accounts, "Ada"))
+        {
+            (id, folder) = (session.Id, accounts.Accounts[0].Folder);
+            using var library = await LibraryOf(session);
+            var song = (await library.AddSongAsync(new SongDraft("GizliSarki", "GizliSanatci", "3:00"))).Id!.Value;
+            await new LyricsService(session, library, null!).SaveAsync(song, null, new("Ana", "", "", LrcFormat.Parse("GizliSoz ve devamı")));
+            await new LyricsIndex(session, library).RefreshAsync();
+            var history = new ListeningHistory(session.Documents);
+            await history.LoadAsync();
+            await history.AddAsync(new ListeningEvent
+            {
+                Id = Guid.NewGuid(), SongId = song, StartedAt = at, EndedAt = at.AddMinutes(3), Listened = TimeSpan.FromMinutes(3),
+                End = ListeningEnd.Finished, Song = ListeningHistory.Describe(library.Current, song, TimeSpan.FromMinutes(3))!,
+            });
+            var goals = new GoalService(session.Documents, history, _clock, () => DayOfWeek.Monday);
+            await goals.LoadAsync();
+            Assert.True(await goals.AddAsync(GoalPeriod.Daily, GoalMetric.Minutes, 30));
+            var mix = new MixService(session.Documents, history, library, _clock, new Random(1));
+            await mix.LoadAsync();
+            Assert.True(await mix.SetDiscoveryAsync(35));
+
+            // Değiştirilen fotoğrafın eskisi silinir; yenisi sahipsiz dosya sayılmaz.
+            var artwork = new ArtworkService(session, new ArtworkProcessor());
+            Assert.Equal(AccountError.None, await session.SetPhotoAsync(await artwork.ImportAsync(CreateImage())));
+            photo = (await artwork.ImportAsync(CreateImage()))!.Value;
+            Assert.Equal(AccountError.None, await session.SetPhotoAsync(photo));
+            Assert.Equal([photo], session.Artwork.List());
+            Assert.Empty(await session.Inspector.InspectAllAsync());
+        }
+
+        var files = Directory.GetFiles(folder, "*", SearchOption.AllDirectories);
+        Assert.Contains(files, file => file.Contains($"History{Path.DirectorySeparatorChar}2026", StringComparison.Ordinal));
+        foreach (var content in files.Select(File.ReadAllBytes))
+        {
+            foreach (var secret in new[] { "Gizli", "JFIF", "discoveryPercent", "listened" })
+            {
+                Assert.Equal(-1, content.AsSpan().IndexOf(Encoding.UTF8.GetBytes(secret)));
+            }
+        }
+
+        await using var reopened = (await accounts.OpenAsync(id, new(CredentialKind.Password, Password))).Value!;
+        Assert.Equal(photo, reopened.Profile.PhotoId);
+        var loaded = new ListeningHistory(reopened.Documents);
+        await loaded.LoadAsync();
+        Assert.Equal("GizliSarki", Assert.Single(loaded.Events).Song.Title);
+
+        // Klasöre konan yabancı ay dosyası hesaba karışmaz.
+        var month = files.Single(file => file.Contains($"History{Path.DirectorySeparatorChar}2026", StringComparison.Ordinal));
+        var folderOfMonth = Path.GetDirectoryName(month)!;
+        var other = Directory.CreateDirectory(Path.Combine(Path.GetDirectoryName(folderOfMonth)!, "11")).FullName;
+        File.Copy(month, Path.Combine(other, Path.GetFileName(month).Replace("2026-12", "2026-11", StringComparison.Ordinal)));
+        await loaded.LoadAsync();
+        Assert.Equal(at, Assert.Single(loaded.Events).StartedAt);
     }
 
     [Fact]

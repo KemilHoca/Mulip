@@ -51,9 +51,12 @@
         <Grid ColumnDefinitions="*,Auto,*" Margin="0,8,0,0">
           <views:SleepTimerButton HorizontalAlignment="Left" VerticalAlignment="Center" />
           <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12">
-            <Button Classes="icon" VerticalAlignment="Center" Classes.active="{Binding IsShuffled}" Command="{Binding ToggleShuffleCommand}"
+            <Button Classes="icon" VerticalAlignment="Center" Classes.active="{Binding IsShuffled}" Command="{Binding CycleShuffleCommand}"
                     ToolTip.Tip="{Binding ShuffleText}" AutomationProperties.Name="{Binding ShuffleText}">
-              <Path Classes="icon" Data="{DynamicResource Icon.Shuffle}" />
+              <Panel>
+            <Path Classes="icon" Data="{DynamicResource Icon.Shuffle}" IsVisible="{Binding !IsSmart}" />
+            <Path Classes="icon" Data="{DynamicResource Icon.Mix}" IsVisible="{Binding IsSmart}" />
+          </Panel>
             </Button>
             <Button Classes="icon" VerticalAlignment="Center" Command="{Binding PreviousCommand}"
                     ToolTip.Tip="{DynamicResource Str.Player_Previous}" AutomationProperties.Name="{DynamicResource Str.Player_Previous}">

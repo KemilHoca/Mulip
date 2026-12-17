@@ -14,6 +14,7 @@ using Mulip.Application.Library;
 using Mulip.Application.Playback;
 using Mulip.Application.Preferences;
 using Mulip.Application.Security;
+using Mulip.Application.Storage;
 using Mulip.Application.Videos;
 using Mulip.Application.Workspaces;
 using Mulip.Core.Preferences;
@@ -81,10 +82,10 @@ internal sealed class ShellFixture : IDisposable
 
     /// <summary>Karşılama ekranından demo'ya girer.</summary>
     public static async Task<ShellFixture> OpenAsync(
-        string systemCulture = "tr-TR", PreferencesLoadResult? stored = null, string? root = null)
+        string systemCulture = "tr-TR", PreferencesLoadResult? stored = null, string? root = null, AppPage page = AppPage.Library)
     {
         var shell = await StartAsync(systemCulture, stored, root);
-        await shell.OpenDemoAsync();
+        await shell.OpenDemoAsync(page);
         return shell;
     }
 
@@ -121,10 +122,13 @@ internal sealed class ShellFixture : IDisposable
 
     public WelcomeViewModel Welcome => _services.GetRequiredService<WelcomeViewModel>();
 
-    public async Task OpenDemoAsync()
+    /// <param name="page">Uygulama ana ekranla açılır; testlerin çoğu kütüphanede başlar.</param>
+    public async Task OpenDemoAsync(AppPage page = AppPage.Library)
     {
         Click("OpenDemo");
         await WaitForLibraryAsync();
+        ViewModel.SelectedNavigationItem = Page(page);
+        Dispatcher.UIThread.RunJobs();
     }
 
     /// <summary>Kütüphanenin ve ardından gelen ilk bütünlük kontrolünün bitmesini bekler.</summary>
@@ -147,24 +151,47 @@ internal sealed class ShellFixture : IDisposable
             await Task.Delay(10, TestContext.Current.CancellationToken);
         }
 
+        Settle();
+    }
+
+    /// <summary>Bekleyen işleri ve yerleşimi bitirir. Animasyon sürerken yerleşim bir sonraki kareyi bekler.</summary>
+    public void Settle()
+    {
+        for (var pass = 0; pass < 3; pass++)
+        {
+            Dispatcher.UIThread.RunJobs();
+            Window.UpdateLayout();
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+        }
+
         Dispatcher.UIThread.RunJobs();
     }
 
     public void Click(Control control)
     {
-        Dispatcher.UIThread.RunJobs();
-        var center = control.TranslatePoint(new(control.Bounds.Width / 2, control.Bounds.Height / 2), Window)!.Value;
-        // Tıklanan yer, son çizilen kareye göre bulunur.
-        AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-        Window.MouseDown(center, MouseButton.Left);
-        Window.MouseUp(center, MouseButton.Left);
+        // Denetim, çizilen karede gerçekten o noktaya gelene kadar beklenir.
+        Point? center = null;
+        for (var attempt = 0; attempt < 100; attempt++)
+        {
+            Settle();
+            center = control.TranslatePoint(new(control.Bounds.Width / 2, control.Bounds.Height / 2), Window);
+            if (center is { } point && Window.InputHitTest(point) is Visual hit && (hit == control || control.IsVisualAncestorOf(hit)))
+            {
+                break;
+            }
+
+            Thread.Sleep(10);
+        }
+
+        Window.MouseDown(center!.Value, MouseButton.Left);
+        Window.MouseUp(center.Value, MouseButton.Left);
         Dispatcher.UIThread.RunJobs();
     }
 
     /// <summary>Düğme görünür alanın dışındaysa kullanıcı gibi önce ona kaydırır.</summary>
     public void Click(string buttonName)
     {
-        Dispatcher.UIThread.RunJobs();
+        Settle();
         var button = Find<Button>(buttonName);
         button.BringIntoView();
         Click(button);
@@ -175,7 +202,7 @@ internal sealed class ShellFixture : IDisposable
 
     public string[] VisibleTexts()
     {
-        Dispatcher.UIThread.RunJobs();
+        Settle();
         return [.. Window.GetVisualDescendants().OfType<TextBlock>()
             .Where(text => text.IsEffectivelyVisible)
             .Select(text => text.Text ?? "")];
@@ -266,6 +293,15 @@ internal sealed class FakeFilePicker : IFilePicker
 
     public Task<string?> PickFolderAsync(string title) => Task.FromResult(Folder);
 
+    /// <summary>Dışa aktarılan son dosya.</summary>
+    public (string Name, string Extension, byte[] Content)? SavedFile { get; private set; }
+
+    public async Task<bool?> SaveFileAsync(string title, string suggestedName, string extension, Func<Task<byte[]>> create)
+    {
+        SavedFile = (suggestedName, extension, await create());
+        return true;
+    }
+
     public Task<bool?> SaveTextAsync(string title, string suggestedName, string content)
     {
         SavedText = content;
@@ -294,6 +330,8 @@ internal sealed class DemoWithMemoryPreferences(DemoWorkspace demo, IPreferences
     public IIntegrityStore IntegrityHistory => demo.IntegrityHistory;
 
     public IPlaybackStateStore PlaybackState => demo.PlaybackState;
+
+    public IDocumentStore Documents => demo.Documents;
 }
 
 /// <summary>Medya kutusu, uyku bildirimi ve ikinci açılışın taklidi.</summary>

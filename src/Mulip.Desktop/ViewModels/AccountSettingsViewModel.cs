@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Mulip.Application.Accounts;
+using Mulip.Application.Library;
 using Mulip.Desktop.Services;
 
 namespace Mulip.Desktop.ViewModels;
@@ -16,11 +17,13 @@ public sealed partial class AccountSettingsViewModel : ObservableObject, IDispos
     private readonly NotificationService _notifications;
     private readonly LocalizationService _localization;
     private readonly IFilePicker _files;
+    private readonly ArtworkService _artwork;
 
     public AccountSettingsViewModel(
         WorkspaceHost host, AccountService accounts, DialogService dialogs,
-        NotificationService notifications, LocalizationService localization, IFilePicker files)
+        NotificationService notifications, LocalizationService localization, IFilePicker files, ArtworkService artwork)
     {
+        _artwork = artwork;
         _account = host.Account;
         _accounts = accounts;
         _dialogs = dialogs;
@@ -39,6 +42,10 @@ public sealed partial class AccountSettingsViewModel : ObservableObject, IDispos
     public bool IsAvailable => _account is not null;
 
     public string? AccountName => _account?.Profile.Name;
+
+    public ArtworkSource? Photo => ArtworkSource.From(_artwork.Store, _account?.Profile.PhotoId);
+
+    public bool HasPhoto => Photo is not null;
 
     [ObservableProperty]
     public partial string? Name { get; set; }
@@ -72,6 +79,46 @@ public sealed partial class AccountSettingsViewModel : ObservableObject, IDispos
         {
             _notifications.ShowError(_localization[$"Account_{error}"]);
         }
+    }
+
+    /// <summary>Seçilen görselin küçültülmüş kopyası hesaba şifreli yazılır; kaynak dosya değişmez.</summary>
+    [RelayCommand]
+    private async Task ChangePhotoAsync()
+    {
+        if (await _files.PickImageAsync(_localization["Settings_ChoosePhoto"]) is not { } path)
+        {
+            return;
+        }
+
+        if (await _artwork.ImportAsync(path) is not { } id)
+        {
+            _notifications.ShowError(_localization["Error_InvalidImage"]);
+            return;
+        }
+
+        if (!await SetPhotoAsync(id))
+        {
+            _artwork.Store.Delete(id);
+        }
+    }
+
+    [RelayCommand]
+    private Task RemovePhotoAsync() => SetPhotoAsync(null);
+
+    private async Task<bool> SetPhotoAsync(Guid? id)
+    {
+        var error = await _account!.SetPhotoAsync(id);
+        if (error != AccountError.None)
+        {
+            _notifications.ShowError(_localization[$"Account_{error}"]);
+            return false;
+        }
+
+        OnPropertyChanged(nameof(Photo));
+        OnPropertyChanged(nameof(HasPhoto));
+        ProfileChanged?.Invoke(this, EventArgs.Empty);
+        _notifications.ShowInfo(_localization["Settings_ProfileSaved"]);
+        return true;
     }
 
     [RelayCommand]

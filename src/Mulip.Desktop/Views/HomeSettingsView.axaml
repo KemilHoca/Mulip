@@ -1,0 +1,64 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mulip.Desktop.ViewModels"
+             x:Class="Mulip.Desktop.Views.HomeSettingsView"
+             x:DataType="vm:HomeSettingsViewModel">
+  <StackPanel Width="440" Spacing="12">
+    <TextBlock Classes="h3" Text="{Binding Title}" />
+    <ScrollViewer MaxHeight="440">
+      <StackPanel Spacing="8" Margin="0,0,12,0">
+        <StackPanel>
+          <TextBlock Classes="label" Text="{DynamicResource Str.Home_Sections}" />
+          <ItemsControl x:Name="HomeSections" ItemsSource="{Binding Sections}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:HomeSettingRow">
+                <Grid ColumnDefinitions="*,Auto,Auto">
+                  <CheckBox Content="{Binding Title}" IsChecked="{Binding IsVisible, Mode=TwoWay}" />
+                  <Button Grid.Column="1" Classes="icon up" Command="{Binding MoveCommand}" CommandParameter="up" IsEnabled="{Binding IsVisible}"
+                          ToolTip.Tip="{DynamicResource Str.Common_MoveUp}" AutomationProperties.Name="{DynamicResource Str.Common_MoveUp}">
+                    <Path Classes="icon" Data="{DynamicResource Icon.Up}" />
+                  </Button>
+                  <Button Grid.Column="2" Classes="icon down" Command="{Binding MoveCommand}" CommandParameter="down" IsEnabled="{Binding IsVisible}"
+                          ToolTip.Tip="{DynamicResource Str.Common_MoveDown}" AutomationProperties.Name="{DynamicResource Str.Common_MoveDown}">
+                    <Path Classes="icon" Data="{DynamicResource Icon.Down}" />
+                  </Button>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+        <StackPanel>
+          <TextBlock Classes="label" Text="{DynamicResource Str.Home_QuickAccess}" />
+          <ItemsControl x:Name="HomeQuickActions" ItemsSource="{Binding QuickActions}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:HomeSettingRow">
+                <Grid ColumnDefinitions="*,Auto,Auto">
+                  <CheckBox Content="{Binding Title}" IsChecked="{Binding IsVisible, Mode=TwoWay}" />
+                  <Button Grid.Column="1" Classes="icon up" Command="{Binding MoveCommand}" CommandParameter="up" IsEnabled="{Binding IsVisible}"
+                          ToolTip.Tip="{DynamicResource Str.Common_MoveUp}" AutomationProperties.Name="{DynamicResource Str.Common_MoveUp}">
+                    <Path Classes="icon" Data="{DynamicResource Icon.Up}" />
+                  </Button>
+                  <Button Grid.Column="2" Classes="icon down" Command="{Binding MoveCommand}" CommandParameter="down" IsEnabled="{Binding IsVisible}"
+                          ToolTip.Tip="{DynamicResource Str.Common_MoveDown}" AutomationProperties.Name="{DynamicResource Str.Common_MoveDown}">
+                    <Path Classes="icon" Data="{DynamicResource Icon.Down}" />
+                  </Button>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Right" FontWeight="SemiBold" Text="{Binding ItemsPerShelf}" />
+          <TextBlock Classes="label" Text="{DynamicResource Str.Home_Items}" />
+        </DockPanel>
+        <Slider x:Name="ItemsPerShelf" Minimum="5" Maximum="30" SmallChange="1" LargeChange="5" Value="{Binding ItemsPerShelf}" AutomationProperties.Name="{DynamicResource Str.Home_Items}" />
+        <TextBlock Classes="label" Text="{DynamicResource Str.Home_Backdrop}" />
+        <ComboBox x:Name="HomeBackdropStrength" HorizontalAlignment="Stretch" ItemsSource="{Binding Backdrops}" SelectedIndex="{Binding BackdropIndex}" AutomationProperties.Name="{DynamicResource Str.Home_Backdrop}" />
+      </StackPanel>
+    </ScrollViewer>
+    <DockPanel>
+      <Button x:Name="CloseHomeSettings" DockPanel.Dock="Right" Classes="action primary initial-focus" IsCancel="True" Content="{DynamicResource Str.Common_Close}" Command="{Binding CancelCommand}" />
+      <Button x:Name="ResetHome" Classes="link" HorizontalAlignment="Left" VerticalAlignment="Center" Content="{DynamicResource Str.Home_Reset}" Command="{Binding ResetCommand}" />
+    </DockPanel>
+  </StackPanel>
+</UserControl>

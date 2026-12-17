@@ -2,7 +2,7 @@
 
 Mulip (Music Library), kendi müzik koleksiyonunu bilgisayarında düzenlemek isteyenler için C# ve Avalonia ile geliştirilen, internetsiz çalışan bir masaüstü müzik kütüphanesidir.
 
-> **Durum:** Şarkı, sanatçı, albüm ve çalma listesi yönetimi, şifreli hesaplar, müzik içe aktarma, oynatıcı, şarkı sözleri, video ve Canvas çalışıyor. Müzik ve video dosyaları şimdilik yalnız demo alanına eklenir.
+> **Durum:** Şarkı, sanatçı, albüm ve çalma listesi yönetimi, şifreli hesaplar, müzik içe aktarma, oynatıcı, şarkı sözleri, video, arama, istatistikler ve Smart Mix çalışıyor. Müzik ve video dosyaları şimdilik yalnız demo alanına eklenir.
 >
 > Şifreleme bağımsız bir güvenlik incelemesinden geçmedi. Tek kopyası Mulip'te olan önemli veri saklamayın.
 
@@ -21,22 +21,26 @@ Mulip (Music Library), kendi müzik koleksiyonunu bilgisayarında düzenlemek is
 - Çöp Kutusu: her tür için geri yükleme ve kalıcı silme, arama, ayarlanabilir saklama süresi
 - Müzik dosyası veya klasörü içe aktarma (MP3, WAV, FLAC, M4A, OGG, WMA): ön izleme, toplu düzenleme, durdurma, devam ve geri alma
 - Kapak, albüm, tür ve teknik dosya bilgisi
-- Oynatıcı: kuyruk, karıştırma, tekrar, tam ekran, uyku zamanlayıcısı, EQ, yumuşak geçiş ve ses düzeyi eşitleme
+- Oynatıcı: kuyruk, rastgele veya Smart Mix karıştırma, tekrar, tam ekran, uyku zamanlayıcısı, EQ, yumuşak geçiş ve ses düzeyi eşitleme
 - Şarkı sözleri: birden çok sürüm, çalarken eşleme, TXT/LRC alma ve verme, çalan satırı izleme
 - Video: MP4, MOV, MKV, AVI, WebM, WMV, MPEG, FLV, 3GP ekleme; uygulama içi, tam ekran ve küçük pencere; şarkıya özel, tıklanabilir zamanlı not
 - Canvas: tam ekranda dönen 3–10 saniyelik sessiz video, şarkı başına en çok üç
 - Sağ panelde sırası ve görünürlüğü değişen sekmeler
+- Ana ekran: son çalınanlar, favoriler, öneriler ve hızlı erişim; bölümleri sıralanır ve gizlenir
+- Tek kutudan şarkı, sanatçı, albüm, liste ve söz arama (Ctrl+F)
+- Dinleme geçmişi, düzenlenebilir grafik panosu, hedefler, kesintisiz gün sayısı ve yıl özeti
+- İstatistikleri PDF, PNG, CSV, JSON; geçmişi CSV, JSON olarak dışa aktarma
+- Smart Mix ve Kişisel Keşif: nedenini yazan, internetsiz öneriler ve düzenlenebilir tür ilişkileri
 - Windows medya tuşları, medya kutusu ve isteğe bağlı sistem tepsisi
 - Her değişikliğin JSON dosyasına kaydı ve yeniden açılışta yüklenmesi
 - Koyu/açık/sistem teması, Türkçe ve İngilizce arayüz
 
 **Planlananlar**
-- İstatistikler, söz metninde de arayan genel arama ve ana ekran
 - Gerçek hesaplarda şifreli müzik ve video, yedekleme ve `docs/specs` içindeki diğer özellikler
 
 ### Kısa kullanım örneği
 
-1. Karşılama ekranında **Demo'yu aç** deyin. **Şarkı Ekle** düğmesine basın; ad olarak `Deneme`, süre olarak `3:45` yazıp kaydedin.
+1. Karşılama ekranında **Demo'yu aç** deyin. **Kütüphane** sayfasında **Şarkı Ekle** düğmesine basın; ad olarak `Deneme`, süre olarak `3:45` yazıp kaydedin.
 2. Listeden şarkıyı seçin; ayrıntıları altta görünür. **Güncelle** ile değiştirin.
 3. Arama kutusuna `gece` yazın; aynı adlı iki "Gece Yolu" şarkısı listelenir.
 4. Birini seçip **Sil** deyin ve onaylayın. Yalnız o kayıt Çöp Kutusu'na gider.
@@ -72,7 +76,7 @@ Uygulama şimdiye kadar yalnız Windows 11 üzerinde denendi. Linux ve macOS hed
 
 ## Demo hesabı
 
-Karşılama ekranının altındaki **Demo'yu aç** bağlantısına tıklayın; parola gerekmez. Bir hesabın parola ekranındaysanız önce **Hesaplara dön** deyin. İlk girişte 12 uydurma örnek şarkı oluşturulur; ilk dördü Mulip'in kendi ürettiği kısa melodilerdir ve çalınabilir. Örnek albümler, bir çalma listesi, favoriler, sözler, bir video ve iki Canvas da vardır. Demo'yu eski bir sürümde açtıysanız yeni örnekler **Demo Verilerini Sıfırla** ile gelir. Yaptığınız değişiklikler kalıcıdır; örnekler yalnız **Ayarlar > Demo Verilerini Sıfırla** ile geri gelir.
+Karşılama ekranının altındaki **Demo'yu aç** bağlantısına tıklayın; parola gerekmez. Bir hesabın parola ekranındaysanız önce **Hesaplara dön** deyin. İlk girişte 12 uydurma örnek şarkı oluşturulur; ilk dördü Mulip'in kendi ürettiği kısa melodilerdir ve çalınabilir. Örnek albümler, bir çalma listesi, favoriler, sözler, bir video, iki Canvas, 90 günlük dinleme geçmişi ve iki hedef de vardır. Demo'yu eski bir sürümde açtıysanız yeni örnekler **Demo Verilerini Sıfırla** ile gelir. Yaptığınız değişiklikler kalıcıdır; örnekler yalnız **Ayarlar > Demo Verilerini Sıfırla** ile geri gelir.
 
 ## Kütüphaneyi düzenleme
 
@@ -103,6 +107,17 @@ Soluk görünen kayıtların müzik dosyası yoktur. Uygulama açılınca son ş
 2. Video açılınca müzik durur; kapatınca yalnız önceden çalıyorsa devam eder. Başka sayfaya geçerseniz video küçük pencerede sürer.
 3. Nota `1:23` gibi bir zaman yazarsanız tıklanabilir olur.
 4. Canvas için tam ekran oynatıcıyı açıp Canvas düğmesine basın, videonun 3–10 saniyelik bölümünü seçin. Canvas'ın önde mi arkada mı duracağı aynı menüdedir.
+
+## Geçmiş, istatistik ve Smart Mix
+
+1. Şarkı en az 30 saniye dinlenince sayılır; 60 saniyeden kısa şarkıda yarısı yeter. Duraklattığınız ve atladığınız bölümler süreye girmez.
+2. **İstatistikler** sayfasında dönemi seçin. Grafiğin üç nokta menüsünden sırasını değiştirin, tablo olarak gösterin veya kaldırın. Bir sütuna tıklayınca ayrıntısı açılır; klavyede ok tuşlarıyla gezin.
+3. **Dinleme geçmişi** aynı sayfadadır. Sildiğiniz dinlemeleri yalnız hemen çıkan mesajdan geri alabilirsiniz.
+4. Alt çubuktaki karıştırma düğmesi üç durumludur: kapalı, rastgele, Smart Mix. Smart Mix'in her şarkıyı neden seçtiği kuyrukta yazar.
+5. **Smart Mix** sayfasında bir türe tıklayıp diğer türlere yakınlığını değiştirin veya o türü hiç önerilmeyecek yapın. Kuralların tamamı: [docs/Smart_Mix.md](docs/Smart_Mix.md).
+6. **Ayarlar > Dinleme verilerini dışa aktar** ile dosya oluşturun. Bu dosyalar şifresizdir.
+
+Geçmiş, bu özelliğin eklendiği sürümü ilk açtığınızda başlar. Demo'yu daha önce kurduysanız örnek geçmiş gelmez; kendi dinlemelerinizle dolar.
 
 ## Hesaplar
 
@@ -141,6 +156,9 @@ Klasör: `%LOCALAPPDATA%\Mulip\MulipData\Demo`
 | `settings.json` | Tema, dil, menü ve panel tercihleri |
 | `playback.json` | Son kuyruk, konum ve ses düzeyi |
 | `integrity.json` | Veri bütünlüğü kontrollerinin geçmişi |
+| `History/2026/12.json` | O ayın dinlemeleri |
+| `goals.json`, `smart-mix.json` | Hedefler; tür ilişkileri ve gizlenen öneriler |
+| `search-index.json` | Söz arama dizini; silinirse yeniden oluşur |
 
 - **İlk açılış:** Demo alanı hiç kurulmamışsa örnek şarkılar yazılır.
 - **Sonraki açılışlar:** `library.json` okunur. Yalnız bu dosya silinmişse liste boş açılır.
@@ -176,6 +194,13 @@ Klasör: `%LOCALAPPDATA%\Mulip\MulipData\Demo`
 2. `Mulip.Infrastructure/Videos/FrameReader.cs` ve `SoundReader.cs`: görüntüyü ve sesi iki ayrı FFmpeg sürecinde çözer.
 3. `Mulip.Infrastructure/Videos/VideoPlayer.cs`: saat olarak ses kartına verilen örnekleri sayar; görüntü sese uyar.
 4. `Views/VideoSurface.cs`: ekran yenilendikçe zamanı gelmiş kareyi alıp çizer.
+
+### Dinlemeden istatistiğe
+
+1. `Mulip.Application/Playback/ListeningAttempt.cs`: şarkı çalarken yalnız gerçekten duyulan süreyi toplar.
+2. `PlaybackService`, şarkı bitince veya değişince bunu `ListeningEvent` olarak `Listening/ListeningHistory.cs` içine ekler; o ayın dosyası yazılır.
+3. `Listening/ListeningStatistics.cs`: geçmişten toplam, sıralama, seri ve zaman dağılımını hesaplar. Sonuç saklanmaz, her seferinde yeniden hesaplanır.
+4. `ViewModels/StatisticsViewModel.cs` sonucu kartlara dağıtır, `Views/ChartView.cs` çizer.
 
 ### Kayıt kayboluyorsa: yazma mı, okuma mı?
 
@@ -229,6 +254,13 @@ Bağımlılık yönü: `Desktop → Application → Core`. `Infrastructure` ve `
 | `src/Mulip.Application/Import/ImportService.cs` | İçe aktarma oturumu, durdurma ve çökme kurtarma |
 | `src/Mulip.Application/Playback/PlaybackService.cs` | Oynatmanın merkezî durumu |
 | `src/Mulip.Infrastructure/Audio/PlaybackEngine.cs` | Ses karıştırma, geçiş ve EQ |
+| `src/Mulip.Application/Listening/ListeningHistory.cs` | Dinleme geçmişi ve aylık dosyaları |
+| `src/Mulip.Application/Listening/ListeningStatistics.cs` | İstatistik hesapları |
+| `src/Mulip.Application/Mix/MixProfile.cs` | Smart Mix puanlaması |
+| `src/Mulip.Application/Search/GlobalSearch.cs` | Bütün kütüphanede arama |
+| `src/Mulip.Desktop/ViewModels/HomeViewModel.cs` | Ana ekran ve rafları |
+| `src/Mulip.Desktop/Views/ChartView.cs` | Grafik çizimi |
+| `src/Mulip.Infrastructure/Media/ReportRenderer.cs` | PDF ve PNG raporu |
 | `src/Mulip.Core/Lyrics/LrcFormat.cs` | LRC okuma ve yazma |
 | `src/Mulip.Desktop/ViewModels/LyricsEditorViewModel.cs` | Söz yazma ve eşleme |
 | `src/Mulip.Application/Library/LibraryService.Media.cs` | Söz, video ve Canvas kayıtları |

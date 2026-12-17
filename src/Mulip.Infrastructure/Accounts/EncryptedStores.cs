@@ -2,6 +2,7 @@ using System.Text.Json;
 using Mulip.Application.Integrity;
 using Mulip.Application.Playback;
 using Mulip.Application.Preferences;
+using Mulip.Application.Storage;
 using Mulip.Core.Preferences;
 using Mulip.Infrastructure.Security;
 
@@ -89,4 +90,32 @@ internal sealed class EncryptedIntegrityStore(AccountVault vault) : IIntegritySt
     public Task SaveAsync(IntegrityHistory history, CancellationToken cancellationToken = default) => vault.CommitAsync(
         new Dictionary<string, byte[]> { [VaultDocuments.Integrity] = VaultDocument<IntegrityHistory>.Serialize(history) },
         cancellationToken: cancellationToken);
+}
+
+/// <summary>
+/// Geçmiş, hedef, Smart Mix ve arama dizini belgeleri. Her biri kasanın ayrı dosyasıdır; ay dosyaları
+/// <c>History/2026/12</c> klasöründedir.
+/// </summary>
+internal sealed class EncryptedDocumentStore(AccountVault vault) : IDocumentStore
+{
+    public async Task<T?> ReadAsync<T>(string name, CancellationToken cancellationToken = default)
+        where T : class
+    {
+        try
+        {
+            return await vault.ReadAsync(name, cancellationToken).ConfigureAwait(false) is { } content ? VaultDocument<T>.Parse(content) : null;
+        }
+        catch (Exception exception) when (exception is VaultDamagedException or JsonException or NewerFormatException)
+        {
+            throw new InvalidDataException($"Belge okunamadı: {name}", exception);
+        }
+    }
+
+    public Task SaveAsync<T>(string name, T value, CancellationToken cancellationToken = default)
+        where T : class =>
+        vault.CommitAsync(new Dictionary<string, byte[]> { [name] = VaultDocument<T>.Serialize(value) }, cancellationToken: cancellationToken);
+
+    public Task PreserveAsync(string name) => vault.PreserveDamagedAsync();
+
+    public IReadOnlyList<string> List(string prefix) => vault.NamesStartingWith(prefix);
 }

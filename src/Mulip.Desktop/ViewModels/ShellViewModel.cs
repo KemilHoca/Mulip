@@ -40,6 +40,12 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         PlayingArtistViewModel playingArtist,
         VideosViewModel videos,
         VideoPlayerViewModel video,
+        SearchViewModel search,
+        StatisticsViewModel statistics,
+        HistoryViewModel history,
+        MixViewModel mix,
+        HomeViewModel home,
+        ShelfPageViewModel shelf,
         WorkspaceHost host)
     {
         _preferences = preferences;
@@ -58,6 +64,12 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         _host = host;
         _playingArtist = playingArtist;
         Videos = videos;
+        Search = search;
+        Statistics = statistics;
+        History = history;
+        Mix = mix;
+        Home = home;
+        Shelf = shelf;
         Video = video;
         Player.PropertyChanged += (_, _) => OnPropertyChanged(nameof(IsCovered));
         Video.PropertyChanged += (_, _) => OnPropertyChanged(nameof(IsCovered));
@@ -75,12 +87,25 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         {
             ShowPage();
             Video.OnPageChanged();
+            RememberPlaylist();
         };
         _service.Changed += (_, _) => RefreshUndo();
         Notifications.UndoRequested += OnUndoRequested;
         ShowPage();
         _localization.LanguageChanged += OnLanguageChanged;
-        Settings.Account.ProfileChanged += (_, _) => OnPropertyChanged(nameof(WorkspaceName));
+        Settings.Account.ProfileChanged += (_, _) =>
+        {
+            OnPropertyChanged(nameof(WorkspaceName));
+            Home.RefreshProfile();
+        };
+        Library.PropertyChanged += (_, e) =>
+        {
+            // Sorunlu kütüphanenin açıklaması ve çözüm düğmeleri kütüphane sayfasındadır.
+            if (e.PropertyName == nameof(LibraryViewModel.IsLoading) && Library.HasProblem && _navigation.CurrentPage == AppPage.Home)
+            {
+                _navigation.NavigateTo(AppPage.Library);
+            }
+        };
         Settings.Integrity.PropertyChanged += (_, _) => RefreshNavigationItems();
         _preferences.ProblemChanged += (_, _) =>
         {
@@ -104,12 +129,16 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
 
     public IReadOnlyList<NavigationItemViewModel> NavigationItems { get; } =
     [
+        new(AppPage.Home, "Nav_Home"),
+        new(AppPage.Search, "Nav_Search"),
         new(AppPage.Library, "Nav_Library"),
         new(AppPage.Artists, "Nav_Artists"),
         new(AppPage.Albums, "Nav_Albums"),
         new(AppPage.Playlists, "Nav_Playlists"),
         new(AppPage.Favorites, "Nav_Favorites"),
         new(AppPage.Videos, "Nav_Videos"),
+        new(AppPage.Mix, "Nav_Mix"),
+        new(AppPage.Statistics, "Nav_Statistics"),
         new(AppPage.Import, "Nav_Import"),
         new(AppPage.Trash, "Nav_Trash"),
         new(AppPage.Settings, "Nav_Settings"),
@@ -126,6 +155,18 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     public CollectionViewModel CollectionPage { get; }
 
     public VideosViewModel Videos { get; }
+
+    public SearchViewModel Search { get; }
+
+    public StatisticsViewModel Statistics { get; }
+
+    public HistoryViewModel History { get; }
+
+    public MixViewModel Mix { get; }
+
+    public HomeViewModel Home { get; }
+
+    public ShelfPageViewModel Shelf { get; }
 
     /// <summary>Açık video; hangi sayfada olunursa olunsun sürer.</summary>
     public VideoPlayerViewModel Video { get; }
@@ -160,6 +201,12 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         AppPage.Artists or AppPage.Albums or AppPage.Playlists => Collections,
         AppPage.Favorites => Favorites,
         AppPage.Videos => Videos,
+        AppPage.Search => Search,
+        AppPage.Statistics => Statistics,
+        AppPage.History => History,
+        AppPage.Mix => Mix,
+        AppPage.Home => Home,
+        AppPage.Shelf => Shelf,
         AppPage.Artist => ArtistPage,
         AppPage.Album or AppPage.Playlist => CollectionPage,
         AppPage.Import => Import,
@@ -249,7 +296,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         if (!ReferenceEquals(_service.UndoStep, _undoStep))
         {
             _undoStep = _service.UndoStep;
-            if (Notifications.Current?.CanUndo == true)
+            if (Notifications.Current is { CanUndo: true, Undo: null })
             {
                 Notifications.Dismiss();
             }
@@ -264,7 +311,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     private void ShowPage()
     {
         // Görünmeyen sayfalar kütüphane değişince yeniden hesaplanmaz.
-        foreach (var page in (LibraryPageViewModel[])[Collections, Favorites, ArtistPage, CollectionPage, Videos])
+        foreach (var page in (LibraryPageViewModel[])[Collections, Favorites, ArtistPage, CollectionPage, Videos, Search, Statistics, History, Mix, Home, Shelf])
         {
             page.SetActive(page == CurrentPage);
         }
@@ -272,6 +319,19 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(SelectedNavigationItem));
         OnPropertyChanged(nameof(CurrentPage));
     }
+
+    /// <summary>Ana ekrandaki "son açılan liste" düğmesi için.</summary>
+    private void RememberPlaylist()
+    {
+        if (_navigation is { CurrentPage: AppPage.Playlist, DetailId: { } id } && _preferences.Current.Home.LastPlaylistId != id)
+        {
+            _ = _preferences.UpdateAsync(current => current with { Home = current.Home with { LastPlaylistId = id } });
+        }
+    }
+
+    /// <summary>Ctrl+F: arama sayfasını açar.</summary>
+    [RelayCommand]
+    private void OpenSearch() => _navigation.NavigateTo(AppPage.Search);
 
     /// <summary>Hesabı kilitler veya demo'dan çıkar; ikisi de karşılama ekranına döner.</summary>
     [RelayCommand]

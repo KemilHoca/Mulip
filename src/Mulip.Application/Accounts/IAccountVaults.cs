@@ -42,6 +42,9 @@ public interface IAccountSession : IWorkspace, IAsyncDisposable
 
     Task<AccountError> UpdateProfileAsync(string name, string description);
 
+    /// <param name="photoId">Görsel deposuna kaydedilmiş fotoğraf; boşsa fotoğraf kaldırılır. Eski dosya silinir.</param>
+    Task<AccountError> SetPhotoAsync(Guid? photoId);
+
     /// <param name="slot"><see cref="CredentialKind.Password"/> veya <see cref="CredentialKind.BackupPassword"/>.</param>
     Task<AccountError> ChangePasswordAsync(CredentialKind slot, Credential proof, string newPassword);
 

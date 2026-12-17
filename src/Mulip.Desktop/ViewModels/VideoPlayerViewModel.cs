@@ -102,7 +102,7 @@ public sealed partial class VideoPlayerViewModel : ObservableObject, IDisposable
 
     public bool HasNotePanel => Relation is not null && Mode == VideoMode.Inline;
 
-    public IReadOnlyList<NotePart> NoteParts => SplitNote(Relation?.Note ?? "");
+    public IReadOnlyList<NotePart> NoteParts => field = (field ?? []).Keep(SplitNote(Relation?.Note ?? ""));
 
     public bool HasNote => Relation?.Note.Length > 0;
 
@@ -146,7 +146,7 @@ public sealed partial class VideoPlayerViewModel : ObservableObject, IDisposable
     public string MuteText => _localization[IsMuted ? "Player_Unmute" : "Player_Mute"];
 
     /// <summary>Oynatıcıdaki şarkıya bağlı videolar.</summary>
-    public IReadOnlyList<SongVideoRow> SongVideos => _playback.CurrentSong is { } song ? VideosOf(song.Song.Id) : [];
+    public IReadOnlyList<SongVideoRow> SongVideos => field = (field ?? []).Keep(_playback.CurrentSong is { } song ? VideosOf(song.Song.Id) : []);
 
     public bool HasSongVideos => SongVideos.Count > 0;
 

@@ -50,7 +50,7 @@ public sealed class AccountUiTests : IDisposable
         using var shell = await StartAsync();
         await CreateAccountAsync(shell);
         Assert.Contains("Ada", shell.VisibleTexts());
-        Assert.Contains("Kütüphaneniz boş", shell.VisibleTexts());
+        Assert.Contains(shell.VisibleTexts(), text => text.StartsWith("Kütüphaneniz boş", StringComparison.Ordinal));
         await AddSongAsync(shell, "Gizli Şarkı");
 
         shell.Click("LeaveWorkspace");
@@ -338,7 +338,7 @@ public sealed class AccountUiTests : IDisposable
         using var reopened = await StartAsync();
         Assert.Contains("Create New Account", reopened.VisibleTexts());
         await CreateAccountAsync(reopened);
-        Assert.Contains("Your library is empty", reopened.VisibleTexts());
+        Assert.Contains(reopened.VisibleTexts(), text => text.StartsWith("Your library is empty", StringComparison.Ordinal));
     }
 
     private static async Task FillCreateFormAsync(ShellFixture shell)
@@ -383,6 +383,7 @@ public sealed class AccountUiTests : IDisposable
 
     private static async Task AddSongAsync(ShellFixture shell, string title)
     {
+        shell.ViewModel.SelectedNavigationItem = shell.Page(AppPage.Library);
         shell.Click("AddSong");
         shell.Find<TextBox>("TitleBox").Text = title;
         shell.Find<TextBox>("DurationBox").Text = "1:00";

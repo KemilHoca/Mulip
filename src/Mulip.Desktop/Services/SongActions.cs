@@ -1,6 +1,7 @@
 using Mulip.Application.Library;
 using Mulip.Application.Playback;
 using Mulip.Core.Library;
+using Mulip.Core.Playback;
 using Mulip.Desktop.ViewModels;
 
 namespace Mulip.Desktop.Services;
@@ -46,9 +47,10 @@ public sealed class SongActions(
             return;
         }
 
-        if (playback.Queue.IsShuffled != isShuffled)
+        var mode = isShuffled ? ShuffleMode.Random : ShuffleMode.Off;
+        if (playback.Queue.Mode != mode)
         {
-            playback.ToggleShuffle();
+            playback.SetShuffle(mode);
         }
 
         playback.PlayFrom(playable, isShuffled ? playable[Random.Shared.Next(playable.Count)] : playable[0]);

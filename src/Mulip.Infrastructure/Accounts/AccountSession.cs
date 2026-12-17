@@ -7,6 +7,7 @@ using Mulip.Application.Library;
 using Mulip.Application.Playback;
 using Mulip.Application.Preferences;
 using Mulip.Application.Security;
+using Mulip.Application.Storage;
 using Mulip.Application.Videos;
 using Mulip.Infrastructure.Media;
 using Mulip.Infrastructure.Security;
@@ -43,6 +44,7 @@ internal sealed class AccountSession : IAccountSession, IWorkspaceInspector
         Library = new EncryptedLibraryRepository(vault);
         Preferences = new EncryptedPreferencesStore(vault);
         PlaybackState = new EncryptedPlaybackStateStore(vault);
+        Documents = new EncryptedDocumentStore(vault);
         _artwork = EncryptedFileStore.ForArtwork(folder, header.AccountId, key);
         _lyrics = EncryptedFileStore.ForLyrics(folder, header.AccountId, key);
         IntegrityHistory = new EncryptedIntegrityStore(vault);
@@ -74,6 +76,8 @@ internal sealed class AccountSession : IAccountSession, IWorkspaceInspector
     public IVideoStore? Videos => null;
 
     public IPlaybackStateStore PlaybackState { get; }
+
+    public IDocumentStore Documents { get; }
 
     public IIntegrityStore IntegrityHistory { get; }
 
@@ -150,6 +154,25 @@ internal sealed class AccountSession : IAccountSession, IWorkspaceInspector
         }).ConfigureAwait(false);
     }
 
+    public async Task<AccountError> SetPhotoAsync(Guid? photoId)
+    {
+        var previous = Profile.PhotoId;
+        var updated = Profile with { PhotoId = photoId, LastModifiedAt = _clock.GetUtcNow() };
+        var error = await TryAsync(async () =>
+        {
+            await SaveAsync(VaultDocuments.Profile, updated).ConfigureAwait(false);
+            Profile = updated;
+        }).ConfigureAwait(false);
+
+        // Önce profil yazılır; yarıda kalırsa eski fotoğraf kaybolmaz.
+        if (error == AccountError.None && previous is { } old && old != photoId)
+        {
+            _artwork.Delete(old);
+        }
+
+        return error;
+    }
+
     public Task<AccountError> ChangePasswordAsync(CredentialKind slot, Credential proof, string newPassword)
     {
         ArgumentOutOfRangeException.ThrowIfEqual(slot, CredentialKind.RecoveryKey);
@@ -209,7 +232,7 @@ internal sealed class AccountSession : IAccountSession, IWorkspaceInspector
         var library = await new EncryptedLibraryRepository(_vault).LoadAsync(cancellationToken).ConfigureAwait(false);
         if (library.Status == LibraryLoadStatus.Loaded)
         {
-            findings.AddRange(await Task.Run(() => FileInspector.Inspect(_artwork, _lyrics, library.Data).ToList(), cancellationToken).ConfigureAwait(false));
+            findings.AddRange(await Task.Run(() => FileInspector.Inspect(_artwork, _lyrics, library.Data, Profile.PhotoId).ToList(), cancellationToken).ConfigureAwait(false));
         }
 
         return findings;

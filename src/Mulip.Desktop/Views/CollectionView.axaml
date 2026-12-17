@@ -15,6 +15,7 @@
           <TextBlock Classes="muted caption" Text="{Binding KindText}" />
           <TextBlock x:Name="DetailTitle" Classes="h1" TextWrapping="Wrap" Text="{Binding Card.Title, FallbackValue=''}" />
           <TextBlock Classes="muted" Text="{Binding Facts}" IsVisible="{Binding Facts, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          <TextBlock x:Name="ListeningInfo" Classes="muted caption" Text="{Binding ListeningText}" IsVisible="{Binding ListeningText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
           <TextBlock TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" Text="{Binding Description}" ToolTip.Tip="{Binding Description}"
                      IsVisible="{Binding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
           <WrapPanel ItemSpacing="8" LineSpacing="8" Margin="0,4,0,0">

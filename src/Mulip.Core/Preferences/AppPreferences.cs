@@ -60,6 +60,16 @@ public sealed record AppPreferences
 
     public bool IsVideoMuted { get; init; }
 
+    /// <summary>İstatistikler bu andan sonrasını sayar; sıfırlamak geçmişi silmez.</summary>
+    public DateTimeOffset? StatisticsSince { get; init; }
+
+    /// <summary>Son aramalar, en yenisi başta.</summary>
+    public IReadOnlyList<string> RecentSearches { get; init => field = value ?? []; } = [];
+
+    public StatisticsBoard Statistics { get; init => field = value ?? StatisticsBoard.Default; } = StatisticsBoard.Default;
+
+    public HomeLayout Home { get; init => field = value ?? HomeLayout.Default; } = HomeLayout.Default;
+
     public LibraryViewSettings LibraryView { get; init; } = LibraryViewSettings.Default;
 
     /// <summary>Çöp Kutusu'nun saklama süresi (gün); 0 sınırsız.</summary>

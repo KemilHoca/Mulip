@@ -5,7 +5,8 @@ using CommunityToolkit.Mvvm.Input;
 namespace Mulip.Desktop.Services;
 
 /// <param name="CanUndo">Mesajın yanında "Geri al" düğmesi görünür.</param>
-public sealed record Notification(string Text, bool IsError, bool CanUndo = false);
+/// <param name="Undo">Kütüphane dışındaki işlemi geri alan eylem; boşsa kütüphanenin son işlemi geri alınır.</param>
+public sealed record Notification(string Text, bool IsError, bool CanUndo = false, Func<Task>? Undo = null);
 
 /// <summary>İşlem sonucu mesajları. Bilgi kendiliğinden kaybolur, hata kullanıcı kapatana kadar kalır.</summary>
 public sealed partial class NotificationService : ObservableObject
@@ -18,13 +19,24 @@ public sealed partial class NotificationService : ObservableObject
     public void ShowInfo(string text) => Show(new Notification(text, IsError: false));
 
     /// <summary>Geri alınabilen işlemin sonucu.</summary>
-    public void ShowUndo(string text) => Show(new Notification(text, IsError: false, CanUndo: true));
+    public void ShowUndo(string text, Func<Task>? undo = null) => Show(new Notification(text, IsError: false, CanUndo: true, undo));
 
     /// <summary>"Geri al" düğmesine basıldı.</summary>
     public event EventHandler? UndoRequested;
 
     [RelayCommand]
-    private void Undo() => UndoRequested?.Invoke(this, EventArgs.Empty);
+    private async Task UndoAsync()
+    {
+        if (Current?.Undo is { } undo)
+        {
+            Dismiss();
+            await undo();
+        }
+        else
+        {
+            UndoRequested?.Invoke(this, EventArgs.Empty);
+        }
+    }
 
     private void Show(Notification notification)
     {

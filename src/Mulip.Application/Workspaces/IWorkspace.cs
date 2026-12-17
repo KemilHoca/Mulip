@@ -3,6 +3,7 @@ using Mulip.Application.Integrity;
 using Mulip.Application.Library;
 using Mulip.Application.Playback;
 using Mulip.Application.Preferences;
+using Mulip.Application.Storage;
 using Mulip.Application.Videos;
 
 namespace Mulip.Application.Workspaces;
@@ -30,6 +31,9 @@ public interface IWorkspace
 
     /// <summary>Son kuyruk, konum ve ses düzeyi.</summary>
     IPlaybackStateStore PlaybackState { get; }
+
+    /// <summary>Dinleme geçmişi, hedefler, Smart Mix ayarı ve arama dizini.</summary>
+    IDocumentStore Documents { get; }
 
     IWorkspaceInspector Inspector { get; }
 
