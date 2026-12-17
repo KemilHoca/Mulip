@@ -24,6 +24,7 @@ public enum TrashSort
     Newest,
     Oldest,
     Name,
+    Artist,
 }
 
 /// <param name="Detail">Şarkıda sanatçı, albümde şarkı sayısı, görselde ait olduğu kayıt.</param>
@@ -251,6 +252,9 @@ public sealed partial class TrashViewModel : PageViewModel, IDisposable
                 {
                     TrashSort.Oldest => rows.OrderBy(pair => pair.Item.DeletedAt),
                     TrashSort.Name => rows.OrderBy(pair => pair.Row.Title, StringComparer.CurrentCultureIgnoreCase),
+                    TrashSort.Artist => rows.OrderBy(pair => ArtistOf(pair.Item) is null)
+                        .ThenBy(pair => ArtistOf(pair.Item), StringComparer.CurrentCultureIgnoreCase)
+                        .ThenBy(pair => pair.Row.Title, StringComparer.CurrentCultureIgnoreCase),
                     _ => rows.OrderByDescending(pair => pair.Item.DeletedAt),
                 }).Select(pair => pair.Row),
             ];
@@ -286,6 +290,23 @@ public sealed partial class TrashViewModel : PageViewModel, IDisposable
         OnPropertyChanged(nameof(AreAllChecked));
         RestoreCheckedCommand.NotifyCanExecuteChanged();
         DeleteCheckedCommand.NotifyCanExecuteChanged();
+    }
+
+    /// <returns>Şarkının, sözün veya sanatçının adı; albüm ve liste gibi tek sanatçısı olmayanlarda <c>null</c>, onlar sona kalır.</returns>
+    private string? ArtistOf(ITrashItem item)
+    {
+        var library = _library.Current;
+        return item switch
+        {
+            TrashedSong song => _localization.NameOf(LibraryQueries.ArtistOf(library, song)),
+            TrashedArtist artist => artist.Artist.Name,
+            TrashedCanvas canvas => ArtistOfSong(canvas.Canvas.SongId),
+            TrashedLyrics lyrics => ArtistOfSong(lyrics.Lyrics.SongId),
+            _ => null,
+        };
+
+        string? ArtistOfSong(Guid songId) =>
+            LibraryIndex.Of(library).Songs.ContainsKey(songId) ? _localization.NameOf(LibraryIndex.Of(library).PrimaryArtistOf(songId)) : null;
     }
 
     private TrashRow ToRow(ITrashItem item)

@@ -8,6 +8,7 @@ using Mulip.Tests.Shared;
 namespace Mulip.IntegrationTests;
 
 /// <summary>Gerçek FFmpeg ile video çözme, ses eşleme, atlama ve döngü.</summary>
+[Collection(TimedTests.Name)]
 public sealed class VideoPlayerTests : IDisposable
 {
     private readonly string _root = Directory.CreateTempSubdirectory("mulip-test-").FullName;

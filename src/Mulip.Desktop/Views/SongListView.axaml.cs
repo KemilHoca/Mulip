@@ -31,7 +31,8 @@ public sealed partial class SongListView : UserControl
         SongList.AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Tunnel);
         SongList.ContainerPrepared += (_, e) => e.Container.Classes.Set("group", SongList.Items[e.Index] is SongGroup);
         DragReorder.Attach(SongList, () => _viewModel?.CanArrange == true, (dragged, target) =>
-            dragged is SongRow row && target is SongRow other ? _viewModel!.MoveAsync(row.Id, other.Id) : Task.CompletedTask);
+            target is SongRow other ? _viewModel!.MoveAsync([.. dragged.OfType<SongRow>().Select(row => row.Id)], other.Id) : Task.CompletedTask,
+            dragged => _viewModel!.DescribeDrag([.. dragged.OfType<SongRow>()]));
     }
 
     protected override void OnDataContextChanged(EventArgs e)

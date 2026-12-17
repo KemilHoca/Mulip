@@ -223,6 +223,18 @@
     <Setter Property="VerticalContentAlignment" Value="Center" />
     <Setter Property="Margin" Value="0" />
   </Style>
+  <Style Selector="Border.drag-preview">
+    <Setter Property="Background" Value="{DynamicResource Brush.Surface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Radius.Control}" />
+    <Setter Property="Padding" Value="12,6" />
+    <Setter Property="MaxWidth" Value="280" />
+  </Style>
+  <Style Selector="Border.drag-preview > TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+  </Style>
   <Style Selector="ListBoxItem.drop-target /template/ ContentPresenter">
     <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
     <Setter Property="BorderThickness" Value="2" />

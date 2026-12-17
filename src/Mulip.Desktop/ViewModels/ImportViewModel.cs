@@ -70,6 +70,11 @@ public sealed partial class ImportViewModel : PageViewModel, IDisposable
 
     public bool IsToolchainMissing => _import.IsSupported && !_import.IsToolchainAvailable;
 
+    public static string ToolchainCommand =>
+        OperatingSystem.IsWindows() ? "powershell -ExecutionPolicy Bypass -File tools/ffmpeg/Get-FFmpeg.ps1"
+        : OperatingSystem.IsMacOS() ? "bash tools/ffmpeg/build-macos.sh"
+        : "bash tools/ffmpeg/get-ffmpeg-linux.sh";
+
     public bool IsSelecting => _import is { IsSupported: true, IsToolchainAvailable: true, State: ImportState.Idle };
 
     public bool CanSelectFiles => IsSelecting && !IsScanning;

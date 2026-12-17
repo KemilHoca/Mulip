@@ -1,3 +1,4 @@
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Mulip.Application.Preferences;
 using Mulip.Application.Workspaces;
@@ -12,6 +13,9 @@ public interface IChoice
 {
     string Label { get; }
 }
+
+/// <param name="ProfileId">Kullanıcının kaydettiği profil; hazır dengelerde boştur.</param>
+public readonly record struct EqualizerChoice(EqualizerPreset Preset, Guid? ProfileId);
 
 /// <summary>Açılır listedeki seçenek. Dil değişince yalnız metni değişir.</summary>
 public sealed record Choice<T>(T Value, string Label) : IChoice
@@ -122,44 +126,92 @@ public sealed partial class SettingsViewModel : PageViewModel, IDisposable
         }
     }
 
-    public IReadOnlyList<Choice<EqualizerPreset>> Presets =>
-        [.. Enum.GetValues<EqualizerPreset>().Select(preset => new Choice<EqualizerPreset>(preset, _localization[$"Eq_{preset}"]))];
+    /// <summary>
+    /// Hazır dengeler, kaydedilmemiş özel denge ve kullanıcının adlandırdığı profiller. Saklanmaz: aynı nesne yeniden
+    /// verilirse açılır kutu, liste yenilendikten sonra yeni seçimi göstermez.
+    /// </summary>
+    public IReadOnlyList<Choice<EqualizerChoice>> Presets =>
+    [
+        .. Enum.GetValues<EqualizerPreset>().Select(preset => new Choice<EqualizerChoice>(new(preset, null), _localization[$"Eq_{preset}"])),
+        .. Audio.Profiles.Select(profile => new Choice<EqualizerChoice>(new(EqualizerPreset.Custom, profile.Id), profile.Name)),
+    ];
 
-    public Choice<EqualizerPreset>? Preset
+    public Choice<EqualizerChoice>? Preset
     {
-        get => Presets.First(choice => choice.Value == Audio.Preset);
+        get
+        {
+            var current = new EqualizerChoice(Audio.Preset, Audio.ActiveProfile()?.Id);
+            return Presets.First(choice => choice.Value == current);
+        }
+
         set
         {
-            if (value is not null)
+            if (value is null)
             {
-                // Özel ayar, o anda duyulan dengeden başlar.
-                ChangeAudio(audio => audio with
-                {
-                    Preset = value.Value,
-                    CustomGains = value.Value == EqualizerPreset.Custom && audio.CustomGains.IsFlat() ? audio.ActiveGains() : audio.CustomGains,
-                });
+                return;
             }
+
+            // Özel ayar, o anda duyulan dengeden başlar.
+            ChangeAudio(audio => audio.Profiles.FirstOrDefault(profile => profile.Id == value.Value.ProfileId) is { } chosen
+                ? audio.WithProfile(chosen)
+                : audio with
+                {
+                    Preset = value.Value.Preset,
+                    ProfileId = null,
+                    CustomGains = value.Value.Preset == EqualizerPreset.Custom && audio.CustomGains.IsFlat() ? audio.ActiveGains() : audio.CustomGains,
+                });
         }
     }
 
     public bool IsCustomEqualizer => Audio.Preset == EqualizerPreset.Custom;
 
+    public bool HasEqualizerProfile => Audio.ActiveProfile() is not null;
+
+    public bool CanNameEqualizer => IsCustomEqualizer && !HasEqualizerProfile && Audio.Profiles.Count < AudioSettings.MaxProfiles;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SaveEqualizerCommand))]
+    public partial string? EqualizerName { get; set; } = "";
+
+    private bool CanSaveEqualizer => CanNameEqualizer && !string.IsNullOrWhiteSpace(EqualizerName);
+
+    [RelayCommand(CanExecute = nameof(CanSaveEqualizer))]
+    private void SaveEqualizer()
+    {
+        // Önce listeye eklenir, sonra seçilir: liste yenilenirken açılır kutu eski seçimi geri yazar.
+        var profile = new EqualizerProfile(Guid.NewGuid(), EqualizerName!.Trim(), Audio.CustomGains);
+        ChangeAudio(audio => audio with { Profiles = [.. audio.Profiles, profile] });
+        ChangeAudio(audio => audio.WithProfile(profile));
+        EqualizerName = "";
+    }
+
+    [RelayCommand]
+    private void DeleteEqualizer()
+    {
+        if (Audio.ActiveProfile() is { } profile)
+        {
+            // Duyulan denge değişmez; yalnız adı ve kaydı silinir.
+            ChangeAudio(audio => audio with { ProfileId = null });
+            ChangeAudio(audio => audio with { Profiles = [.. audio.Profiles.Where(item => item.Id != profile.Id)] });
+        }
+    }
+
     public double Bass
     {
         get => Audio.CustomGains.Bass;
-        set => ChangeAudio(audio => audio with { CustomGains = audio.CustomGains with { Bass = Math.Round(value) } });
+        set => ChangeAudio(audio => audio.WithGains(audio.CustomGains with { Bass = Math.Round(value) }));
     }
 
     public double Mid
     {
         get => Audio.CustomGains.Mid;
-        set => ChangeAudio(audio => audio with { CustomGains = audio.CustomGains with { Mid = Math.Round(value) } });
+        set => ChangeAudio(audio => audio.WithGains(audio.CustomGains with { Mid = Math.Round(value) }));
     }
 
     public double Treble
     {
         get => Audio.CustomGains.Treble;
-        set => ChangeAudio(audio => audio with { CustomGains = audio.CustomGains with { Treble = Math.Round(value) } });
+        set => ChangeAudio(audio => audio.WithGains(audio.CustomGains with { Treble = Math.Round(value) }));
     }
 
     public string BassText => $"{Bass:+0;-0;0} dB";
@@ -229,10 +281,18 @@ public sealed partial class SettingsViewModel : PageViewModel, IDisposable
             return;
         }
 
+        var changesList = changed.Profiles.Count != Audio.Profiles.Count;
         _ = _preferences.UpdateAsync(current => current with { Audio = changed });
+        if (changesList)
+        {
+            OnPropertyChanged(nameof(Presets));
+        }
+
+        SaveEqualizerCommand.NotifyCanExecuteChanged();
         foreach (var name in (string[])
             [
-                nameof(Preset), nameof(IsCustomEqualizer), nameof(Bass), nameof(BassText), nameof(Mid), nameof(MidText),
+                nameof(HasEqualizerProfile), nameof(CanNameEqualizer), nameof(Preset), nameof(IsCustomEqualizer),
+                nameof(Bass), nameof(BassText), nameof(Mid), nameof(MidText),
                 nameof(Treble), nameof(TrebleText), nameof(Crossfade), nameof(CrossfadeText), nameof(Normalization),
             ])
         {

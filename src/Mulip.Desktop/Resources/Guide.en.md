@@ -37,6 +37,7 @@ The Undo button in the message, or Ctrl+Z, reverses the last action. The last 20
 - The shuffle button has three states: off, random, Smart Mix.
 - The moon icon is the sleep timer.
 - Equalizer, crossfade and loudness matching are in Settings > Player.
+- To keep your own equalizer setting, choose Custom, move the sliders, type a name and save it as a profile.
 ## Lyrics
 1. Open the Lyrics tab in the side panel and choose Add lyrics.
 2. Type the text or pick a TXT or LRC file.
@@ -49,6 +50,8 @@ Right-click a song, album, playlist or artist and choose Export. Several songs b
 # Statistics and Smart Mix
 ## When does a play count?
 After at least 30 seconds. For songs shorter than 60 seconds, half is enough. Paused and skipped parts are not counted.
+## Where are the statistics of one artist, album or playlist?
+Open its page and expand Listening statistics. It appears once you have listened to one of its songs.
 ## How does Smart Mix choose?
 It looks at genre, artist and your listening history. The queue shows why each song was picked. Everything is calculated on your computer and nothing is sent anywhere.
 

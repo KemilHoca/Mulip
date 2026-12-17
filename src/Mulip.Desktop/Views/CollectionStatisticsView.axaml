@@ -1,0 +1,49 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mulip.Desktop.ViewModels"
+             xmlns:views="using:Mulip.Desktop.Views"
+             x:Class="Mulip.Desktop.Views.CollectionStatisticsView"
+             x:DataType="vm:CollectionStatisticsViewModel">
+  <UserControl.Styles>
+    <Style Selector="views|ChartView">
+      <Setter Property="Ink" Value="{DynamicResource Brush.Text}" />
+      <Setter Property="MutedInk" Value="{DynamicResource Brush.TextMuted}" />
+      <Setter Property="Grid" Value="{DynamicResource Brush.Border}" />
+      <Setter Property="Surface" Value="{DynamicResource Brush.Surface}" />
+    </Style>
+  </UserControl.Styles>
+  <UserControl.Resources>
+    <DataTemplate x:Key="SongTemplate" x:DataType="vm:ListenedSong">
+      <Button Classes="text" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Title}"
+              Command="{Binding $parent[views:CollectionStatisticsView].((vm:CollectionStatisticsViewModel)DataContext).PlayCommand}">
+        <StackPanel>
+          <TextBlock TextTrimming="CharacterEllipsis" Text="{Binding Title}" />
+          <TextBlock Classes="muted caption" TextWrapping="Wrap" Text="{Binding Detail}" />
+        </StackPanel>
+      </Button>
+    </DataTemplate>
+  </UserControl.Resources>
+  <Expander x:Name="DetailStatistics" HorizontalAlignment="Stretch" Header="{DynamicResource Str.Detail_Statistics}" IsExpanded="{Binding IsExpanded}" IsVisible="{Binding HasAny}">
+    <ScrollViewer MaxHeight="300">
+      <StackPanel Spacing="12" Margin="0,0,12,0">
+        <views:HeaderPanel>
+          <ComboBox x:Name="DetailStep" DockPanel.Dock="Right" MinWidth="200" ItemsSource="{Binding Steps}" SelectedItem="{Binding SelectedStep}"
+                    DisplayMemberBinding="{Binding Label, DataType={x:Type vm:IChoice}}" AutomationProperties.Name="{DynamicResource Str.Stats_Period}" />
+          <TextBlock Classes="label" VerticalAlignment="Center" Text="{DynamicResource Str.Detail_OverTime}" />
+        </views:HeaderPanel>
+        <views:ChartView x:Name="DetailChart" Height="190" Data="{Binding Data}" Kind="Column" ReducesMotion="{Binding ReducesMotion}"
+                         AutomationProperties.Name="{DynamicResource Str.Detail_OverTime}" />
+        <views:ResponsivePanel MinItemWidth="230">
+          <StackPanel Spacing="4">
+            <TextBlock Classes="label" Text="{DynamicResource Str.Detail_MostPlayed}" />
+            <ItemsControl x:Name="MostPlayed" ItemsSource="{Binding MostPlayed}" ItemTemplate="{StaticResource SongTemplate}" />
+          </StackPanel>
+          <StackPanel Spacing="4">
+            <TextBlock Classes="label" Text="{DynamicResource Str.Detail_LastPlayed}" />
+            <ItemsControl x:Name="LastPlayed" ItemsSource="{Binding LastPlayed}" ItemTemplate="{StaticResource SongTemplate}" />
+          </StackPanel>
+        </views:ResponsivePanel>
+      </StackPanel>
+    </ScrollViewer>
+  </Expander>
+</UserControl>

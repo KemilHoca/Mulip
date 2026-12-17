@@ -51,7 +51,8 @@ if [ "$(uname -m)" = x86_64 ]; then
 fi
 source_of lame https://downloads.sourceforge.net/project/lame/lame/4.1/lame-4.1.tar.gz \
     9e429838b6f7d222c1c8b13aba22adf51a3dbb5e85ef835a1a9dc3d17967bb11
-build --disable-shared --enable-static --disable-frontend
+# Yalnız kodlayıcı gerekir; MP3 çözücüsü (mpg123) FFmpeg'in kendisinde var.
+CFLAGS='-O2 -Wno-implicit-function-declaration' ac_cv_prog_cc_c23=no build --disable-shared --enable-static --disable-frontend --disable-decoder
 source_of ogg https://ftp.osuosl.org/pub/xiph/releases/ogg/libogg-1.3.6.tar.gz \
     83e6704730683d004d20e21b8f7f55dcb3383cdf84c0daedf30bde175f774638
 build --disable-shared --enable-static

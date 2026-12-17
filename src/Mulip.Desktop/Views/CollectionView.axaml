@@ -4,7 +4,7 @@
              xmlns:views="using:Mulip.Desktop.Views"
              x:Class="Mulip.Desktop.Views.CollectionView"
              x:DataType="vm:CollectionViewModel">
-  <Grid RowDefinitions="Auto,Auto,*" RowSpacing="16" Margin="{DynamicResource Padding.Page}">
+  <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="12" Margin="{DynamicResource Padding.Page}">
       <DockPanel>
         <Button x:Name="Back" Classes="icon" DockPanel.Dock="Left" VerticalAlignment="Top" Margin="-8,0,8,0" Command="{Binding BackCommand}"
                 ToolTip.Tip="{DynamicResource Str.Nav_Back}" AutomationProperties.Name="{DynamicResource Str.Nav_Back}">
@@ -35,13 +35,14 @@
           </WrapPanel>
         </StackPanel>
       </DockPanel>
-    <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="12" IsVisible="{Binding HasSongs}">
+    <views:CollectionStatisticsView Grid.Row="1" DataContext="{Binding Statistics}" />
+    <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="12" IsVisible="{Binding HasSongs}">
       <ComboBox x:Name="PlaylistSort" MinWidth="180" ItemsSource="{Binding Sorts}" SelectedItem="{Binding SelectedSort}" IsVisible="{Binding IsPlaylist}"
                 DisplayMemberBinding="{Binding Label, DataType={x:Type vm:IChoice}}" AutomationProperties.Name="{DynamicResource Str.Sort_Label}" />
       <TextBlock Classes="muted caption" VerticalAlignment="Center" Text="{DynamicResource Str.Sort_CustomHint}" IsVisible="{Binding List.CanArrange}" />
     </StackPanel>
-    <views:SongListView Grid.Row="2" DataContext="{Binding List}" IsVisible="{Binding $parent[views:CollectionView].((vm:CollectionViewModel)DataContext).HasSongs}" />
-    <TextBlock Grid.Row="2" Classes="muted" MaxWidth="420" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center"
+    <views:SongListView Grid.Row="3" DataContext="{Binding List}" IsVisible="{Binding $parent[views:CollectionView].((vm:CollectionViewModel)DataContext).HasSongs}" />
+    <TextBlock Grid.Row="3" Classes="muted" MaxWidth="420" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center"
                Text="{Binding EmptyText}" IsVisible="{Binding !HasSongs}" />
   </Grid>
 </UserControl>

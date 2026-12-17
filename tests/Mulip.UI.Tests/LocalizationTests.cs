@@ -77,6 +77,7 @@ public sealed partial class LocalizationTests
         Assert.Empty(Enum.GetValues<PlaybackProblem>().Select(problem => $"Playback_{problem}").Except(keys));
         Assert.Empty(Enum.GetValues<RepeatMode>().Select(mode => $"Player_Repeat{mode}").Except(keys));
         Assert.Empty(Enum.GetValues<EqualizerPreset>().Select(preset => $"Eq_{preset}").Except(keys));
+        Assert.Empty(Enum.GetValues<TrashSort>().Select(sort => $"Trash_Sort{sort}").Except(keys));
         Assert.Empty(Enum.GetValues<NormalizationMode>().Select(mode => $"Normalization_{mode}").Except(keys));
         Assert.Empty(Enum.GetValues<SearchKind>().Select(kind => $"Search_Kind{kind}").Except(keys));
         Assert.Empty(Enum.GetValues<HistoryRange>().Select(range => $"History_Range{range}").Except(keys));

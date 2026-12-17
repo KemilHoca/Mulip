@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Mulip.Application.Library;
 using Mulip.Application.Listening;
+using Mulip.Application.Preferences;
 using Mulip.Application.Workspaces;
 using Mulip.Core.Library;
 using Mulip.Desktop.Services;
@@ -16,9 +17,10 @@ public abstract partial class DetailPageViewModel : LibraryPageViewModel
 
     protected DetailPageViewModel(
         LibraryService library, LocalizationService localization, IWorkspace workspace, NavigationService navigation,
-        SongActions songs, CollectionActions actions, ListeningInsights insights)
+        SongActions songs, CollectionActions actions, ListeningInsights insights, PreferencesService preferences)
         : base(library, localization)
     {
+        Statistics = new CollectionStatisticsViewModel(insights, library, preferences, localization, id => songs.PlayAll([id], isShuffled: false));
         _songs = songs;
         _insights = insights;
         Workspace = workspace;
@@ -30,6 +32,8 @@ public abstract partial class DetailPageViewModel : LibraryPageViewModel
     public CollectionActions Actions { get; }
 
     public SongListViewModel List { get; }
+
+    public CollectionStatisticsViewModel Statistics { get; }
 
     /// <summary>Gösterilen kayıt; silindiyse sayfa geri döner.</summary>
     [ObservableProperty]
@@ -79,7 +83,9 @@ public abstract partial class DetailPageViewModel : LibraryPageViewModel
         }
 
         ShowDetails();
-        ListeningText = _insights.Of(Actions.SongsOf(Card.Kind, Id)) is { } listening
+        var ids = Actions.SongsOf(Card.Kind, Id);
+        Statistics.Show(ids);
+        ListeningText = _insights.Of(ids) is { } listening
             ? Localization.Format("Collection_Listening", listening.Plays, Localization.Duration(listening.Time), listening.LastAt.ToLocalTime().ToString("d MMMM yyyy", Localization.Culture))
             : "";
     }
@@ -100,8 +106,8 @@ public abstract partial class DetailPageViewModel : LibraryPageViewModel
 /// <summary>Albüm veya çalma listesi sayfası.</summary>
 public sealed partial class CollectionViewModel(
     LibraryService library, LocalizationService localization, IWorkspace workspace, NavigationService navigation,
-    SongActions songs, CollectionActions actions, ListeningInsights insights)
-    : DetailPageViewModel(library, localization, workspace, navigation, songs, actions, insights)
+    SongActions songs, CollectionActions actions, ListeningInsights insights, PreferencesService preferences)
+    : DetailPageViewModel(library, localization, workspace, navigation, songs, actions, insights, preferences)
 {
     private SongSort _sort = SongSort.Custom;
 
@@ -187,8 +193,8 @@ public sealed record GalleryImage(Guid Id, ArtworkSource Artwork, bool IsMain);
 public sealed partial class ArtistViewModel(
     LibraryService library, LocalizationService localization, IWorkspace workspace, NavigationService navigation,
     SongActions songs, CollectionActions actions, ArtworkService artwork, DialogService dialogs, IFilePicker files,
-    ListeningInsights insights)
-    : DetailPageViewModel(library, localization, workspace, navigation, songs, actions, insights)
+    ListeningInsights insights, PreferencesService preferences)
+    : DetailPageViewModel(library, localization, workspace, navigation, songs, actions, insights, preferences)
 {
     public string Biography { get; private set; } = "";
 

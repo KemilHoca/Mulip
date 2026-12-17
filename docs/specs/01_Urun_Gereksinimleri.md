@@ -159,6 +159,8 @@ Sınırsız liste: ad, açıklama, kapak, UUID, üyelikler, özel sıra. Aynı �
 
 Liste silme listeyi Çöp Kutusu'na taşır; şarkılar kalır. Geri yükleme ad, açıklama, üyelikler, sıra, kapak ve favori durumunu mümkün olduğunca geri getirir. Liste istatistikleri o anki üyeliğe bağlıdır; eklenen şarkının mevcut dinleme geçmişi liste istatistiğine dahil olur, çıkarılan şarkının sonraki dinlemeleri listeye yazılmaz. Dinlenme sayısı ve süresi, en çok/son dinlenen şarkılar ile dönemsel dağılım hesaplanabilir.
 
+**[KARAR — 17.12.2026]** Sanatçı, albüm ve liste sayfasındaki "Dinleme istatistikleri" bölümü son 30 günü, 26 haftayı, 12 ayı veya bütün yılları gösterir. Çöp Kutusu sanatçıya göre sıralanınca tek sanatçısı olmayan öğeler (albüm, liste, video, görsel) sona kalır.
+
 Favori şarkılar otomatik koleksiyonudur; favori sanatçı, albüm, liste koleksiyonları da bulunur. Her koleksiyon özel sürükle-bırak, alfabetik ve favoriye eklenme tarihi sıralaması destekler. Favoriden çıkarma kaydı silmez.
 
 ## 9. Çalma deneyimi, kuyruk ve sistem davranışları
@@ -170,6 +172,7 @@ Favori şarkılar otomatik koleksiyonudur; favori sanatçı, albüm, liste kolek
 - X ile varsayılan davranış uygulamadan çıkmaktır; sistem tepsisi seçilirse X küçültür. Tepsi kontrolleri: oynat/duraklat, önceki/sonraki, ses, pencereyi aç, çıkış. Gerçek çıkışta çalma durur ve durum saklanır.
 - OS medya tuşları, kulaklık/Bluetooth kontrolleri ve medya metadata'sı desteklenir.
 - Uygulama ses seviyesi sistem sesinden bağımsızdır; kalıcıdır. Varsayılan EQ kapalı; Bass/Mid/Treble, Normal/Bass Boost/Rock/Pop/Classical/Vocal ve özel profiller bulunur.
+- **[KARAR — 17.12.2026]** Özel EQ ayarı bir adla profil olarak saklanır (en çok 50). Profil seçiliyken kaydırıcılar o profili değiştirir. Profil silinince duyulan denge aynı kalır.
 - Crossfade varsayılan kapalı, 1–12 saniye ayarlanabilir. Manuel geçiş uygulanır; dinleme süresi doğru hesaplanır.
 - Oynatma hızı kontrolü yoktur.
 - Uyku zamanlayıcısı 15/30/45/60/özel dakika, mevcut şarkı bitiminde durdur veya saat seçeneği sunar. Son 5–10 saniyede ses kısılır; uygulama kapanmaz. Bilgisayar uyku/hibernation durumunda ses durur, uyanınca otomatik başlamaz.

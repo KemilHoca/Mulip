@@ -5,6 +5,9 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using Mulip.Application.Library;
+using Mulip.Application.Listening;
+using Mulip.Core.Library;
 using Mulip.Core.Preferences;
 using Mulip.Desktop.Services;
 using Mulip.Desktop.ViewModels;
@@ -295,6 +298,46 @@ public sealed class ListeningUiTests
     }
 
     [AvaloniaFact]
+    public async Task Artist_album_and_playlist_pages_show_their_own_statistics()
+    {
+        using var shell = await ShellFixture.OpenAsync();
+        var (library, actions) = (shell.Service.Current, shell.Library.List.Actions);
+        var song = library.AlbumTracks[0].SongId;
+        actions.OpenArtist(song);
+        shell.Settle();
+        shell.Find<Expander>("DetailStatistics").IsExpanded = true;
+        shell.Settle();
+        shell.Capture("sanatci-istatistik");
+        var statistics = shell.ViewModel.ArtistPage.Statistics;
+        Assert.Equal(30, statistics.Data!.Points.Count);
+        Assert.InRange(statistics.MostPlayed.Count, 1, 5);
+        Assert.InRange(statistics.LastPlayed.Count, 1, 5);
+
+        // Yalnız bu sanatçının birincil veya konuk olduğu şarkılar sayılır.
+        var artist = LibraryIndex.Of(library).PrimaryArtistOf(song).Id;
+        var own = LibraryIndex.Of(library).SongsOfArtist(artist).Select(item => item.Id).ToHashSet();
+        Assert.All(statistics.MostPlayed.Concat(statistics.LastPlayed), item => Assert.Contains(item.Id, own));
+
+        foreach (var (step, count) in new[] { (StatisticsStep.Week, 26), (StatisticsStep.Month, 12), (StatisticsStep.Year, 1) })
+        {
+            statistics.SelectedStep = statistics.Steps.Single(choice => choice.Value == step);
+            Assert.InRange(statistics.Data!.Points.Count, count, count + 1);
+            Assert.Equal(step, statistics.SelectedStep!.Value);
+        }
+
+        // Şarkı albümden çıkınca albümün istatistiğinden de çıkar.
+        actions.OpenAlbum(song);
+        shell.Settle();
+        var page = shell.ViewModel.CollectionPage;
+        page.Statistics.IsExpanded = true;
+        var listened = page.Statistics.LastPlayed[0].Id;
+        Assert.True((await shell.Service.RemoveFromAlbumAsync([listened])).Succeeded);
+        shell.Settle();
+        Assert.DoesNotContain(page.Statistics.LastPlayed, item => item.Id == listened);
+        Assert.DoesNotContain(page.Statistics.MostPlayed, item => item.Id == listened);
+    }
+
+    [AvaloniaFact]
     public async Task Listening_data_is_exported_from_settings()
     {
         using var shell = await ShellFixture.OpenAsync();
@@ -348,8 +391,17 @@ public sealed class ListeningUiTests
     {
         using var shell = await ShellFixture.OpenAsync();
         shell.Library.SelectedSort = shell.Library.Sorts.Single(choice => choice.Value == Core.Library.SongSort.Plays);
-        Assert.Equal("Uzak İskele", shell.Library.Songs[0].Title);
+
+        // Örnek geçmiş güne göre değişir; ad yerine dinlenme sayılarının sırasına bakılır.
+        var sorted = shell.Library.Songs.Select(song => song.Id).ToList();
         var actions = shell.ViewModel.Collections.Actions;
+        actions.OpenCommand.Execute(actions.ToCard(shell.Service.Current.Playlists[0]));
+        shell.Settle();
+        var statistics = shell.ViewModel.CollectionPage.Statistics;
+        statistics.IsExpanded = true;
+        var plays = statistics.MostPlayed.OrderBy(song => sorted.IndexOf(song.Id)).Select(song => int.Parse(song.Detail.Split(' ')[0])).ToList();
+        Assert.True(plays.Count > 1);
+        Assert.Equal(plays.OrderDescending(), plays);
         actions.OpenCommand.Execute(actions.ToCard(shell.Service.Current.Albums[0]));
         Assert.Contains(shell.VisibleTexts(), text => text.Contains("son dinleme", StringComparison.Ordinal));
     }

@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
@@ -7,7 +8,8 @@ using Avalonia.VisualTree;
 namespace Mulip.Desktop.Views;
 
 /// <summary>
-/// Liste ve ızgaralarda sürükleyerek sıralama. Satır, bırakıldığı satırın yerine geçer; hedef sürüklerken vurgulanır.
+/// Liste ve ızgaralarda sürükleyerek sıralama. Satır, bırakıldığı satırın yerine geçer. Sürüklerken hedef vurgulanır;
+/// sürüklenenin adı veya seçili öğe sayısı imleci izler, bırakılamayan yerde imleç bunu gösterir.
 /// Klavyede karşılığı Alt + ok tuşlarıdır.
 /// </summary>
 public sealed class DragReorder
@@ -17,14 +19,20 @@ public sealed class DragReorder
 
     private readonly ListBox _list;
     private readonly Func<bool> _isEnabled;
-    private readonly Func<object, object, Task> _move;
-    private object? _dragged;
+    private readonly Func<IReadOnlyList<object>, object, Task> _move;
+    private readonly Func<IReadOnlyList<object>, string> _describe;
+    private readonly TextBlock _previewText = new();
+    private readonly Border _preview;
+    private IReadOnlyList<object>? _dragged;
     private Point _start;
     private bool _isDragging;
     private ListBoxItem? _target;
 
-    private DragReorder(ListBox list, Func<bool> isEnabled, Func<object, object, Task> move)
+    private DragReorder(
+        ListBox list, Func<bool> isEnabled, Func<IReadOnlyList<object>, object, Task> move, Func<IReadOnlyList<object>, string> describe)
     {
+        _preview = new Border { Classes = { "drag-preview" }, Child = _previewText, IsHitTestVisible = false };
+        _describe = describe;
         _list = list;
         _isEnabled = isEnabled;
         _move = move;
@@ -35,8 +43,11 @@ public sealed class DragReorder
         list.AddHandler(InputElement.KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
     }
 
-    /// <param name="move">Sürüklenen ve hedef öğeyle çağrılır.</param>
-    public static void Attach(ListBox list, Func<bool> isEnabled, Func<object, object, Task> move) => _ = new DragReorder(list, isEnabled, move);
+    /// <param name="move">Sürüklenenler ve hedef öğeyle çağrılır. Seçili satırlardan biri sürüklenirse seçimin hepsi taşınır.</param>
+    /// <param name="describe">İmleci izleyen yazı.</param>
+    public static void Attach(
+        ListBox list, Func<bool> isEnabled, Func<IReadOnlyList<object>, object, Task> move, Func<IReadOnlyList<object>, string> describe) =>
+        _ = new DragReorder(list, isEnabled, move, describe);
 
     private void OnPressed(object? sender, PointerPressedEventArgs e)
     {
@@ -45,9 +56,12 @@ public sealed class DragReorder
         // Satırın içindeki düğmeler kendi işini yapar.
         if (_isEnabled() && e.GetCurrentPoint(_list).Properties.IsLeftButtonPressed && e.KeyModifiers == KeyModifiers.None
             && e.Source is Visual source && source.FindAncestorOfType<Button>(includeSelf: true) is null
-            && source.FindAncestorOfType<ListBoxItem>(includeSelf: true) is { } item)
+            && source.FindAncestorOfType<ListBoxItem>(includeSelf: true) is { DataContext: { } content })
         {
-            (_dragged, _start) = (item.DataContext, e.GetPosition(_list));
+            // Liste, basılan satırı birazdan tek başına seçer; seçim ondan önce alınır.
+            var selected = _list.SelectedItems?.OfType<object>().ToList() ?? [];
+            _dragged = selected.Count > 1 && selected.Contains(content) ? selected : [content];
+            _start = e.GetPosition(_list);
         }
     }
 
@@ -68,11 +82,21 @@ public sealed class DragReorder
 
             _isDragging = true;
             e.Pointer.Capture(_list);
-            _list.Cursor = new Cursor(StandardCursorType.SizeAll);
+            _previewText.Text = _describe(_dragged);
+            OverlayLayer.GetOverlayLayer(_list)?.Children.Add(_preview);
         }
 
         SetTarget(_list.GetVisualDescendants().OfType<ListBoxItem>()
-            .FirstOrDefault(item => item.IsVisible && new Rect(item.Bounds.Size).Contains(e.GetPosition(item))));
+            .FirstOrDefault(item => item.IsVisible && new Rect(item.Bounds.Size).Contains(e.GetPosition(item))
+                && item.DataContext is { } content && content.GetType() == _dragged[0].GetType() && !_dragged.Contains(content)));
+        _list.Cursor = new Cursor(_target is null ? StandardCursorType.No : StandardCursorType.SizeAll);
+        if (_preview.Parent is OverlayLayer layer)
+        {
+            var at = e.GetPosition(layer);
+            Canvas.SetLeft(_preview, at.X + 16);
+            Canvas.SetTop(_preview, at.Y + 16);
+        }
+
         e.Handled = true;
     }
 
@@ -87,7 +111,7 @@ public sealed class DragReorder
 
         e.Pointer.Capture(null);
         e.Handled = true;
-        if (dragged is not null && target is not null && !Equals(dragged, target))
+        if (dragged is not null && target is not null)
         {
             _ = _move(dragged, target);
         }
@@ -107,7 +131,7 @@ public sealed class DragReorder
             e.Handled = true;
             if (target >= 0 && target < _list.ItemCount && _list.Items[target] is { } other)
             {
-                _ = _move(item, other);
+                _ = _move([item], other);
             }
         }
     }
@@ -125,6 +149,7 @@ public sealed class DragReorder
         if (_isDragging)
         {
             _list.Cursor = null;
+            (_preview.Parent as OverlayLayer)?.Children.Remove(_preview);
         }
 
         (_dragged, _isDragging) = (null, false);

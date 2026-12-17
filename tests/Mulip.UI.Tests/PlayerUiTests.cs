@@ -361,6 +361,46 @@ public sealed class PlayerUiTests
     }
 
     [AvaloniaFact]
+    public async Task Equalizer_settings_are_saved_under_a_name_chosen_changed_and_deleted()
+    {
+        using var shell = await ShellFixture.OpenAsync(page: AppPage.Settings);
+        var (settings, box) = (shell.ViewModel.Settings, shell.Find<ComboBox>("EqualizerPreset"));
+        Assert.False(shell.Find<Button>("SaveEqualizer").IsEffectivelyVisible);
+        box.SelectedIndex = (int)EqualizerPreset.Custom;
+        settings.Bass = 4;
+        Assert.False(shell.Find<Button>("SaveEqualizer").IsEffectivelyEnabled);
+        shell.Find<TextBox>("EqualizerName").Text = " Araba ";
+        shell.Click("SaveEqualizer");
+        shell.Settle();
+        Assert.Equal("Araba", $"{box.SelectedItem}");
+        box.SelectedIndex = (int)EqualizerPreset.Custom;
+        settings.Bass = -6;
+        shell.Find<TextBox>("EqualizerName").Text = "Gece";
+        shell.Click("SaveEqualizer");
+        Assert.Equal("Gece", settings.Preset!.Label);
+        Assert.Equal(["Araba", "Gece"], shell.Store.Saved!.Audio.Profiles.Select(profile => profile.Name));
+
+        box.SelectedIndex = (int)EqualizerPreset.Custom + 1;
+        Assert.Equal(new EqualizerGains(4, 0, 0), shell.Engine.Settings.ActiveGains());
+        shell.Find<Slider>("Crossfade").BringIntoView();
+        shell.Settle();
+        shell.Capture("eq-profili");
+
+        // Kaydırıcı yalnız seçili profili değiştirir.
+        settings.Treble = 3;
+        box.SelectedIndex = (int)EqualizerPreset.Rock;
+        Assert.Equal(EqualizerGains.For(EqualizerPreset.Rock), shell.Engine.Settings.ActiveGains());
+        box.SelectedIndex = (int)EqualizerPreset.Custom + 1;
+        Assert.Equal(new EqualizerGains(4, 0, 3), shell.Engine.Settings.ActiveGains());
+
+        shell.Click("DeleteEqualizer");
+        Assert.Equal(["Gece"], shell.Store.Saved!.Audio.Profiles.Select(profile => profile.Name));
+        shell.Settle();
+        Assert.Equal(("Özel", "Özel"), (settings.Preset!.Label, $"{box.SelectedItem}"));
+        Assert.Equal(new EqualizerGains(4, 0, 3), shell.Engine.Settings.ActiveGains());
+    }
+
+    [AvaloniaFact]
     public async Task Narrow_window_keeps_the_controls_usable()
     {
         using var shell = await ShellFixture.OpenAsync();

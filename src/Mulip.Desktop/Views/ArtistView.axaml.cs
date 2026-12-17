@@ -10,9 +10,10 @@ public sealed partial class ArtistView : UserControl
     {
         InitializeComponent();
         DragReorder.Attach(GalleryList, () => true, (dragged, target) =>
-            dragged is GalleryImage image && target is GalleryImage other && DataContext is ArtistViewModel viewModel
+            dragged[0] is GalleryImage image && target is GalleryImage other && DataContext is ArtistViewModel viewModel
                 ? viewModel.MoveImageAsync(image, other)
-                : Task.CompletedTask);
+                : Task.CompletedTask,
+            _ => this.FindResource("Str.Trash_KindImage") as string ?? "");
         GalleryList.DoubleTapped += (_, _) =>
         {
             if (GalleryList.SelectedItem is GalleryImage image)

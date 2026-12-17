@@ -20,7 +20,22 @@ public sealed class MediaConversionTests : IDisposable
 
     public MediaConversionTests() => Directory.CreateDirectory(Path.GetDirectoryName(Target)!);
 
-    public void Dispose() => Directory.Delete(_root, recursive: true);
+    public void Dispose()
+    {
+        // Yeni yazılan büyük dosyayı virüs tarayıcısı kısa süre açık tutabilir.
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                Directory.Delete(_root, recursive: true);
+                return;
+            }
+            catch (IOException) when (attempt < 20)
+            {
+                Thread.Sleep(250);
+            }
+        }
+    }
 
     [Theory]
     [InlineData("a.mp3", "libmp3lame", false, 16)]

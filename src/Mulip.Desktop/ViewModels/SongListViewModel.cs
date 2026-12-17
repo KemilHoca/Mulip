@@ -212,21 +212,24 @@ public sealed partial class SongListViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>Seçili şarkıyı (veya sürüklenen satırı) başka bir satırın yerine taşır.</summary>
-    public async Task MoveAsync(Guid songId, Guid targetId)
+    /// <summary>Şarkılar hedefin yerine, kendi aralarındaki sırayla geçer.</summary>
+    public async Task MoveAsync(IReadOnlyCollection<Guid> songIds, Guid targetId)
     {
         var rows = Songs.ToList();
-        var (from, to) = (rows.FindIndex(row => row.Id == songId), rows.FindIndex(row => row.Id == targetId));
-        if (Context.Arrange is not { } arrange || from < 0 || to < 0 || from == to)
+        var (from, to) = (rows.FindIndex(row => songIds.Contains(row.Id)), rows.FindIndex(row => row.Id == targetId));
+        if (Context.Arrange is not { } arrange || from < 0 || to < 0 || songIds.Contains(targetId))
         {
             return;
         }
 
         // Başka diskin satırına bırakılan şarkı o diske geçer.
-        var moved = rows[from] with { Disc = rows[to].Disc };
-        rows.RemoveAt(from);
-        rows.Insert(to, moved);
+        var moved = rows.Where(row => songIds.Contains(row.Id)).Select(row => row with { Disc = rows[to].Disc }).ToList();
+        rows.RemoveAll(row => songIds.Contains(row.Id));
+        rows.InsertRange(rows.FindIndex(row => row.Id == targetId) + (from < to ? 1 : 0), moved);
         await arrange(rows);
     }
+
+    public string DescribeDrag(IReadOnlyList<SongRow> rows) => rows.Count == 1 ? rows[0].Title : _localization.Format("Library_Count", rows.Count);
 
     [RelayCommand(CanExecute = nameof(CanPlaySelected))]
     private void Play() => PlayRow(Selected.First(song => song.CanPlay));

@@ -38,10 +38,17 @@ public sealed record EqualizerGains(double Bass, double Mid, double Treble)
     };
 }
 
+/// <summary>Kullanıcının adlandırıp sakladığı ses dengesi.</summary>
+public sealed record EqualizerProfile(Guid Id, string Name, EqualizerGains Gains)
+{
+    public const int MaxNameLength = 40;
+}
+
 /// <summary>Kullanıcının kalıcı ses ayarları.</summary>
 public sealed record AudioSettings
 {
     public const int MaxCrossfadeSeconds = 12;
+    public const int MaxProfiles = 50;
 
     public static AudioSettings Default { get; } = new();
 
@@ -49,6 +56,27 @@ public sealed record AudioSettings
 
     /// <summary>Yalnız <see cref="EqualizerPreset.Custom"/> seçiliyken kullanılır.</summary>
     public EqualizerGains CustomGains { get; init; } = EqualizerGains.Flat;
+
+    public IReadOnlyList<EqualizerProfile> Profiles { get; init => field = value ?? []; } = [];
+
+    /// <summary>Özel dengenin geldiği profil; kaydedilmemişse veya profil silindiyse boştur.</summary>
+    public Guid? ProfileId { get; init; }
+
+    public EqualizerProfile? ActiveProfile() =>
+        Preset == EqualizerPreset.Custom ? Profiles.FirstOrDefault(profile => profile.Id == ProfileId) : null;
+
+    public AudioSettings WithProfile(EqualizerProfile profile) =>
+        this with { Preset = EqualizerPreset.Custom, ProfileId = profile.Id, CustomGains = profile.Gains };
+
+    /// <summary>Kaydırıcı, seçili profili de değiştirir.</summary>
+    public AudioSettings WithGains(EqualizerGains gains) => this with
+    {
+        CustomGains = gains,
+        Profiles = ActiveProfile() is { } active
+            ? [.. Profiles.Select(profile => profile.Id == active.Id ? profile with { Gains = gains } : profile)]
+            : Profiles,
+    };
+
 
     /// <summary>0 kapalı demektir.</summary>
     public int CrossfadeSeconds

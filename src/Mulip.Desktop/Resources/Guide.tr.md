@@ -37,6 +37,7 @@ Mesajdaki Geri al düğmesi veya Ctrl+Z son işlemi geri alır. Son 20 işlem ge
 - Karıştırma düğmesi üç durumludur: kapalı, rastgele, Smart Mix.
 - Ay simgesi uyku zamanlayıcısıdır.
 - EQ, yumuşak geçiş ve ses düzeyi eşitleme Ayarlar > Oynatıcı bölümündedir.
+- Kendi EQ ayarınızı saklamak için Özel'i seçin, kaydırıcıları ayarlayın, bir ad yazıp profil olarak kaydedin.
 ## Şarkı sözleri
 1. Sağ panelde Şarkı Sözleri sekmesini açıp Şarkı Sözü Ekle deyin.
 2. Metni yazın veya TXT ya da LRC dosyası seçin.
@@ -49,6 +50,8 @@ Videolar sayfasından video ekleyin ve şarkıya bağlayın. Canvas, tam ekran o
 # İstatistik ve Smart Mix
 ## Bir dinleme ne zaman sayılır?
 En az 30 saniye dinlenince. 60 saniyeden kısa şarkıda yarısı yeter. Duraklattığınız ve atladığınız bölümler süreye girmez.
+## Bir sanatçının, albümün veya listenin istatistikleri nerede?
+Sayfasını açıp Dinleme istatistikleri bölümünü genişletin. Bölüm, şarkılarından biri dinlendikten sonra görünür.
 ## Smart Mix nasıl seçer?
 Türe, sanatçıya ve dinleme geçmişinize bakar. Neden seçtiği kuyrukta yazar. Hesap bilgisayarınızda yapılır, hiçbir yere veri gitmez.
 

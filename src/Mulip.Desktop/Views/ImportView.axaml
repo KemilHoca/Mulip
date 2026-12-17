@@ -21,7 +21,7 @@
       <TextBlock Classes="h3" TextAlignment="Center" TextWrapping="Wrap" Text="{DynamicResource Str.Import_NoFfmpegTitle}" />
       <TextBlock Classes="muted" TextAlignment="Center" Text="{DynamicResource Str.Import_NoFfmpegText}" />
       <SelectableTextBlock TextAlignment="Center" FontFamily="Consolas, Menlo, monospace" TextWrapping="Wrap"
-                           Text="powershell -ExecutionPolicy Bypass -File tools/ffmpeg/Get-FFmpeg.ps1" />
+                           Text="{x:Static vm:ImportViewModel.ToolchainCommand}" />
     </StackPanel>
 
     <!-- Seçim ve ön izleme -->

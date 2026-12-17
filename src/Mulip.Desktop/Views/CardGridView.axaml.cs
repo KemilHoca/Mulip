@@ -28,12 +28,12 @@ public sealed partial class CardGridView : UserControl
     public CardGridView()
     {
         InitializeComponent();
-        DragReorder.Attach(CardList, () => CanArrange, (dragged, target) => (dragged, target) switch
+        DragReorder.Attach(CardList, () => CanArrange, (dragged, target) => (dragged[0], target) switch
         {
             (CollectionCard card, CollectionCard other) when DataContext is CollectionPageViewModel page => page.MoveAsync(card, other),
             (CollectionCard card, CollectionCard other) when DataContext is FavoritesViewModel favorites => favorites.MoveAsync(card, other),
             _ => Task.CompletedTask,
-        });
+        }, dragged => (dragged[0] as CollectionCard)?.Title ?? "");
         CardList.Tapped += OnTapped;
         CardList.AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Tunnel);
         CardList.ContextMenu!.Opening += (_, e) =>

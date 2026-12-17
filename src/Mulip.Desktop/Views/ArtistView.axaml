@@ -4,7 +4,7 @@
              xmlns:views="using:Mulip.Desktop.Views"
              x:Class="Mulip.Desktop.Views.ArtistView"
              x:DataType="vm:ArtistViewModel">
-  <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="12" Margin="{DynamicResource Padding.Page}">
+  <Grid RowDefinitions="Auto,Auto,Auto,Auto,*" RowSpacing="12" Margin="{DynamicResource Padding.Page}">
       <DockPanel>
         <Button x:Name="Back" Classes="icon" DockPanel.Dock="Left" VerticalAlignment="Top" Margin="-8,0,8,0" Command="{Binding BackCommand}"
                 ToolTip.Tip="{DynamicResource Str.Nav_Back}" AutomationProperties.Name="{DynamicResource Str.Nav_Back}">
@@ -80,12 +80,13 @@
         </StackPanel>
       </ScrollViewer>
     </Expander>
-    <TabStrip x:Name="ArtistTabs" Grid.Row="2" Classes="panel" SelectedIndex="{Binding Tab}">
+    <views:CollectionStatisticsView Grid.Row="2" DataContext="{Binding Statistics}" />
+    <TabStrip x:Name="ArtistTabs" Grid.Row="3" Classes="panel" SelectedIndex="{Binding Tab}">
       <TabStripItem Content="{Binding AllText}" />
       <TabStripItem Content="{Binding PrimaryText}" />
       <TabStripItem Content="{Binding GuestText}" />
     </TabStrip>
-    <views:SongListView Grid.Row="3" DataContext="{Binding List}" IsVisible="{Binding $parent[views:ArtistView].((vm:ArtistViewModel)DataContext).HasSongs}" />
-    <TextBlock Grid.Row="3" Classes="muted" HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Binding EmptyText}" IsVisible="{Binding !HasSongs}" />
+    <views:SongListView Grid.Row="4" DataContext="{Binding List}" IsVisible="{Binding $parent[views:ArtistView].((vm:ArtistViewModel)DataContext).HasSongs}" />
+    <TextBlock Grid.Row="4" Classes="muted" HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Binding EmptyText}" IsVisible="{Binding !HasSongs}" />
   </Grid>
 </UserControl>

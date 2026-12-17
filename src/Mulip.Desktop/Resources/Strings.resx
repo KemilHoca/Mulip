@@ -1354,4 +1354,18 @@ Boyut: {1}
   <data name="Help_Licenses" xml:space="preserve"><value>Lisanslar</value></data>
   <data name="Help_LicensesText" xml:space="preserve"><value>Mulip'in kullandığı bileşenler ve lisans metinleri. Metinler İngilizcedir.</value></data>
   <data name="Help_LicenseComponent" xml:space="preserve"><value>Bileşen</value></data>
+  <data name="Trash_SortArtist" xml:space="preserve"><value>Sanatçıya göre</value></data>
+  <data name="Eq_Name" xml:space="preserve"><value>Profil adı</value></data>
+  <data name="Eq_Save" xml:space="preserve"><value>Profil Olarak Kaydet</value></data>
+  <data name="Eq_Delete" xml:space="preserve"><value>Profili Sil</value></data>
+  <data name="Eq_SaveHint" xml:space="preserve"><value>Bu ayarı bir adla saklayıp sonra listeden seçebilirsiniz.</value></data>
+  <data name="Detail_Statistics" xml:space="preserve"><value>Dinleme istatistikleri</value></data>
+  <data name="Detail_OverTime" xml:space="preserve"><value>Dinleme süresi</value></data>
+  <data name="Detail_MostPlayed" xml:space="preserve"><value>En çok dinlenenler</value></data>
+  <data name="Detail_LastPlayed" xml:space="preserve"><value>Son dinlenenler</value></data>
+  <data name="Detail_Plays" xml:space="preserve"><value>{0} dinlenme · {1}</value></data>
+  <data name="Detail_StepDay" xml:space="preserve"><value>Günlük (son 30 gün)</value></data>
+  <data name="Detail_StepWeek" xml:space="preserve"><value>Haftalık (son 26 hafta)</value></data>
+  <data name="Detail_StepMonth" xml:space="preserve"><value>Aylık (son 12 ay)</value></data>
+  <data name="Detail_StepYear" xml:space="preserve"><value>Yıllık</value></data>
 </root>

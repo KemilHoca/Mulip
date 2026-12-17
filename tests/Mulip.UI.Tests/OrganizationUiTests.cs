@@ -350,6 +350,56 @@ public sealed class OrganizationUiTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task Selected_songs_are_dragged_together_and_their_count_follows_the_pointer()
+    {
+        using var shell = await ShellFixture.OpenAsync();
+        var actions = shell.ViewModel.Collections.Actions;
+        var playlist = shell.Service.Current.Playlists[0];
+        var ids = shell.Service.Current.Songs.Take(5).Select(song => song.Id).ToList();
+        await shell.Service.AddToPlaylistAsync(playlist.Id, ids);
+        actions.OpenCommand.Execute(actions.ToCard(playlist));
+        shell.VisibleTexts();
+        var page = shell.ViewModel.CollectionPage;
+        var before = page.List.Songs.Select(song => song.Id).ToList();
+        var list = shell.Find<ListBox>("SongList");
+        list.SelectedItems!.Clear();
+        list.SelectedItems.Add(page.List.Songs[0]);
+        list.SelectedItems.Add(page.List.Songs[2]);
+        shell.Settle();
+
+        Point Center(int index) => list.ContainerFromIndex(index)!.TranslatePoint(new(200, 20), shell.Window)!.Value;
+        var (start, end) = (Center(0), Center(3));
+        shell.Window.MouseDown(start, MouseButton.Left);
+        shell.Window.MouseMove(start + new Vector(0, 10));
+        shell.Window.MouseMove(end);
+        Assert.Contains("2 şarkı", shell.VisibleTexts());
+        shell.Capture("surukleme");
+        shell.Window.MouseUp(end, MouseButton.Left);
+        Assert.DoesNotContain("2 şarkı", shell.VisibleTexts());
+
+        await shell.WaitAsync(() => page.List.Songs[0].Id == before[1]);
+        Assert.Equal([before[1], before[3], before[0], before[2], .. before.Skip(4)], page.List.Songs.Select(song => song.Id));
+    }
+
+    [AvaloniaFact]
+    public async Task Trash_is_sorted_by_artist_and_items_without_an_artist_come_last()
+    {
+        using var shell = await ShellFixture.OpenAsync();
+        var library = shell.Service.Current;
+        foreach (var name in (string[])["Sessiz Harita", "Kuzey Atölyesi", "Mavi Fener Topluluğu"])
+        {
+            var artist = library.Artists.First(item => item.Name == name);
+            await shell.Service.MoveToTrashAsync(LibraryIndex.Of(library).SongsOfArtist(artist.Id, ArtistRole.Primary).First().Id);
+        }
+
+        Assert.True((await shell.Service.MoveToTrashAsync(LibraryEntity.Album, [library.Albums[0].Id])).Succeeded);
+        var trash = shell.Trash;
+        trash.SelectedSort = trash.Sorts.Single(choice => choice.Value == TrashSort.Artist);
+        Assert.Equal(["Kuzey Atölyesi", "Mavi Fener Topluluğu", "Sessiz Harita"], trash.Items.Take(3).Select(row => row.Detail));
+        Assert.Equal(TrashKind.Album, trash.Items[^1].Kind);
+    }
+
+    [AvaloniaFact]
     public async Task Retention_and_custom_genres_are_managed_in_settings()
     {
         using var shell = await ShellFixture.OpenAsync();

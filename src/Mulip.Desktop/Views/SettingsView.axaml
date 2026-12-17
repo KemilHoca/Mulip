@@ -302,6 +302,14 @@
             <Slider Grid.Row="2" Grid.Column="1" Minimum="-12" Maximum="12" SmallChange="1" Value="{Binding Treble, Mode=TwoWay}" AutomationProperties.Name="{DynamicResource Str.Settings_Treble}" />
             <TextBlock Grid.Row="2" Grid.Column="2" VerticalAlignment="Center" Text="{Binding TrebleText}" />
           </Grid>
+          <StackPanel Spacing="4" IsVisible="{Binding CanNameEqualizer}">
+            <TextBlock Classes="muted" Text="{DynamicResource Str.Eq_SaveHint}" />
+            <DockPanel>
+              <Button x:Name="SaveEqualizer" DockPanel.Dock="Right" Classes="action" Margin="8,0,0,0" Content="{DynamicResource Str.Eq_Save}" Command="{Binding SaveEqualizerCommand}" />
+              <TextBox x:Name="EqualizerName" MaxLength="40" PlaceholderText="{DynamicResource Str.Eq_Name}" Text="{Binding EqualizerName}" AutomationProperties.Name="{DynamicResource Str.Eq_Name}" />
+            </DockPanel>
+          </StackPanel>
+          <Button x:Name="DeleteEqualizer" Classes="action danger" Content="{DynamicResource Str.Eq_Delete}" Command="{Binding DeleteEqualizerCommand}" IsVisible="{Binding HasEqualizerProfile}" />
           <TextBlock Classes="label" Margin="0,8,0,0" Text="{DynamicResource Str.Settings_Crossfade}" />
           <Grid ColumnDefinitions="*,80" ColumnSpacing="12">
             <Slider x:Name="Crossfade" Maximum="12" SmallChange="1" LargeChange="2" TickFrequency="1" IsSnapToTickEnabled="True"
