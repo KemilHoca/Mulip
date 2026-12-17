@@ -1,0 +1,79 @@
+# Yedek Biçimi (`.mylibrary`)
+
+**Durum:** Uygulamada kullanılıyor, otomatik testlerden geçti. **Bağımsız güvenlik incelemesi yapılmadı.** Bu belge incelemeyi yapacak kişi içindir.
+
+Kod: `src/Mulip.Infrastructure/Backup/`, `src/Mulip.Application/Backup/`
+Testler: `tests/Mulip.SecurityTests/BackupTests.cs`, `tests/Mulip.UnitTests/LibraryMergeTests.cs`, `AccountMergeTests.cs`
+
+## Neden bu biçim?
+
+Hesabın dosyaları zaten şifrelidir. Yedek, bu dosyaları olduğu gibi standart bir ZIP (ZIP64) kabına koyar; yeni bir şifreleme yöntemi eklenmez. Şartnamedeki aday libsodium SecretStream kullanılmadı: NSec bunu sunmuyor ve ikinci bir şifreleme katmanı gerekmiyor.
+
+## Dosya düzeni
+
+| ZIP parçası | İçerik |
+|---|---|
+| `mulip-backup.json` | Şifresiz: biçim sürümü, hesap UUID'si, tarih ve yedekleme parolası zarfı |
+| `files/000000`, `files/000001`, … | Hesabın şifreli belgeleri, görselleri ve sözleri |
+| `manifest.enc` | Şifreli liste (`EncryptedBlob`, tür `backup-manifest`): hesap adı ve her dosyanın türü, adı, kimliği, boyutu, SHA-256 özeti |
+
+- Zarf, hesabın o günkü yedekleme parolası zarfının kopyasıdır. Ana parola ve kurtarma anahtarı zarfları **yedeğe girmez**.
+- Parçalar sıkıştırılmaz; şifreli veri küçülmez.
+- Kullanıcı parolası değişince eski yedek, eski yedekleme parolasıyla açılır.
+
+## Yedek alma
+
+1. Yedekleme parolası zarfı açarak sınanır. Boş alan ve FAT32 sınırı denetlenir.
+2. Kütüphane ve oynatıcı kapanır, süren bütünlük kontrolü durur. Hesaba başka bir şey yazmaz.
+3. Hedefin yanındaki geçici dosyaya yazılır ve diske indirilir.
+4. Dosya yeniden açılır: her parçanın özeti karşılaştırılır, her parça çözülür, kütüphane okunur.
+5. Ancak bundan sonra seçilen ad verilir. Eski yedek o ana kadar durur.
+
+Hesapta zaten eksik veya bozuk olan görsel ve sözler atlanır, sayısı kullanıcıya bildirilir. Kütüphanesi okunamayan hesabın yedeği alınmaz.
+
+## Geri yükleme
+
+| Yol | Kimlik ve Master Key | Sırlar |
+|---|---|---|
+| Birleştirme | Değişmez; yalnız aynı hesap kabul edilir | Değişmez |
+| Aynı hesabı kurma | Yedektekiyle aynı | Ana parola ve kurtarma anahtarı yeni, yedekleme parolası aynı |
+| Ayrı hesap | İkisi de yeni | Hepsi yeni; cihaz kayıtları taşınmaz |
+
+- Dosyalar bellekte çözülüp hedef hesap için yeniden şifrelenir, çünkü içerikleri hesabın UUID'sine bağlıdır. Şifresiz hâlleri diske yazılmaz.
+- Yeni hesap yan klasörde hazırlanır, açılıp okunur, sonra adını alır.
+- Karşılama ekranında birleştirme için hesabın **kendi** sırrı istenir. Eski bir yedeğin parolası, hesabın değişen parolasının yerine geçmez.
+
+### Birleştirmenin sırası
+
+hazırlık klasörü (`Operations/merge-…`) → bütün belgelerin anlık görüntüsü (`Recovery/before-merge-…`) → günlük (`Operations/merge.json`, yalnız UUID) → yeni dosyalar → tek kasa kaydı → temizlik
+
+Kasa kaydından önceki her kesinti eski hesabı, sonrakiler yeni hesabı bırakır. Artıklar hesap açılırken, kütüphanenin hangi dosyaları kullandığına bakılarak silinir. Son birleştirmenin anlık görüntüsü bir sonraki birleştirmeye kadar saklanır; uygulamadan geri dönme düğmesi yoktur.
+
+## Tehditler ve karşılıkları
+
+| Saldırı veya bozulma | Sonuç |
+|---|---|
+| Parçanın değişmesi, eksilmesi, yer değiştirmesi, eklenmesi, yinelenmesi | Reddedilir |
+| Dosyanın sonunun kesilmesi | Reddedilir |
+| ZIP içinde `../` gibi adlar | Adlar hiçbir zaman disk yolu olarak kullanılmaz; fazla parça reddedilir |
+| Çok büyük boyut bildiren parça | Tanıtım 64 KB, liste 512 MB ile sınırlıdır; dosya boyutları şifreli listeyle karşılaştırılır |
+| Daha yeni biçim | Açılmaz, "uygulamayı güncelleyin" denir |
+
+## Korumadıkları
+
+- Görünen: hesabın UUID'si, yedek tarihi, dosya sayısı ve boyutları. Hesap adı, şarkı adları ve belge adları görünmez.
+- Yedek, yedekleme parolası kadar güçlüdür. Dosyayı ele geçiren biri parolayı çevrimdışı deneyebilir; Argon2id bunu yavaşlatır, engellemez.
+- Yedek, hesabın Master Key'ini içerir. Eski yedeği ve onun parolasını bilen biri, hesap klasörüne de erişirse güncel hesabı çözebilir; hesabın parolalarını değiştirmek bunu engellemez. Bunun için Master Key yenileme gerekir (Aşama 12 listesinde).
+- ZIP'in tarih gibi alanlarındaki değişiklik fark edilmez; içeriği etkilemez.
+
+## Ölçüm
+
+20 GB'lık yapay yedek (biri 5 GB olan 16 dosya), geliştirme bilgisayarında tek çalıştırma, Debug derleme: yazma 1 dk 9 sn, özet doğrulama 28 sn, en yüksek bellek 137 MB. Yalnız fikir verir; yavaş harici diskte ölçülmedi.
+
+## İnceleyici için kontrol listesi
+
+- [ ] `BackupReader.cs`: sınırlar, yinelenen ve fazla parçaların reddi, hata yolları
+- [ ] Şifresiz tanıtım bölümünün imzasız olması kabul edilebilir (zarf ve liste kendi AAD'leriyle hesaba bağlı, tarih listede yinelenir)
+- [ ] `MergeTransaction.cs`: adım sırası ve artık temizliği
+- [ ] "Korumadıkları" bölümü ürün için kabul edilebilir
+- [ ] Gerçek elektrik kesintisi ve çıkarılabilir diskte deneme (testler o anki klasörün kopyasını açar)

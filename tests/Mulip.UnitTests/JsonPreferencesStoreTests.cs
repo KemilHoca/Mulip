@@ -78,7 +78,7 @@ public sealed class JsonPreferencesStoreTests : IDisposable
     {
         const string content = """{ "schemaVersion": 99, "preferences": {} }""";
         await WriteSettings(content);
-        var service = new PreferencesService(_store);
+        var service = new PreferencesService(_store, TimeProvider.System);
 
         await service.LoadAsync(Token);
         await service.UpdateAsync(current => current with { Theme = ThemeMode.Light });
@@ -91,7 +91,7 @@ public sealed class JsonPreferencesStoreTests : IDisposable
     [Fact]
     public async Task Save_failure_is_reported_and_cleared_after_a_successful_save()
     {
-        var service = new PreferencesService(_store);
+        var service = new PreferencesService(_store, TimeProvider.System);
         await service.LoadAsync(Token);
 
         // "Demo" adında bir dosya, klasörün oluşturulmasını engeller.

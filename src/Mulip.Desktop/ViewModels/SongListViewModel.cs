@@ -199,7 +199,7 @@ public sealed partial class SongListViewModel : ObservableObject, IDisposable
         OnPropertyChanged(string.Empty);
         foreach (var command in (IRelayCommand[])
             [PlayCommand, PlayNextCommand, EnqueueCommand, EditCommand, TrashCommand, ToggleFavoriteCommand, RemoveFromAlbumCommand,
-                RemoveFromPlaylistCommand, OpenArtistCommand, OpenAlbumCommand])
+                RemoveFromPlaylistCommand, OpenArtistCommand, OpenAlbumCommand, ExportCommand])
         {
             command.NotifyCanExecuteChanged();
         }
@@ -263,6 +263,10 @@ public sealed partial class SongListViewModel : ObservableObject, IDisposable
 
     [RelayCommand(CanExecute = nameof(IsInPlaylist))]
     private Task RemoveFromPlaylistAsync() => _actions.RemoveFromPlaylistAsync(Context.PlaylistId!.Value, SelectedIds());
+
+    /// <summary>Müzik dosyası olan en az bir şarkı seçiliyse görünür; dosyası olmayanlar raporda belirtilir.</summary>
+    [RelayCommand(CanExecute = nameof(CanPlaySelected))]
+    private Task ExportAsync() => _actions.Exports.RunAsync(SelectedIds());
 
     private List<Guid> SelectedIdList() => [.. Selected.Select(song => song.Id)];
 

@@ -106,7 +106,7 @@ public sealed class MediaReader(FfmpegRunner ffmpeg) : IMediaReader
     }
 
     /// <summary>Modelde karşılığı olmayan etiketleri özgün adlarıyla saklar.</summary>
-    private static Dictionary<string, string> ReadAdditional(Track? track)
+    internal static Dictionary<string, string> ReadAdditional(Track? track)
     {
         var additional = new Dictionary<string, string>();
         if (track is null)

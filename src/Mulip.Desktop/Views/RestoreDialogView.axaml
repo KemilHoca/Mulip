@@ -1,0 +1,24 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mulip.Desktop.ViewModels"
+             xmlns:views="using:Mulip.Desktop.Views"
+             x:Class="Mulip.Desktop.Views.RestoreDialogView"
+             x:DataType="vm:RestoreDialogViewModel">
+  <StackPanel MinWidth="380" Spacing="16">
+    <TextBlock Classes="h3" Text="{Binding Title}" />
+    <views:OpenBackupView DataContext="{Binding Source}" />
+    <StackPanel Spacing="4" IsVisible="{Binding IsSameAccount}">
+      <RadioButton x:Name="MergeChoice" GroupName="Restore" IsChecked="{Binding IsMerge}">
+        <TextBlock TextWrapping="Wrap" Text="{DynamicResource Str.Restore_MergeChoice}" />
+      </RadioButton>
+      <RadioButton x:Name="NewAccountChoice" GroupName="Restore" IsChecked="{Binding !IsMerge}">
+        <TextBlock TextWrapping="Wrap" Text="{DynamicResource Str.Restore_NewChoice}" />
+      </RadioButton>
+    </StackPanel>
+    <TextBlock TextWrapping="Wrap" Text="{DynamicResource Str.Restore_OtherAccount}" IsVisible="{Binding IsOtherAccount}" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{DynamicResource Space.S}">
+      <Button x:Name="CancelRestore" Classes="action" IsCancel="True" Content="{DynamicResource Str.Common_Cancel}" Command="{Binding CancelCommand}" />
+      <Button x:Name="ContinueRestore" Classes="action primary" Content="{DynamicResource Str.Create_Continue}" Command="{Binding ContinueCommand}" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

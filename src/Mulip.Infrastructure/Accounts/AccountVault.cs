@@ -27,6 +27,7 @@ internal sealed partial class AccountVault : IDisposable
     private const string PreviousManifestFile = "manifest.previous.json.enc";
     private const string DamagedPrefix = "damaged-";
     private const string VersionPrefix = "version";
+    private const string SnapshotPrefix = "before-merge-";
 
     private static readonly string ManifestMirror = Path.Combine(RecoveryDirectory, ManifestFile);
     private static readonly string JournalFile = Path.Combine("Operations", "journal.json");
@@ -106,6 +107,28 @@ internal sealed partial class AccountVault : IDisposable
     /// <summary>Kütüphanedeki son değişiklikten önceki sürüm.</summary>
     public Task<byte[]?> ReadPreviousAsync(string name, CancellationToken cancellationToken = default) =>
         ReadFromAsync(() => _previous, name, cancellationToken);
+
+    /// <summary>Geçerli belgelerin listesi.</summary>
+    public IReadOnlyList<VaultFile> Files => _manifest.Files;
+
+    /// <returns>Belgenin doğrulanmış şifreli dosyası, olduğu gibi.</returns>
+    /// <exception cref="VaultDamagedException">Dosya da kopyası da bozuk.</exception>
+    public async Task<byte[]> ReadEncryptedAsync(VaultFile file, CancellationToken cancellationToken = default)
+    {
+        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            EnsureUsable();
+            return await CheckFileAsync(file, _startupFindings).ConfigureAwait(false) is not null
+                && await ReadIfExistsAsync(file.Path()).ConfigureAwait(false) is { } blob
+                ? blob
+                : throw new VaultDamagedException(file.Path());
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
 
     public IReadOnlyList<string> NamesStartingWith(string prefix) =>
         [.. _manifest.Files.Select(file => file.Name).Where(name => name.StartsWith(prefix, StringComparison.Ordinal)).Order(StringComparer.Ordinal)];
@@ -191,7 +214,28 @@ internal sealed partial class AccountVault : IDisposable
     }
 
     /// <summary>Biçim değişmeden önce kütüphanenin geçerli şifreli dosyalarını ve manifesti kopyalar.</summary>
-    public async Task PreserveLibraryVersionAsync(string name)
+    public Task PreserveLibraryVersionAsync(string name) => CopyDocumentsAsync(name, VaultDocuments.Library.Contains);
+
+    /// <summary>Birleştirmeden önce bütün belgelerin anlık görüntüsünü alır. Önceki birleştirmenin görüntüsü bundan sonra silinir.</summary>
+    public async Task SnapshotAsync()
+    {
+        var recovery = Path.Combine(_folder, RecoveryDirectory);
+        var old = Directory.Exists(recovery) ? Directory.GetDirectories(recovery, $"{SnapshotPrefix}*") : [];
+        await CopyDocumentsAsync($"{SnapshotPrefix}{_clock.GetUtcNow():yyyyMMdd'T'HHmmssfff'Z'}-{Guid.NewGuid():N}", _ => true).ConfigureAwait(false);
+        foreach (var folder in old)
+        {
+            try
+            {
+                Directory.Delete(folder, recursive: true);
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            {
+                // Eski görüntü yalnız yer tutar; sonraki birleştirmede yeniden denenir.
+            }
+        }
+    }
+
+    private async Task CopyDocumentsAsync(string name, Func<string, bool> isIncluded)
     {
         await _gate.WaitAsync().ConfigureAwait(false);
         try
@@ -206,7 +250,7 @@ internal sealed partial class AccountVault : IDisposable
             // Yan klasörde hazırlanır; yarım kopya tamamlanmış sanılmaz.
             var work = $"{target}-{Guid.NewGuid():N}";
             Directory.CreateDirectory(work);
-            foreach (var file in _manifest.Files.Where(file => VaultDocuments.Library.Contains(file.Name)))
+            foreach (var file in _manifest.Files.Where(file => isIncluded(file.Name)))
             {
                 File.Copy(Full(file.Path()), Path.Combine(work, Path.GetFileName(file.Path())));
             }
@@ -470,7 +514,8 @@ internal sealed partial class AccountVault : IDisposable
                 && !path.StartsWith(EncryptedFileStore.ArtworkDirectory + Path.DirectorySeparatorChar, StringComparison.Ordinal)
                 && !path.StartsWith(EncryptedFileStore.LyricsDirectory + Path.DirectorySeparatorChar, StringComparison.Ordinal)
                 && !path.StartsWith(Path.Combine(RecoveryDirectory, DamagedPrefix), StringComparison.Ordinal)
-                && !path.StartsWith(Path.Combine(RecoveryDirectory, VersionPrefix), StringComparison.Ordinal))
+                && !path.StartsWith(Path.Combine(RecoveryDirectory, VersionPrefix), StringComparison.Ordinal)
+                && !path.StartsWith(Path.Combine(RecoveryDirectory, SnapshotPrefix), StringComparison.Ordinal))
             .Select(path => new IntegrityFinding(IntegrityProblem.UnknownFile, IntegrityAction.LeftUntouched, path))
             .ToList();
     }

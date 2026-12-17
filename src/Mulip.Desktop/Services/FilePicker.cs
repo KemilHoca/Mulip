@@ -23,6 +23,12 @@ public interface IFilePicker
     /// <returns>Dışa aktarılacak dosyanın yolu (.lrc veya .txt); vazgeçildiyse <c>null</c>.</returns>
     Task<string?> PickLyricsTargetAsync(string title, string suggestedName, bool prefersLrc);
 
+    /// <returns>Seçilen <c>.mylibrary</c> dosyası; vazgeçildiyse <c>null</c>.</returns>
+    Task<string?> PickBackupAsync(string title);
+
+    /// <returns>Oluşturulacak dosyanın yolu; vazgeçildiyse <c>null</c>. Dosya henüz yazılmaz.</returns>
+    Task<string?> PickTargetAsync(string title, string suggestedName, string extension);
+
     /// <returns>Vazgeçildiyse <c>null</c>, kaydedilemediyse <c>false</c>.</returns>
     Task<bool?> SaveTextAsync(string title, string suggestedName, string content);
 
@@ -61,6 +67,26 @@ public sealed class FilePicker : IFilePicker
             SuggestedFileName = suggestedName,
             DefaultExtension = prefersLrc ? "lrc" : "txt",
             FileTypeChoices = prefersLrc ? [lrc, txt] : [txt, lrc],
+        });
+        return file?.TryGetLocalPath();
+    }
+
+    public async Task<string?> PickBackupAsync(string title) =>
+        (await PickAsync(title, allowsMany: false, new FilePickerFileType("Mulip (.mylibrary)") { Patterns = ["*.mylibrary"] })).FirstOrDefault();
+
+    public async Task<string?> PickTargetAsync(string title, string suggestedName, string extension)
+    {
+        if (Storage is not { } storage)
+        {
+            return null;
+        }
+
+        using var file = await storage.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = title,
+            SuggestedFileName = suggestedName,
+            DefaultExtension = extension,
+            FileTypeChoices = [new FilePickerFileType(extension == "mylibrary" ? "Mulip (.mylibrary)" : extension.ToUpperInvariant()) { Patterns = [$"*.{extension}"] }],
         });
         return file?.TryGetLocalPath();
     }

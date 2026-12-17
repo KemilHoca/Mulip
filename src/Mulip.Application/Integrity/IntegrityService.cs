@@ -13,6 +13,7 @@ public sealed class IntegrityService(IWorkspace workspace, LibraryService librar
     private static readonly TimeSpan FullCheckInterval = TimeSpan.FromDays(7);
 
     private readonly SemaphoreSlim _lock = new(1, 1);
+    private readonly CancellationTokenSource _stop = new();
 
     public IntegrityHistory History { get; private set; } = IntegrityHistory.Empty;
 
@@ -44,16 +45,28 @@ public sealed class IntegrityService(IWorkspace workspace, LibraryService librar
         return findings;
     }
 
-    /// <returns>Kontrol yapılabildiyse rapor; klasöre erişilemediyse <c>null</c>.</returns>
+    /// <summary>
+    /// Süren kontrolü durdurur ve bitmesini bekler. Yedekleme veya birleştirme sırasında yapılan kontrol, hazırlanan
+    /// dosyaları sorun sanabilirdi. Hesap yeniden açılınca kontrol baştan yapılır.
+    /// </summary>
+    public async Task StopAsync()
+    {
+        await _stop.CancelAsync();
+        await _lock.WaitAsync();
+        _lock.Release();
+    }
+
+    /// <returns>Kontrol yapılabildiyse rapor; klasöre erişilemediyse veya kontrol durdurulduysa <c>null</c>.</returns>
     public async Task<IntegrityReport?> CheckAsync(IntegrityTrigger trigger, CancellationToken cancellationToken = default)
     {
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _stop.Token);
         await _lock.WaitAsync(cancellationToken);
         IsChecking = true;
         Changed?.Invoke(this, EventArgs.Empty);
         try
         {
             var findings = new List<IntegrityFinding>(
-                await Task.Run(() => workspace.Inspector.InspectAllAsync(cancellationToken), cancellationToken));
+                await Task.Run(() => workspace.Inspector.InspectAllAsync(linked.Token), linked.Token));
             if (library.State == LibraryState.Corrupt && findings.All(finding => !finding.NeedsAttention()))
             {
                 findings.Add(new(IntegrityProblem.UnreadableLibrary, IntegrityAction.LeftUntouched, "library"));
@@ -61,7 +74,8 @@ public sealed class IntegrityService(IWorkspace workspace, LibraryService librar
 
             return await SaveReportAsync(trigger, isFullCheck: true, findings);
         }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException
+            || (exception is OperationCanceledException && _stop.IsCancellationRequested))
         {
             return null;
         }

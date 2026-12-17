@@ -28,7 +28,8 @@
             </Button>
             <Button x:Name="EditDetail" Classes="action" Content="{DynamicResource Str.Library_Update}" Command="{Binding Actions.EditCommand}"
                     CommandParameter="{Binding Card}" IsVisible="{Binding CanEdit}" />
-            
+            <Button x:Name="ExportDetail" Classes="action" Content="{DynamicResource Str.Menu_Export}" Command="{Binding Actions.ExportCommand}"
+                    CommandParameter="{Binding Card}" IsVisible="{Binding CanExport}" />
             <Button x:Name="DeleteDetail" Classes="action danger" Content="{DynamicResource Str.Library_Delete}" Command="{Binding Actions.DeleteCommand}"
                     CommandParameter="{Binding Card}" IsVisible="{Binding CanEdit}" />
           </WrapPanel>

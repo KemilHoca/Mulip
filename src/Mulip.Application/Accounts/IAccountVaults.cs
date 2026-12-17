@@ -40,6 +40,9 @@ public interface IAccountSession : IWorkspace, IAsyncDisposable
     /// <summary>Hesap klasörü kayboldu (ör. harici disk çıkarıldı). Herhangi bir iş parçacığından gelebilir.</summary>
     event EventHandler? StorageLost;
 
+    /// <summary>Sırrın bu hesabı açıp açmadığı; hesapta bir şey değiştirmez.</summary>
+    Task<AccountError> VerifyAsync(Credential credential);
+
     Task<AccountError> UpdateProfileAsync(string name, string description);
 
     /// <param name="photoId">Görsel deposuna kaydedilmiş fotoğraf; boşsa fotoğraf kaldırılır. Eski dosya silinir.</param>
@@ -69,7 +72,9 @@ public interface IAccountVaults
 
     Task<IPendingAccount> PrepareAsync(NewAccount account);
 
-    Task<AccountResult<IAccountSession>> CreateAsync(IPendingAccount pending);
+    /// <param name="progress">Yedekten kurulurken 0 ile 1 arası.</param>
+    Task<AccountResult<IAccountSession>> CreateAsync(
+        IPendingAccount pending, IProgress<double>? progress = null, CancellationToken cancellationToken = default);
 
     Task<AccountResult<IAccountSession>> OpenAsync(Guid id, string folder, Credential credential);
 

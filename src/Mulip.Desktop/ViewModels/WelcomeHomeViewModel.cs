@@ -52,6 +52,9 @@ public sealed partial class WelcomeHomeViewModel : WelcomeStepViewModel
     private void Create() => _welcome.ShowCreate();
 
     [RelayCommand]
+    private void Restore() => _welcome.ShowRestore();
+
+    [RelayCommand]
     private Task OpenDemoAsync() => _welcome.OpenDemoAsync();
 
     [RelayCommand]

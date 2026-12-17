@@ -64,6 +64,17 @@
         </StackPanel>
       </Border>
 
+      <Border x:Name="BackupSettings" Classes="card" IsVisible="{Binding Account.IsAvailable}">
+        <StackPanel Spacing="{DynamicResource Space.S}" DataContext="{Binding Account}" x:DataType="vm:AccountSettingsViewModel">
+          <TextBlock Classes="h3" Text="{DynamicResource Str.Settings_Backup}" />
+          <TextBlock Classes="muted" Text="{DynamicResource Str.Settings_BackupHint}" />
+          <WrapPanel ItemSpacing="8" LineSpacing="8">
+            <Button x:Name="BackUp" Classes="action primary" Content="{DynamicResource Str.Settings_BackUpNow}" Command="{Binding BackUpCommand}" />
+            <Button x:Name="RestoreFromBackup" Classes="action" Content="{DynamicResource Str.Settings_RestoreBackup}" Command="{Binding RestoreBackupCommand}" />
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+
       <Border Classes="card">
         <StackPanel Spacing="{DynamicResource Space.S}" MinWidth="360">
           <TextBlock Classes="h3" Text="{DynamicResource Str.Settings_Theme}" />
@@ -253,6 +264,26 @@
                 <DataTemplate x:DataType="vm:IntegrityReportRow">
                   <StackPanel Margin="0,4">
                     <TextBlock Text="{Binding Title}" />
+                    <TextBlock Classes="muted caption" Text="{Binding Details}" />
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </Expander>
+        </StackPanel>
+      </Border>
+
+      <Border x:Name="OperationSettings" Classes="card">
+        <StackPanel Spacing="{DynamicResource Space.S}" DataContext="{Binding Operations}" x:DataType="vm:OperationHistoryViewModel">
+          <TextBlock Classes="h3" Text="{DynamicResource Str.Settings_Operations}" />
+          <TextBlock Classes="muted" Text="{DynamicResource Str.Settings_OperationsHint}" />
+          <TextBlock Text="{DynamicResource Str.Settings_NoOperations}" IsVisible="{Binding IsEmpty}" />
+          <Expander x:Name="OperationHistory" Header="{DynamicResource Str.Settings_OperationsShow}" HorizontalAlignment="Stretch" IsVisible="{Binding !IsEmpty}">
+            <ItemsControl ItemsSource="{Binding Rows}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:OperationRow">
+                  <StackPanel Margin="0,4">
+                    <TextBlock TextWrapping="Wrap" Text="{Binding Title}" />
                     <TextBlock Classes="muted caption" Text="{Binding Details}" />
                   </StackPanel>
                 </DataTemplate>

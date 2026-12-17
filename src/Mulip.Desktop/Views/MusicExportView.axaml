@@ -1,0 +1,25 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mulip.Desktop.ViewModels"
+             x:Class="Mulip.Desktop.Views.MusicExportView"
+             x:DataType="vm:MusicExportViewModel">
+  <StackPanel MinWidth="380" Spacing="16">
+    <TextBlock Classes="h3" Text="{Binding Title}" />
+    <TextBlock TextWrapping="Wrap" Text="{Binding Text}" />
+    <StackPanel Spacing="4">
+      <TextBlock Classes="label" Text="{DynamicResource Str.Export_Format}" />
+      <ComboBox x:Name="MusicFormat" Classes="initial-focus" HorizontalAlignment="Stretch" ItemsSource="{Binding Formats}" SelectedItem="{Binding Format}"
+                IsEnabled="{Binding IsIdle}" DisplayMemberBinding="{Binding Label, DataType={x:Type vm:IChoice}}"
+                AutomationProperties.Name="{DynamicResource Str.Export_Format}" />
+    </StackPanel>
+    <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource Str.MusicExport_Hint}" />
+    <DockPanel IsVisible="{Binding IsRunning}">
+      <TextBlock DockPanel.Dock="Right" Margin="12,0,0,0" Text="{Binding ProgressText}" />
+      <ProgressBar Maximum="1" VerticalAlignment="Center" Value="{Binding Progress, Mode=OneWay}" AutomationProperties.Name="{Binding Title}" />
+    </DockPanel>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{DynamicResource Space.S}">
+      <Button x:Name="CancelExport" Classes="action" IsCancel="True" Content="{DynamicResource Str.Common_Cancel}" Command="{Binding CancelCommand}" />
+      <Button x:Name="StartExport" Classes="action primary" IsDefault="True" Content="{DynamicResource Str.MusicExport_Start}" Command="{Binding StartCommand}" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

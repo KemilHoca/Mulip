@@ -34,6 +34,8 @@ public enum AccountError
     HeaderDamaged,
     DataDamaged,
     StorageFailed,
+    NotEnoughSpace,
+    Cancelled,
 }
 
 public readonly record struct AccountResult<T>(AccountError Error, T? Value)

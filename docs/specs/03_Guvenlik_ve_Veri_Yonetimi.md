@@ -136,9 +136,19 @@ Yedekleme sırasında hesabın tamamı kilitlenir ve oynatma durur; hesaba veri 
 
 Kapsayıcı sürümlüdür. Yeni yazılım eski yedeği kopya üzerinde okuyup taşıyabilir; kaynak yedek değiştirilmez. Eski yazılım ileri sürüm yedeği açamaz ve kullanıcıya açıklama gösterir. Aynı hesaba geri yükleme Account UUID'yi korur. Yeni hesap olarak içe aktarma yeni Account UUID ve yeni güvenlik bilgileri/anahtar hiyerarşisi oluşturur; şarkı/sanatçı/albüm/medya UUID'leri korunabilir, DEK'ler yeni Master Key altında yeniden sarılır; eski cihaz özel anahtarları aktarılmaz.
 
+**[TEKNİK KARAR — 17.12.2026, Aşama 11]**
+- Yedek için SecretStream kullanılmadı: hesabın dosyaları zaten şifrelidir, ikinci bir şifreleme katmanı eklenmez. JSON bu yüzden sıkıştırılmaz.
+- Yeni hesaba yalnız DEK'i yeniden sarmak yetmez; dosyaların içeriği de hesap UUID'sine bağlıdır. Dosyalar bellekte çözülüp yeni hesap için yeniden şifrelenir. Müzik ve video bağlandığında da aynı yol gerekecektir ve büyük kütüphanede süre alır.
+- Yedekte yalnız yedekleme parolası zarfı bulunur. Ayrıntılar ve inceleme listesi: `docs/security/Yedek_Bicimi.md`.
+
 ## 14. Birleştirme algoritması
 
 Aynı UUID'li kaynak kayıtta `LastModifiedAt` değeri daha yeni olan bütün kayıt kazanır. Zaman damgaları eşit ve içerikler farklıysa çakışma raporlanır; mevcut kayıt korunur, tahmin yapılmaz. Yedekte kaydın bulunmaması silindiği anlamına gelmez. Kalıcı silme bilgisi tombstone üzerinden anlaşılır. İlişki kayıtları ayrı ayrı birleştirilir; böylece farklı kopyalarda yapılan bağımsız eklemeler korunur. Dinleme olayları event UUID ile eklenir ve yinelenenler ayıklanır; mevcut olay ezilmez. Albüm/sanatçı türetilmiş alanları ve istatistikler yeniden hesaplanır. Ayarlar anahtar/kayıt bazında en yeni zaman damgasıyla birleştirilir; eşit zaman damgasında farklı değer varsa çakışma raporu oluşturulur. Birleştirme öncesinde mevcut hesabın anlık görüntüsü alınır; işlem hazırlık alanında yürütülür, dosya/ilişki/bütünlük doğrulaması yapılır, sonra atomik olarak etkinleştirilir. Hata olursa geri alma uygulanır. Rapor eklenen, güncellenen, değişmeyen, silinmesi korunan, çakışan ve başarısız kayıtlarla önce/sonra sayılarını içerir.
+
+**[TEKNİK KARAR — 17.12.2026, Aşama 11]**
+- Çöpteki kayıtta silinme zamanı değişme zamanı sayılır; son işlem geçerlidir. Çöpte kalan şarkının diğer kopyadaki sözleri ve görselleri çöpteki kayda eklenir.
+- Birlikte duramayan bağlardan (ikinci albüm, aynı şarkının listede ikinci kez bulunması) yenisi kalır ve bildirilir. Dördüncü Canvas ve yedekteki kayıt kazanınca değişen kapak Çöp Kutusu'na gider.
+- Oynatma kuyruğu, cihaz kayıtları, bütünlük raporları ve arama dizini birleştirilmez.
 
 ## 15. Anahtar rotasyonu ve hesap silme
 

@@ -214,7 +214,14 @@ public sealed class ImportService(
         Session = Session with { Items = [.. Session.Items.Where(item => item.Status != ImportItemStatus.Pending)] };
         await TrySaveSessionAsync();
         await UpdateAlbumGainsAsync();
+        await LogAsync();
         SetState(ImportState.Finished);
+    }
+
+    private Task LogAsync()
+    {
+        var count = Session!.Count(ImportItemStatus.Completed);
+        return library.LogAsync(OperationKinds.Import, count > 0, count);
     }
 
     /// <summary>Sonuç ekranını kapatır; yeni içe aktarma başlatılabilir.</summary>
@@ -236,6 +243,7 @@ public sealed class ImportService(
             if (Session!.Count(ImportItemStatus.Pending) == 0)
             {
                 await UpdateAlbumGainsAsync();
+                await LogAsync();
                 SetState(ImportState.Finished);
             }
             else

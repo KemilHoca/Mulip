@@ -33,6 +33,12 @@ public sealed record AppPreferences
 
     public static AppPreferences Default { get; } = new();
 
+    /// <summary>
+    /// Her ayarın son değişme zamanı (ör. <c>Audio.Preset</c>); yedek birleştirilirken hangisinin yeni olduğu bununla
+    /// anlaşılır. Aşama 11'den önce değişen ayarın zamanı bilinmez ve burada yoktur.
+    /// </summary>
+    public IReadOnlyDictionary<string, DateTimeOffset>? ChangedAt { get; init; }
+
     public ThemeMode Theme { get; init; } = ThemeMode.Dark;
 
     /// <summary>Boşsa kullanıcı henüz seçim yapmamıştır ve işletim sisteminin dili kullanılır.</summary>

@@ -94,6 +94,14 @@ public sealed record LibraryData
         .Concat(TrashedAlbums).Concat(TrashedPlaylists).Concat(TrashedImages)
         .Concat(TrashedVideos).Concat(TrashedCanvases).Concat(TrashedLyrics);
 
+    /// <summary>Şarkı, sanatçı, albüm, liste veya videonun adı; çöptekiler dahil.</summary>
+    public string? NameOf(Guid id) =>
+        Songs.Concat(Trash.Select(item => item.Song)).FirstOrDefault(song => song.Id == id)?.Title
+        ?? Artists.Concat(TrashedArtists.Select(item => item.Artist)).FirstOrDefault(artist => artist.Id == id)?.Name
+        ?? Albums.Concat(TrashedAlbums.Select(item => item.Album)).FirstOrDefault(album => album.Id == id)?.Title
+        ?? Playlists.Concat(TrashedPlaylists.Select(item => item.Playlist)).FirstOrDefault(playlist => playlist.Id == id)?.Name
+        ?? AllVideos().FirstOrDefault(video => video.Id == id)?.Title;
+
     /// <summary>
     /// Tahmin yürütmeden düzeltilemeyecek durumları arar: yinelenen UUID, boş ad, bir şarkıda birden çok birincil
     /// sanatçı, müzik dosyası veya albüm, listede yinelenen şarkı, bir şarkıda üçten çok Canvas. Kopuk bağ güvenle onarılabildiği için burada hata sayılmaz.

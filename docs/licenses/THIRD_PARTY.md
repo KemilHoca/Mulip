@@ -9,7 +9,7 @@
 | Microsoft.Extensions.DependencyInjection | 10.0.16 | MIT | Bağımlılık yönetimi |
 | System.Security.Cryptography.ProtectedData | 10.0.16 | MIT | Windows güvenli deposu |
 | NSec.Cryptography / libsodium | 26.4.0 / 1.0.22 | MIT / ISC | Şifreleme |
-| z440.atl.core (ATL) | 7.23.0 | MIT | Müzik etiketleri |
+| z440.atl.core (ATL) | 7.23.0 | MIT | Müzik etiketlerini okuma ve dışa aktarırken yazma |
 | Ude.NetStandard (ATL'nin bağımlılığı) | 1.2.0 | MPL 1.1, GPL 2.0 veya LGPL 2.1; **MPL 1.1 seçildi** | Yazı kodlaması tanıma |
 | SoundFlow / miniaudio | 1.4.2 / pakette gelen | MIT / MIT veya Unlicense (MIT seçildi) | FLAC çözme ve ses aygıtı |
 | SkiaSharp / Skia | 3.119.4 | MIT / BSD 3-Clause | Kapakları JPG yapma |
@@ -29,6 +29,7 @@ Google Tink 1.16.1 (Apache-2.0), şifreli müzik biçimini karşılaştırmak i�
 
 - **Kaynak:** `FFmpeg-Builds/FFmpeg-Builds` deposunun 30 Kasım 2026 tarihli `win64-lgpl-shared` derlemesi. Adres ve SHA-256 özeti `tools/ffmpeg/Get-FFmpeg.ps1` içinde sabittir.
 - **Doğrulanan:** `--enable-gpl` ve `--enable-nonfree` yok, `--enable-version3` var. libx264 ve libfdk_aac içermiyor.
+- **Dışa aktarma kodlayıcıları:** libmp3lame (LGPL) ve libvorbis (BSD) bu derlemenin içindedir; AAC ve WMA için FFmpeg'in kendi kodlayıcıları kullanılır.
 - **Kullanım biçimi:** Ayrı program olarak çalıştırılır, uygulamaya bağlanmaz. Lisans metni `FFMPEG-LICENSE.txt` adıyla yanında durur; Ayarlar > Lisanslar bölümünde belirtilir.
 
 ### Dağıtımdan önce yapılacaklar

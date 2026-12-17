@@ -149,7 +149,7 @@ public sealed class ListeningHistory(IDocumentStore store)
         };
     }
 
-    private static bool IsValid(HistoryMonth month) => month is { Events: not null, Deleted: not null }
+    internal static bool IsValid(HistoryMonth month) => month is { Events: not null, Deleted: not null }
         && month.Events.All(item => item is { Song: { Artist: not null, Guests: not null, Genres: not null } }
             && item.Id != Guid.Empty && item.Listened >= TimeSpan.Zero && item.EndedAt >= item.StartedAt);
 

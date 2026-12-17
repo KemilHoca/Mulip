@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Mulip.Application.Accounts;
+using Mulip.Application.Backup;
 using Mulip.Application.Workspaces;
 using Mulip.Core.Preferences;
 using Mulip.Desktop.Services;
@@ -21,6 +22,8 @@ public sealed partial class WelcomeViewModel : ObservableObject
     private readonly NotificationService _notifications;
     private readonly LocalizationService _localization;
     private readonly IFilePicker _files;
+    private readonly IAccountBackups _backups;
+    private readonly BackupFlow _flow;
 
     public WelcomeViewModel(
         AccountService accounts,
@@ -30,7 +33,9 @@ public sealed partial class WelcomeViewModel : ObservableObject
         DialogService dialogs,
         NotificationService notifications,
         LocalizationService localization,
-        IFilePicker files)
+        IFilePicker files,
+        IAccountBackups backups,
+        BackupFlow flow)
     {
         _accounts = accounts;
         _host = host;
@@ -40,6 +45,9 @@ public sealed partial class WelcomeViewModel : ObservableObject
         _notifications = notifications;
         _localization = localization;
         _files = files;
+        _backups = backups;
+        _flow = flow;
+        _flow.SeparateAccountRequested += (_, backup) => ShowRestore().Use(backup);
         _localization.LanguageChanged += (_, _) => (Step as WelcomeHomeViewModel)?.Refresh();
     }
 
@@ -122,10 +130,19 @@ public sealed partial class WelcomeViewModel : ObservableObject
         Step = new CreateAccountViewModel(this, _accounts, _preferences, _localization, _files);
     }
 
-    public void ShowRecoveryKey(IPendingAccount pending, string accountName, CreateAccountViewModel previous)
+    public RestoreViewModel ShowRestore()
     {
         Message = null;
-        Step = new RecoveryKeyViewModel(this, _accounts, pending, accountName, previous, _localization, _files);
+        var step = new RestoreViewModel(this, _accounts, _backups, _flow, _localization, _files);
+        Step = step;
+        return step;
+    }
+
+    /// <param name="created">Hesap oluşunca önceki adımın parolalarını siler.</param>
+    public void ShowRecoveryKey(IPendingAccount pending, string accountName, WelcomeStepViewModel previous, bool isRestore, Action created)
+    {
+        Message = null;
+        Step = new RecoveryKeyViewModel(this, _accounts, pending, accountName, previous, isRestore, created, _localization, _files);
     }
 
     public void Return(WelcomeStepViewModel step) => Step = step;

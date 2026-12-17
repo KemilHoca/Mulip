@@ -124,8 +124,11 @@ internal static class LibraryDiff
     public static LibraryData WithTombstones(LibraryData before, LibraryData after, DateTimeOffset now)
     {
         var existing = Entities(after).ToHashSet();
-        var removed = Entities(before).Distinct().Where(entity => !existing.Contains(entity)).ToList();
         var kept = after.Tombstones.Where(tombstone => !existing.Contains((tombstone.EntityType, tombstone.EntityId))).ToList();
+
+        // Birleştirmede silme izi yedekten de gelmiş olabilir; aynı kayda ikinci iz yazılmaz.
+        var marked = kept.Select(tombstone => (tombstone.EntityType, tombstone.EntityId)).ToHashSet();
+        var removed = Entities(before).Distinct().Where(entity => !existing.Contains(entity) && !marked.Contains(entity)).ToList();
         if (removed.Count == 0 && kept.Count == after.Tombstones.Count)
         {
             return after;

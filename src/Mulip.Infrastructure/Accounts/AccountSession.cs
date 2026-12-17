@@ -9,6 +9,7 @@ using Mulip.Application.Preferences;
 using Mulip.Application.Security;
 using Mulip.Application.Storage;
 using Mulip.Application.Videos;
+using Mulip.Infrastructure.Backup;
 using Mulip.Infrastructure.Media;
 using Mulip.Infrastructure.Security;
 
@@ -52,6 +53,22 @@ internal sealed class AccountSession : IAccountSession, IWorkspaceInspector
     }
 
     public event EventHandler? StorageLost;
+
+    internal AccountVault Vault => _vault;
+
+    internal AccountHeader Header => _header;
+
+    internal EncryptedFileStore ArtworkStore => _artwork;
+
+    internal EncryptedFileStore LyricsStore => _lyrics;
+
+    internal MasterKey Key => _key;
+
+    /// <summary>Aynı hesabın başka bir klasördeki (ör. birleştirme hazırlığı) görsel ve söz depoları.</summary>
+    internal (EncryptedFileStore Artwork, EncryptedFileStore Lyrics) OpenStores(string folder) =>
+        (EncryptedFileStore.ForArtwork(folder, Id, _key), EncryptedFileStore.ForLyrics(folder, Id, _key));
+
+    internal void ReplaceProfile(AccountProfile profile) => Profile = profile;
 
     public Guid Id => _header.AccountId;
 
@@ -102,6 +119,7 @@ internal sealed class AccountSession : IAccountSession, IWorkspaceInspector
                 Devices = await ReadAsync<IReadOnlyList<TrustedDevice>>(vault, VaultDocuments.Devices).ConfigureAwait(false) ?? [],
                 _device = DeviceIdentity.Load(secureStore, header.AccountId),
             };
+            await MergeTransaction.RecoverAsync(session).ConfigureAwait(false);
             return session;
         }
         catch
@@ -133,6 +151,8 @@ internal sealed class AccountSession : IAccountSession, IWorkspaceInspector
             // Hesap kullanılabilir; yalnız oturum sürdürme bu kez çalışmaz ve parola istenir.
         }
     }
+
+    public Task<AccountError> VerifyAsync(Credential credential) => Task.Run(() => Verify(credential));
 
     public async Task<AccountError> UpdateProfileAsync(string name, string description)
     {

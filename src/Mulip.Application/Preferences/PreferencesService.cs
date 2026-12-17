@@ -11,7 +11,7 @@ public enum PreferencesProblem
 }
 
 /// <summary>Etkin tercihleri tutar, değişiklikleri duyurur ve kalıcı olarak kaydeder.</summary>
-public sealed class PreferencesService(IPreferencesStore store)
+public sealed class PreferencesService(IPreferencesStore store, TimeProvider clock)
 {
     private readonly SemaphoreSlim _saveLock = new(1, 1);
     private bool _canSave = true;
@@ -50,7 +50,7 @@ public sealed class PreferencesService(IPreferencesStore store)
             return;
         }
 
-        Current = updated;
+        Current = SettingFields.Stamp(Current, updated, clock.GetUtcNow());
         Changed?.Invoke(this, EventArgs.Empty);
 
         if (!_canSave)

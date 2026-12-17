@@ -40,6 +40,7 @@ public sealed partial class CardGridView : UserControl
         {
             e.Cancel = Selected is null;
             EditItem.IsVisible = DeleteItem.IsVisible = Selected?.IsProtected == false;
+            ExportItem.IsVisible = Actions?.CanExport == true && Selected?.SongCount > 0;
         };
     }
 
@@ -109,6 +110,8 @@ public sealed partial class CardGridView : UserControl
     private void OnFavoriteClick(object? sender, RoutedEventArgs e) => Actions?.ToggleFavoriteCommand.Execute(Selected);
 
     private void OnEditClick(object? sender, RoutedEventArgs e) => Actions?.EditCommand.Execute(Selected);
+
+    private void OnExportClick(object? sender, RoutedEventArgs e) => Actions?.ExportCommand.Execute(Selected);
 
     private void OnDeleteClick(object? sender, RoutedEventArgs e) => Actions?.DeleteCommand.Execute(Selected);
 }

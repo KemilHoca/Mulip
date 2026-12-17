@@ -2,7 +2,9 @@ using System.Globalization;
 using Avalonia.Platform;
 using Microsoft.Extensions.DependencyInjection;
 using Mulip.Application.Accounts;
+using Mulip.Application.Backup;
 using Mulip.Application.Demo;
+using Mulip.Application.Export;
 using Mulip.Application.Import;
 using Mulip.Application.Integrity;
 using Mulip.Application.Library;
@@ -20,6 +22,7 @@ using Mulip.Desktop.Services;
 using Mulip.Desktop.ViewModels;
 using Mulip.Infrastructure.Accounts;
 using Mulip.Infrastructure.Audio;
+using Mulip.Infrastructure.Backup;
 using Mulip.Infrastructure.Demo;
 using Mulip.Infrastructure.Media;
 using Mulip.Infrastructure.Preferences;
@@ -47,13 +50,16 @@ public static class ServiceRegistration
         services.AddSingleton<IAccountVaults, AccountVaults>();
         services.AddSingleton<IAccountRegistry, JsonAccountRegistry>();
         services.AddSingleton<AccountService>();
+        services.AddSingleton<IAccountBackups, AccountBackups>();
+        services.AddSingleton<BackupFlow>();
         services.AddSingleton(_ => new WelcomePreferences(
-            new PreferencesService(new JsonPreferencesStore(paths.WelcomeSettingsFile))));
+            new PreferencesService(new JsonPreferencesStore(paths.WelcomeSettingsFile), TimeProvider.System)));
         services.AddSingleton(_ => FfmpegLocation.Find(AppContext.BaseDirectory));
         services.AddSingleton<IMediaToolchain>(provider => provider.GetRequiredService<FfmpegLocation>());
         services.AddSingleton<FfmpegRunner>();
         services.AddSingleton<IMediaReader, MediaReader>();
         services.AddSingleton<IAudioConverter, AudioConverter>();
+        services.AddSingleton<IAudioExporter, AudioExporter>();
         services.AddSingleton<ILoudnessAnalyzer, LoudnessAnalyzer>();
         services.AddSingleton<IArtworkProcessor, ArtworkProcessor>();
         services.AddSingleton<IVideoConverter, VideoConverter>();
@@ -84,14 +90,22 @@ public static class ServiceRegistration
         services.AddScoped<IPreferencesStore>(provider => provider.GetRequiredService<IWorkspace>().Preferences);
         services.AddScoped<IDemoWorkspaceMarker, DemoWorkspaceMarker>();
         services.AddScoped<PreferencesService>();
-        services.AddScoped(provider => new LibraryService(
-            provider.GetRequiredService<ILibraryRepository>(),
-            provider.GetRequiredService<TimeProvider>(),
-            provider.GetRequiredService<IWorkspace>().Media,
-            provider.GetRequiredService<IWorkspace>().Artwork,
-            () => provider.GetRequiredService<PreferencesService>().Current.TrashRetentionDays,
-            provider.GetRequiredService<IWorkspace>().Lyrics,
-            provider.GetRequiredService<IWorkspace>().Videos));
+        services.AddScoped(provider =>
+        {
+            // Tercihler önceden alınır: kütüphane yüklenirken hesap kilitlenirse kapanmış kapsamdan istenmez.
+            var (workspace, preferences) = (provider.GetRequiredService<IWorkspace>(), provider.GetRequiredService<PreferencesService>());
+            return new LibraryService(
+                provider.GetRequiredService<ILibraryRepository>(),
+                provider.GetRequiredService<TimeProvider>(),
+                workspace.Media,
+                workspace.Artwork,
+                () => preferences.Current.TrashRetentionDays,
+                workspace.Lyrics,
+                workspace.Videos,
+                provider.GetRequiredService<OperationLog>());
+        });
+        services.AddScoped(provider => new OperationLog(
+            provider.GetRequiredService<IWorkspace>().Documents, provider.GetRequiredService<TimeProvider>()));
         services.AddScoped<ImportService>();
         services.AddScoped<IntegrityService>();
         services.AddScoped<DemoWorkspaceService>();
@@ -128,6 +142,8 @@ public static class ServiceRegistration
         services.AddScoped<LibraryRunner>();
         services.AddScoped<LyricsActions>();
         services.AddScoped<VideoActions>();
+        services.AddScoped<MusicExportService>();
+        services.AddScoped<MusicExportActions>();
         services.AddScoped<SongActions>();
         services.AddScoped<CollectionActions>();
         services.AddScoped<CollectionPageViewModel>();
@@ -154,6 +170,7 @@ public static class ServiceRegistration
         services.AddScoped<TrashViewModel>();
         services.AddScoped<AccountSettingsViewModel>();
         services.AddScoped<IntegrityViewModel>();
+        services.AddScoped<OperationHistoryViewModel>();
         services.AddScoped<ListeningSettingsViewModel>();
         services.AddScoped<SettingsViewModel>();
         services.AddScoped<ShellViewModel>();

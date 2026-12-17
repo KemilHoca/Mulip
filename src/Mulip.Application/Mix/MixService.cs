@@ -15,6 +15,10 @@ public sealed record ExcludedGenre(Guid GenreId, DateTimeOffset LastModifiedAt);
 /// <param name="Signature">Gizlendiği andaki koşullar; değişince öneri yeniden görünebilir.</param>
 public sealed record HiddenSuggestion(Guid SongId, string Signature, DateTimeOffset HiddenAt);
 
+/// <summary>Kaldırılan bağ, dışlama veya gizlemenin izi; eski bir yedek birleştirilirse geri gelmesin.</summary>
+/// <param name="Key"><see cref="MixSettings.KeyOf(GenreLink)"/> ve benzerlerinin verdiği anahtar.</param>
+public sealed record RemovedMixItem(string Key, DateTimeOffset RemovedAt);
+
 public sealed record MixSettings
 {
     public const int DefaultDiscovery = 20;
@@ -31,7 +35,20 @@ public sealed record MixSettings
     /// <summary>Az dinlenen yakın şarkıların payı (%).</summary>
     public int DiscoveryPercent { get; init => field = Math.Clamp(value, 0, MaxDiscovery); } = DefaultDiscovery;
 
-    public bool IsValid() => Links is not null && Excluded is not null && Hidden is not null
+    /// <summary>Keşif payının değiştiği an; hiç değişmediyse boştur.</summary>
+    public DateTimeOffset? DiscoveryChangedAt { get; init; }
+
+    public IReadOnlyList<RemovedMixItem> Removed { get; init; } = [];
+
+    public static string KeyOf(GenreLink link) => $"link:{string.Join('|', new[] { link.GenreA, link.GenreB }.Order())}";
+
+    public static string KeyOf(ExcludedGenre item) => $"excluded:{item.GenreId}";
+
+    public static string KeyOf(HiddenSuggestion item) => $"hidden:{item.SongId}";
+
+    public IEnumerable<string> Keys() => Links.Select(KeyOf).Concat(Excluded.Select(KeyOf)).Concat(Hidden.Select(KeyOf));
+
+    public bool IsValid() => Links is not null && Excluded is not null && Hidden is not null && Removed is not null
         && Links.All(link => link is { Strength: >= 0 and <= 1 } && link.GenreA != link.GenreB)
         && Links.DistinctBy(link => GenreMap.Key(link.GenreA, link.GenreB)).Count() == Links.Count;
 }
@@ -141,13 +158,28 @@ public sealed class MixService(IDocumentStore store, ListeningHistory history, L
     /// <summary>Varsayılana dönmeyi geri alır.</summary>
     public Task<bool> RestoreAsync(MixSettings previous) => ChangeAsync(_ => previous);
 
+    /// <summary>Kaldırılanlara iz bırakır, yeniden eklenenin izini siler.</summary>
+    private static MixSettings WithMarks(MixSettings before, MixSettings after, DateTimeOffset now)
+    {
+        var keys = after.Keys().ToHashSet();
+        return after with
+        {
+            Removed =
+            [
+                .. before.Removed.Where(item => !keys.Contains(item.Key)),
+                .. before.Keys().Where(key => !keys.Contains(key)).Select(key => new RemovedMixItem(key, now)),
+            ],
+            DiscoveryChangedAt = after.DiscoveryPercent == before.DiscoveryPercent ? before.DiscoveryChangedAt : now,
+        };
+    }
+
     private async Task<bool> ChangeAsync(Func<MixSettings, MixSettings> change)
     {
         await _lock.WaitAsync();
         try
         {
             var before = Settings;
-            Settings = change(Settings);
+            Settings = WithMarks(before, change(before), clock.GetUtcNow());
             try
             {
                 if (!_canSave)

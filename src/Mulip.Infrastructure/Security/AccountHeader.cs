@@ -50,6 +50,20 @@ internal sealed record AccountHeader
             Recovery = KeyEnvelope.Seal(key, accountId, CredentialKind.RecoveryKey, recoveryKey),
         }.Sign(key);
 
+    /// <summary>Yedekten kurulan aynı hesap: ana anahtar ve yedekleme parolası aynı kalır, diğer iki sır yenilenir.</summary>
+    public static AccountHeader Restore(
+        MasterKey key, Guid accountId, DateTimeOffset now, string password, KeyEnvelope backupPassword, byte[] recoveryKey) =>
+        new AccountHeader
+        {
+            Format = FormatName,
+            FormatVersion = CurrentVersion,
+            AccountId = accountId,
+            CreatedAt = now,
+            Password = SealPassword(key, accountId, CredentialKind.Password, password),
+            BackupPassword = backupPassword,
+            Recovery = KeyEnvelope.Seal(key, accountId, CredentialKind.RecoveryKey, recoveryKey),
+        }.Sign(key);
+
     public AccountHeader WithPassword(MasterKey key, CredentialKind slot, string password)
     {
         var envelope = SealPassword(key, AccountId, slot, password);

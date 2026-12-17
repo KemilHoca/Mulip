@@ -117,7 +117,7 @@ internal sealed class EncryptedLibraryRepository(AccountVault vault) : ILibraryR
         _lastContent = content;
     }
 
-    private static async Task<(LibraryData? Data, Dictionary<string, byte[]> Content)> ReadAsync(
+    internal static async Task<(LibraryData? Data, Dictionary<string, byte[]> Content)> ReadAsync(
         Func<string, CancellationToken, Task<byte[]?>> read, CancellationToken cancellationToken)
     {
         var content = new Dictionary<string, byte[]>();

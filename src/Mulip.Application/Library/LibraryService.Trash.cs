@@ -53,7 +53,7 @@ public sealed partial class LibraryService
 
         foreach (var item in library.TrashedPlaylists.Where(IsSelected).ToList())
         {
-            (library, var missing) = RestorePlaylist(library, item);
+            (library, var missing) = RestorePlaylist(library, item, now);
             skipped += missing;
             count++;
         }
@@ -120,12 +120,12 @@ public sealed partial class LibraryService
             (library, _) => library.AllTrash().Count(item => selected.Contains(item.Id)) is var count and > 0
                 ? Done(WithoutTrash(library, item => selected.Contains(item.Id)), count: count)
                 : Failed(LibraryError.NotFound),
-            saved: _history.Clear);
+            saved: _history.Clear, OperationKinds.DeletePermanently);
     }
 
     public Task<LibraryResult> EmptyTrashAsync() => ChangeAsync(
         (library, _) => Done(WithoutTrash(library, _ => true), count: library.AllTrash().Count()),
-        saved: _history.Clear);
+        saved: _history.Clear, OperationKinds.EmptyTrash);
 
     private async Task<int> RemoveExpiredAsync(CancellationToken cancellationToken)
     {
@@ -334,13 +334,13 @@ public sealed partial class LibraryService
         return (AlbumOrder.Reinsert(library, tracks, now), item.Tracks.Count - tracks.Count);
     }
 
-    private static (LibraryData, int Skipped) RestorePlaylist(LibraryData library, TrashedPlaylist item)
+    private static (LibraryData, int Skipped) RestorePlaylist(LibraryData library, TrashedPlaylist item, DateTimeOffset now)
     {
         var songs = library.Songs.Select(song => song.Id).ToHashSet();
         var tracks = item.Tracks.Where(track => songs.Contains(track.SongId)).ToList();
         return (library with
         {
-            Playlists = [.. library.Playlists, item.Playlist],
+            Playlists = [.. library.Playlists, item.Playlist with { LastModifiedAt = now }],
             PlaylistTracks = [.. library.PlaylistTracks, .. tracks],
             Favorites = WithFavorite(library, item.Favorite),
             TrashedPlaylists = [.. library.TrashedPlaylists.Where(other => other.Playlist.Id != item.Playlist.Id)],

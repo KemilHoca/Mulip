@@ -105,6 +105,21 @@
     <DataTemplate DataType="vm:ChangePasswordViewModel">
       <views:ChangePasswordView />
     </DataTemplate>
+    <DataTemplate DataType="vm:MusicExportViewModel">
+      <views:MusicExportView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:BackupDialogViewModel">
+      <views:BackupDialogView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:RestoreDialogViewModel">
+      <views:RestoreDialogView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:BackupRunViewModel">
+      <views:BackupRunView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:MergeRunViewModel">
+      <views:MergeRunView />
+    </DataTemplate>
     <DataTemplate DataType="vm:RenewRecoveryKeyViewModel">
       <views:RenewRecoveryKeyView />
     </DataTemplate>

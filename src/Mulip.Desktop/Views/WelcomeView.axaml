@@ -89,6 +89,8 @@
                             Command="{Binding CreateCommand}" />
                     <Button x:Name="AddAccountFolder" Classes="action" HorizontalAlignment="Stretch"
                             Content="{DynamicResource Str.Welcome_AddFolder}" Command="{Binding AddFolderCommand}" />
+                    <Button x:Name="RestoreBackup" Classes="action" HorizontalAlignment="Stretch"
+                            Content="{DynamicResource Str.Welcome_Restore}" Command="{Binding RestoreCommand}" />
                     <Button x:Name="OpenDemo" Classes="action quiet" HorizontalAlignment="Center"
                             Content="{DynamicResource Str.Welcome_Demo}" Command="{Binding OpenDemoCommand}" />
                   </StackPanel>
@@ -158,6 +160,62 @@
                   </Border>
                 </DataTemplate>
 
+                <!-- Yedekten geri yükle -->
+                <DataTemplate DataType="vm:RestoreViewModel">
+                  <Border Classes="card">
+                    <StackPanel Spacing="16">
+                      <TextBlock Classes="h1" Text="{DynamicResource Str.Restore_Title}" />
+                      <views:OpenBackupView DataContext="{Binding Source}" />
+
+                      <StackPanel Spacing="4" IsVisible="{Binding Source.IsOpened}">
+                        <RadioButton x:Name="MergeChoice" GroupName="Restore" IsVisible="{Binding IsKnownAccount}"
+                                     IsChecked="{Binding Choice, Converter={x:Static views:EnumEqualsConverter.Instance}, ConverterParameter={x:Static vm:RestoreChoice.Merge}}">
+                          <TextBlock TextWrapping="Wrap" Text="{DynamicResource Str.Restore_MergeChoice}" />
+                        </RadioButton>
+                        <RadioButton x:Name="SameAccountChoice" GroupName="Restore" IsVisible="{Binding IsUnknownAccount}"
+                                     IsChecked="{Binding Choice, Converter={x:Static views:EnumEqualsConverter.Instance}, ConverterParameter={x:Static vm:RestoreChoice.SameAccount}}">
+                          <TextBlock TextWrapping="Wrap" Text="{DynamicResource Str.Restore_SameChoice}" />
+                        </RadioButton>
+                        <RadioButton x:Name="NewAccountChoice" GroupName="Restore"
+                                     IsChecked="{Binding Choice, Converter={x:Static views:EnumEqualsConverter.Instance}, ConverterParameter={x:Static vm:RestoreChoice.NewAccount}}">
+                          <TextBlock TextWrapping="Wrap" Text="{DynamicResource Str.Restore_NewChoice}" />
+                        </RadioButton>
+                      </StackPanel>
+
+                      <StackPanel Spacing="16" IsVisible="{Binding Source.IsOpened}">
+                        <StackPanel Spacing="8" IsVisible="{Binding IsMerge}">
+                          <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource Str.Restore_MergeHint}" />
+                          <views:CredentialView DataContext="{Binding Credential}" />
+                        </StackPanel>
+                        <StackPanel Spacing="16" IsVisible="{Binding !IsMerge}">
+                          <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource Str.Restore_SameHint}" IsVisible="{Binding IsSameAccount}" />
+                          <StackPanel Spacing="4" IsVisible="{Binding IsNewAccount}">
+                            <TextBlock Classes="label" Text="{DynamicResource Str.Create_Name}" />
+                            <TextBox x:Name="RestoreName" Text="{Binding Name}" AutomationProperties.Name="{DynamicResource Str.Create_Name}" />
+                            <TextBlock Classes="error" Text="{Binding NameError}" IsVisible="{Binding NameError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                          </StackPanel>
+                          <views:NewPasswordView x:Name="RestorePassword" DataContext="{Binding Password}"
+                                                 Label="{DynamicResource Str.Restore_NewPassword}" Hint="{DynamicResource Str.Create_PasswordHint}" />
+                          <views:NewPasswordView x:Name="RestoreBackupPassword" DataContext="{Binding BackupPassword}"
+                                                 IsVisible="{Binding $parent[StackPanel].((vm:RestoreViewModel)DataContext).IsNewAccount}"
+                                                 Label="{DynamicResource Str.Unlock_BackupPassword}" Hint="{DynamicResource Str.Create_BackupHint}" />
+                          <StackPanel Spacing="4">
+                            <TextBlock Classes="label" Text="{DynamicResource Str.Create_Location}" />
+                            <TextBlock Classes="muted" Text="{Binding Location}" />
+                            <Button Classes="action" Content="{DynamicResource Str.Create_ChooseLocation}" Command="{Binding ChooseLocationCommand}" />
+                          </StackPanel>
+                        </StackPanel>
+                      </StackPanel>
+
+                      <DockPanel>
+                        <Button x:Name="LeaveRestore" DockPanel.Dock="Left" Classes="action" Content="{DynamicResource Str.Welcome_Back}" Command="{Binding BackCommand}" />
+                        <Button x:Name="ContinueRestore" DockPanel.Dock="Right" Classes="action primary" HorizontalAlignment="Right"
+                                IsVisible="{Binding Source.IsOpened}" Content="{DynamicResource Str.Create_Continue}" Command="{Binding ContinueCommand}" />
+                      </DockPanel>
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+
                 <!-- Kurtarma anahtarı -->
                 <DataTemplate DataType="vm:RecoveryKeyViewModel">
                   <Border Classes="card">
@@ -168,10 +226,14 @@
                         <Button DockPanel.Dock="Left" Classes="action" Content="{DynamicResource Str.Welcome_Back}"
                                 Command="{Binding BackCommand}" />
                         <Button x:Name="FinishCreate" DockPanel.Dock="Right" Classes="action primary"
-                                Content="{DynamicResource Str.Recovery_Create}" Command="{Binding CreateCommand}" />
+                                Content="{Binding CreateText}" Command="{Binding CreateCommand}" />
+                        <Button x:Name="CancelCreate" DockPanel.Dock="Right" Classes="action" Margin="0,0,8,0"
+                                Content="{DynamicResource Str.Common_Cancel}" Command="{Binding CreateCancelCommand}" IsVisible="{Binding IsRestoring}" />
                         <TextBlock Classes="muted" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                   Text="{DynamicResource Str.Create_Creating}" IsVisible="{Binding IsBusy}" />
+                                   Text="{Binding BusyText}" IsVisible="{Binding IsBusy}" />
                       </DockPanel>
+                      <ProgressBar Maximum="1" Value="{Binding Progress, Mode=OneWay}" IsVisible="{Binding IsRestoring}"
+                                   AutomationProperties.Name="{DynamicResource Str.Restore_Running}" />
                     </StackPanel>
                   </Border>
                 </DataTemplate>

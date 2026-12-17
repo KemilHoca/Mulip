@@ -8,7 +8,17 @@ public sealed record GoalBook(
     IReadOnlyList<Goal> Goals, IReadOnlyList<GoalCompletion> Completions, IReadOnlyList<GoalNotice> Notified)
 {
     public static GoalBook Empty { get; } = new([], [], []);
+
+    /// <summary>Silinen hedeflerin izi; eski bir yedek birleştirilirse geri gelmesinler.</summary>
+    public IReadOnlyList<DeletedGoal> Deleted { get; init; } = [];
+
+    /// <summary>Hedef geçmişinin en son sıfırlandığı an; yedekteki daha eski tamamlanmalar eklenmez.</summary>
+    public DateTimeOffset? CompletionsClearedAt { get; init; }
+
+    public bool IsValid() => this is { Goals: not null, Completions: not null, Notified: not null, Deleted: not null } && Goals.All(goal => goal?.IsValid() == true);
 }
+
+public sealed record DeletedGoal(Guid GoalId, DateTimeOffset DeletedAt);
 
 public sealed record GoalNotice(Guid GoalId, DateOnly PeriodStart);
 
@@ -41,7 +51,7 @@ public sealed class GoalService(IDocumentStore store, ListeningHistory history, 
         try
         {
             var book = await store.ReadAsync<GoalBook>(DocumentNames.Goals, cancellationToken) ?? GoalBook.Empty;
-            _book = book is { Goals: not null, Completions: not null, Notified: not null } && book.Goals.All(goal => goal?.IsValid() == true)
+            _book = book.IsValid()
                 ? book
                 : throw new InvalidDataException(DocumentNames.Goals);
             _canSave = true;
@@ -90,9 +100,13 @@ public sealed class GoalService(IDocumentStore store, ListeningHistory history, 
     });
 
     /// <summary>Tamamlanmış dönemleri geçmişte kalır.</summary>
-    public Task<bool> RemoveAsync(Guid id) => ChangeAsync(book => book with { Goals = [.. book.Goals.Where(goal => goal.Id != id)] });
+    public Task<bool> RemoveAsync(Guid id) => ChangeAsync(book => book with
+    {
+        Goals = [.. book.Goals.Where(goal => goal.Id != id)],
+        Deleted = [.. book.Deleted.Where(item => item.GoalId != id), new DeletedGoal(id, clock.GetUtcNow())],
+    });
 
-    public Task<bool> ClearCompletionsAsync() => ChangeAsync(book => book with { Completions = [] });
+    public Task<bool> ClearCompletionsAsync() => ChangeAsync(book => book with { Completions = [], CompletionsClearedAt = clock.GetUtcNow() });
 
     public Task ReplaceAllAsync(GoalBook book) => ChangeAsync(_ => book, checks: false);
 

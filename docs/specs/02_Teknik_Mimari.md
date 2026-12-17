@@ -239,6 +239,13 @@ Türkçe karakter folding (I/İ/ı/i ve diakritik normalize etme) kültüre duya
 
 `.mylibrary` versioned container; stream processing, JSON sıkıştırma, compressed media re-compression yok. Backup password envelope, encrypted account content, manifest/integrity. Restore staging, validate, snapshot, merge, atomic activate. Backup sırasında account lock/playback stop. Security/device private keys normal backup merge'e dahil edilmez. Restore-as-new generates new account security identity.
 
+**[TEKNİK KARAR — 17.12.2026, Aşama 11]**
+- `.mylibrary`, sıkıştırmasız ZIP64'tür ve hesabın şifreli dosyalarını olduğu gibi taşır. Biçim ve tehditler: `docs/security/Yedek_Bicimi.md`.
+- Birleştirme kuralları `Mulip.Application/Backup` içindeki saf koddur; dosya okumaz. Uygulaması `Mulip.Infrastructure/Backup` içindedir ve tek kasa kaydıyla etkinleşir.
+- Her ayarın değişme zamanı ayar belgesindedir (`AppPreferences.ChangedAt`). Silinen hedefler ve Smart Mix bağları kendi belgelerinde iz bırakır. Kütüphane şeması 4'te kalır. Aşama 11'den önce değişen ayarın zamanı bilinmez; iki kopyada farklıysa buradaki kalır ve bildirilir.
+- Yedekleme ve birleştirme sırasında kütüphane kapsamı kapatılır (`WorkspaceHost.RunLockedAsync`); hesaba yalnız o iş yazar.
+- Dışa aktarma FFmpeg ve ATL ile yapılır, yeni paket eklenmedi. En çok iki dönüştürme aynı anda sürer.
+
 ## 15. Günlükleme, bildirimler ve geçmiş
 
 Local technical logs, no secrets/content. Notification history 7d. Operation history max 20 / 30d. Undo stack last 20 eligible actions. ListeningEvent source of truth for listening stats; historical snapshot preserved when song deleted. These are separate repositories and lifecycle policies.

@@ -5,6 +5,7 @@ using Mulip.Core.Library;
 
 namespace Mulip.UnitTests;
 
+[Collection(TimedTests.Name)]
 public sealed class GlobalSearchTests
 {
     private static readonly DateTimeOffset Now = DateTimeOffset.UnixEpoch;

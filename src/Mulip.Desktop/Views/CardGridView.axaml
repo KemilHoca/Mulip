@@ -22,6 +22,7 @@
         <MenuItem Header="{DynamicResource Str.Menu_ToggleFavorite}" Click="OnFavoriteClick" />
         <Separator />
         <MenuItem x:Name="EditItem" Header="{DynamicResource Str.Library_Update}" Click="OnEditClick" />
+        <MenuItem x:Name="ExportItem" Header="{DynamicResource Str.Menu_Export}" Click="OnExportClick" />
         <MenuItem x:Name="DeleteItem" Header="{DynamicResource Str.Library_Delete}" Click="OnDeleteClick" />
       </ContextMenu>
     </ListBox.ContextMenu>

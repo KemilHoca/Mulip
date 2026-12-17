@@ -1,0 +1,19 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mulip.Desktop.ViewModels"
+             x:Class="Mulip.Desktop.Views.BackupRunView"
+             x:DataType="vm:BackupRunViewModel">
+  <Panel Background="{DynamicResource Brush.Background}">
+    <Border Classes="card" Width="480" HorizontalAlignment="Center" VerticalAlignment="Center">
+      <StackPanel Spacing="16">
+        <TextBlock Classes="h1" TextWrapping="Wrap" Text="{Binding Title}" />
+        <TextBlock Classes="muted" TextWrapping="Wrap" Text="{Binding Hint}" />
+        <ProgressBar x:Name="BackupProgress" Maximum="1" Height="8" Value="{Binding Progress, Mode=OneWay}" AutomationProperties.Name="{Binding Title}" />
+        <DockPanel>
+          <Button x:Name="CancelOperation" DockPanel.Dock="Right" Classes="action" Content="{DynamicResource Str.Common_Cancel}" Command="{Binding CancelCommand}" />
+          <TextBlock VerticalAlignment="Center" Text="{Binding ProgressText}" />
+        </DockPanel>
+      </StackPanel>
+    </Border>
+  </Panel>
+</UserControl>

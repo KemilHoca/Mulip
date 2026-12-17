@@ -157,6 +157,11 @@ public sealed partial class CollectionActions(
     [RelayCommand]
     private void Play(CollectionCard card) => songs.PlayAll(SongsOf(card.Kind, card.Id), isShuffled: false);
 
+    public bool CanExport => songs.Exports.IsAvailable;
+
+    [RelayCommand]
+    private Task ExportAsync(CollectionCard card) => songs.Exports.RunAsync(SongsOf(card.Kind, card.Id), card.Title);
+
     [RelayCommand]
     private Task ToggleFavoriteAsync(CollectionCard card) => songs.SetFavoriteAsync(card.Kind, [card.Id], !card.IsFavorite);
 

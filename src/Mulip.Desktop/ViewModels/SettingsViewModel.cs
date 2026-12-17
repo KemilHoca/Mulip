@@ -34,8 +34,10 @@ public sealed partial class SettingsViewModel : PageViewModel, IDisposable
         IntegrityViewModel integrity,
         GenreSettingsViewModel genres,
         SidePanelSettingsViewModel sidePanel,
-        ListeningSettingsViewModel listening)
+        ListeningSettingsViewModel listening,
+        OperationHistoryViewModel operations)
     {
+        Operations = operations;
         Listening = listening;
         SidePanel = sidePanel;
         IsDemo = workspace.IsDemo;
@@ -57,6 +59,8 @@ public sealed partial class SettingsViewModel : PageViewModel, IDisposable
     public IntegrityViewModel Integrity { get; }
 
     public GenreSettingsViewModel Genres { get; }
+
+    public OperationHistoryViewModel Operations { get; }
 
     public SidePanelSettingsViewModel SidePanel { get; }
 

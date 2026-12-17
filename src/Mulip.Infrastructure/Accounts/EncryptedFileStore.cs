@@ -13,16 +13,18 @@ internal sealed class EncryptedFileStore(
 {
     public const string ArtworkDirectory = "Artwork";
     public const string LyricsDirectory = "Lyrics";
+    public const string ArtworkType = "artwork";
+    public const string LyricsType = "lyrics";
 
     private readonly string _extension = $"{fileExtension}.enc";
     private readonly Lock _lock = new();
     private bool _isClosed;
 
     public static EncryptedFileStore ForArtwork(string folder, Guid accountId, MasterKey key) =>
-        new(folder, ArtworkDirectory, ".jpg", "artwork", accountId, key);
+        new(folder, ArtworkDirectory, ".jpg", ArtworkType, accountId, key);
 
     public static EncryptedFileStore ForLyrics(string folder, Guid accountId, MasterKey key) =>
-        new(folder, LyricsDirectory, ".json", "lyrics", accountId, key);
+        new(folder, LyricsDirectory, ".json", LyricsType, accountId, key);
 
     private string Folder => Path.Combine(folder, directoryName);
 
@@ -58,9 +60,28 @@ internal sealed class EncryptedFileStore(
         }
     }
 
-    public Stream Open(Guid id)
+    /// <summary>Dosyayı çözüp doğrular ve diskteki şifreli hâlini verir.</summary>
+    /// <exception cref="InvalidDataException">Dosya bozuk veya bu hesaba ait değil.</exception>
+    public byte[] ReadEncrypted(Guid id)
     {
         var blob = File.ReadAllBytes(PathOf(id));
+        Decrypt(id, blob).Dispose();
+        return blob;
+    }
+
+    /// <summary>Aynı hesabın hazırlık klasöründe doğrulanmış dosyasını bu klasöre alır.</summary>
+    public void TakeFrom(EncryptedFileStore staging, Guid id)
+    {
+        Directory.CreateDirectory(Folder);
+        File.Move(staging.PathOf(id), PathOf(id), overwrite: false);
+    }
+
+    public long SizeOf(Guid id) => new FileInfo(PathOf(id)) is { Exists: true } file ? file.Length : 0;
+
+    public Stream Open(Guid id) => Decrypt(id, File.ReadAllBytes(PathOf(id)));
+
+    private MemoryStream Decrypt(Guid id, byte[] blob)
+    {
         lock (_lock)
         {
             EnsureOpen();

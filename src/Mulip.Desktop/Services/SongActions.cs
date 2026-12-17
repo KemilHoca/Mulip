@@ -22,11 +22,14 @@ public sealed class SongActions(
     LibraryRunner runner,
     LyricsActions lyrics,
     VideoActions videos,
-    VideoPlayerViewModel video)
+    VideoPlayerViewModel video,
+    MusicExportActions exports)
 {
     public LyricsActions Lyrics => lyrics;
 
     public VideoActions Videos => videos;
+
+    public MusicExportActions Exports => exports;
 
     public VideoPlayerViewModel Video => video;
 

@@ -1017,4 +1017,159 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Export_Failed" xml:space="preserve"><value>Dosya kaydedilemedi. Klasöre yazma izninizi ve boş alanı kontrol edin.</value></data>
   <data name="Export_Nothing" xml:space="preserve"><value>Seçilen dönemde dışa aktarılacak dinleme yok.</value></data>
   <data name="Home_OpenLibrary" xml:space="preserve"><value>Kütüphaneye git</value></data>
+  <data name="Welcome_Restore" xml:space="preserve"><value>Yedekten Geri Yükle</value></data>
+  <data name="Account_NotEnoughSpace" xml:space="preserve"><value>Diskte yeterli boş yer yok.</value></data>
+  <data name="Account_Cancelled" xml:space="preserve"><value>İşlem iptal edildi. Hiçbir şey değişmedi.</value></data>
+  <data name="Settings_Backup" xml:space="preserve"><value>Yedekleme</value></data>
+  <data name="Settings_BackupHint" xml:space="preserve"><value>Hesabın tamamı tek bir şifreli .mylibrary dosyasına kaydedilir. Otomatik yedek alınmaz; düzenli olarak alıp başka bir diskte saklayın.</value></data>
+  <data name="Settings_BackUpNow" xml:space="preserve"><value>Yedekle</value></data>
+  <data name="Settings_RestoreBackup" xml:space="preserve"><value>Yedekten Geri Yükle</value></data>
+  <data name="Settings_Operations" xml:space="preserve"><value>İşlem geçmişi</value></data>
+  <data name="Settings_OperationsHint" xml:space="preserve"><value>Son 20 işlem, en çok 30 gün saklanır. Buradan geri alma yapılmaz.</value></data>
+  <data name="Settings_OperationsShow" xml:space="preserve"><value>Son işlemler</value></data>
+  <data name="Settings_NoOperations" xml:space="preserve"><value>Henüz işlem yok.</value></data>
+  <data name="Operation_Undo" xml:space="preserve"><value>geri alma</value></data>
+  <data name="Operation_Redo" xml:space="preserve"><value>yineleme</value></data>
+  <data name="Operation_Import" xml:space="preserve"><value>müzik içe aktarma</value></data>
+  <data name="Operation_DeletePermanently" xml:space="preserve"><value>kalıcı silme</value></data>
+  <data name="Operation_EmptyTrash" xml:space="preserve"><value>Çöp Kutusu'nu boşaltma</value></data>
+  <data name="Operation_Backup" xml:space="preserve"><value>yedekleme</value></data>
+  <data name="Operation_Merge" xml:space="preserve"><value>yedekle birleştirme</value></data>
+  <data name="Operation_ExportMusic" xml:space="preserve"><value>müzik dışa aktarma</value></data>
+  <data name="Operation_Succeeded" xml:space="preserve"><value>Tamamlandı</value></data>
+  <data name="Operation_Failed" xml:space="preserve"><value>Tamamlanamadı</value></data>
+  <data name="Operation_Count" xml:space="preserve"><value>Tamamlandı, {0} kayıt</value></data>
+  <data name="Backup_Title" xml:space="preserve"><value>Hesabı yedekle</value></data>
+  <data name="Backup_DialogText" xml:space="preserve"><value>Yedekleme sürerken müzik durur ve hesap kilitlenir. Dosya yazıldıktan sonra baştan sona denetlenir, ardından hesap kendiliğinden açılır.</value></data>
+  <data name="Backup_Measuring" xml:space="preserve"><value>Boyut hesaplanıyor…</value></data>
+  <data name="Backup_Size" xml:space="preserve"><value>Yaklaşık boyut: {0}</value></data>
+  <data name="Backup_PasswordHint" xml:space="preserve"><value>Yedeği açmak için bu parola gerekir. Doğru hatırladığınızdan emin olmak için şimdi sorulur.</value></data>
+  <data name="Backup_Start" xml:space="preserve"><value>Yer Seç ve Yedekle</value></data>
+  <data name="Backup_NoSpace" xml:space="preserve"><value>Seçtiğiniz yerde yeterli boş alan yok. Gereken: {0}, boş: {1}.</value></data>
+  <data name="Backup_Running" xml:space="preserve"><value>Yedekleniyor</value></data>
+  <data name="Backup_RunningHint" xml:space="preserve"><value>Hesap bu sırada kilitli. Bilgisayarı kapatmayın ve diski çıkarmayın. İptal ederseniz yarım dosya silinir.</value></data>
+  <data name="Backup_Done" xml:space="preserve"><value>Yedek alındı ve denetlendi: {0}, {1}.</value></data>
+  <data name="Backup_Skipped" xml:space="preserve"><value>Hesapta eksik veya bozuk olduğu için {0} dosya yedeğe girmedi. Ayrıntı için Ayarlar &gt; Veri bütünlüğü.</value></data>
+  <data name="Backup_Cancelled" xml:space="preserve"><value>Yedekleme iptal edildi.</value></data>
+  <data name="Backup_Leftover" xml:space="preserve"><value>Yarım dosya silinemedi. Geçerli bir yedek değildir, elle silebilirsiniz: {0}</value></data>
+  <data name="Backup_Choose" xml:space="preserve"><value>Yedek Dosyası Seç</value></data>
+  <data name="Backup_Opened" xml:space="preserve"><value>“{0}” hesabının yedeği. Tarih: {1}, boyut: {2}. Dosya denetlendi, sorun yok.</value></data>
+  <data name="Backup_ErrorCancelled" xml:space="preserve"><value>İşlem iptal edildi.</value></data>
+  <data name="Backup_ErrorWrongPassword" xml:space="preserve"><value>Parola yanlış. Yedeğin alındığı gündeki yedekleme parolasını yazın.</value></data>
+  <data name="Backup_ErrorNotABackup" xml:space="preserve"><value>Bu dosya bir Mulip yedeği değil.</value></data>
+  <data name="Backup_ErrorDamaged" xml:space="preserve"><value>Yedek eksik veya bozuk. Hesabınızda hiçbir şey değişmedi.</value></data>
+  <data name="Backup_ErrorNewerVersion" xml:space="preserve"><value>Bu yedek daha yeni bir Mulip sürümüyle alınmış. Uygulamayı güncelleyin.</value></data>
+  <data name="Backup_ErrorDifferentAccount" xml:space="preserve"><value>Bu yedek başka bir hesaba ait. Ayrı bir hesap olarak geri yükleyebilirsiniz.</value></data>
+  <data name="Backup_ErrorAccountDamaged" xml:space="preserve"><value>Hesabın kütüphanesi okunamıyor. Önce Ayarlar &gt; Veri bütünlüğü bölümüne bakın.</value></data>
+  <data name="Backup_ErrorNotEnoughSpace" xml:space="preserve"><value>Diskte yeterli boş yer yok. Önceki dosyalar korundu.</value></data>
+  <data name="Backup_ErrorFileTooLarge" xml:space="preserve"><value>Seçtiğiniz disk (FAT32) 4 GB'tan büyük dosya saklayamaz. Başka bir disk seçin.</value></data>
+  <data name="Backup_ErrorInsideAccount" xml:space="preserve"><value>Yedek, hesabın kendi klasörüne kaydedilemez. Başka bir yer seçin.</value></data>
+  <data name="Backup_ErrorStorageFailed" xml:space="preserve"><value>Dosyaya yazılamadı veya okunamadı. Diski ve klasör iznini kontrol edin.</value></data>
+  <data name="Restore_Title" xml:space="preserve"><value>Yedekten geri yükle</value></data>
+  <data name="Restore_PasswordHint" xml:space="preserve"><value>Yedeğin alındığı gün geçerli olan parola.</value></data>
+  <data name="Restore_Check" xml:space="preserve"><value>Yedeği Aç ve Denetle</value></data>
+  <data name="Restore_Checking" xml:space="preserve"><value>Yedek denetleniyor…</value></data>
+  <data name="Restore_MergeChoice" xml:space="preserve"><value>Bu bilgisayardaki hesapla birleştir</value></data>
+  <data name="Restore_SameChoice" xml:space="preserve"><value>Aynı hesabı bu bilgisayarda kur</value></data>
+  <data name="Restore_NewChoice" xml:space="preserve"><value>Ayrı, yeni bir hesap oluştur</value></data>
+  <data name="Restore_OtherAccount" xml:space="preserve"><value>Bu yedek açık olan hesaba ait değil. Devam ederseniz bu hesap kilitlenir ve yedek ayrı bir hesap olarak kurulur.</value></data>
+  <data name="Restore_MergeHint" xml:space="preserve"><value>Birleştirmeden önce nelerin değişeceğini göreceksiniz. Hesabı açmak için parolasını yazın.</value></data>
+  <data name="Restore_SameHint" xml:space="preserve"><value>Bu bilgisayar için yeni bir ana parola seçin. Yedekleme parolası aynı kalır, kurtarma anahtarı yenilenir.</value></data>
+  <data name="Restore_NewPassword" xml:space="preserve"><value>Yeni ana parola</value></data>
+  <data name="Restore_CopyName" xml:space="preserve"><value>{0} (yedek)</value></data>
+  <data name="Restore_Create" xml:space="preserve"><value>Hesabı Kur</value></data>
+  <data name="Restore_Running" xml:space="preserve"><value>Yedek kuruluyor…</value></data>
+  <data name="Merge_Preparing" xml:space="preserve"><value>Karşılaştırılıyor</value></data>
+  <data name="Merge_PreviewTitle" xml:space="preserve"><value>Birleştirme ön izlemesi</value></data>
+  <data name="Merge_Running" xml:space="preserve"><value>Birleştiriliyor</value></data>
+  <data name="Merge_RunningHint" xml:space="preserve"><value>Hesap bu sırada kilitli. Bir sorun çıkarsa hesap önceki hâlinde kalır.</value></data>
+  <data name="Merge_FinishedTitle" xml:space="preserve"><value>Birleştirme tamamlandı</value></data>
+  <data name="Merge_Cancelled" xml:space="preserve"><value>Birleştirme iptal edildi. Hesapta hiçbir şey değişmedi.</value></data>
+  <data name="Merge_Apply" xml:space="preserve"><value>Birleştir</value></data>
+  <data name="Merge_OpenAccount" xml:space="preserve"><value>Hesaba Dön</value></data>
+  <data name="Merge_SaveReport" xml:space="preserve"><value>Raporu Kaydet</value></data>
+  <data name="Merge_ReportFile" xml:space="preserve"><value>Mulip birleştirme raporu</value></data>
+  <data name="Merge_ReportSource" xml:space="preserve"><value>Yedek: {0}, {1}</value></data>
+  <data name="Merge_ReportDate" xml:space="preserve"><value>Rapor: {0}</value></data>
+  <data name="Merge_NoChanges" xml:space="preserve"><value>Yedekte bu hesapta olmayan veya daha yeni bir kayıt yok.</value></data>
+  <data name="Merge_Summary" xml:space="preserve"><value>{0} kayıt eklenecek, {1} güncellenecek, {2} kalıcı silinecek, {3} Çöp Kutusu'na taşınacak. Onaylamadan hiçbir şey değişmez.</value></data>
+  <data name="Merge_SummaryDone" xml:space="preserve"><value>{0} kayıt eklendi, {1} güncellendi, {2} kalıcı silindi, {3} Çöp Kutusu'na taşındı.</value></data>
+  <data name="Merge_WillDelete" xml:space="preserve"><value>Yedekte silinmiş oldukları için buradan da kaldırılacaklar</value></data>
+  <data name="Merge_Deleted" xml:space="preserve"><value>Yedekte silinmiş oldukları için buradan da kaldırılanlar</value></data>
+  <data name="Merge_NameDeleted" xml:space="preserve"><value>{0}: {1} (kalıcı silme)</value></data>
+  <data name="Merge_NameTrashed" xml:space="preserve"><value>{0}: {1} (Çöp Kutusu)</value></data>
+  <data name="Merge_More" xml:space="preserve"><value>ve {0} kayıt daha</value></data>
+  <data name="Merge_Total" xml:space="preserve"><value>{0} → {1}</value></data>
+  <data name="Merge_AddedCount" xml:space="preserve"><value>{0} eklenen</value></data>
+  <data name="Merge_UpdatedCount" xml:space="preserve"><value>{0} güncellenen</value></data>
+  <data name="Merge_DeletedCount" xml:space="preserve"><value>{0} kalıcı silinen</value></data>
+  <data name="Merge_TrashedCount" xml:space="preserve"><value>{0} çöpe taşınan</value></data>
+  <data name="Merge_KeptCount" xml:space="preserve"><value>{0} silinmiş kalan</value></data>
+  <data name="Merge_ConflictCount" xml:space="preserve"><value>{0} çakışan</value></data>
+  <data name="Merge_FailedCount" xml:space="preserve"><value>{0} dosyası bulunamayan</value></data>
+  <data name="Merge_UnchangedCount" xml:space="preserve"><value>{0} aynı</value></data>
+  <data name="Merge_Empty" xml:space="preserve"><value>kayıt yok</value></data>
+  <data name="Merge_ReasonSameTime" xml:space="preserve"><value>{0}: {1} kayıt iki kopyada farklı, hangisinin yeni olduğu bilinmiyor. Buradaki korundu.</value></data>
+  <data name="Merge_ReasonChangedAfterDeletion" xml:space="preserve"><value>{0}: {1} kayıt bir kopyada silinmiş, diğerinde sonradan değiştirilmiş. Kayıt korundu.</value></data>
+  <data name="Merge_ReasonDuplicate" xml:space="preserve"><value>{0}: {1} kayıt birlikte duramadığı için yalnız yeni olan bırakıldı.</value></data>
+  <data name="Merge_Songs" xml:space="preserve"><value>Şarkılar</value></data>
+  <data name="Merge_Music" xml:space="preserve"><value>Müzik dosyaları</value></data>
+  <data name="Merge_Artists" xml:space="preserve"><value>Sanatçılar</value></data>
+  <data name="Merge_Albums" xml:space="preserve"><value>Albümler</value></data>
+  <data name="Merge_Playlists" xml:space="preserve"><value>Çalma listeleri</value></data>
+  <data name="Merge_Genres" xml:space="preserve"><value>Özel türler</value></data>
+  <data name="Merge_Images" xml:space="preserve"><value>Görseller</value></data>
+  <data name="Merge_Lyrics" xml:space="preserve"><value>Şarkı sözleri</value></data>
+  <data name="Merge_Videos" xml:space="preserve"><value>Videolar</value></data>
+  <data name="Merge_Canvases" xml:space="preserve"><value>Canvas</value></data>
+  <data name="Merge_Favorites" xml:space="preserve"><value>Favoriler</value></data>
+  <data name="Merge_Links" xml:space="preserve"><value>Bağlar ve sıralar</value></data>
+  <data name="Merge_Listening" xml:space="preserve"><value>Dinleme geçmişi</value></data>
+  <data name="Merge_Goals" xml:space="preserve"><value>Hedefler</value></data>
+  <data name="Merge_Mix" xml:space="preserve"><value>Smart Mix</value></data>
+  <data name="Merge_Settings" xml:space="preserve"><value>Ayarlar</value></data>
+  <data name="Merge_Profile" xml:space="preserve"><value>Profil</value></data>
+  <data name="Menu_Export" xml:space="preserve"><value>Dışa aktar</value></data>
+  <data name="MusicExport_Title" xml:space="preserve"><value>Müziği dışa aktar</value></data>
+  <data name="MusicExport_One" xml:space="preserve"><value>“{0}” tek bir ses dosyası olarak kaydedilecek.</value></data>
+  <data name="MusicExport_Many" xml:space="preserve"><value>{0} şarkı tek bir ZIP dosyasına konacak. Şarkılar sanatçı klasörlerine ayrılır, yanlarına bir rapor eklenir.</value></data>
+  <data name="MusicExport_Hint" xml:space="preserve"><value>Şarkı bilgileri, kapak ve etkin söz dosyaya yazılır. Mulip'teki şarkılar değişmez. Oluşan dosyalar şifresizdir.</value></data>
+  <data name="MusicExport_Start" xml:space="preserve"><value>Yer Seç ve Aktar</value></data>
+  <data name="MusicExport_FileName" xml:space="preserve"><value>Mulip müzik</value></data>
+  <data name="MusicExport_Mp3" xml:space="preserve"><value>MP3 (320 kbit/s)</value></data>
+  <data name="MusicExport_Wav" xml:space="preserve"><value>WAV (kayıpsız, büyük dosya)</value></data>
+  <data name="MusicExport_Flac" xml:space="preserve"><value>FLAC (kayıpsız)</value></data>
+  <data name="MusicExport_M4a" xml:space="preserve"><value>M4A / AAC (256 kbit/s)</value></data>
+  <data name="MusicExport_Ogg" xml:space="preserve"><value>OGG Vorbis (yüksek kalite)</value></data>
+  <data name="MusicExport_Wma" xml:space="preserve"><value>WMA (192 kbit/s)</value></data>
+  <data name="MusicExport_Cancelled" xml:space="preserve"><value>Dışa aktarma iptal edildi. Dosya oluşturulmadı.</value></data>
+  <data name="MusicExport_NothingExported" xml:space="preserve"><value>Hiçbir şarkı aktarılamadı.</value></data>
+  <data name="MusicExport_NotEnoughSpace" xml:space="preserve"><value>Seçtiğiniz diskte yeterli boş yer yok.</value></data>
+  <data name="MusicExport_StorageFailed" xml:space="preserve"><value>Dosyaya yazılamadı. Diski ve klasör iznini kontrol edin.</value></data>
+  <data name="MusicExport_Partial" xml:space="preserve"><value>{1} şarkıdan {0} tanesi aktarıldı: {2}. Aktarılamayanlar ve nedenleri ZIP içindeki raporda.</value></data>
+  <data name="MusicExport_DoneMany" xml:space="preserve"><value>{0} şarkı aktarıldı: {1}.</value></data>
+  <data name="MusicExport_DoneOne" xml:space="preserve"><value>Aktarıldı: {0}.</value></data>
+  <data name="MusicExport_Missing" xml:space="preserve"><value>Dosyaya yazılamayan bilgiler: {0}.</value></data>
+  <data name="MusicExport_NoFile" xml:space="preserve"><value>Şarkının müzik dosyası yok.</value></data>
+  <data name="MusicExport_ReportTitle" xml:space="preserve"><value>Mulip dışa aktarma raporu</value></data>
+  <data name="MusicExport_ReportDate" xml:space="preserve"><value>Tarih: {0}</value></data>
+  <data name="MusicExport_ReportFormat" xml:space="preserve"><value>Biçim: {0}</value></data>
+  <data name="MusicExport_ReportCounts" xml:space="preserve"><value>Seçilen: {0}, başarılı: {1}, başarısız: {2}</value></data>
+  <data name="MusicExport_ReportMusic" xml:space="preserve"><value>Aktarılan müziğin toplam süresi: {0}</value></data>
+  <data name="MusicExport_ReportElapsed" xml:space="preserve"><value>İşlemin süresi: {0}</value></data>
+  <data name="MusicExport_ReportFailures" xml:space="preserve"><value>Aktarılamayan şarkılar</value></data>
+  <data name="MusicExport_ReportMissing" xml:space="preserve"><value>Dosyaya yazılamayan bilgiler</value></data>
+  <data name="MusicExport_FieldTitle" xml:space="preserve"><value>şarkı adı</value></data>
+  <data name="MusicExport_FieldArtists" xml:space="preserve"><value>sanatçılar</value></data>
+  <data name="MusicExport_FieldAlbum" xml:space="preserve"><value>albüm</value></data>
+  <data name="MusicExport_FieldGenres" xml:space="preserve"><value>türler</value></data>
+  <data name="MusicExport_FieldReleaseDate" xml:space="preserve"><value>yayın tarihi</value></data>
+  <data name="MusicExport_FieldDiscNumber" xml:space="preserve"><value>disk numarası</value></data>
+  <data name="MusicExport_FieldTrackNumber" xml:space="preserve"><value>parça numarası</value></data>
+  <data name="MusicExport_FieldDescription" xml:space="preserve"><value>açıklama</value></data>
+  <data name="MusicExport_FieldLyrics" xml:space="preserve"><value>şarkı sözü</value></data>
+  <data name="MusicExport_FieldLyricsTiming" xml:space="preserve"><value>söz zamanları</value></data>
+  <data name="MusicExport_FieldArtwork" xml:space="preserve"><value>kapak</value></data>
+  <data name="MusicExport_FieldNotes" xml:space="preserve"><value>kişisel notlar</value></data>
+  <data name="MusicExport_FieldAdditional" xml:space="preserve"><value>diğer etiketler</value></data>
 </root>

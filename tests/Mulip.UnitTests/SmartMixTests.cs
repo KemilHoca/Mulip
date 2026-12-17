@@ -10,6 +10,7 @@ using Mulip.Tests.Shared;
 namespace Mulip.UnitTests;
 
 /// <summary>Smart Mix'in her etkeni tek tek; rastgelelik sabit tohumla.</summary>
+[Collection(TimedTests.Name)]
 public sealed class SmartMixTests
 {
     private static readonly DateTimeOffset Now = new(2026, 12, 17, 12, 0, 0, TimeSpan.Zero);

@@ -1,10 +1,13 @@
 using System.Security.Cryptography;
 using System.Text.Json;
 using Mulip.Application.Accounts;
+using Mulip.Application.Backup;
 using Mulip.Application.Security;
 using Mulip.Core.Library;
 using Mulip.Core.Preferences;
+using Mulip.Infrastructure.Backup;
 using Mulip.Infrastructure.Security;
+using Mulip.Infrastructure.Storage;
 
 namespace Mulip.Infrastructure.Accounts;
 
@@ -48,7 +51,8 @@ public sealed class AccountVaults(ISecureKeyStore secureStore, IBootIdentity boo
         return pending;
     });
 
-    public async Task<AccountResult<IAccountSession>> CreateAsync(IPendingAccount pending)
+    public async Task<AccountResult<IAccountSession>> CreateAsync(
+        IPendingAccount pending, IProgress<double>? progress = null, CancellationToken cancellationToken = default)
     {
         var account = (PendingAccount)pending;
         var folder = account.Request.Folder;
@@ -61,12 +65,42 @@ public sealed class AccountVaults(ISecureKeyStore secureStore, IBootIdentity boo
         var workFolder = $"{folder}.creating-{Guid.NewGuid():N}";
         try
         {
-            await Task.Run(() => VerifySecrets(account)).ConfigureAwait(false);
+            await Task.Run(() => VerifySecrets(account), cancellationToken).ConfigureAwait(false);
             Directory.CreateDirectory(workFolder);
             await new HeaderStore(workFolder).WriteAsync(account.Header).ConfigureAwait(false);
-            await AccountVault.CreateAsync(workFolder, account.Id, account.Key, InitialDocuments(account.Request), clock)
-                .ConfigureAwait(false);
+            if (account.Backup is null)
+            {
+                await AccountVault.CreateAsync(workFolder, account.Id, account.Key, InitialDocuments(account.Request), clock)
+                    .ConfigureAwait(false);
+            }
+            else
+            {
+                await Task.Run(() => RestoredAccountWriter.WriteAsync(workFolder, account, clock, progress, cancellationToken), cancellationToken)
+                    .ConfigureAwait(false);
+            }
+
+            cancellationToken.ThrowIfCancellationRequested();
             Directory.Move(workFolder, folder);
+        }
+        catch (OperationCanceledException)
+        {
+            TryDeleteWorkFolder(workFolder);
+            return AccountResult<IAccountSession>.Fail(AccountError.Cancelled);
+        }
+        catch (BackupException exception)
+        {
+            TryDeleteWorkFolder(workFolder);
+            return AccountResult<IAccountSession>.Fail(exception.Error switch
+            {
+                BackupError.NotEnoughSpace => AccountError.NotEnoughSpace,
+                BackupError.NewerVersion => AccountError.NewerVersion,
+                _ => AccountError.DataDamaged,
+            });
+        }
+        catch (IOException exception) when (DiskSpace.IsFull(exception))
+        {
+            TryDeleteWorkFolder(workFolder);
+            return AccountResult<IAccountSession>.Fail(AccountError.NotEnoughSpace);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
@@ -196,6 +230,12 @@ public sealed class AccountVaults(ISecureKeyStore secureStore, IBootIdentity boo
             new(CredentialKind.RecoveryKey, account.RecoveryKey),
         })
         {
+            // Aynı hesap yeniden kurulurken yedekleme zarfı yedekten gelir; yedek zaten onunla açılmıştır.
+            if (credential.Kind == CredentialKind.BackupPassword && account.Backup is { } backup && backup.AccountId == account.Id)
+            {
+                continue;
+            }
+
             using var key = account.Header.TryUnlock(credential);
             if (key is null || !CryptographicOperations.FixedTimeEquals(key.Bytes, account.Key.Bytes))
             {
@@ -229,18 +269,23 @@ public sealed class AccountVaults(ISecureKeyStore secureStore, IBootIdentity boo
         }
     }
 
-    private sealed class PendingAccount(AccountHeader header, MasterKey key, string recoveryKey, NewAccount request) : IPendingAccount
-    {
-        public Guid Id => header.AccountId;
+}
 
-        public string RecoveryKey => recoveryKey;
+/// <param name="backup">Boşsa hesap boş kütüphaneyle kurulur. Yedeği açan kapatır.</param>
+internal sealed class PendingAccount(
+    AccountHeader header, MasterKey key, string recoveryKey, NewAccount request, BackupReader? backup = null) : IPendingAccount
+{
+    public Guid Id => header.AccountId;
 
-        public AccountHeader Header => header;
+    public string RecoveryKey => recoveryKey;
 
-        public MasterKey Key => key;
+    public AccountHeader Header => header;
 
-        public NewAccount Request => request;
+    public MasterKey Key => key;
 
-        public void Dispose() => key.Dispose();
-    }
+    public NewAccount Request => request;
+
+    public BackupReader? Backup => backup;
+
+    public void Dispose() => key.Dispose();
 }

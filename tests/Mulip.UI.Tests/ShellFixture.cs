@@ -283,6 +283,21 @@ internal sealed class FakeFilePicker : IFilePicker
 
     public IReadOnlyList<string> Videos { get; set; } = [];
 
+    public string? Backup { get; set; }
+
+    /// <summary>Yedek veya dışa aktarılan müzik için seçilen yer.</summary>
+    public string? Target { get; set; }
+
+    public string? SuggestedName { get; private set; }
+
+    public Task<string?> PickBackupAsync(string title) => Task.FromResult(Backup);
+
+    public Task<string?> PickTargetAsync(string title, string suggestedName, string extension)
+    {
+        SuggestedName = $"{suggestedName}.{extension}";
+        return Task.FromResult(Target);
+    }
+
     public Task<string?> PickLyricsAsync(string title) => Task.FromResult(Lyrics);
 
     public Task<string?> PickLyricsTargetAsync(string title, string suggestedName, bool prefersLrc) => Task.FromResult(LyricsTarget);

@@ -32,7 +32,7 @@ public sealed class PlaybackTests
     public PlaybackTests()
     {
         _library = new LibraryService(_workspace.Repository, _clock);
-        _preferences = new PreferencesService(_workspace);
+        _preferences = new PreferencesService(_workspace, TimeProvider.System);
     }
 
     private string Current => _player.CurrentSong?.Song.Title ?? "";

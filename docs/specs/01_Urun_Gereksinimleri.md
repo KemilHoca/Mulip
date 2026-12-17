@@ -234,6 +234,11 @@ Desteklenen çıktı: MP3, WAV, FLAC, M4A, OGG, WMA. JSON dışa aktarılmaz; en
 
 Eksik metadata alanı boş kalır; dışa aktarma sürer. İptal edilirse final ZIP oluşturulmaz ve geçici dosyalar temizlenir. Tek şarkı dönüşüm hatası diğerlerini durdurmaz; ZIP raporunda başarısızlık listelenir. Rapor tarihi, seçilen/başarılı/başarısız sayısı, nedenler ve toplam süreyi içerir. ZIP yalnız tüm işleme sonrasında geçerli biçimde hazırlanır.
 
+**[ONAYLANDI — 17.12.2026, Aşama 11]**
+- "Dışa aktar" şarkı, albüm, liste ve sanatçı menülerindedir. MP3 320, M4A 256, WMA 192 kbit/s, OGG kalite 9; FLAC yeniden kodlanmadan kopyalanır.
+- Şarkı kapağı yoksa albüm kapağı, birden çok söz varsa etkin olan yazılır. Hangi bilginin yazılamadığı, dosya yeniden okunarak bulunur. Kişisel notlar hiçbir biçimde yazılmaz ve raporda belirtilir.
+- Hiçbir şarkı aktarılamazsa dosya oluşturulmaz. Oluşan dosyaların şifresiz olduğu ekranda yazar. Gerçek hesaplarda müzik bulunmadığı için bu özellik şimdilik yalnız demo'da kullanılır.
+
 ## 17. Yedekleme ve birleştirme
 
 Yalnız manuel yedekleme; otomatik yedekleme yoktur. Tüm hesap içeriği tek `.mylibrary` dosyasında: profil, müzik, artwork, video, Canvas, lyrics, JSON metadata, geçmiş, istatistikler, favoriler, listeler, ayarlar, Trash, operasyon geçmişi ve tombstone'lar. Varsayılan dosya adı `account_name.mylibrary`; kullanıcı kaydetme konumu/adı seçer. Büyük dosya akış tabanlı işlenir; medya gereksiz tekrar sıkıştırılmaz, JSON sıkıştırılabilir. Yedek yedekleme parolasıyla korunur; ana parola değişimi eski yedeği etkilemez. Yedekleme sırasında hesap kilitlenir ve oynatma durur; işlem iptal edilebilir; başarısız/yarım yedek geçerli gösterilmez; bütünlük doğrulaması zorunludur.
@@ -243,6 +248,13 @@ Geri yükleme mevcut hesaba birleştirme veya yeni hesap olarak içe aktarma sun
 Merge öncesi mevcut hesap snapshot'ı alınır; staging alanında doğrulama yapılır; atomik etkinleştirme/rollback gerekir. Rapor eklenen/güncellenen/değişmeyen/silme korunan/çakışan/başarısız kayıtları, önce/sonra sayıları kapsar. Yeni hesap olarak içe aktarmada yeni Account UUID ve yeni Master Key/parolalar/kurtarma anahtarı oluşturulur; medya ve müzik kayıt UUID'leri korunabilir; dosya anahtarları yeni Master Key altında yeniden sarılır; cihaz özel anahtarları aktarılmaz.
 
 `.mylibrary` sürümlüdür. Yeni uygulama eski yedeği okuyup migration yapabilir; eski uygulama ileri sürüm yedeği açamaz ve kullanıcıya açıklama gösterir. Kaynak yedek dosyası migration sırasında değiştirilmez. Aynı Account UUID ile geri yükleme aynı hesabın kopyasıdır; bağımsız kopyalar otomatik senkronize olmaz.
+
+**[ONAYLANDI — 17.12.2026, Aşama 11]**
+- Yedekten önce yedekleme parolası sorulur. Yedek bitince hesap kendiliğinden açılır. Demo yedeklenemez.
+- Yedeğin hesabı bu bilgisayarda varsa "birleştir" veya "ayrı hesap", yoksa "aynı hesabı kur" veya "ayrı hesap" seçilir. Aynı hesap kurulurken ana parola ve kurtarma anahtarı yenilenir, yedekleme parolası aynı kalır.
+- Yalnız aynı hesabın yedeği birleştirilir. Başka hesabın yedeği ayrı hesap olur.
+- Birleştirmeden önce ön izleme gösterilir. Yedekte kalıcı silinmiş kayıtlar adlarıyla listelenir ve onaylanırsa burada da silinir. Silindikten sonra değiştirilmiş kayıt silinmez, bildirilir.
+- İşlem geçmişi (son 20 işlem, 30 gün) Ayarlar'dadır; demo'da da çalışır.
 
 ## 18. Yardım, loglar ve hata raporları
 

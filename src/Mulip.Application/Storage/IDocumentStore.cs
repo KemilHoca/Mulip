@@ -29,6 +29,7 @@ public static class DocumentNames
     public const string HistoryPrefix = "history-";
     public const string Goals = "goals";
     public const string Mix = "smart-mix";
+    public const string Operations = "operations";
     public const string SearchIndex = "search-index";
 
     /// <summary>Ayın belgesi, ör. <c>history-2026-12</c>. Ay, UTC'ye göredir; saat dilimi değişse de yeri değişmez.</summary>

@@ -2,7 +2,7 @@
 
 Mulip (Music Library), kendi müzik koleksiyonunu bilgisayarında düzenlemek isteyenler için C# ve Avalonia ile geliştirilen, internetsiz çalışan bir masaüstü müzik kütüphanesidir.
 
-> **Durum:** Şarkı, sanatçı, albüm ve çalma listesi yönetimi, şifreli hesaplar, müzik içe aktarma, oynatıcı, şarkı sözleri, video, arama, istatistikler ve Smart Mix çalışıyor. Müzik ve video dosyaları şimdilik yalnız demo alanına eklenir.
+> **Durum:** Şarkı, sanatçı, albüm ve çalma listesi yönetimi, şifreli hesaplar, müzik içe aktarma, oynatıcı, şarkı sözleri, video, arama, istatistikler, Smart Mix, hesap yedekleme ve müzik dışa aktarma çalışıyor. Müzik ve video dosyaları şimdilik yalnız demo alanına eklenir.
 >
 > Şifreleme bağımsız bir güvenlik incelemesinden geçmedi. Tek kopyası Mulip'te olan önemli veri saklamayın.
 
@@ -31,12 +31,15 @@ Mulip (Music Library), kendi müzik koleksiyonunu bilgisayarında düzenlemek is
 - Dinleme geçmişi, düzenlenebilir grafik panosu, hedefler, kesintisiz gün sayısı ve yıl özeti
 - İstatistikleri PDF, PNG, CSV, JSON; geçmişi CSV, JSON olarak dışa aktarma
 - Smart Mix ve Kişisel Keşif: nedenini yazan, internetsiz öneriler ve düzenlenebilir tür ilişkileri
+- Hesap yedeği: tek şifreli `.mylibrary` dosyası, denetimli geri yükleme, ön izlemeli birleştirme ve rapor
+- Müziği MP3, WAV, FLAC, M4A, OGG veya WMA olarak dışa aktarma; birden çok şarkı ZIP ve raporla
+- İşlem geçmişi: son 20 işlem
 - Windows medya tuşları, medya kutusu ve isteğe bağlı sistem tepsisi
 - Her değişikliğin JSON dosyasına kaydı ve yeniden açılışta yüklenmesi
 - Koyu/açık/sistem teması, Türkçe ve İngilizce arayüz
 
 **Planlananlar**
-- Gerçek hesaplarda şifreli müzik ve video, yedekleme ve `docs/specs` içindeki diğer özellikler
+- Gerçek hesaplarda şifreli müzik ve video, hesap silme ve `docs/specs` içindeki diğer özellikler
 
 ### Kısa kullanım örneği
 
@@ -127,6 +130,21 @@ Geçmiş, bu özelliğin eklendiği sürümü ilk açtığınızda başlar. Demo
 
 **Üç sırrın üçü de kaybolursa hesabı kimse açamaz.** Uygulamayı normal kapatıp açınca parola sorulmaz; bilgisayar yeniden başlarsa, uygulama çökerse veya hesabı siz kilitlerseniz sorulur.
 
+## Yedekleme ve geri yükleme
+
+Yalnız gerçek hesaplarda bulunur; demo yedeklenmez. Otomatik yedek alınmaz.
+
+1. **Ayarlar > Yedekleme > Yedekle** deyin. Yedekleme parolanızı yazın ve dosyanın yerini seçin. Dosya yazıldıktan sonra baştan sona denetlenir.
+2. Yeni bilgisayarda karşılama ekranından **Yedekten Geri Yükle** deyin. Dosyayı seçip yedeğin alındığı günkü yedekleme parolasını yazın.
+3. Hesap o bilgisayarda yoksa aynı hesabı kurabilir, varsa yedeği onunla **birleştirebilirsiniz**. İki durumda da ayrı bir hesap oluşturmak mümkündür.
+4. Birleştirmeden önce nelerin ekleneceği, değişeceği ve silineceği gösterilir. Onaylamadan hiçbir şey değişmez. Sonundaki raporu metin dosyası olarak kaydedebilirsiniz.
+
+Aynı kayıt iki yerde değiştiyse yeni olan kalır. Bu, bilgisayarların saatine göre belirlenir; saatleri doğru olmalıdır.
+
+## Müziği dışa aktarma
+
+Şarkının sağ tık menüsünden veya albüm, liste ve sanatçı sayfasından **Dışa aktar** deyin ve biçimi seçin. Tek şarkı tek dosya, birden çok şarkı ZIP olur. Şarkı bilgileri, kapak ve söz dosyaya yazılır; yazılamayanlar ZIP içindeki raporda belirtilir. Oluşan dosyalar şifresizdir. FLAC dışındaki biçimler FFmpeg ister.
+
 ## Müzik içe aktarma
 
 1. Demo'da **İçe Aktar** sayfasını açın; dosya veya klasör seçin ya da sürükleyip bırakın.
@@ -159,6 +177,7 @@ Klasör: `%LOCALAPPDATA%\Mulip\MulipData\Demo`
 | `History/2026/12.json` | O ayın dinlemeleri |
 | `goals.json`, `smart-mix.json` | Hedefler; tür ilişkileri ve gizlenen öneriler |
 | `search-index.json` | Söz arama dizini; silinirse yeniden oluşur |
+| `operations.json` | Son 20 işlem |
 
 - **İlk açılış:** Demo alanı hiç kurulmamışsa örnek şarkılar yazılır.
 - **Sonraki açılışlar:** `library.json` okunur. Yalnız bu dosya silinmişse liste boş açılır.
@@ -201,6 +220,13 @@ Klasör: `%LOCALAPPDATA%\Mulip\MulipData\Demo`
 2. `PlaybackService`, şarkı bitince veya değişince bunu `ListeningEvent` olarak `Listening/ListeningHistory.cs` içine ekler; o ayın dosyası yazılır.
 3. `Listening/ListeningStatistics.cs`: geçmişten toplam, sıralama, seri ve zaman dağılımını hesaplar. Sonuç saklanmaz, her seferinde yeniden hesaplanır.
 4. `ViewModels/StatisticsViewModel.cs` sonucu kartlara dağıtır, `Views/ChartView.cs` çizer.
+
+### Yedek nasıl alınıyor ve birleştiriliyor?
+
+1. `Services/BackupFlow.cs`: parolayı ve yeri sorar, `WorkspaceHost.RunLockedAsync` ile kütüphaneyi kapatıp işi başlatır.
+2. `Mulip.Infrastructure/Backup/AccountBackups.cs`: geçici dosyaya yazar, yeniden açıp denetler, sonra asıl adı verir.
+3. `Mulip.Application/Backup/AccountMerge.cs` ve `LibraryMerge.cs`: iki kopyanın kayıtlarını karşılaştırır ve raporu üretir. Dosyaya dokunmaz; bu yüzden ön izleme hesabı değiştirmez.
+4. `Mulip.Infrastructure/Backup/MergeTransaction.cs`: onaydan sonra sonucu tek kayıtla etkinleştirir. Yarıda kalırsa eski hesap geçerlidir.
 
 ### Kayıt kayboluyorsa: yazma mı, okuma mı?
 
@@ -251,6 +277,9 @@ Bağımlılık yönü: `Desktop → Application → Core`. `Infrastructure` ve `
 | `src/Mulip.Application/Library/SongValidator.cs` | Girdi doğrulama |
 | `src/Mulip.Application/Library/LibraryQueries.cs` | Arama, filtre ve sıralama |
 | `src/Mulip.Application/Accounts/AccountService.cs` | Hesap listesi, oluşturma ve açma |
+| `src/Mulip.Application/Backup/LibraryMerge.cs` | Yedekle birleştirme kuralları |
+| `src/Mulip.Infrastructure/Backup/AccountBackups.cs` | Yedek alma, açma ve geri yükleme |
+| `src/Mulip.Application/Export/MusicExportService.cs` | Müziği dışa aktarma |
 | `src/Mulip.Application/Import/ImportService.cs` | İçe aktarma oturumu, durdurma ve çökme kurtarma |
 | `src/Mulip.Application/Playback/PlaybackService.cs` | Oynatmanın merkezî durumu |
 | `src/Mulip.Infrastructure/Audio/PlaybackEngine.cs` | Ses karıştırma, geçiş ve EQ |

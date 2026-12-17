@@ -1,7 +1,9 @@
 using Avalonia.Threading;
 using Microsoft.Extensions.DependencyInjection;
 using Mulip.Application.Accounts;
+using Mulip.Application.Export;
 using Mulip.Application.Import;
+using Mulip.Application.Integrity;
 using Mulip.Application.Library;
 using Mulip.Application.Playback;
 using Mulip.Application.Preferences;
@@ -47,10 +49,15 @@ public sealed class WorkspaceHost(
     private readonly Dictionary<Guid, AppPage> _lastPages = [];
     private AsyncServiceScope? _scope;
     private PreferencesService? _preferences;
+    private IAccountSession? _locked;
+    private bool _isShuttingDown;
 
     public ShellViewModel? Shell { get; private set; }
 
     public IAccountSession? Account { get; private set; }
+
+    /// <summary>Hesap kilitliyken süren iş (yedekleme, birleştirme); yoksa <c>null</c>.</summary>
+    public LockedOperationViewModel? Operation { get; private set; }
 
     public event EventHandler? Changed;
 
@@ -110,9 +117,72 @@ public sealed class WorkspaceHost(
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
+    /// <summary>
+    /// Kütüphaneyi ve oynatıcıyı kapatır, işi yalnız başına çalıştırır ve hesabı yeniden açar. Anahtar bu sırada bellekte
+    /// kaldığı için parola yeniden sorulmaz.
+    /// </summary>
+    /// <param name="session">Kilidi açılmış ama ekranı kurulmamış hesap; boşsa açık hesap.</param>
+    public async Task RunLockedAsync(LockedOperationViewModel operation, Func<IAccountSession, Task> run, IAccountSession? session = null)
+    {
+        if ((session ?? Account) is not { } account || Operation is not null)
+        {
+            return;
+        }
+
+        StopBackgroundWork();
+        if (_scope is { } scope)
+        {
+            await scope.ServiceProvider.GetRequiredService<IntegrityService>().StopAsync();
+        }
+
+        await CloseScopeAsync();
+        var isLost = false;
+        account.StorageLost += OnLost;
+        (Operation, _locked) = (operation, account);
+        Changed?.Invoke(this, EventArgs.Empty);
+        try
+        {
+            await run(account);
+        }
+        finally
+        {
+            account.StorageLost -= OnLost;
+            (Operation, _locked) = (null, null);
+            if (_isShuttingDown)
+            {
+                // Hesap kapatıldı; yeniden açılmaz.
+            }
+            else if (isLost)
+            {
+                // Harici disk çıkarıldı: boş bir kütüphane gösterilmez, hesap kilitlenir (Belge 03 §18).
+                await accounts.LockAsync(account);
+                Apply(welcome.Service.Current);
+                Changed?.Invoke(this, EventArgs.Empty);
+                StorageLost?.Invoke(this, EventArgs.Empty);
+            }
+            else
+            {
+                await OpenAsync(account);
+                await accounts.RememberAsync(account);
+            }
+        }
+
+        void OnLost(object? sender, EventArgs e) => isLost = true;
+    }
+
     /// <summary>Uygulama normal kapanırken: oturumu hatırla, süren kaydı bitir, anahtarı bellekten sil.</summary>
     public void ShutDown()
     {
+        if (Operation is { } operation && _locked is { } locked)
+        {
+            // Süren iş durur ve artıklarını siler; hesap ya eski ya yeni hâliyle kalır.
+            _isShuttingDown = true;
+            operation.Cancel();
+            operation.Work.ContinueWith(_ => { }, TaskScheduler.Default).Wait(TimeSpan.FromSeconds(30));
+            locked.DisposeAsync().AsTask().Wait(TimeSpan.FromSeconds(5));
+            return;
+        }
+
         // Süren içe aktarma önce durdurulur; dosyaları "başarısız" değil, "bekliyor" olarak kalır.
         StopBackgroundWork();
 
@@ -131,6 +201,7 @@ public sealed class WorkspaceHost(
         _scope?.ServiceProvider.GetRequiredService<ImportService>().Dispose();
         _scope?.ServiceProvider.GetRequiredService<VideoImportService>().Dispose();
         _scope?.ServiceProvider.GetRequiredService<AlbumGainService>().Stop();
+        _scope?.ServiceProvider.GetRequiredService<MusicExportService>().Stop();
     }
 
     private async Task CloseScopeAsync()

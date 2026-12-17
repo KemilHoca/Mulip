@@ -85,7 +85,8 @@ public sealed partial class LibraryService(
     IFileStore? artwork = null,
     Func<int>? retentionDays = null,
     IFileStore? lyrics = null,
-    IVideoStore? videos = null) : IDisposable
+    IVideoStore? videos = null,
+    OperationLog? operations = null) : IDisposable
 {
     private readonly SemaphoreSlim _lock = new(1, 1);
     private readonly LibraryHistory _history = new();
@@ -212,7 +213,7 @@ public sealed partial class LibraryService(
         var (from, to) = isUndo ? (step.After, step.Before) : (step.Before, step.After);
         var changed = LibraryRepair.Apply(LibraryDiff.Apply(library, from, to, now), now).Data;
         return changed.IsConsistent() ? Done(changed) : Failed(LibraryError.CannotUndo);
-    }, saved: isUndo ? _history.MoveToRedo : _history.MoveToUndo);
+    }, saved: isUndo ? _history.MoveToRedo : _history.MoveToUndo, isUndo ? OperationKinds.Undo : OperationKinds.Redo);
 
     /// <summary>Geri alınabilen işlem.</summary>
     private Task<LibraryResult> ChangeAsync(
@@ -225,13 +226,16 @@ public sealed partial class LibraryService(
                 before = library;
                 return change(library, now);
             },
-            saved: () => _history.Add(new LibraryStep(operation, before!, Current)));
+            saved: () => _history.Add(new LibraryStep(operation, before!, Current)),
+            operation.ToString());
     }
 
     private async Task<LibraryResult> ChangeAsync(
-        Func<LibraryData, DateTimeOffset, (LibraryData? Data, LibraryResult Result)> change, Action? saved = null)
+        Func<LibraryData, DateTimeOffset, (LibraryData? Data, LibraryResult Result)> change, Action? saved = null, string? kind = null)
     {
         LibraryResult result;
+        string? name = null;
+        var step = (kind == OperationKinds.Undo ? NextUndo : kind == OperationKinds.Redo ? NextRedo : null)?.ToString();
         await _lock.WaitAsync();
         try
         {
@@ -251,22 +255,37 @@ public sealed partial class LibraryService(
             var error = await TrySaveAsync(() => repository.SaveAsync(data));
             if (error != LibraryError.None)
             {
-                return new LibraryResult(error);
+                result = new LibraryResult(error);
             }
-
-            var before = Current;
-            Current = data;
-            saved?.Invoke();
-            DeleteUnusedFiles(before);
+            else
+            {
+                name = result is { Id: { } id, Count: <= 1 } ? data.NameOf(id) : null;
+                var before = Current;
+                Current = data;
+                saved?.Invoke();
+                DeleteUnusedFiles(before);
+            }
         }
         finally
         {
             _lock.Release();
         }
 
-        Changed?.Invoke(this, EventArgs.Empty);
+        if (result.Succeeded)
+        {
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+
+        if (kind is not null && operations is not null)
+        {
+            await operations.AddAsync(kind, result.Succeeded, result.Count, name, step);
+        }
+
         return result;
     }
+
+    /// <summary>Kütüphane kaydını değiştirmeyen veya birçok kayıttan oluşan işi işlem geçmişine yazar.</summary>
+    public Task LogAsync(string kind, bool succeeded, int count) => operations?.AddAsync(kind, succeeded, count) ?? Task.CompletedTask;
 
     private static async Task<LibraryError> TrySaveAsync(Func<Task> save)
     {

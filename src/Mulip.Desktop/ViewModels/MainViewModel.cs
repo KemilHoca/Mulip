@@ -4,7 +4,7 @@ using Mulip.Desktop.Services;
 
 namespace Mulip.Desktop.ViewModels;
 
-/// <summary>Pencerede ne görüneceğine karar verir: açık çalışma alanı veya karşılama ekranı.</summary>
+/// <summary>Pencerede ne görüneceğine karar verir: açık çalışma alanı, kilitli iş veya karşılama ekranı.</summary>
 public sealed partial class MainViewModel : ObservableObject
 {
     private readonly WorkspaceHost _host;
@@ -17,7 +17,7 @@ public sealed partial class MainViewModel : ObservableObject
         Dialogs = dialogs;
         _host.Changed += (_, _) =>
         {
-            if (_host.Shell is null)
+            if (_host.Shell is null && _host.Operation is null)
             {
                 _welcome.ShowStart();
             }
@@ -29,7 +29,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     public DialogService Dialogs { get; }
 
-    public ObservableObject Screen => _host.Shell is { } shell ? shell : _welcome;
+    public ObservableObject Screen => _host.Operation ?? (ObservableObject?)_host.Shell ?? _welcome;
 
     /// <summary>Hesap listesini okur; uygulama normal kapatılmışsa son hesabı açar.</summary>
     [RelayCommand]

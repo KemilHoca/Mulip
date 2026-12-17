@@ -98,7 +98,11 @@ public sealed partial class CreateAccountViewModel(
 
         if (prepared.Value is { } pending)
         {
-            welcome.ShowRecoveryKey(pending, Name!.Trim(), this);
+            welcome.ShowRecoveryKey(pending, Name!.Trim(), this, isRestore: false, created: () =>
+            {
+                Password.Clear();
+                BackupPassword.Clear();
+            });
         }
         else
         {

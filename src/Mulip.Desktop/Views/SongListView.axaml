@@ -55,6 +55,7 @@
           <MenuItem x:Name="LyricsItem" Header="{DynamicResource Str.Menu_Lyrics}" Command="{Binding EditLyricsCommand}" IsVisible="{Binding !HasManySelected}" />
           <MenuItem Header="{DynamicResource Str.Menu_OpenVideo}" ItemsSource="{Binding OpenVideoChoices}" IsVisible="{Binding HasVideos}" />
           <MenuItem Header="{DynamicResource Str.Menu_AddVideo}" ItemsSource="{Binding VideoChoices}" />
+          <MenuItem x:Name="ExportItem" Header="{DynamicResource Str.Menu_Export}" Command="{Binding ExportCommand}" IsVisible="{Binding CanPlaySelected}" />
           <MenuItem Header="{DynamicResource Str.Library_Delete}" Command="{Binding TrashCommand}" />
           <ContextMenu.Styles>
             <Style Selector="MenuItem MenuItem" x:DataType="vm:MenuChoice">

@@ -27,8 +27,8 @@ manifest.previous.json.enc     kütüphanedeki son değişiklikten önceki liste
 account.<uuid>.json.enc        hesap adı, açıklama
 Data/                          songs, artists, song-artists, settings, devices
 Trash/  Tombstones/            Çöp Kutusu ve kalıcı silme izleri
-Operations/                    işlem günlüğü, bütünlük raporları, açık hesap kilidi
-Recovery/                      her dosyanın ikinci kopyası ve saklanan bozuk dosyalar
+Operations/                    işlem günlüğü, işlem geçmişi, bütünlük raporları, açık hesap kilidi
+Recovery/                      her dosyanın ikinci kopyası, saklanan bozuk dosyalar, son birleştirmeden önceki belgeler
 ```
 
 Hesabın görünen adı ve klasörü, parola girmeden listelenebilmesi için `AccountRegistry/registry.json` içinde şifresizdir.
@@ -63,11 +63,12 @@ Hesabın görünen adı ve klasörü, parola girmeden listelenebilmesi için `Ac
 - [ ] `Security/AccountHeader.cs`: HMAC kapsamı ve JSON'un her seferinde aynı baytları üretmesi
 - [ ] `Accounts/AccountVault.cs`: kayıt sırası, günlük ve onarım kuralları
 - [ ] `Accounts/SessionTicket.cs` ve `Mulip.Platform/WindowsBootIdentity.cs`: yeniden başlatma, hızlı başlatma ve oturum kapatma
+- [ ] `Backup/`: yedek biçimi ve birleştirme ([Yedek_Bicimi.md](Yedek_Bicimi.md))
 - [ ] Gerçek elektrik kesintisi ve çıkarılabilir diskte deneme (testler adımları yazılımla keser)
 
 ## Henüz yapılmayanlar
 
-Şifreli müzik/video biçimi (ayrı inceleme kapısı), `.mylibrary` yedeği, hesabı silme, hesap klasörünü uygulama içinden taşıma ve Master Key yenileme.
+Şifreli müzik/video biçimi (ayrı inceleme kapısı), hesabı silme, hesap klasörünü uygulama içinden taşıma ve Master Key yenileme.
 
 ## Ölçüm
 
@@ -94,3 +95,9 @@ Geliştirme bilgisayarında, 10.000 şarkıyla, Release derlemede tek çalışt�
 - Bozuk ay kenara ayrılır ve kullanıcıya bildirilir; diğer aylar açılır. Bozuk söz dizini yeniden kurulur.
 - Profil fotoğrafı `Artwork` içindedir; kimliği şifreli profil belgesindedir. Değiştirilince eskisi silinir.
 - Kullanıcının dışa aktardığı PDF, PNG, CSV ve JSON dosyaları şifresizdir.
+
+## Yedek ve işlem geçmişi (Aşama 11)
+
+- Yedeğin biçimi, korudukları ve korumadıkları ayrı belgededir: [Yedek_Bicimi.md](Yedek_Bicimi.md).
+- İşlem geçmişi (son 20 işlem) şifreli kasadadır; kayıt adlarını içerebilir. Parola, anahtar veya dosya içeriği içermez.
+- Dışa aktarılan müzik dosyaları ve birleştirme raporunun metin dosyası şifresizdir.

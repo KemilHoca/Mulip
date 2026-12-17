@@ -1,0 +1,64 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mulip.Desktop.ViewModels"
+             x:Class="Mulip.Desktop.Views.MergeRunView"
+             x:DataType="vm:MergeRunViewModel">
+  <Panel Background="{DynamicResource Brush.Background}">
+    <Border Classes="card" MaxWidth="720" Margin="24" HorizontalAlignment="Center" VerticalAlignment="Center">
+      <DockPanel MinWidth="480">
+        <TextBlock DockPanel.Dock="Top" Classes="h1" TextWrapping="Wrap" Text="{Binding Title}" />
+
+        <StackPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
+          <DockPanel IsVisible="{Binding IsWorking}">
+            <Button x:Name="CancelOperation" DockPanel.Dock="Right" Classes="action" Content="{DynamicResource Str.Common_Cancel}" Command="{Binding CancelCommand}" />
+            <TextBlock VerticalAlignment="Center" Text="{Binding ProgressText}" />
+          </DockPanel>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{DynamicResource Space.S}" IsVisible="{Binding IsPreview}">
+            <Button x:Name="DeclineMerge" Classes="action" Content="{DynamicResource Str.Common_Cancel}" Command="{Binding DeclineCommand}" />
+            <Button x:Name="ApplyMerge" Classes="action primary" Content="{DynamicResource Str.Merge_Apply}" Command="{Binding ApplyCommand}" />
+          </StackPanel>
+          <DockPanel IsVisible="{Binding IsFinished}">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="{DynamicResource Space.S}">
+              <Button x:Name="SaveMergeReport" Classes="action" Content="{DynamicResource Str.Merge_SaveReport}" Command="{Binding SaveReportCommand}" />
+              <Button x:Name="FinishMerge" Classes="action primary" Content="{DynamicResource Str.Merge_OpenAccount}" Command="{Binding FinishCommand}" />
+            </StackPanel>
+            <TextBlock Classes="muted" VerticalAlignment="Center" Text="{Binding SaveStatus}" />
+          </DockPanel>
+        </StackPanel>
+
+        <StackPanel DockPanel.Dock="Top" Margin="0,16,0,0" Spacing="12" IsVisible="{Binding IsWorking}">
+          <TextBlock Classes="muted" TextWrapping="Wrap" Text="{Binding Hint}" />
+          <ProgressBar Maximum="1" Height="8" Value="{Binding Progress, Mode=OneWay}" AutomationProperties.Name="{Binding Title}" />
+        </StackPanel>
+
+        <ScrollViewer Margin="0,16,0,0" IsVisible="{Binding !IsWorking}">
+          <StackPanel Spacing="16" Margin="0,0,12,0">
+            <TextBlock x:Name="MergeSummary" TextWrapping="Wrap" Text="{Binding Summary}" AutomationProperties.LiveSetting="Polite" />
+
+            <!-- Silinecekler sayıların arasında kaybolmasın diye önce ve adlarıyla gösterilir. -->
+            <Border x:Name="DeletedRecords" Classes="card" BorderThickness="1" BorderBrush="{DynamicResource Brush.Warning}" IsVisible="{Binding HasDeleted}">
+              <StackPanel Spacing="8">
+                <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding DeletedTitle}" />
+                <SelectableTextBlock TextWrapping="Wrap" Text="{Binding DeletedNames}" />
+              </StackPanel>
+            </Border>
+
+            <ItemsControl x:Name="MergeRows" ItemsSource="{Binding Rows}" IsVisible="{Binding HasRows}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:MergeRow">
+                  <Grid ColumnDefinitions="150,130,*" ColumnSpacing="12" Margin="0,4">
+                    <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding Name}" />
+                    <TextBlock Grid.Column="1" Classes="muted" Text="{Binding Total}" />
+                    <TextBlock Grid.Column="2" TextWrapping="Wrap" Text="{Binding Changes}" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <SelectableTextBlock x:Name="MergeNotes" TextWrapping="Wrap" LineHeight="20" Text="{Binding Notes}" IsVisible="{Binding HasNotes}" />
+          </StackPanel>
+        </ScrollViewer>
+      </DockPanel>
+    </Border>
+  </Panel>
+</UserControl>

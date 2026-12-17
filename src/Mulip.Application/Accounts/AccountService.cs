@@ -39,9 +39,14 @@ public sealed class AccountService(IAccountRegistry registry, IAccountVaults vau
             : AccountResult<IPendingAccount>.Fail(error);
     }
 
-    public async Task<AccountResult<IAccountSession>> CreateAsync(IPendingAccount pending)
+    /// <summary>Yedekten kurulacak hesabın klasörü.</summary>
+    public string NewFolder(string? parentFolder) => registry.FolderForNewAccount(parentFolder);
+
+    /// <param name="progress">Yedekten kurulurken 0 ile 1 arası.</param>
+    public async Task<AccountResult<IAccountSession>> CreateAsync(
+        IPendingAccount pending, IProgress<double>? progress = null, CancellationToken cancellationToken = default)
     {
-        var created = await vaults.CreateAsync(pending);
+        var created = await vaults.CreateAsync(pending, progress, cancellationToken);
         if (created.Value is { } session)
         {
             vaults.ForgetSession();

@@ -1,0 +1,26 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mulip.Desktop.ViewModels"
+             x:Class="Mulip.Desktop.Views.OpenBackupView"
+             x:DataType="vm:OpenBackupViewModel">
+  <StackPanel Spacing="12">
+    <DockPanel>
+      <Button x:Name="ChooseBackup" DockPanel.Dock="Left" Classes="action" Content="{DynamicResource Str.Backup_Choose}" Command="{Binding ChooseCommand}" />
+      <TextBlock Margin="12,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{Binding FileName}" />
+    </DockPanel>
+    <StackPanel Spacing="4" IsVisible="{Binding !IsOpened}">
+      <TextBlock Classes="label" Text="{DynamicResource Str.Unlock_BackupPassword}" />
+      <TextBlock Classes="muted caption" Text="{DynamicResource Str.Restore_PasswordHint}" />
+      <TextBox x:Name="BackupSecret" PasswordChar="●" Text="{Binding Password}" IsEnabled="{Binding HasFile}"
+               AutomationProperties.Name="{DynamicResource Str.Unlock_BackupPassword}" />
+      <TextBlock Classes="error" Text="{Binding Error}" AutomationProperties.LiveSetting="Assertive"
+                 IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <Button x:Name="OpenBackup" Classes="action primary" Margin="0,8,0,0" Content="{DynamicResource Str.Restore_Check}" Command="{Binding OpenCommand}" />
+    </StackPanel>
+    <StackPanel Spacing="4" IsVisible="{Binding IsBusy}">
+      <TextBlock Classes="muted" Text="{DynamicResource Str.Restore_Checking}" />
+      <ProgressBar Maximum="1" Value="{Binding Progress, Mode=OneWay}" AutomationProperties.Name="{DynamicResource Str.Restore_Checking}" />
+    </StackPanel>
+    <TextBlock x:Name="BackupDescription" TextWrapping="Wrap" Text="{Binding Description}" IsVisible="{Binding IsOpened}" AutomationProperties.LiveSetting="Polite" />
+  </StackPanel>
+</UserControl>

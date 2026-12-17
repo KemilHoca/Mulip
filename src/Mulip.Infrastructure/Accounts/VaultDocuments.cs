@@ -65,7 +65,7 @@ internal static class VaultDocuments
         Trash or TrashedArtists or TrashedAlbums or TrashedPlaylists or TrashedImages
             or TrashedVideos or TrashedCanvases or TrashedLyrics => "Trash",
         Tombstones => "Tombstones",
-        Integrity => "Operations",
+        Integrity or DocumentNames.Operations => "Operations",
         _ => "Data",
     };
 }

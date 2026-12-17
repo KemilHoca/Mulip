@@ -18,11 +18,14 @@ public sealed partial class AccountSettingsViewModel : ObservableObject, IDispos
     private readonly LocalizationService _localization;
     private readonly IFilePicker _files;
     private readonly ArtworkService _artwork;
+    private readonly BackupFlow _backup;
 
     public AccountSettingsViewModel(
         WorkspaceHost host, AccountService accounts, DialogService dialogs,
-        NotificationService notifications, LocalizationService localization, IFilePicker files, ArtworkService artwork)
+        NotificationService notifications, LocalizationService localization, IFilePicker files, ArtworkService artwork,
+        BackupFlow backup)
     {
+        _backup = backup;
         _artwork = artwork;
         _account = host.Account;
         _accounts = accounts;
@@ -120,6 +123,12 @@ public sealed partial class AccountSettingsViewModel : ObservableObject, IDispos
         _notifications.ShowInfo(_localization["Settings_ProfileSaved"]);
         return true;
     }
+
+    [RelayCommand]
+    private Task BackUpAsync() => _backup.BackUpAsync();
+
+    [RelayCommand]
+    private Task RestoreBackupAsync() => _backup.RestoreAsync();
 
     [RelayCommand]
     private Task ChangePasswordAsync() => ChangeAsync(CredentialKind.Password, "Message_PasswordChanged");

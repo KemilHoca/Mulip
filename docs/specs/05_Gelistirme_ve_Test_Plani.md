@@ -106,10 +106,13 @@ Akademik çekirdek, nihai ürünün atılacak bir demosu değil; aynı mimari ve
 ### Aşama 11'e eklenen — Müziği dışa aktarma
 
 - Belge 01 §16: tek şarkı ses dosyası, toplu işlem ZIP ve rapor.
+- Kalıcı işlem geçmişi (Belge 03 §17).
+- Gerçek hesaplarda müzik ve video bulunmadığı için (Belge 03 §5) yedek şimdilik kayıtları, görselleri, sözleri ve geçmişi taşır. Büyük dosya desteği yapay dosyalarla denendi.
 
 ### Aşama 12 — Yayın kalitesi ve dağıtım
 
 - Daha önce hiçbir aşamada yazmayan özellikler: vurgu rengi, arayüz ölçeği, yoğunluk ve yazı boyutu, pencere konumunu hatırlama, bildirim düzeyleri, geçmişi ve sesleri, yardım balonları (Belge 01 §5); uygulama içi kılavuz ve hata raporları (Belge 01 §18).
+- Hesaplarla ilgili kalan işler: hesap silme ("başka cihazda devam et" ve "bir daha kullanmayacağım", Belge 03 §15), hesap klasörünü uygulama içinden taşıma (Belge 03 §18), Master Key yenileme (Belge 03 §15).
 - Erişilebilirlik, yerelleştirme, performans, güvenlik, lisans denetimi, kurulum paketleri, taşınabilir paket ve kullanıcı kılavuzu.
 - Windows Portable ZIP/EXE + Installer; macOS DMG; Linux AppImage/DEB.
 - .NET çalışma zamanı uygulamayla birlikte dağıtılır; yerel FFmpeg ve işletim sistemi bağımlılıkları ayrıca belgelenip paketlenir/kurulur.
