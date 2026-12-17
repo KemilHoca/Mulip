@@ -232,7 +232,7 @@ public sealed partial class MixViewModel : LibraryPageViewModel
         }
         else
         {
-            _notifications.ShowError(Localization["Mix_NothingToPlay"]);
+            _notifications.ShowWarning(Localization["Mix_NothingToPlay"]);
         }
     }
 
@@ -355,7 +355,7 @@ public sealed partial class MixViewModel : LibraryPageViewModel
         var isSaved = await change();
         if (!isSaved)
         {
-            _notifications.ShowError(Localization["Error_SaveFailed"]);
+            _notifications.ShowError(Localization["Error_SaveFailed"], isImportant: true);
             RefreshIfActive();
         }
 

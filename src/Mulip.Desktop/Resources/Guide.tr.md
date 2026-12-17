@@ -1,0 +1,93 @@
+# Başlarken
+## Hesap mı, demo mu?
+Demo parolasızdır ve örnek şarkılarla gelir. Verileri şifrelenmez; denemek içindir.
+Gerçek hesap parolayla korunur ve verileri diskte şifreli durur. Hesaplar birbirinin verisini göremez.
+Şifreli müzik biçimi henüz bağımsız bir güvenlik incelemesinden geçmediği için müzik ve video dosyaları şimdilik yalnız demo'ya eklenebilir.
+## Yeni hesap oluşturma
+1. Karşılama ekranında Yeni Hesap Oluştur deyin.
+2. Hesap adını, ana parolayı ve yedekleme parolasını yazın.
+3. Gösterilen kurtarma anahtarını bilgisayardan ayrı bir yerde saklayın. Yalnız bir kez gösterilir.
+Üç sırrın üçü de kaybolursa hesabı kimse açamaz.
+## İlk şarkıyı ekleme
+1. Demo'da İçe Aktar sayfasını açın.
+2. Dosya veya klasör seçin ya da pencereye sürükleyin.
+3. Bilgileri denetleyin, onaylayın ve başlatın.
+Mulip kendi kopyasını oluşturur. Kaynak dosyalarınız değişmez, taşınmaz ve silinmez.
+
+# Kütüphane
+## Şarkı ekleme, güncelleme ve silme
+- Kütüphane sayfasındaki Şarkı Ekle düğmesi, müzik dosyası olmadan kayıt oluşturur.
+- Şarkıyı seçip Güncelle veya Sil deyin. Aynı işlemler sağ tık menüsündedir.
+- Silinen şarkı Çöp Kutusu'na gider ve geri alınabilir.
+## Birden çok şarkıyla çalışma
+Ctrl tuşuyla tek tek, Shift tuşuyla aralık seçin. Güncelle dediğinizde yalnız işaretlediğiniz alanlar değişir.
+## Arama ve filtre
+Ctrl+F bütün kütüphanede arar: şarkı, sanatçı, albüm, liste ve söz. Türkçe karakter yazmanız gerekmez; sarki yazınca Şarkı bulunur.
+Kütüphane sayfasındaki filtreler birlikte çalışır. Filtreleri Temizle hepsini kaldırır.
+## Albüm, sanatçı ve çalma listesi
+- Şarkıyı sağ tık menüsünden albüme veya listeye ekleyin.
+- Albüm ve listede şarkıları sürükleyerek sıralayın.
+- Albüm, sanatçı veya liste silmek şarkıları silmez.
+## Geri alma
+Mesajdaki Geri al düğmesi veya Ctrl+Z son işlemi geri alır. Son 20 işlem geri alınabilir.
+
+# Müzik ve video
+## Oynatıcı
+- Şarkıya çift tıklayınca kuyruk, gördüğünüz listenin sırasıyla kurulur.
+- Karıştırma düğmesi üç durumludur: kapalı, rastgele, Smart Mix.
+- Ay simgesi uyku zamanlayıcısıdır.
+- EQ, yumuşak geçiş ve ses düzeyi eşitleme Ayarlar > Oynatıcı bölümündedir.
+## Şarkı sözleri
+1. Sağ panelde Şarkı Sözleri sekmesini açıp Şarkı Sözü Ekle deyin.
+2. Metni yazın veya TXT ya da LRC dosyası seçin.
+3. Zamanlar görünümünde şarkı çalarken her satır başladığında Enter'a basın.
+## Video ve Canvas
+Videolar sayfasından video ekleyin ve şarkıya bağlayın. Canvas, tam ekran oynatıcıda dönen 3–10 saniyelik sessiz bölümdür; bir şarkıda en çok üç tane olur.
+## Dışa aktarma
+Şarkıya, albüme, listeye veya sanatçıya sağ tıklayıp Dışa aktar deyin. Birden çok şarkı ZIP olur. Oluşan dosyalar şifresizdir.
+
+# İstatistik ve Smart Mix
+## Bir dinleme ne zaman sayılır?
+En az 30 saniye dinlenince. 60 saniyeden kısa şarkıda yarısı yeter. Duraklattığınız ve atladığınız bölümler süreye girmez.
+## Smart Mix nasıl seçer?
+Türe, sanatçıya ve dinleme geçmişinize bakar. Neden seçtiği kuyrukta yazar. Hesap bilgisayarınızda yapılır, hiçbir yere veri gitmez.
+
+# Güvenlik ve yedek
+## Yedek alma
+1. Gerçek hesapta Ayarlar > Yedekleme > Yedekle deyin.
+2. Yedekleme parolanızı yazın ve dosyanın yerini seçin.
+3. Dosya baştan sona denetlenince tamamlandı mesajı gelir.
+Otomatik yedek alınmaz. Yedeği başka bir diskte saklayın.
+## Yedekten geri yükleme
+Karşılama ekranındaki Yedekten Geri Yükle ile başlayın. Hesap bu bilgisayarda varsa yedeği onunla birleştirebilir, yoksa yeniden kurabilirsiniz. Birleştirmeden önce nelerin değişeceği gösterilir.
+## Ne zaman parola sorulur?
+Uygulamayı normal kapatıp açınca sorulmaz. Bilgisayar yeniden başlarsa, uygulama çökerse veya hesabı kilitlerseniz sorulur.
+
+# Klavye kısayolları
+## Her yerde
+`F1` Yardım sayfasını açar
+`Ctrl+F` Arama sayfasını açar
+`Ctrl+Z` Son işlemi geri alır
+`Ctrl+Y` Geri alınanı yineler
+`Boşluk` Oynatır veya duraklatır
+`Esc` Tam ekrandan veya açık kutudan çıkar
+## Listelerde
+`Enter` Seçili şarkıyı çalar, kartı açar
+`Delete` Seçilenleri siler
+`Ctrl+A` Hepsini seçer
+`Alt+↑ ↓` Sıralanabilen listede öğeyi taşır
+## Oynatıcı ve görseller
+`← →` İlerleme çubuğunda sarar, görsellerde gezer
+`Medya tuşları` Oynat, duraklat, önceki ve sonraki
+
+# Sık sorulanlar
+## Şarkı neden soluk görünüyor?
+Müzik dosyası yoktur. Elle eklediğiniz kayıtlar böyledir; bilgileri durur ama çalınamaz.
+## MP3 dosyam neden büyüdü?
+Mulip, sesi kayıpsız FLAC olarak saklar. FLAC daha büyüktür; MP3'ten dönüştürmek kaliteyi artırmaz.
+## Parolamı unuttum, ne yapabilirim?
+Parola ekranında Başka yolla doğrula deyin. Yedekleme parolası veya kurtarma anahtarı hesabı açar; sonra Ayarlar'dan yeni parola belirleyin.
+## Harici diski çıkardım, hesabım nerede?
+Disk yokken hesap açılmaz ve boş bir kütüphane oluşturulmaz. Diski takıp yeniden deneyin.
+## İnternet gerekir mi?
+Hayır. Mulip internete bağlanmaz, otomatik güncellenmez ve bilgi göndermez. Yalnız bu sayfadaki GitHub bağlantısına tıklarsanız tarayıcınız açılır.

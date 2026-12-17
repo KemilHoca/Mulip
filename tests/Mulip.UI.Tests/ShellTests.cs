@@ -66,8 +66,8 @@ public sealed class ShellTests
 
         shell.Click(list.ContainerFromIndex(list.ItemCount - 1)!);
 
-        Assert.IsType<SettingsViewModel>(shell.ViewModel.CurrentPage);
-        Assert.Contains("Tema", shell.VisibleTexts());
+        Assert.IsType<HelpViewModel>(shell.ViewModel.CurrentPage);
+        Assert.Contains("Yardım balonları", shell.VisibleTexts());
     }
 
     [AvaloniaFact]
@@ -79,7 +79,7 @@ public sealed class ShellTests
 
         Assert.DoesNotContain("Ayarlar", shell.VisibleTexts());
         Assert.Equal(64, shell.Find<Border>("Navigation").Bounds.Width);
-        Assert.Equal("Ayarlar", ToolTip.GetTip(shell.Find<ListBox>("NavigationList").ContainerFromIndex(shell.ViewModel.NavigationItems.Count - 1)!));
+        Assert.Equal("Yardım", ToolTip.GetTip(shell.Find<ListBox>("NavigationList").ContainerFromIndex(shell.ViewModel.NavigationItems.Count - 1)!));
         Assert.False(shell.Store.Saved!.IsNavigationExpanded);
 
         shell.Click(shell.Find<Button>("NavigationToggle"));
@@ -117,11 +117,12 @@ public sealed class ShellTests
         using var shell = await ShellFixture.OpenAsync();
         OpenSettings(shell);
 
+        shell.Find<RadioButton>("EnglishLanguage").BringIntoView();
         shell.Click(shell.Find<RadioButton>("EnglishLanguage"));
 
         var texts = shell.VisibleTexts();
         Assert.Contains("Library", texts);
-        Assert.Contains("Theme", texts);
+        Assert.Contains("Appearance", texts);
         Assert.DoesNotContain("Ayarlar", texts);
         Assert.Equal(UiLanguage.English, shell.Store.Saved!.Language);
         shell.Capture("ayarlar-ingilizce");

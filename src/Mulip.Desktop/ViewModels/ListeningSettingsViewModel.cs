@@ -205,7 +205,7 @@ public sealed partial class ListeningSettingsViewModel : ObservableObject, IDisp
         var selected = events.Where(item => range.Contains(item.DayIn(_insights.Zone))).ToList();
         if (selected.Count == 0)
         {
-            _notifications.ShowError(_localization["Export_Nothing"]);
+            _notifications.ShowWarning(_localization["Export_Nothing"]);
             return;
         }
 
@@ -232,7 +232,7 @@ public sealed partial class ListeningSettingsViewModel : ObservableObject, IDisp
         }
         else if (saved == false)
         {
-            _notifications.ShowError(_localization["Export_Failed"]);
+            _notifications.ShowError(_localization["Export_Failed"], isImportant: true);
         }
     }
 

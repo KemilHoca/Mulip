@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using Mulip.Application.Accounts;
 using Mulip.Application.Backup;
+using Mulip.Application.Diagnostics;
 using Mulip.Application.Security;
 using Mulip.Core.Library;
 using Mulip.Core.Preferences;
@@ -36,6 +37,7 @@ public sealed class AccountVaults(ISecureKeyStore secureStore, IBootIdentity boo
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
+            Errors.Report("account", exception);
             return (AccountError.StorageFailed, default);
         }
     }
@@ -104,6 +106,7 @@ public sealed class AccountVaults(ISecureKeyStore secureStore, IBootIdentity boo
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
+            Errors.Report("account", exception);
             TryDeleteWorkFolder(workFolder);
             return AccountResult<IAccountSession>.Fail(AccountError.StorageFailed);
         }
@@ -135,6 +138,7 @@ public sealed class AccountVaults(ISecureKeyStore secureStore, IBootIdentity boo
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
+            Errors.Report("account", exception);
             return AccountResult<IAccountSession>.Fail(AccountError.StorageFailed);
         }
     }
@@ -174,6 +178,7 @@ public sealed class AccountVaults(ISecureKeyStore secureStore, IBootIdentity boo
             }
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
             {
+                Errors.Report("account", exception);
                 return null;
             }
         }
@@ -265,6 +270,7 @@ public sealed class AccountVaults(ISecureKeyStore secureStore, IBootIdentity boo
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
+            Errors.Report("account", exception);
             // Asıl hata bildirilir; kalan klasör hesap olarak görünmez.
         }
     }

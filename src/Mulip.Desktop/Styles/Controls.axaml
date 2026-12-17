@@ -9,6 +9,15 @@
   </Style>
 
   <!-- Açılır menüler pencerenin dışında çizildiği için yazı tipini ve renkleri ayrıca alır. -->
+  <Style Selector="ContextMenu, MenuFlyoutPresenter">
+    <Setter Property="FontSize" Value="{DynamicResource FontSize.Popup}" />
+  </Style>
+  <Style Selector="ContextMenu MenuItem, MenuFlyoutPresenter MenuItem">
+    <Setter Property="FontSize" Value="{DynamicResource FontSize.Popup}" />
+  </Style>
+  <Style Selector="ComboBox /template/ Popup#PART_Popup">
+    <Setter Property="InheritsTransform" Value="True" />
+  </Style>
   <Style Selector="ContextMenu, MenuFlyoutPresenter, ToolTip">
     <Setter Property="FontFamily" Value="{DynamicResource Font.Main}" />
     <Setter Property="Background" Value="{DynamicResource Brush.Surface}" />
@@ -18,6 +27,7 @@
 
   <Style Selector="TextBlock.h1">
     <Setter Property="FontSize" Value="{DynamicResource FontSize.H1}" />
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
     <Setter Property="FontWeight" Value="Bold" />
   </Style>
   <Style Selector="TextBlock.h3">
@@ -42,6 +52,12 @@
     <Setter Property="StrokeJoin" Value="Round" />
   </Style>
 
+  <Style Selector="Path.icon.warning">
+    <Setter Property="Stroke" Value="{DynamicResource Brush.Warning}" />
+  </Style>
+  <Style Selector="Path.icon.failed">
+    <Setter Property="Stroke" Value="{DynamicResource Brush.Error}" />
+  </Style>
   <Style Selector="Path.filled">
     <Setter Property="Fill" Value="{Binding $self.(TextElement.Foreground)}" />
   </Style>
@@ -64,7 +80,7 @@
   </Style>
   <Style Selector="Border.badge > TextBlock">
     <Setter Property="Foreground" Value="White" />
-    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSize.Badge}" />
     <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="HorizontalAlignment" Value="Center" />
     <Setter Property="VerticalAlignment" Value="Center" />
@@ -72,6 +88,8 @@
 
   <Style Selector="Border.card">
     <Setter Property="Background" Value="{DynamicResource Brush.Surface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
+    <Setter Property="BorderThickness" Value="{DynamicResource Border.Outline}" />
     <Setter Property="CornerRadius" Value="{DynamicResource Radius.Panel}" />
     <Setter Property="Padding" Value="{DynamicResource Padding.Panel}" />
   </Style>
@@ -105,7 +123,7 @@
     <Setter Property="Foreground" Value="{DynamicResource Brush.OnAccent}" />
   </Style>
   <Style Selector="Button.play:pointerover /template/ ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource Brush.AccentText}" />
+    <Setter Property="Background" Value="{DynamicResource Brush.AccentHover}" />
   </Style>
   <Style Selector="Button.large">
     <Setter Property="Width" Value="60" />
@@ -270,6 +288,8 @@
   </Style>
   <Style Selector="Button.action:not(:disabled) /template/ ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource Brush.Button}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
+    <Setter Property="BorderThickness" Value="{DynamicResource Border.Outline}" />
   </Style>
   <Style Selector="Button.action:pointerover /template/ ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource Brush.ButtonHover}" />
@@ -279,7 +299,7 @@
     <Setter Property="Foreground" Value="{DynamicResource Brush.OnAccent}" />
   </Style>
   <Style Selector="Button.primary:pointerover /template/ ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource Brush.AccentText}" />
+    <Setter Property="Background" Value="{DynamicResource Brush.AccentHover}" />
   </Style>
   <Style Selector="Button.danger:not(:disabled) /template/ ContentPresenter">
     <Setter Property="Foreground" Value="{DynamicResource Brush.Error}" />
@@ -313,7 +333,7 @@
     <Setter Property="Background" Value="Transparent" />
   </Style>
   <Style Selector="ListBox.navigation ListBoxItem">
-    <Setter Property="Height" Value="36" />
+    <Setter Property="Height" Value="{DynamicResource Density.NavigationHeight}" />
     <Setter Property="Padding" Value="8,0" />
     <Setter Property="Margin" Value="0,1" />
     <Setter Property="CornerRadius" Value="{DynamicResource Radius.Control}" />
@@ -330,5 +350,38 @@
   <Style Selector="ListBox.navigation ListBoxItem:selected /template/ ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource Brush.SurfaceHover}" />
     <Setter Property="Foreground" Value="{DynamicResource Brush.AccentText}" />
+  </Style>
+
+  <!-- Kılavuzdaki klavye tuşu -->
+  <Style Selector="Border.key">
+    <Setter Property="Background" Value="{DynamicResource Brush.Button}" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Padding" Value="8,2" />
+    <Setter Property="Margin" Value="0,0,12,0" />
+    <Setter Property="MinWidth" Value="84" />
+  </Style>
+
+  <!-- Vurgu rengi seçenekleri: seçili olan yalnız renkle değil, işaretle de belli olur. -->
+  <Style Selector="ListBox.swatches">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="ListBox.swatches ListBoxItem">
+    <Setter Property="Width" Value="{DynamicResource Density.ControlHeight}" />
+    <Setter Property="Height" Value="{DynamicResource Density.ControlHeight}" />
+    <Setter Property="Padding" Value="4" />
+    <Setter Property="CornerRadius" Value="20" />
+  </Style>
+  <Style Selector="ListBox.swatches ListBoxItem Path">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+  <Style Selector="ListBox.swatches ListBoxItem:selected Path">
+    <Setter Property="IsVisible" Value="True" />
+  </Style>
+
+  <Style Selector="views|ChartView">
+    <Setter Property="TextSize" Value="{DynamicResource FontSize.Caption}" />
+  </Style>
+  <Style Selector="views|GenreGraphView">
+    <Setter Property="TextSize" Value="{DynamicResource FontSize.Caption}" />
   </Style>
 </Styles>

@@ -1,3 +1,4 @@
+using Mulip.Application.Diagnostics;
 using Mulip.Application.Library;
 using Mulip.Application.Listening;
 using Mulip.Application.Playback;
@@ -100,6 +101,7 @@ public sealed class MixService(IDocumentStore store, ListeningHistory history, L
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
+            Errors.Report("smart-mix", exception);
             (Settings, _canSave) = (MixSettings.Default, false);
         }
 
@@ -191,6 +193,7 @@ public sealed class MixService(IDocumentStore store, ListeningHistory history, L
             }
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
             {
+                Errors.Report("smart-mix", exception);
                 Settings = before;
                 return false;
             }

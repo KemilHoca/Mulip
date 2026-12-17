@@ -5,7 +5,7 @@
              x:Class="Mulip.Desktop.Views.SearchView"
              x:DataType="vm:SearchViewModel">
   <Grid RowDefinitions="Auto,Auto,*" RowSpacing="12" Margin="{DynamicResource Padding.Page}">
-    <TextBox x:Name="SearchBox" MinHeight="44" FontSize="16" VerticalContentAlignment="Center"
+    <TextBox x:Name="SearchBox" MinHeight="44" FontSize="{DynamicResource FontSize.H3}" VerticalContentAlignment="Center"
              CornerRadius="{DynamicResource Radius.Control}" PlaceholderText="{DynamicResource Str.Search_Hint}" Text="{Binding Text}"
              KeyDown="OnSearchKeyDown" AutomationProperties.Name="{DynamicResource Str.Search_Hint}">
       <TextBox.InnerLeftContent>

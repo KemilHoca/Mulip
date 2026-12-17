@@ -52,7 +52,7 @@ public sealed class BackupFlow(
         var text = localization.Format("Backup_Done", Path.GetFileName(dialog.Path!), AudioText.Size(result.Size));
         if (result.Skipped > 0)
         {
-            notifications.ShowError($"{text} {localization.Format("Backup_Skipped", result.Skipped)}");
+            notifications.ShowError($"{text} {localization.Format("Backup_Skipped", result.Skipped)}", isImportant: true);
         }
         else
         {
@@ -116,7 +116,7 @@ public sealed class BackupFlow(
         var text = localization[error == BackupError.Cancelled ? cancelled : $"Backup_Error{error}"];
         if (leftover is not null)
         {
-            notifications.ShowError($"{text} {localization.Format("Backup_Leftover", leftover)}");
+            notifications.ShowWarning($"{text} {localization.Format("Backup_Leftover", leftover)}");
         }
         else if (error == BackupError.Cancelled)
         {
@@ -124,7 +124,7 @@ public sealed class BackupFlow(
         }
         else
         {
-            notifications.ShowError(text);
+            notifications.ShowError(text, isImportant: true);
         }
     }
 }

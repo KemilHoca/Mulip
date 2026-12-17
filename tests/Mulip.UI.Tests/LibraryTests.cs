@@ -326,6 +326,7 @@ public sealed class LibraryTests : IDisposable
 
         shell.ViewModel.SelectedNavigationItem = shell.Page(AppPage.Settings);
         shell.VisibleTexts();
+        shell.Find<RadioButton>("EnglishLanguage").BringIntoView();
         shell.Click(shell.Find<RadioButton>("EnglishLanguage"));
         shell.ViewModel.SelectedNavigationItem = shell.Page(AppPage.Library);
 

@@ -41,6 +41,36 @@ public sealed record AppPreferences
 
     public ThemeMode Theme { get; init; } = ThemeMode.Dark;
 
+    /// <summary>Vurgu rengi, <c>#RRGGBB</c>. Tanınmayan metin varsayılana döner.</summary>
+    public string Accent { get; init => field = AccentColors.Normalize(value) ?? AccentColors.Default; } = AccentColors.Default;
+
+    public InterfaceScale Scale { get; init; } = InterfaceScale.Normal;
+
+    public InterfaceDensity Density { get; init; } = InterfaceDensity.Standard;
+
+    public TextSize TextSize { get; init; } = TextSize.Normal;
+
+    public HighContrastMode HighContrast { get; init; } = HighContrastMode.System;
+
+    /// <summary>Kapatılan düzey ekrana gelmez, bildirim geçmişine yine yazılır.</summary>
+    public bool ShowsInfoNotices { get; init; } = true;
+
+    public bool ShowsWarningNotices { get; init; } = true;
+
+    public bool ShowsErrorNotices { get; init; } = true;
+
+    /// <summary>Bildirim gelince kısa bir ses duyulur.</summary>
+    public bool UsesInterfaceSounds { get; init; }
+
+    /// <summary>Arayüz seslerinin müzikten bağımsız düzeyi (0–100).</summary>
+    public int InterfaceSoundVolume { get; init => field = Math.Clamp(value, 0, 100); } = 50;
+
+    /// <summary>Yeni bir özellik ilk kullanıldığında yardım balonları gösterilir.</summary>
+    public bool ShowsHints { get; init; } = true;
+
+    /// <summary>Bitirilen veya atlanan yardım balonları.</summary>
+    public IReadOnlyList<string> SeenHints { get; init => field = value ?? []; } = [];
+
     /// <summary>Boşsa kullanıcı henüz seçim yapmamıştır ve işletim sisteminin dili kullanılır.</summary>
     public UiLanguage? Language { get; init; }
 

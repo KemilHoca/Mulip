@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text.Json;
 using Mulip.Application.Accounts;
+using Mulip.Application.Diagnostics;
 using Mulip.Application.Import;
 using Mulip.Application.Integrity;
 using Mulip.Application.Library;
@@ -148,6 +149,7 @@ internal sealed class AccountSession : IAccountSession, IWorkspaceInspector
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
+            Errors.Report("account", exception);
             // Hesap kullanılabilir; yalnız oturum sürdürme bu kez çalışmaz ve parola istenir.
         }
     }
@@ -333,6 +335,7 @@ internal sealed class AccountSession : IAccountSession, IWorkspaceInspector
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
+            Errors.Report("account", exception);
             return AccountError.StorageFailed;
         }
     }

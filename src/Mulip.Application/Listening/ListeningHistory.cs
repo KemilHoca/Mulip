@@ -1,3 +1,4 @@
+using Mulip.Application.Diagnostics;
 using Mulip.Application.Library;
 using Mulip.Application.Storage;
 using Mulip.Core.Library;
@@ -56,6 +57,7 @@ public sealed class ListeningHistory(IDocumentStore store)
                 }
                 catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
                 {
+                    Errors.Report("history", exception);
                     _unreadable.Add(name);
                     DamagedMonths++;
                 }
@@ -194,6 +196,7 @@ public sealed class ListeningHistory(IDocumentStore store)
                 }
                 catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
                 {
+                    Errors.Report("history", exception);
                     break;
                 }
             }

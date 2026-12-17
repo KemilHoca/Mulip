@@ -10,6 +10,9 @@
     <Style Selector="Border#Toast">
       <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
     </Style>
+    <Style Selector="Border#Toast.warning">
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Warning}" />
+    </Style>
     <Style Selector="Border#Toast.failed">
       <Setter Property="BorderBrush" Value="{DynamicResource Brush.Error}" />
     </Style>
@@ -17,11 +20,14 @@
   <Border x:Name="Toast" HorizontalAlignment="Left" Padding="12,0,4,0"
           Background="{DynamicResource Brush.SurfaceHover}" BorderThickness="1"
           CornerRadius="{DynamicResource Radius.Panel}"
+          Classes.warning="{Binding Current.IsWarning, FallbackValue=False}"
           Classes.failed="{Binding Current.IsError, FallbackValue=False}">
     <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12">
       <Panel Grid.Column="0" VerticalAlignment="Center">
         <Path Classes="icon" Data="{DynamicResource Icon.Done}"
-              IsVisible="{Binding !Current.IsError, FallbackValue=False}" />
+              IsVisible="{Binding Current.IsInfo, FallbackValue=False}" />
+        <Path Classes="icon" Data="{DynamicResource Icon.Warning}"
+              IsVisible="{Binding Current.IsWarning, FallbackValue=False}" />
         <Path Classes="icon" Data="{DynamicResource Icon.Error}"
               IsVisible="{Binding Current.IsError, FallbackValue=False}" />
       </Panel>

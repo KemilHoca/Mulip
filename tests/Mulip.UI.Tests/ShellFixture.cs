@@ -8,9 +8,11 @@ using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Microsoft.Extensions.DependencyInjection;
+using Mulip.Application.Diagnostics;
 using Mulip.Application.Import;
 using Mulip.Application.Integrity;
 using Mulip.Application.Library;
+using Mulip.Application.Notifications;
 using Mulip.Application.Playback;
 using Mulip.Application.Preferences;
 using Mulip.Application.Security;
@@ -68,6 +70,12 @@ internal sealed class ShellFixture : IDisposable
 
     public FakeSystem System => (FakeSystem)_services.GetRequiredService<ISystemMediaControls>();
 
+    public FakeInterfaceSounds Sounds => (FakeInterfaceSounds)_services.GetRequiredService<IInterfaceSounds>();
+
+    public FakeLinks Links => (FakeLinks)_services.GetRequiredService<IExternalLinks>();
+
+    public IErrorLog ErrorLog => _services.GetRequiredService<IErrorLog>();
+
     public SystemIntegration Integration => _services.GetRequiredService<SystemIntegration>();
 
     public PlayerViewModel Player => ViewModel.Player;
@@ -82,9 +90,9 @@ internal sealed class ShellFixture : IDisposable
 
     /// <summary>Karşılama ekranından demo'ya girer.</summary>
     public static async Task<ShellFixture> OpenAsync(
-        string systemCulture = "tr-TR", PreferencesLoadResult? stored = null, string? root = null, AppPage page = AppPage.Library)
+        string systemCulture = "tr-TR", PreferencesLoadResult? stored = null, string? root = null, AppPage page = AppPage.Library, bool hints = false)
     {
-        var shell = await StartAsync(systemCulture, stored, root);
+        var shell = await StartAsync(systemCulture, stored, root, hints: hints);
         await shell.OpenDemoAsync(page);
         return shell;
     }
@@ -92,7 +100,7 @@ internal sealed class ShellFixture : IDisposable
     /// <summary>Uygulamayı açar ve ilk ekranın gelmesini bekler.</summary>
     /// <param name="keys">Aynı bilgisayarda yeniden açılışı denemek için önceki açılışın güvenli deposu.</param>
     public static async Task<ShellFixture> StartAsync(
-        string systemCulture = "tr-TR", PreferencesLoadResult? stored = null, string? root = null, FakeSecureKeyStore? keys = null)
+        string systemCulture = "tr-TR", PreferencesLoadResult? stored = null, string? root = null, FakeSecureKeyStore? keys = null, bool hints = false)
     {
         var ownedRoot = root is null ? Directory.CreateTempSubdirectory("mulip-test-").FullName : null;
         var paths = new MulipDataPaths(root ?? ownedRoot!);
@@ -104,6 +112,9 @@ internal sealed class ShellFixture : IDisposable
             .AddSingleton<ISecureKeyStore>(keys ?? new FakeSecureKeyStore())
             .AddSingleton<IBootIdentity>(new FakeBootIdentity())
             .AddSingleton<IFilePicker>(new FakeFilePicker())
+            .AddSingleton<IInterfaceSounds>(new FakeInterfaceSounds())
+            .AddSingleton<IExternalLinks>(new FakeLinks())
+            .AddSingleton(new HintOptions { IsEnabled = hints })
             .AddSingleton<IPlaybackEngine>(new FakePlaybackEngine())
             .AddSingleton<IVideoPlayerFactory>(new FakeVideoPlayerFactory())
             .AddSingleton<ISystemMediaControls>(system)
@@ -260,6 +271,24 @@ internal sealed class MemoryPreferencesStore(PreferencesLoadResult initial) : IP
     {
         Saved = preferences;
         return Task.CompletedTask;
+    }
+}
+
+internal sealed class FakeInterfaceSounds : IInterfaceSounds
+{
+    public List<(NoticeLevel Level, int Volume)> Played { get; } = [];
+
+    public void Play(NoticeLevel level, int volume) => Played.Add((level, volume));
+}
+
+internal sealed class FakeLinks : IExternalLinks
+{
+    public List<Uri> Opened { get; } = [];
+
+    public Task<bool> OpenAsync(Uri address)
+    {
+        Opened.Add(address);
+        return Task.FromResult(true);
     }
 }
 

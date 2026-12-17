@@ -14,7 +14,7 @@ public sealed class LibraryRunner(LibraryService library, NotificationService no
         }
         else
         {
-            notifications.ShowError(localization[$"Error_{result.Error}"]);
+            notifications.ShowError(localization[$"Error_{result.Error}"], isImportant: result.Error is LibraryError.SaveFailed or LibraryError.ChangedOutside);
         }
 
         return result.Succeeded;

@@ -1,0 +1,68 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mulip.Desktop.ViewModels"
+             xmlns:services="using:Mulip.Desktop.Services"
+             x:Class="Mulip.Desktop.Views.HelpView"
+             x:DataType="vm:HelpViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="{DynamicResource Padding.Page}" MaxWidth="720" HorizontalAlignment="Left" Spacing="{DynamicResource Space.L}">
+      <TextBlock Classes="h1" Text="{DynamicResource Str.Nav_Help}" />
+      <TextBox x:Name="HelpSearch" MinHeight="{DynamicResource Density.ControlHeight}" VerticalContentAlignment="Center" Text="{Binding Query}"
+               PlaceholderText="{DynamicResource Str.Help_Search}" AutomationProperties.Name="{DynamicResource Str.Help_Search}" />
+      <TextBlock Classes="muted" Text="{DynamicResource Str.Help_NoMatch}" IsVisible="{Binding HasNoMatch}" />
+
+      <ItemsControl x:Name="HelpSections" ItemsSource="{Binding Sections}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="services:HelpSection">
+            <StackPanel Margin="0,0,0,20" Spacing="4" MinWidth="480">
+              <TextBlock Classes="h3" Margin="0,0,0,4" Text="{Binding Title}" />
+              <ItemsControl ItemsSource="{Binding Topics}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="services:HelpTopic">
+                    <Expander HorizontalAlignment="Stretch" Margin="0,0,0,4" IsExpanded="{Binding IsOpen, Mode=OneTime}" Header="{Binding Title}">
+                      <ItemsControl ItemsSource="{Binding Blocks}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="services:HelpBlock">
+                            <Grid ColumnDefinitions="Auto,*" Margin="0,3">
+                              <TextBlock MinWidth="24" Text="{Binding Lead}" IsVisible="{Binding HasMark}" />
+                              <Border Classes="key" IsVisible="{Binding IsKey}">
+                                <TextBlock FontWeight="SemiBold" Text="{Binding Lead}" />
+                              </Border>
+                              <TextBlock Grid.Column="1" TextWrapping="Wrap" VerticalAlignment="Center" Text="{Binding Text}" />
+                            </Grid>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </Expander>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <Border Classes="card">
+        <StackPanel Spacing="{DynamicResource Space.S}">
+          <TextBlock Classes="h3" Text="{DynamicResource Str.Help_Hints}" />
+          <TextBlock Classes="muted" Text="{DynamicResource Str.Help_HintsText}" />
+          <CheckBox x:Name="ShowsHints" Content="{DynamicResource Str.Help_ShowsHints}" IsChecked="{Binding ShowsHints}" />
+          <Button x:Name="RestartHints" Classes="action" Content="{DynamicResource Str.Help_RestartHints}" Command="{Binding RestartHintsCommand}" />
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card" Margin="0,0,0,24">
+        <StackPanel Spacing="{DynamicResource Space.S}">
+          <TextBlock Classes="h3" Text="{DynamicResource Str.Help_About}" />
+          <SelectableTextBlock x:Name="AppVersion" Text="{Binding VersionText}" />
+          <TextBlock Classes="muted" Text="{Binding Technology}" />
+          <TextBlock Classes="muted" Text="{DynamicResource Str.Help_LinkHint}" />
+          <WrapPanel ItemSpacing="8" LineSpacing="8">
+            <Button x:Name="OpenRepository" Classes="action" Content="{DynamicResource Str.Help_Repository}" Command="{Binding OpenRepositoryCommand}" />
+            <Button x:Name="HelpMail" Classes="action" Content="{DynamicResource Str.Help_Mail}" Command="{Binding SendMailCommand}" IsVisible="{Binding HasContact}" />
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

@@ -64,6 +64,7 @@ Ana pencere: solda sabit/daraltılabilir navigasyon, ortada içerik, altta kalı
 - Pencere boyutu/konumu, monitör ve tam ekran tercihi hesap bazında saklanır; monitör yoksa ana ekranda güvenli konumda açılır.
 - Klavye gezinme, ekran okuyucu etiketleri, yüksek kontrast, görünür odak, azaltılmış hareket ve yeterli metin kontrastı desteklenir.
 - Bildirimler bilgi/uyarı/hata türündedir; kullanıcı hangi bildirim seviyelerini göreceğini ayarlayabilir. Bildirimler müziği kesmez. Önemli hatalar kullanıcı kapatana kadar kalabilir. Bildirim geçmişi en fazla 7 gün saklanır; geçmiş filtrelenebilir ve temizlenebilir. UI sesleri varsayılan kapalıdır; açılabilir ve ayrı ses seviyesi vardır.
+- **[KARAR — 17.12.2026, Aşama 12]** Kapatılan bildirim düzeyi ekrana gelmez ama geçmişe yazılır. Veri kaybına yol açabilecek hatalar ve yalnız mesajından geri alınabilen işlemler her durumda gösterilir. Seçilen vurgu renginin tonu, yazı okunsun diye temaya göre açılır veya koyulur. Yüksek kontrast varsayılan olarak sistem ayarını izler.
 - Bağlamsal onboarding popover'ları ilgili özellik ilk kullanıldığında gösterilir; ileri/geri/atla/kapat, ilerleme ve yeniden başlatma bulunur; uzun zorunlu tur yoktur.
 
 ## 6. Müzik kütüphanesi ve şarkı kayıtları
@@ -259,6 +260,8 @@ Merge öncesi mevcut hesap snapshot'ı alınır; staging alanında doğrulama ya
 ## 18. Yardım, loglar ve hata raporları
 
 Yardım/online olmadan: kullanıcı kılavuzu, kısayollar, SSS, sürüm/teknoloji, GitHub linki (yalnız tıklayınca açılır), geliştirici iletişim e-postası. E-posta adresi merkezi yapılandırmada sonradan belirlenir.
+
+**[KARAR — 17.12.2026, Aşama 12]** İletişim adresi henüz belirlenmedi; `Services/AppInfo.cs` içine yazılana kadar e-posta düğmeleri görünmez. Yardım balonu görünmekle değil, bitirilince veya atlanınca "görüldü" sayılır; kapatılan balon sonraki açılışta yeniden gelir.
 
 Teknik hata logları parola, key, kurtarma anahtarı veya kullanıcı medya içeriği tutmaz. Ayarlar > Hata Raporları: görüntüle, dışa aktar, sil. Kullanıcı isterse mail istemcisini açar ve raporu kendisi ekler; otomatik e-posta gönderimi yoktur. Loglar sonraki uygulama sürüm güncellemesine kadar saklanır; kullanıcı istediği zaman silebilir; güncellemeden önce dışa aktarabilir. Bildirim geçmişiyle karıştırılmaz.
 

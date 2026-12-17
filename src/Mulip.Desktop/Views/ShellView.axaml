@@ -61,7 +61,7 @@
               <Path Width="24" Height="24" Data="{DynamicResource Icon.Logo}"
                     Stroke="{DynamicResource Brush.Accent}" StrokeThickness="3.6"
                     StrokeLineCap="Round" StrokeJoin="Round" />
-              <TextBlock Text="Mulip" FontSize="20" FontWeight="Bold" VerticalAlignment="Center" />
+              <TextBlock Text="Mulip" FontSize="{DynamicResource FontSize.H2}" FontWeight="Bold" VerticalAlignment="Center" />
             </StackPanel>
           </DockPanel>
 
@@ -159,6 +159,16 @@
       <views:PlayerBar x:Name="PlayerBar" />
     </Border>
   </Grid>
+
+  <!-- Yardım balonları -->
+  <ContentControl x:Name="HintHost" Content="{Binding Hints.Shown}" IsVisible="{Binding Hints.Shown, Converter={x:Static ObjectConverters.IsNotNull}}"
+                  HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+    <ContentControl.ContentTemplate>
+      <DataTemplate DataType="vm:HintsViewModel">
+        <views:HintOverlay />
+      </DataTemplate>
+    </ContentControl.ContentTemplate>
+  </ContentControl>
 
   <ContentControl x:Name="FullScreenHost" Content="{Binding Player.FullScreen}"
                   HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">

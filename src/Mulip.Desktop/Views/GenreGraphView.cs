@@ -27,6 +27,8 @@ public sealed class GenreGraphView : Control
 
     public static readonly StyledProperty<IBrush?> SurfaceProperty = AvaloniaProperty.Register<GenreGraphView, IBrush?>(nameof(Surface));
 
+    public static readonly StyledProperty<double> TextSizeProperty = AvaloniaProperty.Register<GenreGraphView, double>(nameof(TextSize), 12);
+
     /// <summary>Adların halkanın dışında kapladığı yer.</summary>
     private const double LabelSpace = 96;
 
@@ -37,7 +39,13 @@ public sealed class GenreGraphView : Control
     private int _hovered = -1;
 
     static GenreGraphView() =>
-        AffectsRender<GenreGraphView>(GraphProperty, InkProperty, MutedInkProperty, AccentProperty, SurfaceProperty);
+        AffectsRender<GenreGraphView>(GraphProperty, InkProperty, MutedInkProperty, AccentProperty, SurfaceProperty, TextSizeProperty);
+
+    public double TextSize
+    {
+        get => GetValue(TextSizeProperty);
+        set => SetValue(TextSizeProperty, value);
+    }
 
     public GenreGraph? Graph
     {
@@ -168,7 +176,7 @@ public sealed class GenreGraphView : Control
             Avalonia.Application.Current?.FindResource("Font.Main") as FontFamily ?? FontFamily.Default,
             weight: isStrong ? FontWeight.SemiBold : FontWeight.Normal);
         var text = new FormattedText(
-            node.Name, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, typeface, 12, node.IsExcluded ? MutedInk : Ink)
+            node.Name, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, typeface, TextSize, node.IsExcluded ? MutedInk : Ink)
         {
             MaxLineCount = 1, MaxTextWidth = LabelSpace - 16, Trimming = TextTrimming.CharacterEllipsis,
         };

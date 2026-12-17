@@ -170,6 +170,8 @@ Bu üç kayıt sistemi birbirine karıştırılmaz:
 
 Hiçbirinde parola, kurtarma anahtarı, Master Key, DEK veya çözülmüş medya içeriği tutulmaz.
 
+**[TEKNİK KARAR — 17.12.2026, Aşama 12]** Hata günlüğü hesaplardan önce de yazılabilmesi için şifresizdir. Bu yüzden hata metni kaydedilmez; metinde dosya yolu, şarkı veya kişi adı bulunabilir. Yalnız hatanın türü, kodu, sürümü ve geçtiği metot adları yazılır. Bildirim geçmişi şarkı adı taşıdığı için hesapta şifreli kasadadır. Bildirim geçmişi ve pencere yeri bu bilgisayara aittir: yedeğe girmez, birleştirilmez.
+
 ## 18. Depolama konumu, taşıma ve disk alanı
 
 - Kullanıcı hesap klasörünü dahili veya harici diskte tutabilir. Uygulama taşınabilir sürümünün harici diskten çalıştırılması, hesap klasörünü otomatik olarak o diske taşımaz.

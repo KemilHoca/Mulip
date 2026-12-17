@@ -80,7 +80,7 @@ public sealed partial class AccountSettingsViewModel : ObservableObject, IDispos
         }
         else if (NameError is null)
         {
-            _notifications.ShowError(_localization[$"Account_{error}"]);
+            _notifications.ShowError(_localization[$"Account_{error}"], isImportant: error == AccountError.StorageFailed);
         }
     }
 
@@ -113,7 +113,7 @@ public sealed partial class AccountSettingsViewModel : ObservableObject, IDispos
         var error = await _account!.SetPhotoAsync(id);
         if (error != AccountError.None)
         {
-            _notifications.ShowError(_localization[$"Account_{error}"]);
+            _notifications.ShowError(_localization[$"Account_{error}"], isImportant: error == AccountError.StorageFailed);
             return false;
         }
 
@@ -164,7 +164,7 @@ public sealed partial class AccountSettingsViewModel : ObservableObject, IDispos
         }
         else
         {
-            _notifications.ShowError(_localization[$"Account_{error}"]);
+            _notifications.ShowError(_localization[$"Account_{error}"], isImportant: error == AccountError.StorageFailed);
         }
     }
 

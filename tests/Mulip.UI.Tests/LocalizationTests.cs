@@ -7,6 +7,7 @@ using Mulip.Application.Integrity;
 using Mulip.Application.Library;
 using Mulip.Application.Listening;
 using Mulip.Application.Mix;
+using Mulip.Application.Notifications;
 using Mulip.Application.Search;
 using Mulip.Application.Videos;
 using Mulip.Application.Playback;
@@ -92,6 +93,13 @@ public sealed partial class LocalizationTests
         Assert.Empty(Enum.GetValues<QuickAction>().Select(action => $"Home_Quick{action}").Except(keys));
         Assert.Empty(Enum.GetValues<BackdropStrength>().Select(strength => $"Home_Backdrop{strength}").Except(keys));
         Assert.Empty(Enum.GetValues<ExportContent>().SelectMany(content => new[] { $"Export_{content}", $"Export_File{content}" }).Except(keys));
+        Assert.Empty(Enum.GetValues<InterfaceScale>().Select(scale => $"Scale_{scale}").Except(keys));
+        Assert.Empty(Enum.GetValues<InterfaceDensity>().Select(density => $"Density_{density}").Except(keys));
+        Assert.Empty(Enum.GetValues<TextSize>().Select(size => $"TextSize_{size}").Except(keys));
+        Assert.Empty(Enum.GetValues<HighContrastMode>().Select(mode => $"Contrast_{mode}").Except(keys));
+        Assert.Empty(AccentColors.Presets.Select(preset => $"Accent_{preset.Name}").Except(keys));
+        Assert.Empty(Enum.GetValues<NoticeLevel>().Select(level => $"Notices_{level}").Except(keys));
+        Assert.Empty(HintsViewModel.All.SelectMany(hint => hint.Steps).SelectMany(step => new[] { $"Hint_{step.Key}", $"Hint_{step.Key}Title" }).Except(keys));
         Assert.Empty(Enum.GetValues<IntegrityTrigger>().Select(trigger => $"Trigger_{trigger}").Except(keys));
     }
 
@@ -121,7 +129,7 @@ public sealed partial class LocalizationTests
         return root.FullName;
     }
 
-    [GeneratedRegex(@"""((?:Nav|Common|Artist|Library|Song|Form|Message|Confirm|Trash|Problem|Panel|Notice|Welcome|Unlock|Create|Recovery|Account|Settings|Shell|Device|Integrity|Workspace|Import|Player|Sleep|Playback|Tray|Filter|View|Favorite|Menu|Collection|Album|Picker|Lyrics|Video|Canvas|Image|Bulk|Undo|Search|History|Stats|Goal|Year|Mix|Home|Export|Time|Chart|Backup|Restore|Merge|Operation|MusicExport)_\w+)""")]
+    [GeneratedRegex(@"""((?:Nav|Common|Artist|Library|Song|Form|Message|Confirm|Trash|Problem|Panel|Notice|Welcome|Unlock|Create|Recovery|Account|Settings|Shell|Device|Integrity|Workspace|Import|Player|Sleep|Playback|Tray|Filter|View|Favorite|Menu|Collection|Album|Picker|Lyrics|Video|Canvas|Image|Bulk|Undo|Search|History|Stats|Goal|Year|Mix|Home|Export|Time|Chart|Backup|Restore|Merge|Operation|MusicExport|Accent|Notices|Reports|Help|Hint)_\w+)""")]
     private static partial Regex CodeKey();
 
     [GeneratedRegex(@"DynamicResource Str\.(\w+)")]

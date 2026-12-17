@@ -15,6 +15,9 @@ public sealed class MulipDataPaths(string rootDirectory)
     /// <summary>Hesap açılmadan önceki ekranın dil ve hareket tercihi.</summary>
     public string WelcomeSettingsFile => Path.Combine(RootDirectory, "welcome.json");
 
+    /// <summary>Teknik hata günlüğü. Şifresizdir; kullanıcı içeriği taşımaz.</summary>
+    public string LogsDirectory => Path.Combine(RootDirectory, "Logs");
+
     public string DemoDirectory => Path.Combine(RootDirectory, "Demo");
 
     public string DemoSettingsFile => Path.Combine(DemoDirectory, "settings.json");

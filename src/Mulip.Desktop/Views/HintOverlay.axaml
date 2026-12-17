@@ -1,0 +1,31 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mulip.Desktop.ViewModels"
+             xmlns:views="using:Mulip.Desktop.Views"
+             x:Class="Mulip.Desktop.Views.HintOverlay"
+             x:DataType="vm:HintsViewModel">
+  <Panel>
+    <views:Spotlight x:Name="Light" Shade="{DynamicResource Brush.Scrim}" Ring="{DynamicResource Brush.AccentText}" />
+    <Border x:Name="Balloon" Classes="card" Width="340" HorizontalAlignment="Left" VerticalAlignment="Top" BorderThickness="1" BorderBrush="{DynamicResource Brush.Border}"
+            KeyboardNavigation.TabNavigation="Cycle" AutomationProperties.Name="{Binding Title}">
+      <StackPanel Spacing="10">
+        <DockPanel>
+          <Button x:Name="CloseHint" DockPanel.Dock="Right" Classes="icon" Margin="8,-8,-8,0" VerticalAlignment="Top" Command="{Binding CloseCommand}"
+                  ToolTip.Tip="{DynamicResource Str.Hint_Close}" AutomationProperties.Name="{DynamicResource Str.Hint_Close}">
+            <Path Classes="icon" Data="{DynamicResource Icon.Close}" />
+          </Button>
+          <TextBlock Classes="h3" TextWrapping="Wrap" VerticalAlignment="Center" Text="{Binding Title}" />
+        </DockPanel>
+        <TextBlock x:Name="HintText" TextWrapping="Wrap" Text="{Binding Text}" AutomationProperties.LiveSetting="Polite" />
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Left" Classes="muted caption" VerticalAlignment="Center" Text="{Binding Progress}" />
+          <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Spacing="8">
+            <Button x:Name="SkipHint" Classes="link" VerticalAlignment="Center" Content="{DynamicResource Str.Hint_Skip}" Command="{Binding SkipCommand}" IsVisible="{Binding CanSkip}" />
+            <Button x:Name="BackHint" Classes="action" Content="{DynamicResource Str.Hint_Back}" Command="{Binding BackCommand}" />
+            <Button x:Name="NextHint" Classes="action primary" Content="{Binding NextText}" Command="{Binding NextCommand}" />
+          </StackPanel>
+        </DockPanel>
+      </StackPanel>
+    </Border>
+  </Panel>
+</UserControl>

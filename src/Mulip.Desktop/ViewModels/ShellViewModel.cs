@@ -46,8 +46,11 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         MixViewModel mix,
         HomeViewModel home,
         ShelfPageViewModel shelf,
+        HelpViewModel help,
+        HintsViewModel hints,
         WorkspaceHost host)
     {
+        (Help, Hints) = (help, hints);
         _preferences = preferences;
         _navigation = navigation;
         _localization = localization;
@@ -142,7 +145,12 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         new(AppPage.Import, "Nav_Import"),
         new(AppPage.Trash, "Nav_Trash"),
         new(AppPage.Settings, "Nav_Settings"),
+        new(AppPage.Help, "Nav_Help"),
     ];
+
+    public HelpViewModel Help { get; }
+
+    public HintsViewModel Hints { get; }
 
     public LibraryViewModel Library { get; }
 
@@ -212,6 +220,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         AppPage.Import => Import,
         AppPage.Trash => Trash,
         AppPage.Settings => Settings,
+        AppPage.Help => Help,
         _ => Library,
     };
 
@@ -284,7 +293,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         }
         else
         {
-            Notifications.ShowError(_localization[$"Error_{result.Error}"]);
+            Notifications.ShowError(_localization[$"Error_{result.Error}"], isImportant: result.Error is LibraryError.SaveFailed or LibraryError.ChangedOutside);
         }
     }
 
@@ -332,6 +341,10 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     /// <summary>Ctrl+F: arama sayfasını açar.</summary>
     [RelayCommand]
     private void OpenSearch() => _navigation.NavigateTo(AppPage.Search);
+
+    /// <summary>F1: yardım sayfasını açar.</summary>
+    [RelayCommand]
+    private void OpenHelp() => _navigation.NavigateTo(AppPage.Help);
 
     /// <summary>Hesabı kilitler veya demo'dan çıkar; ikisi de karşılama ekranına döner.</summary>
     [RelayCommand]

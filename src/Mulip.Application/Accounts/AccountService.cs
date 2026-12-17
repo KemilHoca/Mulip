@@ -1,3 +1,5 @@
+using Mulip.Application.Diagnostics;
+
 namespace Mulip.Application.Accounts;
 
 /// <summary>Hesap listesini yönetir; hesapları oluşturur, açar ve normal kapanıştan sonra sürdürür.</summary>
@@ -18,6 +20,7 @@ public sealed class AccountService(IAccountRegistry registry, IAccountVaults vau
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
+            Errors.Report("account-registry", exception);
             IsRegistryAvailable = false;
         }
     }
@@ -167,6 +170,7 @@ public sealed class AccountService(IAccountRegistry registry, IAccountVaults vau
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
+            Errors.Report("account-registry", exception);
             return AccountError.StorageFailed;
         }
     }

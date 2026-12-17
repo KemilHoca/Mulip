@@ -1,5 +1,6 @@
 using System.IO.Compression;
 using System.Text;
+using Mulip.Application.Diagnostics;
 using Mulip.Application.Import;
 using Mulip.Application.Library;
 using Mulip.Application.Lyrics;
@@ -166,6 +167,7 @@ public sealed class MusicExportService(IWorkspace workspace, LibraryService libr
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
+            Errors.Report("music-export", exception);
             return new MusicExportResult(MusicExportError.StorageFailed);
         }
     }
@@ -285,6 +287,7 @@ public sealed class MusicExportService(IWorkspace workspace, LibraryService libr
                 }
                 catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
                 {
+                    Errors.Report("music-export", exception);
                     // Bir virüs tarayıcısı tutuyor olabilir; adı geçici olduğu için bitmiş dosya sanılmaz.
                 }
             }

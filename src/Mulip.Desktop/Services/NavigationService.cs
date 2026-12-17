@@ -15,6 +15,7 @@ public enum AppPage
     Import,
     Trash,
     Settings,
+    Help,
 
     /// <summary>Tek bir sanatçının, albümün veya listenin sayfası; kimliği <see cref="NavigationService.DetailId"/>.</summary>
     Artist,

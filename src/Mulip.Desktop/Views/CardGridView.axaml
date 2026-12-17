@@ -7,7 +7,7 @@
   <ListBox x:Name="CardList" Classes="rows tiles" ItemsSource="{Binding #Root.Cards}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
     <ListBox.ItemsPanel>
       <ItemsPanelTemplate>
-        <views:VirtualizingTilePanel TileWidth="270" TileHeight="104" />
+        <views:VirtualizingTilePanel TileWidth="270" TileHeight="{DynamicResource Tile.CardHeight}" />
       </ItemsPanelTemplate>
     </ListBox.ItemsPanel>
     <ListBox.Styles>

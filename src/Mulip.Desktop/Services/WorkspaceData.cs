@@ -2,6 +2,7 @@ using Avalonia.Threading;
 using Mulip.Application.Library;
 using Mulip.Application.Listening;
 using Mulip.Application.Mix;
+using Mulip.Application.Notifications;
 using Mulip.Application.Search;
 
 namespace Mulip.Desktop.Services;
@@ -9,7 +10,7 @@ namespace Mulip.Desktop.Services;
 /// <summary>Kütüphanenin yanındaki belgeleri doğru sırayla açar ve söz dizinini kütüphaneyle birlikte güncel tutar.</summary>
 public sealed class WorkspaceData(
     ListeningHistory history, GoalService goals, MixService mix, LyricsIndex index, LibraryService library,
-    OperationLog operations) : IDisposable
+    OperationLog operations, NotificationLog notifications) : IDisposable
 {
     /// <summary>Art arda gelen değişiklikler tek seferde dizine yazılır.</summary>
     private readonly DispatcherTimer _refresh = new() { Interval = TimeSpan.FromSeconds(1) };
@@ -23,6 +24,7 @@ public sealed class WorkspaceData(
         await goals.LoadAsync();
         await mix.LoadAsync();
         await operations.LoadAsync();
+        await notifications.LoadAsync();
         _refresh.Tick += (_, _) =>
         {
             _refresh.Stop();

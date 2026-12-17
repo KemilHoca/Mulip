@@ -1,6 +1,7 @@
 using System.Globalization;
 using Avalonia;
 using Microsoft.Extensions.DependencyInjection;
+using Mulip.Application.Diagnostics;
 using Mulip.Desktop.Composition;
 using Mulip.Desktop.Services;
 using Mulip.Infrastructure.Storage;
@@ -26,6 +27,17 @@ internal static class Program
             .AddMulip(paths, CultureInfo.CurrentUICulture)
             .AddSingleton(instance)
             .BuildServiceProvider();
+
+        var errors = services.GetRequiredService<IErrorLog>();
+        Errors.Use(errors);
+        AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+        {
+            if (e.ExceptionObject is Exception exception)
+            {
+                errors.Write("crash", exception);
+            }
+        };
+        TaskScheduler.UnobservedTaskException += (_, e) => errors.Write("background", e.Exception);
 
         // Henüz pencere yok; karşılama ekranı doğru dille açılsın diye tercihi önce okunur.
         services.GetRequiredService<WelcomePreferences>().Service.LoadAsync().GetAwaiter().GetResult();

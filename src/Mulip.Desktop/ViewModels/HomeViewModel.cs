@@ -265,7 +265,7 @@ public sealed partial class HomeViewModel : LibraryPageViewModel
                 _songs.PlayAll(playable, isShuffled: true);
                 break;
             case QuickAction.SmartMix when !_playback.StartMix(playable, MixViewModel.MixLength):
-                _notifications.ShowError(Localization["Mix_NothingToPlay"]);
+                _notifications.ShowWarning(Localization["Mix_NothingToPlay"]);
                 break;
             case QuickAction.LastPlaylist when Layout.LastPlaylistId is { } id && Index.Playlists.ContainsKey(id):
                 _navigation.OpenDetail(AppPage.Playlist, id);

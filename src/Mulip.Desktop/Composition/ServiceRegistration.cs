@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Mulip.Application.Accounts;
 using Mulip.Application.Backup;
 using Mulip.Application.Demo;
+using Mulip.Application.Diagnostics;
 using Mulip.Application.Export;
 using Mulip.Application.Import;
 using Mulip.Application.Integrity;
@@ -11,6 +12,7 @@ using Mulip.Application.Library;
 using Mulip.Application.Listening;
 using Mulip.Application.Lyrics;
 using Mulip.Application.Mix;
+using Mulip.Application.Notifications;
 using Mulip.Application.Playback;
 using Mulip.Application.Preferences;
 using Mulip.Application.Search;
@@ -24,6 +26,7 @@ using Mulip.Infrastructure.Accounts;
 using Mulip.Infrastructure.Audio;
 using Mulip.Infrastructure.Backup;
 using Mulip.Infrastructure.Demo;
+using Mulip.Infrastructure.Diagnostics;
 using Mulip.Infrastructure.Media;
 using Mulip.Infrastructure.Preferences;
 using Mulip.Infrastructure.Storage;
@@ -76,6 +79,11 @@ public static class ServiceRegistration
         services.AddSingleton<DialogService>();
         services.AddSingleton<NotificationService>();
         services.AddSingleton<IFilePicker, FilePicker>();
+        services.AddSingleton<IInterfaceSounds, InterfaceSounds>();
+        services.AddSingleton<IErrorLog>(_ => new ErrorLog(paths.LogsDirectory, AppInfo.Version, TimeProvider.System));
+        services.AddSingleton(_ => new WindowPlacementService(new JsonDocumentStore(paths.RootDirectory)));
+        services.AddSingleton<HintOptions>();
+        services.AddSingleton<IExternalLinks, ExternalLinks>();
         services.AddSingleton<WorkspaceHost>();
         services.AddSingleton(_ => PlatformServices.CreateMediaControls());
         services.AddSingleton(_ => PlatformServices.CreatePowerEvents());
@@ -105,6 +113,8 @@ public static class ServiceRegistration
                 provider.GetRequiredService<OperationLog>());
         });
         services.AddScoped(provider => new OperationLog(
+            provider.GetRequiredService<IWorkspace>().Documents, provider.GetRequiredService<TimeProvider>()));
+        services.AddScoped(provider => new NotificationLog(
             provider.GetRequiredService<IWorkspace>().Documents, provider.GetRequiredService<TimeProvider>()));
         services.AddScoped<ImportService>();
         services.AddScoped<IntegrityService>();
@@ -172,7 +182,12 @@ public static class ServiceRegistration
         services.AddScoped<IntegrityViewModel>();
         services.AddScoped<OperationHistoryViewModel>();
         services.AddScoped<ListeningSettingsViewModel>();
+        services.AddScoped<AppearanceViewModel>();
+        services.AddScoped<NotificationSettingsViewModel>();
+        services.AddScoped<ErrorReportsViewModel>();
         services.AddScoped<SettingsViewModel>();
+        services.AddScoped<HelpViewModel>();
+        services.AddScoped<HintsViewModel>();
         services.AddScoped<ShellViewModel>();
 
         return services;

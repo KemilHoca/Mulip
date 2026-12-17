@@ -9,7 +9,7 @@
   </UserControl.Resources>
   <UserControl.Styles>
     <Style Selector="ListBox.compact ListBoxItem">
-      <Setter Property="MinHeight" Value="30" />
+      <Setter Property="MinHeight" Value="{DynamicResource Density.CompactRow}" />
     </Style>
     <Style Selector="ListBoxItem.group">
       <Setter Property="Focusable" Value="False" />
@@ -88,7 +88,7 @@
                 </Classes.current>
                 <TextBlock Classes="caption" VerticalAlignment="Center" Text="{Binding TrackNumber}" />
                 <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="8" VerticalAlignment="Center">
-                  <Panel Width="36" Height="36" Margin="0,4,4,4"
+                  <Panel Width="{DynamicResource Density.RowArtwork}" Height="{DynamicResource Density.RowArtwork}" Margin="0,4,4,4"
                          IsVisible="{Binding $parent[ListBox].((vm:SongListViewModel)DataContext).ShowsArtwork}">
                     <views:ArtworkView Source="{Binding Artwork}" />
                     <Button Classes="row-play" IsVisible="{Binding CanPlay}" Focusable="False" CommandParameter="{Binding}"

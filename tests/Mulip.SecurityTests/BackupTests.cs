@@ -3,15 +3,18 @@ using System.IO.Compression;
 using System.Text;
 using Mulip.Application.Accounts;
 using Mulip.Application.Backup;
+using Mulip.Application.Diagnostics;
 using Mulip.Application.Import;
 using Mulip.Application.Library;
 using Mulip.Application.Listening;
+using Mulip.Application.Notifications;
 using Mulip.Application.Storage;
 using Mulip.Core.Library;
 using Mulip.Core.Listening;
 using Mulip.Core.Preferences;
 using Mulip.Infrastructure.Accounts;
 using Mulip.Infrastructure.Backup;
+using Mulip.Infrastructure.Diagnostics;
 using Mulip.Infrastructure.Storage;
 using Mulip.Tests.Shared;
 
@@ -61,6 +64,53 @@ public sealed class BackupTests : IDisposable
         Assert.Equal(("Ada", session.Id), (opened.AccountName, opened.AccountId));
         Assert.Empty(await session.Inspector.InspectAllAsync(Token));
         Assert.Empty(Directory.GetFiles(_root, "*.tmp"));
+    }
+
+    [Fact]
+    public async Task Notifications_and_window_place_are_encrypted_and_stay_on_this_computer()
+    {
+        var (_, session) = await CreateAccountAsync();
+        await using var account = session;
+        await new NotificationLog(session.Documents, _clock).AddAsync(NoticeLevel.Info, "Gizli Şarkı silindi");
+        await session.Documents.SaveAsync(DocumentNames.Window, new NotificationBook([]), Token);
+        Assert.DoesNotContain(
+            Directory.GetFiles(session.Folder, "*", SearchOption.AllDirectories),
+            file => Path.GetFileName(file) != "session.lock" && File.ReadAllBytes(file).AsSpan().IndexOf("Gizli"u8) >= 0);
+
+        await BackUpAsync(session);
+        using (var reader = BackupReader.Open(BackupPath, BackupPassword))
+        {
+            Assert.Contains(VaultDocuments.Settings, reader.Documents);
+            Assert.DoesNotContain(reader.Documents, DocumentNames.DeviceOnly.Contains);
+        }
+
+        Assert.Single((await session.Documents.ReadAsync<NotificationBook>(DocumentNames.Notifications, Token))!.Items);
+    }
+
+    [Fact]
+    public async Task Error_log_holds_no_secret_after_failed_backup_and_wrong_password()
+    {
+        var logs = Path.Combine(_root, "Logs");
+        Errors.Use(new ErrorLog(logs, "1.0", _clock));
+        try
+        {
+            var (_, session) = await CreateAccountAsync();
+            await using var account = session;
+            await _backups.CreateAsync(session, BackupPath, "yanlış parola 9", null, Token);
+            await _backups.CreateAsync(session, Path.Combine(_root, "olmayan klasör", "Ada.mylibrary"), BackupPassword, null, Token);
+            await session.VerifyAsync(new(CredentialKind.Password, "yanlış parola 9"));
+            Errors.Report("backup", new IOException($"{BackupPassword} {session.Folder}"));
+
+            var log = string.Concat(Directory.GetFiles(logs).Select(File.ReadAllText));
+            Assert.Contains("System.IO.IOException", log);
+            Assert.All(
+                new[] { Password, BackupPassword, "yanlış parola", "Gizli", "olmayan", "Ada", session.Folder, Path.GetFileName(session.Folder) },
+                secret => Assert.DoesNotContain(secret, log));
+        }
+        finally
+        {
+            Errors.Use(null);
+        }
     }
 
     [Fact]

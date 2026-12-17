@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
+using Avalonia.Markup.Xaml.MarkupExtensions;
 
 namespace Mulip.Desktop.Views;
 
@@ -32,6 +33,14 @@ public sealed class VirtualizingTilePanel : VirtualizingPanel
     {
         _viewport = e.EffectiveViewport;
         InvalidateMeasure();
+    };
+
+    /// <param name="heightKey">Yükseklik, yoğunluk ve yazı boyutu ayarıyla değişen tasarım değişkeninden gelir.</param>
+    public static VirtualizingTilePanel Create(double width, string heightKey, bool isSingleRow = false) => new()
+    {
+        TileWidth = width,
+        IsSingleRow = isSingleRow,
+        [!TileHeightProperty] = new DynamicResourceExtension(heightKey),
     };
 
     /// <summary>Kartlar tek satırda, yatay kaydırmayla. Raflar kısa olduğu için hepsi birden oluşturulur.</summary>

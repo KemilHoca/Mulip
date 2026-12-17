@@ -1,3 +1,4 @@
+using Mulip.Application.Library;
 using Mulip.Application.Demo;
 using Mulip.Desktop.ViewModels;
 
@@ -28,7 +29,7 @@ public sealed class DemoResetFlow(
         }
         else
         {
-            notifications.ShowError(localization[$"Error_{result.Error}"]);
+            notifications.ShowError(localization[$"Error_{result.Error}"], isImportant: result.Error is LibraryError.SaveFailed or LibraryError.ChangedOutside);
         }
     }
 }

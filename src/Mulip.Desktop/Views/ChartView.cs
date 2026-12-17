@@ -32,12 +32,12 @@ public sealed class ChartView : Control
 
     public static readonly StyledProperty<IBrush?> SurfaceProperty = AvaloniaProperty.Register<ChartView, IBrush?>(nameof(Surface));
 
-    private const double AxisWidth = 52;
-    private const double AxisHeight = 22;
+    /// <summary>Yazı boyutu ayarıyla değişir; eksenlere ayrılan yer de onunla büyür.</summary>
+    public static readonly StyledProperty<double> TextSizeProperty = AvaloniaProperty.Register<ChartView, double>(nameof(TextSize), StandardTextSize);
+
+    private const double StandardTextSize = 12;
     private const double TopSpace = 10;
-    private const double RowHeight = 30;
     private const double MaxBar = 24;
-    private const double FontSize = 12;
     private const int DonutSlices = 5;
 
     private static readonly Color[] LightSeries = [Color.Parse("#00A878"), Color.Parse("#F47230"), Color.Parse("#257DE0"), Color.Parse("#F2A600"), Color.Parse("#6A4CE2")];
@@ -50,8 +50,8 @@ public sealed class ChartView : Control
 
     static ChartView()
     {
-        AffectsRender<ChartView>(DataProperty, KindProperty, SelectedIndexProperty, InkProperty, MutedInkProperty, GridProperty, SurfaceProperty);
-        AffectsMeasure<ChartView>(DataProperty, KindProperty);
+        AffectsRender<ChartView>(DataProperty, KindProperty, SelectedIndexProperty, InkProperty, MutedInkProperty, GridProperty, SurfaceProperty, TextSizeProperty);
+        AffectsMeasure<ChartView>(DataProperty, KindProperty, TextSizeProperty);
         FocusableProperty.OverrideDefaultValue<ChartView>(true);
     }
 
@@ -60,6 +60,18 @@ public sealed class ChartView : Control
         _animation = new DispatcherTimer(TimeSpan.FromMilliseconds(16), DispatcherPriority.Render, (_, _) => Animate());
         _animation.Stop();
     }
+
+    public double TextSize
+    {
+        get => GetValue(TextSizeProperty);
+        set => SetValue(TextSizeProperty, value);
+    }
+
+    private double AxisWidth => 52 * TextSize / StandardTextSize;
+
+    private double AxisHeight => 22 * TextSize / StandardTextSize;
+
+    private double RowHeight => 30 * Math.Max(1, TextSize / StandardTextSize);
 
     public ChartData? Data
     {
@@ -352,7 +364,7 @@ public sealed class ChartView : Control
             start += sweep;
         }
 
-        var sum = Text(data.Format(total), Ink, size: 16, isBold: true);
+        var sum = Text(data.Format(total), Ink, relativeSize: 1.33, isBold: true);
         context.DrawText(sum, new Point(center.X - (sum.Width / 2), center.Y - (sum.Height / 2)));
 
         var left = center.X + radius + 24;
@@ -448,11 +460,11 @@ public sealed class ChartView : Control
         Point On(double angle) => new(center.X + (radius * Math.Cos(angle)), center.Y + (radius * Math.Sin(angle)));
     }
 
-    private static FormattedText Text(string text, IBrush? brush, double maxWidth = double.PositiveInfinity, double size = FontSize, bool isBold = false)
+    private FormattedText Text(string text, IBrush? brush, double maxWidth = double.PositiveInfinity, double relativeSize = 1, bool isBold = false)
     {
         var typeface = new Typeface(
             Avalonia.Application.Current?.FindResource("Font.Main") as FontFamily ?? FontFamily.Default, weight: isBold ? FontWeight.SemiBold : FontWeight.Normal);
-        var formatted = new FormattedText(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, typeface, size, brush) { MaxLineCount = 1, Trimming = TextTrimming.CharacterEllipsis };
+        var formatted = new FormattedText(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, typeface, TextSize * relativeSize, brush) { MaxLineCount = 1, Trimming = TextTrimming.CharacterEllipsis };
         if (!double.IsPositiveInfinity(maxWidth))
         {
             formatted.MaxTextWidth = Math.Max(1, maxWidth);

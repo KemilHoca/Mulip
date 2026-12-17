@@ -46,7 +46,7 @@ public sealed class SongActions(
         var playable = order.Where(playback.HasFile).ToList();
         if (playable.Count == 0)
         {
-            notifications.ShowError(localization[order.Count == 0 ? "Collection_EmptyPlay" : "Collection_NoFiles"]);
+            notifications.ShowWarning(localization[order.Count == 0 ? "Collection_EmptyPlay" : "Collection_NoFiles"]);
             return;
         }
 

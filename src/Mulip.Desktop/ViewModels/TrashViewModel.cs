@@ -221,7 +221,7 @@ public sealed partial class TrashViewModel : PageViewModel, IDisposable
                 await _library.LoadAsync();
             }
 
-            _notifications.ShowError(_localization[$"Error_{result.Error}"]);
+            _notifications.ShowError(_localization[$"Error_{result.Error}"], isImportant: result.Error is LibraryError.SaveFailed or LibraryError.ChangedOutside);
         }
         else if (canUndo)
         {

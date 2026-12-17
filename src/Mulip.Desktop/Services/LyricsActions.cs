@@ -81,7 +81,7 @@ public sealed class LyricsActions(
         }
         else
         {
-            notifications.ShowError(localization["Lyrics_ExportFailed"]);
+            notifications.ShowError(localization["Lyrics_ExportFailed"], isImportant: true);
         }
     }
 }

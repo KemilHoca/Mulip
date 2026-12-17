@@ -250,6 +250,13 @@ Türkçe karakter folding (I/İ/ı/i ve diakritik normalize etme) kültüre duya
 
 Local technical logs, no secrets/content. Notification history 7d. Operation history max 20 / 30d. Undo stack last 20 eligible actions. ListeningEvent source of truth for listening stats; historical snapshot preserved when song deleted. These are separate repositories and lifecycle policies.
 
+**[TEKNİK KARAR — 17.12.2026, Aşama 12]**
+- Bildirim geçmişi `NotificationLog` (`notifications` belgesi), hata günlüğü `ErrorLog` (`Logs/errors-{sürüm}.json`) içindedir. Yakalanan hatalar `Errors.Report` ile günlüğe iletilir.
+- Görünüm değişkenlerinin varsayılanı `Styles/Tokens.axaml` dosyasındadır; `ThemeService` yalnız farklı olanları ayrı bir kaynak sözlüğüne yazar. Ekranlar sabit yazı boyutu kullanmaz.
+- Pencerenin yeri (`window` belgesi) her hesapta ayrıdır. Ayrıca `MulipData/window.json` içinde yalnız ölçü taşıyan bir kopyası bulunur; pencere hesap açılmadan doğru yerde belirsin diye.
+- Kılavuz metni uygulamaya gömülü `Resources/Guide.tr.md` ve `Guide.en.md` dosyalarıdır.
+- Uygulamanın sürümü yalnız `Directory.Build.props` içindedir.
+
 ## 16. Test araçları
 
 - xUnit: Core/Application unit tests.

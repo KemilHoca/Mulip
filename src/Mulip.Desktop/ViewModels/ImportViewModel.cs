@@ -279,7 +279,7 @@ public sealed partial class ImportViewModel : PageViewModel, IDisposable
             }
             else
             {
-                _notifications.ShowError(_localization["Error_SaveFailed"]);
+                _notifications.ShowError(_localization["Error_SaveFailed"], isImportant: true);
             }
         }
     }

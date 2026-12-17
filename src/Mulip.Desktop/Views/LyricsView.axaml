@@ -20,25 +20,25 @@
     <Style Selector="Button.lyric TextBlock">
       <Setter Property="TextWrapping" Value="Wrap" />
       <Setter Property="FontWeight" Value="Bold" />
-      <Setter Property="FontSize" Value="16" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSize.Lyric}" />
       <Setter Property="Foreground" Value="Black" />
     </Style>
     <Style Selector="Button.lyric.near TextBlock">
-      <Setter Property="FontSize" Value="19" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSize.LyricNear}" />
       <Setter Property="Foreground" Value="#F0F2F4" />
     </Style>
     <Style Selector="Button.lyric.active TextBlock">
-      <Setter Property="FontSize" Value="24" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSize.LyricActive}" />
       <Setter Property="Foreground" Value="White" />
     </Style>
     <Style Selector=":is(UserControl).large Button.lyric TextBlock">
-      <Setter Property="FontSize" Value="19" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSize.LyricLarge}" />
     </Style>
     <Style Selector=":is(UserControl).large Button.lyric.near TextBlock">
-      <Setter Property="FontSize" Value="23" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSize.LyricLargeNear}" />
     </Style>
     <Style Selector=":is(UserControl).large Button.lyric.active TextBlock">
-      <Setter Property="FontSize" Value="32" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSize.LyricLargeActive}" />
     </Style>
   </UserControl.Styles>
 

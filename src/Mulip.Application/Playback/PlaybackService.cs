@@ -1,3 +1,4 @@
+using Mulip.Application.Diagnostics;
 using Mulip.Application.Import;
 using Mulip.Application.Library;
 using Mulip.Application.Listening;
@@ -766,6 +767,7 @@ public sealed class PlaybackService : IAsyncDisposable
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
+            Errors.Report("playback-state", exception);
             _savedState = null;
 
             // Konum kaydedilemese de müzik sürer; sonraki kayıtta yeniden denenir.

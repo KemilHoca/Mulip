@@ -1,3 +1,4 @@
+using Mulip.Application.Diagnostics;
 using Mulip.Application.Library;
 using Mulip.Application.Lyrics;
 using Mulip.Application.Workspaces;
@@ -341,6 +342,7 @@ public sealed class ImportService(
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
+            Errors.Report("import", exception);
             return _store!.AvailableBytes < ReservedBytes / 2 ? ImportError.NotEnoughSpace : ImportError.StorageFailed;
         }
         finally
@@ -469,6 +471,7 @@ public sealed class ImportService(
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
+            Errors.Report("import", exception);
             return null;
         }
     }, cancellationToken);
@@ -501,6 +504,7 @@ public sealed class ImportService(
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
+            Errors.Report("import", exception);
             return false;
         }
     }
@@ -550,6 +554,7 @@ public sealed class ImportService(
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
+            Errors.Report("import", exception);
             // Bitmiş oturum sonraki açılışta yeniden sonuç ekranı gösterir; veri etkilenmez.
         }
 
@@ -568,6 +573,7 @@ public sealed class ImportService(
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
+            Errors.Report("import", exception);
             return false;
         }
         finally
@@ -623,6 +629,7 @@ public sealed class ImportService(
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
+            Errors.Report("import", exception);
             // Geçici klasördeki artık, sonraki açılışta temizlenir.
         }
     }

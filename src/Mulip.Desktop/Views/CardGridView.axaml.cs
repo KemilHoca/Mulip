@@ -22,8 +22,8 @@ public sealed partial class CardGridView : UserControl
 
     public static readonly StyledProperty<bool> IsShelfProperty = AvaloniaProperty.Register<CardGridView, bool>(nameof(IsShelf));
 
-    private static readonly FuncTemplate<Panel?> TilesPanel = new(() => new VirtualizingTilePanel { TileWidth = 270, TileHeight = 104 });
-    private static readonly FuncTemplate<Panel?> ShelfPanel = new(() => new VirtualizingTilePanel { TileWidth = 270, TileHeight = 104, IsSingleRow = true });
+    private static readonly FuncTemplate<Panel?> TilesPanel = new(() => VirtualizingTilePanel.Create(270, "Tile.CardHeight"));
+    private static readonly FuncTemplate<Panel?> ShelfPanel = new(() => VirtualizingTilePanel.Create(270, "Tile.CardHeight", isSingleRow: true));
 
     public CardGridView()
     {

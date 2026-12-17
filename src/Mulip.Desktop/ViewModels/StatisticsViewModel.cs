@@ -341,7 +341,7 @@ public sealed partial class StatisticsViewModel : LibraryPageViewModel
     {
         if (!await change)
         {
-            _notifications.ShowError(Localization["Error_SaveFailed"]);
+            _notifications.ShowError(Localization["Error_SaveFailed"], isImportant: true);
         }
     }
 

@@ -15,7 +15,7 @@ public sealed class MusicExportActions(
     {
         if (songs.Count == 0)
         {
-            notifications.ShowError(localization["Collection_EmptyPlay"]);
+            notifications.ShowWarning(localization["Collection_EmptyPlay"]);
             return;
         }
 
@@ -46,7 +46,7 @@ public sealed class MusicExportActions(
     {
         if (report.Failures.Count > 0)
         {
-            notifications.ShowError(localization.Format("MusicExport_Partial", report.Succeeded, report.Selected, file));
+            notifications.ShowWarning(localization.Format("MusicExport_Partial", report.Succeeded, report.Selected, file));
         }
         else if (report.Selected > 1)
         {

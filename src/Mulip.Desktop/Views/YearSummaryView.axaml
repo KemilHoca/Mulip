@@ -6,7 +6,7 @@
              x:DataType="vm:YearSummaryViewModel">
   <StackPanel Width="520" Spacing="16">
     <DockPanel>
-      <ComboBox x:Name="SummaryYear" DockPanel.Dock="Right" Width="110" ItemsSource="{Binding Years}" SelectedItem="{Binding Year}"
+      <ComboBox x:Name="SummaryYear" DockPanel.Dock="Right" MinWidth="110" ItemsSource="{Binding Years}" SelectedItem="{Binding Year}"
                 AutomationProperties.Name="{DynamicResource Str.Year_Year}" />
       <TextBlock Classes="h1" VerticalAlignment="Center" Text="{Binding Title}" />
     </DockPanel>
@@ -21,7 +21,7 @@
         <DataTemplate x:DataType="vm:StatisticsTile">
           <StackPanel Spacing="2">
             <TextBlock Classes="muted caption" Text="{Binding Label}" />
-            <TextBlock FontSize="16" FontWeight="SemiBold" Text="{Binding Value}" />
+            <TextBlock FontSize="{DynamicResource FontSize.H3}" FontWeight="SemiBold" Text="{Binding Value}" />
             <TextBlock Classes="muted caption" Text="{Binding Change}" IsVisible="{Binding Change, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
           </StackPanel>
         </DataTemplate>

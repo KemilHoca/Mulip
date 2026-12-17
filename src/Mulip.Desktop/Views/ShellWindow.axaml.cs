@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Layout;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 
@@ -13,6 +14,13 @@ public sealed partial class ShellWindow : Window
     public ShellWindow()
     {
         InitializeComponent();
+        InterfaceScale.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == LayoutTransformControl.LayoutTransformProperty)
+            {
+                Dispatcher.UIThread.Post(RefreshLayout, DispatcherPriority.Loaded);
+            }
+        };
         MainArea.AddHandler(GotFocusEvent, (_, e) => _lastFocusedInMainArea = e.Source as IInputElement);
         DialogLayer.PropertyChanged += (_, e) =>
         {
@@ -21,6 +29,19 @@ public sealed partial class ShellWindow : Window
                 Dispatcher.UIThread.Post(MoveFocusForDialog, DispatcherPriority.Loaded);
             }
         };
+    }
+
+    /// <summary>
+    /// Ölçek ve yazı boyutu aynı anda değişince (ör. hesap açılırken) Avalonia bazı yazıların yerini eski genişlikte
+    /// bırakıyor ve yazı kesiliyor; bu yüzden yerleşim baştan hesaplanır.
+    /// </summary>
+    private void RefreshLayout()
+    {
+        foreach (var control in InterfaceScale.GetVisualDescendants().OfType<Layoutable>())
+        {
+            control.InvalidateMeasure();
+            control.InvalidateArrange();
+        }
     }
 
     /// <summary>Kutu açılınca odağı içine, kapanınca önceki yerine taşır.</summary>

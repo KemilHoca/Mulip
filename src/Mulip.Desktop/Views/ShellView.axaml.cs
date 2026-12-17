@@ -101,6 +101,11 @@ public sealed partial class ShellView : UserControl
             Dispatcher.UIThread.Post(() => this.GetVisualDescendants().OfType<TextBox>().FirstOrDefault(box => box.Name == "SearchBox")?.Focus(), DispatcherPriority.Loaded);
             e.Handled = true;
         }
+        else if (e.Key == Key.F1 && ViewModel is { IsCovered: false } main)
+        {
+            main.OpenHelpCommand.Execute(null);
+            e.Handled = true;
+        }
         else if (e.Key == Key.Space && e.Source is not (TextBox or Button))
         {
             TogglePlay(e);

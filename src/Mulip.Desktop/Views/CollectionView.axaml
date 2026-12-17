@@ -36,7 +36,7 @@
         </StackPanel>
       </DockPanel>
     <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="12" IsVisible="{Binding HasSongs}">
-      <ComboBox x:Name="PlaylistSort" Width="180" ItemsSource="{Binding Sorts}" SelectedItem="{Binding SelectedSort}" IsVisible="{Binding IsPlaylist}"
+      <ComboBox x:Name="PlaylistSort" MinWidth="180" ItemsSource="{Binding Sorts}" SelectedItem="{Binding SelectedSort}" IsVisible="{Binding IsPlaylist}"
                 DisplayMemberBinding="{Binding Label, DataType={x:Type vm:IChoice}}" AutomationProperties.Name="{DynamicResource Str.Sort_Label}" />
       <TextBlock Classes="muted caption" VerticalAlignment="Center" Text="{DynamicResource Str.Sort_CustomHint}" IsVisible="{Binding List.CanArrange}" />
     </StackPanel>

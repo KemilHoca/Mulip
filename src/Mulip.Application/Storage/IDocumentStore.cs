@@ -31,6 +31,13 @@ public static class DocumentNames
     public const string Mix = "smart-mix";
     public const string Operations = "operations";
     public const string SearchIndex = "search-index";
+    public const string Notifications = "notifications";
+
+    /// <summary>Pencerenin yeri ve boyutu.</summary>
+    public const string Window = "window";
+
+    /// <summary>Bu bilgisayara ait belgeler: yedeğe girmez, birleştirilmez.</summary>
+    public static IReadOnlyList<string> DeviceOnly { get; } = [Notifications, Window];
 
     /// <summary>Ayın belgesi, ör. <c>history-2026-12</c>. Ay, UTC'ye göredir; saat dilimi değişse de yeri değişmez.</summary>
     public static string HistoryOf(DateTimeOffset time) => $"{HistoryPrefix}{time.UtcDateTime:yyyy-MM}";

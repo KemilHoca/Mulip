@@ -5,6 +5,7 @@ using Mulip.Application.Export;
 using Mulip.Application.Import;
 using Mulip.Application.Integrity;
 using Mulip.Application.Library;
+using Mulip.Application.Notifications;
 using Mulip.Application.Playback;
 using Mulip.Application.Preferences;
 using Mulip.Application.Videos;
@@ -44,7 +45,8 @@ public sealed class WorkspaceHost(
     ThemeService theme,
     LocalizationService localization,
     DialogService dialogs,
-    NotificationService notifications)
+    NotificationService notifications,
+    WindowPlacementService window)
 {
     private readonly Dictionary<Guid, AppPage> _lastPages = [];
     private AsyncServiceScope? _scope;
@@ -83,6 +85,8 @@ public sealed class WorkspaceHost(
         await _preferences.LoadAsync();
         _preferences.Changed += OnPreferencesChanged;
         Apply(_preferences.Current);
+        notifications.Use(scope.ServiceProvider.GetRequiredService<NotificationLog>(), _preferences);
+        var wasFullScreen = await window.OpenAsync(workspace.Documents);
 
         Account = workspace as IAccountSession;
         if (Account is not null)
@@ -100,7 +104,22 @@ public sealed class WorkspaceHost(
         Changed?.Invoke(this, EventArgs.Empty);
 
         // Kütüphane arka planda yüklenir; ekran bu sırada "yükleniyor" durumunu gösterir.
-        scope.ServiceProvider.GetRequiredService<LibraryViewModel>().LoadCommand.Execute(null);
+        var loading = scope.ServiceProvider.GetRequiredService<LibraryViewModel>().LoadCommand;
+        loading.Execute(null);
+        if (wasFullScreen && loading.ExecutionTask is { } task)
+        {
+            _ = RestoreFullScreenAsync(task, Shell);
+        }
+    }
+
+    private async Task RestoreFullScreenAsync(Task loading, ShellViewModel shell)
+    {
+        // Yükleme hatasını komutun kendisi bildirir; burada yalnız bitmesi beklenir.
+        await loading.ConfigureAwait(ConfigureAwaitOptions.ContinueOnCapturedContext | ConfigureAwaitOptions.SuppressThrowing);
+        if (loading.IsCompletedSuccessfully && Shell == shell && shell.Player.EnterFullScreenCommand.CanExecute(null))
+        {
+            shell.Player.EnterFullScreenCommand.Execute(null);
+        }
     }
 
     /// <summary>Demo'dan çıkar veya hesabı kilitler; ana parola bir sonraki açılışta yeniden istenir.</summary>
@@ -186,6 +205,8 @@ public sealed class WorkspaceHost(
         // Süren içe aktarma önce durdurulur; dosyaları "başarısız" değil, "bekliyor" olarak kalır.
         StopBackgroundWork();
 
+        window.CloseAsync(Shell?.Player.IsFullScreen == true).Wait(TimeSpan.FromSeconds(5));
+
         // Konum ve kuyruk, hesabın anahtarı silinmeden önce kaydedilir.
         _scope?.ServiceProvider.GetRequiredService<PlaybackService>().DisposeAsync().AsTask().Wait(TimeSpan.FromSeconds(5));
 
@@ -208,6 +229,8 @@ public sealed class WorkspaceHost(
     {
         dialogs.CloseCurrent();
         notifications.Dismiss();
+        notifications.Use(null, null);
+        await window.CloseAsync(Shell?.Player.IsFullScreen == true);
         if (Account is { } account)
         {
             account.StorageLost -= OnStorageLost;
@@ -248,7 +271,7 @@ public sealed class WorkspaceHost(
 
     private void Apply(AppPreferences preferences)
     {
-        theme.Apply(Avalonia.Application.Current!, preferences.Theme);
+        theme.Apply(Avalonia.Application.Current!, preferences);
         localization.Apply(preferences.Language ?? welcome.Service.Current.Language);
     }
 }

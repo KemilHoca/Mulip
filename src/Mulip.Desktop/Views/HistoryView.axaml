@@ -30,7 +30,7 @@
       <TextBox x:Name="HistorySearch" Width="180" MinHeight="{DynamicResource Density.ControlHeight}" VerticalContentAlignment="Center"
                CornerRadius="{DynamicResource Radius.Control}" PlaceholderText="{DynamicResource Str.History_Search}" Text="{Binding SearchText}"
                AutomationProperties.Name="{DynamicResource Str.History_Search}" />
-      <ComboBox x:Name="HistoryRange" Width="160" ItemsSource="{Binding Ranges}" SelectedItem="{Binding SelectedRange}"
+      <ComboBox x:Name="HistoryRange" MinWidth="160" ItemsSource="{Binding Ranges}" SelectedItem="{Binding SelectedRange}"
                 DisplayMemberBinding="{Binding Label, DataType={x:Type vm:IChoice}}" AutomationProperties.Name="{DynamicResource Str.History_Range}" />
       <CalendarDatePicker SelectedDate="{Binding From}" IsVisible="{Binding IsCustom}" AutomationProperties.Name="{DynamicResource Str.History_From}" />
       <CalendarDatePicker SelectedDate="{Binding To}" IsVisible="{Binding IsCustom}" AutomationProperties.Name="{DynamicResource Str.History_To}" />
@@ -49,7 +49,7 @@
         </DataTemplate>
         <DataTemplate DataType="vm:HistoryRow">
           <Grid ColumnDefinitions="Auto,3*,2*,2*,56,56" ColumnSpacing="12" Background="Transparent">
-            <views:ArtworkView Width="36" Height="36" Margin="0,4" Source="{Binding Artwork}" />
+            <views:ArtworkView Width="{DynamicResource Density.RowArtwork}" Height="{DynamicResource Density.RowArtwork}" Margin="0,4" Source="{Binding Artwork}" />
             <TextBlock Grid.Column="1" VerticalAlignment="Center" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding Title}" />
             <TextBlock Grid.Column="2" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{Binding Artist}" />
             <TextBlock Grid.Column="3" VerticalAlignment="Center" Classes="muted" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Text="{Binding Album}" />

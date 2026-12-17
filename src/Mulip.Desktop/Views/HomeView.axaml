@@ -71,7 +71,7 @@
               <StackPanel Spacing="4">
                 <DockPanel>
                   <Button DockPanel.Dock="Right" Classes="link show-all" VerticalAlignment="Center" Content="{DynamicResource Str.Home_ShowAll}" Command="{Binding ShowAllCommand}" />
-                  <TextBlock Classes="h3" FontSize="18" VerticalAlignment="Center" Text="{Binding Title}" />
+                  <TextBlock Classes="h3" FontSize="{DynamicResource FontSize.Subtitle}" VerticalAlignment="Center" Text="{Binding Title}" />
                 </DockPanel>
                 <Panel Margin="-12,0,0,0">
                   <views:SongListView DataContext="{Binding List}" IsVisible="{Binding IsShelf, FallbackValue=False}" />

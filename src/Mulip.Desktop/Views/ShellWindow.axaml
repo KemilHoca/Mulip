@@ -6,7 +6,7 @@
         x:DataType="vm:MainViewModel"
         Title="Mulip"
         Width="1240" Height="780"
-        MinWidth="640" MinHeight="520"
+        MinWidth="{DynamicResource Window.MinWidth}" MinHeight="{DynamicResource Window.MinHeight}"
         WindowStartupLocation="CenterScreen">
   <Window.DataTemplates>
     <DataTemplate DataType="vm:WelcomeViewModel">
@@ -93,6 +93,9 @@
     <DataTemplate DataType="vm:SettingsViewModel">
       <views:SettingsView />
     </DataTemplate>
+    <DataTemplate DataType="vm:HelpViewModel">
+      <views:HelpView />
+    </DataTemplate>
     <DataTemplate DataType="vm:SongFormViewModel">
       <views:SongFormView />
     </DataTemplate>
@@ -125,6 +128,7 @@
     </DataTemplate>
   </Window.DataTemplates>
 
+  <LayoutTransformControl x:Name="InterfaceScale" LayoutTransform="{DynamicResource Interface.Scale}">
   <Panel>
     <!-- Karşılama ekranı veya açık çalışma alanı. Kutu açıkken klavyeyle de kullanılamaz. -->
     <ContentControl x:Name="MainArea" Content="{Binding Screen}" IsEnabled="{Binding !Dialogs.IsOpen}"
@@ -139,4 +143,5 @@
       </ScrollViewer>
     </Border>
   </Panel>
+  </LayoutTransformControl>
 </Window>

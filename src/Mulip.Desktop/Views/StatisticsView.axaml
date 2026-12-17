@@ -25,11 +25,11 @@
       <TextBlock Classes="h1" VerticalAlignment="Center" Text="{DynamicResource Str.Nav_Statistics}" />
     </DockPanel>
     <WrapPanel Grid.Row="1" ItemSpacing="8" LineSpacing="8" IsVisible="{Binding !IsEmpty}">
-      <ComboBox x:Name="StatsPeriod" Width="150" ItemsSource="{Binding Periods}" SelectedItem="{Binding SelectedPeriod}"
+      <ComboBox x:Name="StatsPeriod" MinWidth="150" ItemsSource="{Binding Periods}" SelectedItem="{Binding SelectedPeriod}"
                 DisplayMemberBinding="{Binding Label, DataType={x:Type vm:IChoice}}" AutomationProperties.Name="{DynamicResource Str.Stats_Period}" />
       <CalendarDatePicker SelectedDate="{Binding From}" IsVisible="{Binding IsCustom}" AutomationProperties.Name="{DynamicResource Str.History_From}" />
       <CalendarDatePicker SelectedDate="{Binding To}" IsVisible="{Binding IsCustom}" AutomationProperties.Name="{DynamicResource Str.History_To}" />
-      <ComboBox x:Name="StatsStep" Width="160" ItemsSource="{Binding Steps}" SelectedItem="{Binding SelectedStep}"
+      <ComboBox x:Name="StatsStep" MinWidth="160" ItemsSource="{Binding Steps}" SelectedItem="{Binding SelectedStep}"
                 DisplayMemberBinding="{Binding Label, DataType={x:Type vm:IChoice}}" AutomationProperties.Name="{DynamicResource Str.Stats_Step}" />
       <CheckBox x:Name="ComparePrevious" VerticalAlignment="Center" Content="{DynamicResource Str.Stats_Compare}" IsChecked="{Binding ComparesPrevious}" />
       <TextBlock Classes="muted caption" VerticalAlignment="Center" Text="{Binding RangeText}" />
@@ -51,7 +51,7 @@
               <Border Classes="card" Padding="12">
                 <StackPanel Spacing="2">
                   <TextBlock Classes="muted caption" Text="{Binding Label}" />
-                  <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding Value}" />
+                  <TextBlock FontSize="{DynamicResource FontSize.Subtitle}" FontWeight="SemiBold" Text="{Binding Value}" />
                   <TextBlock Classes="muted caption" Text="{Binding Change}" IsVisible="{Binding Change, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                 </StackPanel>
               </Border>
@@ -122,9 +122,9 @@
                         </MenuFlyout>
                       </Button.Flyout>
                     </Button>
-                    <ComboBox DockPanel.Dock="Right" Width="130" ItemsSource="{Binding Charts}" SelectedItem="{Binding SelectedChart}"
+                    <ComboBox DockPanel.Dock="Right" MinWidth="130" ItemsSource="{Binding Charts}" SelectedItem="{Binding SelectedChart}"
                               DisplayMemberBinding="{Binding Label, DataType={x:Type vm:IChoice}}" AutomationProperties.Name="{DynamicResource Str.Stats_Chart}" />
-                    <TextBlock Classes="h3" FontSize="14" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0" Text="{Binding Title}" />
+                    <TextBlock Classes="h3" FontSize="{DynamicResource FontSize.Body}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0" Text="{Binding Title}" />
                   </DockPanel>
                   <Panel MinHeight="220">
                     <views:ChartView Data="{Binding Data}" Kind="{Binding Chart}" ReducesMotion="{Binding ReducesMotion}" VerticalAlignment="Top"

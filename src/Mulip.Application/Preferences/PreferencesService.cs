@@ -1,3 +1,4 @@
+using Mulip.Application.Diagnostics;
 using Mulip.Core.Preferences;
 
 namespace Mulip.Application.Preferences;
@@ -71,6 +72,7 @@ public sealed class PreferencesService(IPreferencesStore store, TimeProvider clo
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
+            Errors.Report("settings-save", exception);
             SetProblem(PreferencesProblem.SaveFailed);
         }
         finally

@@ -1,3 +1,4 @@
+using Mulip.Application.Diagnostics;
 using Mulip.Application.Storage;
 using Mulip.Core.Listening;
 
@@ -63,6 +64,7 @@ public sealed class GoalService(IDocumentStore store, ListeningHistory history, 
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
+            Errors.Report("goals", exception);
             // Okunamayan dosyanın üzerine yazılmaz.
             (_book, _canSave) = (GoalBook.Empty, false);
         }
@@ -169,6 +171,7 @@ public sealed class GoalService(IDocumentStore store, ListeningHistory history, 
             }
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
             {
+                Errors.Report("goals", exception);
                 _book = before;
                 return false;
             }

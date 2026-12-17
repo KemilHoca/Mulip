@@ -63,11 +63,11 @@ public sealed partial class IntegrityViewModel : ObservableObject, IDisposable
     {
         if (await _integrity.CheckAsync(IntegrityTrigger.User) is null)
         {
-            _notifications.ShowError(_localization["Integrity_Failed"]);
+            _notifications.ShowError(_localization["Integrity_Failed"], isImportant: true);
         }
         else if (HasOpenProblems)
         {
-            _notifications.ShowError(StatusText);
+            _notifications.ShowError(StatusText, isImportant: true);
         }
         else
         {

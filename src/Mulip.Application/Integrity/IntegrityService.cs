@@ -1,3 +1,4 @@
+using Mulip.Application.Diagnostics;
 using Mulip.Application.Library;
 using Mulip.Application.Workspaces;
 
@@ -127,6 +128,7 @@ public sealed class IntegrityService(IWorkspace workspace, LibraryService librar
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
+            Errors.Report("integrity", exception);
             // Rapor bu oturumda görünür; saklanamaması kontrol sonucunu değiştirmez.
         }
 

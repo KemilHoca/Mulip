@@ -1,3 +1,4 @@
+using Mulip.Application.Diagnostics;
 using Mulip.Application.Storage;
 
 namespace Mulip.Application.Library;
@@ -78,6 +79,7 @@ public sealed class OperationLog(IDocumentStore store, TimeProvider clock)
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
+            Errors.Report("operation-log", exception);
             // Bu oturumda görünür; sonraki işlemle birlikte yeniden yazılır.
         }
         finally
@@ -105,6 +107,7 @@ public sealed class OperationLog(IDocumentStore store, TimeProvider clock)
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
+            Errors.Report("operation-log", exception);
             // Okunamayan dosyanın üzerine yazılmaz.
             _isLoaded = false;
         }

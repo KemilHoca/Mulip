@@ -33,7 +33,7 @@
                 <Path Width="24" Height="24" Data="{DynamicResource Icon.Logo}" Stroke="{DynamicResource Brush.Accent}"
                       StrokeThickness="3.4" StrokeLineCap="Round" StrokeJoin="Round" />
               </Viewbox>
-              <TextBlock Text="Mulip" FontSize="40" FontWeight="Bold" VerticalAlignment="Center" />
+              <TextBlock Text="Mulip" FontSize="{DynamicResource FontSize.Display}" FontWeight="Bold" VerticalAlignment="Center" />
             </StackPanel>
 
             <Border x:Name="WelcomeMessage" Classes="card" BorderThickness="1" BorderBrush="{DynamicResource Brush.Warning}"

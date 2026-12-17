@@ -18,6 +18,8 @@ Mulip (Music Library), kendi müzik koleksiyonunu bilgisayarında düzenlemek is
 - Sanatçı, albüm, çalma listesi ve favori sayfaları; konuk sanatçı, 48 yerleşik tür ve özel türler
 - Çoklu seçim ve toplu düzenleme (önce etki ön izlemesi), birleşik filtreler, ızgara ve kompakt görünüm, gruplama, sürükleyerek sıralama
 - Geri al ve yinele: son 20 işlem (Ctrl+Z, Ctrl+Y)
+- Vurgu rengi, arayüz ölçeği, yoğunluk, yazı boyutu ve yüksek kontrast
+- Bildirim düzeyleri, sesleri ve geçmişi; uygulama içi kılavuz, yardım balonları ve hata raporları
 - Çöp Kutusu: her tür için geri yükleme ve kalıcı silme, arama, ayarlanabilir saklama süresi
 - Müzik dosyası veya klasörü içe aktarma (MP3, WAV, FLAC, M4A, OGG, WMA): ön izleme, toplu düzenleme, durdurma, devam ve geri alma
 - Kapak, albüm, tür ve teknik dosya bilgisi
@@ -154,9 +156,18 @@ Aynı kayıt iki yerde değiştiyse yeni olan kalır. Bu, bilgisayarların saati
 
 Mulip kendi FLAC kopyasını oluşturur; **kaynak dosyalarınız değişmez, taşınmaz ve silinmez.** MP3 gibi kayıplı bir dosyayı FLAC yapmak kaliteyi artırmaz, kopya genelde kaynaktan büyük olur.
 
+## Görünüm, bildirimler ve yardım
+
+- **Ayarlar > Görünüm:** tema, vurgu rengi (hazır veya özel), arayüz ölçeği, yoğunluk, yazı boyutu ve yüksek kontrast. Değişiklik hemen uygulanır. Pencerenin yeri ve boyutu her hesapta ayrı hatırlanır.
+- **Ayarlar > Bildirimler:** hangi düzeylerin görüneceği, bildirim sesi ve son 7 günün geçmişi.
+- **Yardım (F1):** internetsiz kılavuz, klavye kısayolları ve sık sorulanlar. Bir özelliği ilk açtığınızda çıkan balonlar da buradan yeniden başlatılır.
+- **Ayarlar > Hata raporları:** teknik hata kayıtlarını görün, dosyaya aktarın veya silin. Hiçbir şey kendiliğinden gönderilmez.
+
 ## Veriler nerede?
 
 Gerçek hesaplar `%LOCALAPPDATA%\Mulip\MulipData\Accounts` altında veya sizin seçtiğiniz klasörde, şifreli dosyalardadır. Dosya düzeni ve korumanın sınırları: [docs/security](docs/security/Hesap_ve_Sifreli_Depolama_Notlari.md). İncelemeyi bekleyen şifreli müzik biçimi: [Sifreli_Muzik_Bicimi.md](docs/security/Sifreli_Muzik_Bicimi.md).
+
+`MulipData\Logs` teknik hata günlüğüdür; şarkı adı, dosya yolu veya parola içermez. `MulipData\window.json` yalnız pencerenin son yerini tutar.
 
 Aşağıdaki JSON dosyaları demo alanınındır ve şifresizdir.
 
@@ -178,6 +189,7 @@ Klasör: `%LOCALAPPDATA%\Mulip\MulipData\Demo`
 | `goals.json`, `smart-mix.json` | Hedefler; tür ilişkileri ve gizlenen öneriler |
 | `search-index.json` | Söz arama dizini; silinirse yeniden oluşur |
 | `operations.json` | Son 20 işlem |
+| `notifications.json`, `window.json` | Son 7 günün bildirimleri; pencerenin yeri |
 
 - **İlk açılış:** Demo alanı hiç kurulmamışsa örnek şarkılar yazılır.
 - **Sonraki açılışlar:** `library.json` okunur. Yalnız bu dosya silinmişse liste boş açılır.
@@ -303,6 +315,12 @@ Bağımlılık yönü: `Desktop → Application → Core`. `Infrastructure` ve `
 | `src/Mulip.Infrastructure/Library/JsonLibraryRepository.cs` | `library.json` okuma ve yazma |
 | `src/Mulip.Desktop/Styles/Tokens.axaml` | Renk, yazı, boşluk ve simge tanımları |
 | `src/Mulip.Desktop/Resources/Strings*.resx` | Türkçe ve İngilizce metinler |
+| `src/Mulip.Desktop/Resources/Guide.*.md` | Yardım sayfasındaki kılavuz |
+| `src/Mulip.Desktop/Services/ThemeService.cs` | Renk, ölçek, yoğunluk ve yazı boyutunu uygular |
+| `src/Mulip.Desktop/Services/NotificationService.cs` | Bildirimlerin gösterilmesi |
+| `src/Mulip.Desktop/Services/WindowPlacement.cs` | Pencerenin yerini hatırlar |
+| `src/Mulip.Infrastructure/Diagnostics/ErrorLog.cs` | Teknik hata günlüğü |
+| `src/Mulip.Desktop/Services/AppInfo.cs` | GitHub bağlantısı ve iletişim adresi |
 | `src/Mulip.Application/Preferences/PreferencesService.cs` | Tercihleri uygular ve kaydettirir |
 | `src/Mulip.Infrastructure/Storage/AtomicFileWriter.cs` | Güvenli dosya yazma |
 

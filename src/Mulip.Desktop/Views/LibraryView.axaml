@@ -84,7 +84,7 @@
             </Flyout>
           </Button.Flyout>
         </Button>
-        <ComboBox x:Name="SongSort" Width="126" MinHeight="{DynamicResource Density.ControlHeight}" CornerRadius="{DynamicResource Radius.Control}"
+        <ComboBox x:Name="SongSort" MinWidth="126" MinHeight="{DynamicResource Density.ControlHeight}" CornerRadius="{DynamicResource Radius.Control}"
                   ItemsSource="{Binding Sorts}" SelectedItem="{Binding SelectedSort}"
                   DisplayMemberBinding="{Binding Label, DataType={x:Type vm:IChoice}}"
                   ToolTip.Tip="{DynamicResource Str.Sort_Label}" AutomationProperties.Name="{DynamicResource Str.Sort_Label}" />

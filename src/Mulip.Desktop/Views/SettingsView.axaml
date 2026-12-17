@@ -77,7 +77,7 @@
 
       <Border Classes="card">
         <StackPanel Spacing="{DynamicResource Space.S}" MinWidth="360">
-          <TextBlock Classes="h3" Text="{DynamicResource Str.Settings_Theme}" />
+          <TextBlock x:Name="AppearanceTitle" Classes="h3" Text="{DynamicResource Str.Settings_Theme}" />
           <TextBlock Classes="muted" Text="{DynamicResource Str.Settings_ThemeHint}" />
           <RadioButton x:Name="DarkTheme" GroupName="Theme" Content="{DynamicResource Str.Theme_Dark}"
                        IsChecked="{Binding Theme, Converter={x:Static views:EnumEqualsConverter.Instance}, ConverterParameter={x:Static prefs:ThemeMode.Dark}}" />
@@ -86,6 +86,63 @@
           <RadioButton x:Name="SystemTheme" GroupName="Theme" Content="{DynamicResource Str.Theme_System}"
                        IsChecked="{Binding Theme, Converter={x:Static views:EnumEqualsConverter.Instance}, ConverterParameter={x:Static prefs:ThemeMode.System}}" />
           <CheckBox x:Name="ReduceMotion" Content="{DynamicResource Str.Settings_ReduceMotion}" IsChecked="{Binding ReduceMotion}" />
+
+          <StackPanel x:Name="Appearance" Spacing="{DynamicResource Space.S}" Margin="0,12,0,0" DataContext="{Binding Appearance}" x:DataType="vm:AppearanceViewModel">
+            <TextBlock Classes="label" Text="{DynamicResource Str.Settings_Accent}" />
+            <ListBox x:Name="AccentSwatches" Classes="swatches space-selects" HorizontalAlignment="Left" ItemsSource="{Binding Swatches}" SelectedItem="{Binding Swatch}"
+                     AutomationProperties.Name="{DynamicResource Str.Settings_Accent}">
+              <ListBox.Styles>
+                <Style Selector="ListBoxItem" x:DataType="vm:AccentSwatch">
+                  <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+                  <Setter Property="ToolTip.Tip" Value="{Binding Name}" />
+                </Style>
+              </ListBox.Styles>
+              <ListBox.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel />
+                </ItemsPanelTemplate>
+              </ListBox.ItemsPanel>
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:AccentSwatch">
+                  <Border CornerRadius="16" Background="{Binding Brush}" TextElement.Foreground="{Binding Mark}">
+                    <Path Classes="icon" Width="18" Height="18" Stretch="Uniform" Data="{DynamicResource Icon.Done}" />
+                  </Border>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <Expander x:Name="CustomAccent" Header="{DynamicResource Str.Settings_CustomAccent}" HorizontalAlignment="Stretch">
+              <StackPanel Spacing="{DynamicResource Space.S}">
+                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12">
+                  <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str.Accent_Hue}" />
+                  <Slider x:Name="AccentHue" Grid.Column="1" Maximum="360" SmallChange="2" LargeChange="20" Value="{Binding Hue}" AutomationProperties.Name="{DynamicResource Str.Accent_Hue}" />
+                  <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="{DynamicResource Str.Accent_Saturation}" />
+                  <Slider Grid.Row="1" Grid.Column="1" Maximum="100" SmallChange="2" LargeChange="10" Value="{Binding Saturation}" AutomationProperties.Name="{DynamicResource Str.Accent_Saturation}" />
+                  <TextBlock Grid.Row="2" VerticalAlignment="Center" Text="{DynamicResource Str.Accent_Lightness}" />
+                  <Slider Grid.Row="2" Grid.Column="1" Maximum="100" SmallChange="2" LargeChange="10" Value="{Binding Lightness}" AutomationProperties.Name="{DynamicResource Str.Accent_Lightness}" />
+                </Grid>
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                  <Border Width="40" Height="40" CornerRadius="20" Background="{Binding Preview}" />
+                  <TextBox x:Name="AccentCode" Width="130" MaxLength="7" VerticalContentAlignment="Center" Text="{Binding CodeText}" AutomationProperties.Name="{DynamicResource Str.Accent_Code}" />
+                </StackPanel>
+                <TextBlock Classes="error" Text="{Binding CodeError}" IsVisible="{Binding CodeError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <TextBlock Classes="muted" Text="{DynamicResource Str.Accent_Hint}" />
+              </StackPanel>
+            </Expander>
+            <Button x:Name="ResetAccent" Classes="link" Content="{DynamicResource Str.Settings_ResetAccent}" Command="{Binding ResetAccentCommand}" IsVisible="{Binding !IsDefaultAccent}" />
+
+            <TextBlock Classes="label" Text="{DynamicResource Str.Settings_Scale}" />
+            <ComboBox x:Name="InterfaceScaleChoice" MinWidth="220" ItemsSource="{Binding Scales}" SelectedItem="{Binding Scale}"
+                      DisplayMemberBinding="{Binding Label, DataType={x:Type vm:IChoice}}" AutomationProperties.Name="{DynamicResource Str.Settings_Scale}" />
+            <TextBlock Classes="label" Text="{DynamicResource Str.Settings_Density}" />
+            <ComboBox x:Name="DensityChoice" MinWidth="220" ItemsSource="{Binding Densities}" SelectedItem="{Binding Density}"
+                      DisplayMemberBinding="{Binding Label, DataType={x:Type vm:IChoice}}" AutomationProperties.Name="{DynamicResource Str.Settings_Density}" />
+            <TextBlock Classes="label" Text="{DynamicResource Str.Settings_TextSize}" />
+            <ComboBox x:Name="TextSizeChoice" MinWidth="220" ItemsSource="{Binding TextSizes}" SelectedItem="{Binding TextSize}"
+                      DisplayMemberBinding="{Binding Label, DataType={x:Type vm:IChoice}}" AutomationProperties.Name="{DynamicResource Str.Settings_TextSize}" />
+            <TextBlock Classes="label" Text="{DynamicResource Str.Settings_Contrast}" />
+            <ComboBox x:Name="ContrastChoice" MinWidth="220" ItemsSource="{Binding Contrasts}" SelectedItem="{Binding Contrast}"
+                      DisplayMemberBinding="{Binding Label, DataType={x:Type vm:IChoice}}" AutomationProperties.Name="{DynamicResource Str.Settings_Contrast}" />
+          </StackPanel>
         </StackPanel>
       </Border>
 
@@ -98,6 +155,52 @@
                        IsChecked="{Binding Language, Converter={x:Static views:EnumEqualsConverter.Instance}, ConverterParameter={x:Static prefs:UiLanguage.Turkish}}" />
           <RadioButton x:Name="EnglishLanguage" GroupName="Language" Content="English"
                        IsChecked="{Binding Language, Converter={x:Static views:EnumEqualsConverter.Instance}, ConverterParameter={x:Static prefs:UiLanguage.English}}" />
+        </StackPanel>
+      </Border>
+
+      <Border x:Name="NotificationSettings" Classes="card">
+        <StackPanel Spacing="{DynamicResource Space.S}" DataContext="{Binding Notices}" x:DataType="vm:NotificationSettingsViewModel">
+          <TextBlock Classes="h3" Text="{DynamicResource Str.Settings_Notices}" />
+          <TextBlock Classes="muted" Text="{DynamicResource Str.Settings_NoticesHint}" />
+          <CheckBox x:Name="ShowsInfo" Content="{DynamicResource Str.Settings_ShowsInfo}" IsChecked="{Binding ShowsInfo}" />
+          <CheckBox x:Name="ShowsWarnings" Content="{DynamicResource Str.Settings_ShowsWarnings}" IsChecked="{Binding ShowsWarnings}" />
+          <CheckBox x:Name="ShowsErrors" Content="{DynamicResource Str.Settings_ShowsErrors}" IsChecked="{Binding ShowsErrors}" />
+          <CheckBox x:Name="UsesSounds" Margin="0,8,0,0" Content="{DynamicResource Str.Settings_Sounds}" IsChecked="{Binding UsesSounds}" />
+          <Grid ColumnDefinitions="*,56,Auto" ColumnSpacing="12" IsVisible="{Binding UsesSounds}">
+            <Slider x:Name="SoundVolume" Maximum="100" SmallChange="5" LargeChange="10" Value="{Binding SoundVolume}" AutomationProperties.Name="{DynamicResource Str.Settings_SoundVolume}" />
+            <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{Binding SoundVolumeText}" />
+            <Button x:Name="TrySound" Grid.Column="2" Classes="action" Content="{DynamicResource Str.Settings_TrySound}" Command="{Binding TrySoundCommand}" />
+          </Grid>
+          <TextBlock Classes="muted" Text="{DynamicResource Str.Notices_Empty}" IsVisible="{Binding IsEmpty}" />
+          <Expander x:Name="NoticeHistory" Header="{DynamicResource Str.Notices_History}" HorizontalAlignment="Stretch" IsVisible="{Binding !IsEmpty}">
+            <StackPanel Spacing="{DynamicResource Space.S}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <ComboBox x:Name="NoticeFilter" MinWidth="160" MinHeight="{DynamicResource Density.ControlHeight}" ItemsSource="{Binding Filters}" SelectedItem="{Binding Filter}"
+                          DisplayMemberBinding="{Binding Label, DataType={x:Type vm:IChoice}}" AutomationProperties.Name="{DynamicResource Str.Notices_Filter}" />
+                <Button x:Name="ClearNotices" Classes="action" Content="{DynamicResource Str.Notices_Clear}" Command="{Binding ClearCommand}" />
+              </StackPanel>
+              <TextBlock Classes="muted" Text="{DynamicResource Str.Notices_NoMatch}" IsVisible="{Binding HasNoMatch}" />
+              <ScrollViewer MaxHeight="360">
+                <ItemsControl x:Name="NoticeRows" ItemsSource="{Binding Rows}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:NoticeRow">
+                      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" Margin="0,4,12,4">
+                        <Panel VerticalAlignment="Top">
+                          <Path Classes="icon" Data="{DynamicResource Icon.Done}" IsVisible="{Binding IsInfo}" />
+                          <Path Classes="icon warning" Data="{DynamicResource Icon.Warning}" IsVisible="{Binding IsWarning}" />
+                          <Path Classes="icon failed" Data="{DynamicResource Icon.Error}" IsVisible="{Binding IsError}" />
+                        </Panel>
+                        <StackPanel Grid.Column="1">
+                          <TextBlock TextWrapping="Wrap" Text="{Binding Text}" />
+                          <TextBlock Classes="muted caption" Text="{Binding Details}" />
+                        </StackPanel>
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+            </StackPanel>
+          </Expander>
         </StackPanel>
       </Border>
 
@@ -144,11 +247,11 @@
           <TextBlock Classes="h3" Text="{DynamicResource Str.Export_Heading}" />
           <TextBlock Classes="muted" Text="{DynamicResource Str.Export_Hint}" />
           <WrapPanel ItemSpacing="8" LineSpacing="8">
-            <ComboBox x:Name="ExportContent" Width="200" ItemsSource="{Binding Contents}" SelectedIndex="{Binding ContentIndex}" AutomationProperties.Name="{DynamicResource Str.Export_What}" />
-            <ComboBox x:Name="ExportPeriod" Width="160" ItemsSource="{Binding Periods}" SelectedIndex="{Binding PeriodIndex}" AutomationProperties.Name="{DynamicResource Str.Stats_Period}" />
+            <ComboBox x:Name="ExportContent" MinWidth="200" ItemsSource="{Binding Contents}" SelectedIndex="{Binding ContentIndex}" AutomationProperties.Name="{DynamicResource Str.Export_What}" />
+            <ComboBox x:Name="ExportPeriod" MinWidth="160" ItemsSource="{Binding Periods}" SelectedIndex="{Binding PeriodIndex}" AutomationProperties.Name="{DynamicResource Str.Stats_Period}" />
             <CalendarDatePicker SelectedDate="{Binding From}" IsVisible="{Binding IsCustom}" AutomationProperties.Name="{DynamicResource Str.History_From}" />
             <CalendarDatePicker SelectedDate="{Binding To}" IsVisible="{Binding IsCustom}" AutomationProperties.Name="{DynamicResource Str.History_To}" />
-            <ComboBox x:Name="ExportFormat" Width="100" ItemsSource="{Binding FormatNames}" SelectedIndex="{Binding FormatIndex}" AutomationProperties.Name="{DynamicResource Str.Export_Format}" />
+            <ComboBox x:Name="ExportFormat" MinWidth="100" ItemsSource="{Binding FormatNames}" SelectedIndex="{Binding FormatIndex}" AutomationProperties.Name="{DynamicResource Str.Export_Format}" />
           </WrapPanel>
           <ItemsControl ItemsSource="{Binding Parts}" IsVisible="{Binding IsStatistics}">
             <ItemsControl.ItemsPanel>
@@ -290,6 +393,36 @@
               </ItemsControl.ItemTemplate>
             </ItemsControl>
           </Expander>
+        </StackPanel>
+      </Border>
+
+      <Border x:Name="ReportSettings" Classes="card">
+        <StackPanel Spacing="{DynamicResource Space.S}" DataContext="{Binding Reports}" x:DataType="vm:ErrorReportsViewModel">
+          <TextBlock Classes="h3" Text="{DynamicResource Str.Settings_Reports}" />
+          <TextBlock Classes="muted" Text="{DynamicResource Str.Settings_ReportsHint}" />
+          <TextBlock Text="{DynamicResource Str.Reports_Empty}" IsVisible="{Binding IsEmpty}" />
+          <StackPanel Spacing="{DynamicResource Space.S}" IsVisible="{Binding !IsEmpty}">
+            <TextBlock Text="{Binding Summary}" />
+            <WrapPanel ItemSpacing="8" LineSpacing="8">
+              <Button x:Name="ExportReports" Classes="action" Content="{DynamicResource Str.Export_Action}" Command="{Binding ExportCommand}" />
+              <Button x:Name="MailReports" Classes="action" Content="{DynamicResource Str.Reports_Mail}" Command="{Binding SendMailCommand}" IsVisible="{Binding CanSendMail}" />
+              <Button x:Name="ClearReports" Classes="action danger" Content="{DynamicResource Str.Library_Delete}" Command="{Binding ClearCommand}" />
+            </WrapPanel>
+            <Expander x:Name="ReportList" Header="{DynamicResource Str.Reports_Show}" HorizontalAlignment="Stretch">
+              <ScrollViewer MaxHeight="360">
+                <ItemsControl ItemsSource="{Binding Rows}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ErrorReportRow">
+                      <StackPanel Margin="0,4,12,8">
+                        <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding Title}" />
+                        <SelectableTextBlock FontSize="{DynamicResource FontSize.Caption}" TextWrapping="Wrap" Text="{Binding Details}" />
+                      </StackPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+            </Expander>
+          </StackPanel>
         </StackPanel>
       </Border>
 

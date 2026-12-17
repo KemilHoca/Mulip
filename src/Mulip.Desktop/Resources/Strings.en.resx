@@ -12,7 +12,7 @@
   <data name="Panel_Toggle" xml:space="preserve"><value>Show or hide the Now Playing panel</value></data>
   <data name="Panel_TooNarrow" xml:space="preserve"><value>Widen the window to show the panel</value></data>
   <data name="Panel_Resize" xml:space="preserve"><value>Resize the panel</value></data>
-  <data name="Settings_Theme" xml:space="preserve"><value>Theme</value></data>
+  <data name="Settings_Theme" xml:space="preserve"><value>Appearance</value></data>
   <data name="Settings_ThemeHint" xml:space="preserve"><value>Changes apply immediately.</value></data>
   <data name="Theme_Dark" xml:space="preserve"><value>Dark</value></data>
   <data name="Theme_Light" xml:space="preserve"><value>Light</value></data>
@@ -1172,4 +1172,121 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="MusicExport_FieldArtwork" xml:space="preserve"><value>cover</value></data>
   <data name="MusicExport_FieldNotes" xml:space="preserve"><value>personal notes</value></data>
   <data name="MusicExport_FieldAdditional" xml:space="preserve"><value>other tags</value></data>
+  <data name="Nav_Help" xml:space="preserve"><value>Help</value></data>
+  <data name="Settings_Accent" xml:space="preserve"><value>Accent colour</value></data>
+  <data name="Settings_CustomAccent" xml:space="preserve"><value>Custom colour</value></data>
+  <data name="Settings_ResetAccent" xml:space="preserve"><value>Back to the default colour</value></data>
+  <data name="Settings_Scale" xml:space="preserve"><value>Interface scale</value></data>
+  <data name="Settings_Density" xml:space="preserve"><value>Density</value></data>
+  <data name="Settings_TextSize" xml:space="preserve"><value>Text size</value></data>
+  <data name="Settings_Contrast" xml:space="preserve"><value>High contrast</value></data>
+  <data name="Accent_Jade" xml:space="preserve"><value>Jade</value></data>
+  <data name="Accent_Blue" xml:space="preserve"><value>Blue</value></data>
+  <data name="Accent_Purple" xml:space="preserve"><value>Purple</value></data>
+  <data name="Accent_Pink" xml:space="preserve"><value>Pink</value></data>
+  <data name="Accent_Red" xml:space="preserve"><value>Red</value></data>
+  <data name="Accent_Orange" xml:space="preserve"><value>Orange</value></data>
+  <data name="Accent_Gold" xml:space="preserve"><value>Gold</value></data>
+  <data name="Accent_Grey" xml:space="preserve"><value>Grey</value></data>
+  <data name="Accent_Hue" xml:space="preserve"><value>Hue</value></data>
+  <data name="Accent_Saturation" xml:space="preserve"><value>Saturation</value></data>
+  <data name="Accent_Lightness" xml:space="preserve"><value>Lightness</value></data>
+  <data name="Accent_Code" xml:space="preserve"><value>Colour code</value></data>
+  <data name="Accent_InvalidCode" xml:space="preserve"><value>The colour code must look like #00A878: # and six characters (0–9, A–F).</value></data>
+  <data name="Accent_Hint" xml:space="preserve"><value>The shade may be lightened or darkened slightly to keep text readable in each theme.</value></data>
+  <data name="Scale_Small" xml:space="preserve"><value>Small</value></data>
+  <data name="Scale_Normal" xml:space="preserve"><value>Normal</value></data>
+  <data name="Scale_Large" xml:space="preserve"><value>Large</value></data>
+  <data name="Density_Comfortable" xml:space="preserve"><value>Comfortable</value></data>
+  <data name="Density_Standard" xml:space="preserve"><value>Standard</value></data>
+  <data name="Density_Compact" xml:space="preserve"><value>Compact</value></data>
+  <data name="TextSize_Small" xml:space="preserve"><value>Small</value></data>
+  <data name="TextSize_Normal" xml:space="preserve"><value>Normal</value></data>
+  <data name="TextSize_Large" xml:space="preserve"><value>Large</value></data>
+  <data name="TextSize_ExtraLarge" xml:space="preserve"><value>Extra large</value></data>
+  <data name="Contrast_System" xml:space="preserve"><value>Follow the system setting</value></data>
+  <data name="Contrast_On" xml:space="preserve"><value>On</value></data>
+  <data name="Contrast_Off" xml:space="preserve"><value>Off</value></data>
+  <data name="Settings_Notices" xml:space="preserve"><value>Notifications</value></data>
+  <data name="Settings_NoticesHint" xml:space="preserve"><value>A type you turn off is not shown but is still written to the history. Problems that could cause data loss, and actions that can only be undone from the message, are always shown.</value></data>
+  <data name="Settings_ShowsInfo" xml:space="preserve"><value>Show information</value></data>
+  <data name="Settings_ShowsWarnings" xml:space="preserve"><value>Show warnings</value></data>
+  <data name="Settings_ShowsErrors" xml:space="preserve"><value>Show errors</value></data>
+  <data name="Settings_Sounds" xml:space="preserve"><value>Play a sound with notifications</value></data>
+  <data name="Settings_SoundVolume" xml:space="preserve"><value>Notification sound volume</value></data>
+  <data name="Settings_TrySound" xml:space="preserve"><value>Listen</value></data>
+  <data name="Notices_History" xml:space="preserve"><value>Notification history (last 7 days)</value></data>
+  <data name="Notices_Empty" xml:space="preserve"><value>No notifications in the last 7 days.</value></data>
+  <data name="Notices_NoMatch" xml:space="preserve"><value>No notifications of this type.</value></data>
+  <data name="Notices_Filter" xml:space="preserve"><value>Notification type</value></data>
+  <data name="Notices_Clear" xml:space="preserve"><value>Clear history</value></data>
+  <data name="Notices_All" xml:space="preserve"><value>All</value></data>
+  <data name="Notices_Info" xml:space="preserve"><value>Information</value></data>
+  <data name="Notices_Warning" xml:space="preserve"><value>Warning</value></data>
+  <data name="Notices_Error" xml:space="preserve"><value>Error</value></data>
+  <data name="Settings_Reports" xml:space="preserve"><value>Error reports</value></data>
+  <data name="Settings_ReportsHint" xml:space="preserve"><value>Only the type of error and its place in the program are recorded, never song names, file paths or passwords. Records stay on this computer and are not sent anywhere. They are deleted when the app is updated.</value></data>
+  <data name="Reports_Empty" xml:space="preserve"><value>No recorded errors.</value></data>
+  <data name="Reports_Count" xml:space="preserve"><value>{0} records.</value></data>
+  <data name="Reports_Show" xml:space="preserve"><value>Show records</value></data>
+  <data name="Reports_Mail" xml:space="preserve"><value>Report by e-mail</value></data>
+  <data name="Reports_ExportTitle" xml:space="preserve"><value>Choose where to save the error report</value></data>
+  <data name="Reports_FileName" xml:space="preserve"><value>error-report</value></data>
+  <data name="Reports_Cleared" xml:space="preserve"><value>Error reports deleted.</value></data>
+  <data name="Reports_ClearFailed" xml:space="preserve"><value>The error reports could not be deleted.</value></data>
+  <data name="Help_Search" xml:space="preserve"><value>Search help</value></data>
+  <data name="Help_NoMatch" xml:space="preserve"><value>Nothing found. Try another word.</value></data>
+  <data name="Help_Hints" xml:space="preserve"><value>Help balloons</value></data>
+  <data name="Help_HintsText" xml:space="preserve"><value>Short explanations appear the first time you use a feature.</value></data>
+  <data name="Help_ShowsHints" xml:space="preserve"><value>Show help balloons</value></data>
+  <data name="Help_RestartHints" xml:space="preserve"><value>Show them again</value></data>
+  <data name="Help_HintsRestarted" xml:space="preserve"><value>The balloons will appear again as you open pages.</value></data>
+  <data name="Help_About" xml:space="preserve"><value>About Mulip</value></data>
+  <data name="Help_Version" xml:space="preserve"><value>Version {0}</value></data>
+  <data name="Help_Technology" xml:space="preserve"><value>Built with .NET {0} and Avalonia {1}.</value></data>
+  <data name="Help_LinkHint" xml:space="preserve"><value>The GitHub page opens in your browser and needs the internet.</value></data>
+  <data name="Help_Repository" xml:space="preserve"><value>Open the GitHub page</value></data>
+  <data name="Help_Mail" xml:space="preserve"><value>Write to the developer</value></data>
+  <data name="Help_LinkFailed" xml:space="preserve"><value>The link could not be opened: {0}</value></data>
+  <data name="Hint_Next" xml:space="preserve"><value>Next</value></data>
+  <data name="Hint_Back" xml:space="preserve"><value>Back</value></data>
+  <data name="Hint_Skip" xml:space="preserve"><value>Skip</value></data>
+  <data name="Hint_Finish" xml:space="preserve"><value>Got it</value></data>
+  <data name="Hint_Close" xml:space="preserve"><value>Close for now</value></data>
+  <data name="Hint_Home1Title" xml:space="preserve"><value>Pages</value></data>
+  <data name="Hint_Home1" xml:space="preserve"><value>Use this menu to move between pages. Help, at the bottom, has an offline guide.</value></data>
+  <data name="Hint_Home2Title" xml:space="preserve"><value>Player</value></data>
+  <data name="Hint_Home2" xml:space="preserve"><value>Control the music from here, whichever page you are on.</value></data>
+  <data name="Hint_Home3Title" xml:space="preserve"><value>Arrange the home screen</value></data>
+  <data name="Hint_Home3" xml:space="preserve"><value>Hide or reorder sections and choose how many items they show.</value></data>
+  <data name="Hint_Library1Title" xml:space="preserve"><value>Add a song</value></data>
+  <data name="Hint_Library1" xml:space="preserve"><value>Creates an entry by hand. To add your music files, use the Import page.</value></data>
+  <data name="Hint_Library2Title" xml:space="preserve"><value>Search and filter</value></data>
+  <data name="Hint_Library2" xml:space="preserve"><value>The list narrows as you type. The filters next to it work together with the search.</value></data>
+  <data name="Hint_Library3Title" xml:space="preserve"><value>Right-click</value></data>
+  <data name="Hint_Library3" xml:space="preserve"><value>Play, add to a playlist, edit and export are in the right-click menu. Select several songs with Ctrl or Shift.</value></data>
+  <data name="Hint_Playlists1Title" xml:space="preserve"><value>Create a playlist</value></data>
+  <data name="Hint_Playlists1" xml:space="preserve"><value>Give your playlist a name and a cover; add songs later.</value></data>
+  <data name="Hint_Playlists2Title" xml:space="preserve"><value>Open a card</value></data>
+  <data name="Hint_Playlists2" xml:space="preserve"><value>On the playlist page, drag songs to reorder them. Deleting a playlist does not delete its songs.</value></data>
+  <data name="Hint_Import1Title" xml:space="preserve"><value>Choose your files</value></data>
+  <data name="Hint_Import1" xml:space="preserve"><value>You can also drag files onto the window. Mulip makes its own copy and leaves your files alone.</value></data>
+  <data name="Hint_Import2Title" xml:space="preserve"><value>Check and approve</value></data>
+  <data name="Hint_Import2" xml:space="preserve"><value>After you choose files, their details are listed. The ones you approve are imported.</value></data>
+  <data name="Hint_Mix1Title" xml:space="preserve"><value>Smart Mix</value></data>
+  <data name="Hint_Mix1" xml:space="preserve"><value>Builds a queue from your library that fits your listening habits.</value></data>
+  <data name="Hint_Mix2Title" xml:space="preserve"><value>How close genres are</value></data>
+  <data name="Hint_Mix2" xml:space="preserve"><value>Click a genre to change how close it is to others, or leave it out of suggestions.</value></data>
+  <data name="Hint_Statistics1Title" xml:space="preserve"><value>Choose a period</value></data>
+  <data name="Hint_Statistics1" xml:space="preserve"><value>Every card is recalculated for the period you choose.</value></data>
+  <data name="Hint_Statistics2Title" xml:space="preserve"><value>Set a goal</value></data>
+  <data name="Hint_Statistics2" xml:space="preserve"><value>Add a daily, weekly or monthly listening goal.</value></data>
+  <data name="Hint_Trash1Title" xml:space="preserve"><value>Deleted items are here</value></data>
+  <data name="Hint_Trash1" xml:space="preserve"><value>Restore items or delete them for good. Items are removed when their time is up; change the time in Settings.</value></data>
+  <data name="Hint_Player1Title" xml:space="preserve"><value>Shuffle</value></data>
+  <data name="Hint_Player1" xml:space="preserve"><value>Each click changes it: off, random, Smart Mix.</value></data>
+  <data name="Hint_Player2Title" xml:space="preserve"><value>Queue</value></data>
+  <data name="Hint_Player2" xml:space="preserve"><value>See what plays next and drag to reorder.</value></data>
+  <data name="Hint_Player3Title" xml:space="preserve"><value>Sleep timer</value></data>
+  <data name="Hint_Player3" xml:space="preserve"><value>The music fades out and stops after the time you choose.</value></data>
 </root>

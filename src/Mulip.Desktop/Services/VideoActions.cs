@@ -64,7 +64,7 @@ public sealed class VideoActions : IDisposable
         var result = await _runner.SaveAsync(() => _library.LinkVideoAsync(videoId, songIds));
         if (!result.Succeeded)
         {
-            _notifications.ShowError(_localization[$"Error_{result.Error}"]);
+            _notifications.ShowError(_localization[$"Error_{result.Error}"], isImportant: result.Error is LibraryError.SaveFailed or LibraryError.ChangedOutside);
         }
         else if (result.Count == 0)
         {
@@ -113,7 +113,7 @@ public sealed class VideoActions : IDisposable
 
         if (LibraryIndex.Of(_library.Current).CanvasesOf(songId).Count() >= SongCanvas.MaxPerSong)
         {
-            _notifications.ShowError(_localization["Error_TooManyCanvases"]);
+            _notifications.ShowWarning(_localization["Error_TooManyCanvases"]);
             return;
         }
 
@@ -136,7 +136,7 @@ public sealed class VideoActions : IDisposable
         // Saklarken 3 saniyenin biraz altına düşen süreler yuvarlama farkıdır.
         if (info.Duration < SongCanvas.MinLength - TimeSpan.FromMilliseconds(100))
         {
-            _notifications.ShowError(_localization["Canvas_TooShort"]);
+            _notifications.ShowWarning(_localization["Canvas_TooShort"]);
             return;
         }
 
@@ -157,11 +157,11 @@ public sealed class VideoActions : IDisposable
     {
         if (!_import.IsSupported)
         {
-            _notifications.ShowError(_localization["Video_AccountClosed"]);
+            _notifications.ShowWarning(_localization["Video_AccountClosed"]);
         }
         else if (!_toolchain.IsAvailable)
         {
-            _notifications.ShowError(_localization["Video_NoTools"]);
+            _notifications.ShowWarning(_localization["Video_NoTools"]);
         }
         else
         {

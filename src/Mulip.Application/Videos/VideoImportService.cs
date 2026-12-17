@@ -1,3 +1,4 @@
+using Mulip.Application.Diagnostics;
 using Mulip.Application.Import;
 using Mulip.Application.Library;
 using Mulip.Application.Workspaces;
@@ -197,6 +198,7 @@ public sealed class VideoImportService(IWorkspace workspace, LibraryService libr
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
+            Errors.Report("video-import", exception);
             // Aşağıda görselsiz sürer.
         }
         finally
@@ -242,6 +244,7 @@ public sealed class VideoImportService(IWorkspace workspace, LibraryService libr
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
+            Errors.Report("video-import", exception);
             store.Delete(kind, id);
             return ImportError.StorageFailed;
         }
@@ -262,6 +265,7 @@ public sealed class VideoImportService(IWorkspace workspace, LibraryService libr
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
+            Errors.Report("video-import", exception);
             // Sonraki açılışta temizlenir.
         }
     }

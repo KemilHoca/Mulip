@@ -2,7 +2,9 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using Mulip.Application.Accounts;
 using Mulip.Application.Backup;
+using Mulip.Application.Diagnostics;
 using Mulip.Application.Library;
+using Mulip.Application.Storage;
 using Mulip.Core.Library;
 using Mulip.Infrastructure.Accounts;
 using Mulip.Infrastructure.Security;
@@ -185,6 +187,7 @@ public sealed class AccountBackups(TimeProvider clock) : IAccountBackups
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
+            Errors.Report("backup", exception);
             return result with { Leftover = temporary };
         }
     }
@@ -207,7 +210,7 @@ public sealed class AccountBackups(TimeProvider clock) : IAccountBackups
             BackupPassword = session.Header.BackupPassword,
         }))
         {
-            foreach (var document in session.Vault.Files)
+            foreach (var document in session.Vault.Files.Where(file => !DocumentNames.DeviceOnly.Contains(file.Name)))
             {
                 byte[] blob;
                 try

@@ -372,14 +372,14 @@ public sealed partial class LibraryViewModel : PageViewModel, IDisposable
 
         if (_data.DamagedMonths > 0)
         {
-            _notifications.ShowError(_localization.Format("History_Damaged", _data.DamagedMonths));
+            _notifications.ShowError(_localization.Format("History_Damaged", _data.DamagedMonths), isImportant: true);
         }
 
         var findings = await _integrity.StartAsync(report);
         var repaired = findings.Count(finding => finding.ChangedData() && finding.Problem != IntegrityProblem.MissingArtist);
         if (_integrity.History.OpenProblems.Count > 0)
         {
-            _notifications.ShowError(_localization["Integrity_Attention"]);
+            _notifications.ShowError(_localization["Integrity_Attention"], isImportant: true);
         }
         else if (repaired > 0)
         {
@@ -438,7 +438,7 @@ public sealed partial class LibraryViewModel : PageViewModel, IDisposable
         var result = await _library.ReplaceAllAsync(LibraryData.Empty);
         if (!result.Succeeded)
         {
-            _notifications.ShowError(_localization[$"Error_{result.Error}"]);
+            _notifications.ShowError(_localization[$"Error_{result.Error}"], isImportant: result.Error is LibraryError.SaveFailed or LibraryError.ChangedOutside);
         }
     }
 
@@ -452,7 +452,7 @@ public sealed partial class LibraryViewModel : PageViewModel, IDisposable
         }
         else
         {
-            _notifications.ShowError(_localization[$"Error_{result.Error}"]);
+            _notifications.ShowError(_localization[$"Error_{result.Error}"], isImportant: result.Error is LibraryError.SaveFailed or LibraryError.ChangedOutside);
         }
     }
 

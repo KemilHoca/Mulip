@@ -12,7 +12,7 @@
   <data name="Panel_Toggle" xml:space="preserve"><value>Şu An Çalıyor panelini aç veya kapat</value></data>
   <data name="Panel_TooNarrow" xml:space="preserve"><value>Panel için pencereyi genişletin</value></data>
   <data name="Panel_Resize" xml:space="preserve"><value>Paneli yeniden boyutlandır</value></data>
-  <data name="Settings_Theme" xml:space="preserve"><value>Tema</value></data>
+  <data name="Settings_Theme" xml:space="preserve"><value>Görünüm</value></data>
   <data name="Settings_ThemeHint" xml:space="preserve"><value>Değişiklik hemen uygulanır.</value></data>
   <data name="Theme_Dark" xml:space="preserve"><value>Koyu</value></data>
   <data name="Theme_Light" xml:space="preserve"><value>Açık</value></data>
@@ -1172,4 +1172,121 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="MusicExport_FieldArtwork" xml:space="preserve"><value>kapak</value></data>
   <data name="MusicExport_FieldNotes" xml:space="preserve"><value>kişisel notlar</value></data>
   <data name="MusicExport_FieldAdditional" xml:space="preserve"><value>diğer etiketler</value></data>
+  <data name="Nav_Help" xml:space="preserve"><value>Yardım</value></data>
+  <data name="Settings_Accent" xml:space="preserve"><value>Vurgu rengi</value></data>
+  <data name="Settings_CustomAccent" xml:space="preserve"><value>Özel renk</value></data>
+  <data name="Settings_ResetAccent" xml:space="preserve"><value>Varsayılan renge dön</value></data>
+  <data name="Settings_Scale" xml:space="preserve"><value>Arayüz ölçeği</value></data>
+  <data name="Settings_Density" xml:space="preserve"><value>Yoğunluk</value></data>
+  <data name="Settings_TextSize" xml:space="preserve"><value>Yazı boyutu</value></data>
+  <data name="Settings_Contrast" xml:space="preserve"><value>Yüksek kontrast</value></data>
+  <data name="Accent_Jade" xml:space="preserve"><value>Yeşim</value></data>
+  <data name="Accent_Blue" xml:space="preserve"><value>Mavi</value></data>
+  <data name="Accent_Purple" xml:space="preserve"><value>Mor</value></data>
+  <data name="Accent_Pink" xml:space="preserve"><value>Pembe</value></data>
+  <data name="Accent_Red" xml:space="preserve"><value>Kırmızı</value></data>
+  <data name="Accent_Orange" xml:space="preserve"><value>Turuncu</value></data>
+  <data name="Accent_Gold" xml:space="preserve"><value>Altın</value></data>
+  <data name="Accent_Grey" xml:space="preserve"><value>Gri</value></data>
+  <data name="Accent_Hue" xml:space="preserve"><value>Ton</value></data>
+  <data name="Accent_Saturation" xml:space="preserve"><value>Canlılık</value></data>
+  <data name="Accent_Lightness" xml:space="preserve"><value>Açıklık</value></data>
+  <data name="Accent_Code" xml:space="preserve"><value>Renk kodu</value></data>
+  <data name="Accent_InvalidCode" xml:space="preserve"><value>Renk kodu #00A878 gibi olmalı: # ve altı karakter (0–9, A–F).</value></data>
+  <data name="Accent_Hint" xml:space="preserve"><value>Yazılar okunsun diye rengin tonu temaya göre biraz açılabilir veya koyulabilir.</value></data>
+  <data name="Scale_Small" xml:space="preserve"><value>Küçük</value></data>
+  <data name="Scale_Normal" xml:space="preserve"><value>Normal</value></data>
+  <data name="Scale_Large" xml:space="preserve"><value>Büyük</value></data>
+  <data name="Density_Comfortable" xml:space="preserve"><value>Rahat</value></data>
+  <data name="Density_Standard" xml:space="preserve"><value>Standart</value></data>
+  <data name="Density_Compact" xml:space="preserve"><value>Kompakt</value></data>
+  <data name="TextSize_Small" xml:space="preserve"><value>Küçük</value></data>
+  <data name="TextSize_Normal" xml:space="preserve"><value>Normal</value></data>
+  <data name="TextSize_Large" xml:space="preserve"><value>Büyük</value></data>
+  <data name="TextSize_ExtraLarge" xml:space="preserve"><value>Çok büyük</value></data>
+  <data name="Contrast_System" xml:space="preserve"><value>Sistem ayarını izle</value></data>
+  <data name="Contrast_On" xml:space="preserve"><value>Açık</value></data>
+  <data name="Contrast_Off" xml:space="preserve"><value>Kapalı</value></data>
+  <data name="Settings_Notices" xml:space="preserve"><value>Bildirimler</value></data>
+  <data name="Settings_NoticesHint" xml:space="preserve"><value>Kapattığınız tür ekrana gelmez ama geçmişe yazılır. Veri kaybına yol açabilecek sorunlar ve yalnız mesajdan geri alınabilen işlemler her zaman gösterilir.</value></data>
+  <data name="Settings_ShowsInfo" xml:space="preserve"><value>Bilgileri göster</value></data>
+  <data name="Settings_ShowsWarnings" xml:space="preserve"><value>Uyarıları göster</value></data>
+  <data name="Settings_ShowsErrors" xml:space="preserve"><value>Hataları göster</value></data>
+  <data name="Settings_Sounds" xml:space="preserve"><value>Bildirim gelince ses çal</value></data>
+  <data name="Settings_SoundVolume" xml:space="preserve"><value>Bildirim sesinin düzeyi</value></data>
+  <data name="Settings_TrySound" xml:space="preserve"><value>Dinle</value></data>
+  <data name="Notices_History" xml:space="preserve"><value>Bildirim geçmişi (son 7 gün)</value></data>
+  <data name="Notices_Empty" xml:space="preserve"><value>Son 7 günde bildirim yok.</value></data>
+  <data name="Notices_NoMatch" xml:space="preserve"><value>Bu türde bildirim yok.</value></data>
+  <data name="Notices_Filter" xml:space="preserve"><value>Bildirim türü</value></data>
+  <data name="Notices_Clear" xml:space="preserve"><value>Geçmişi temizle</value></data>
+  <data name="Notices_All" xml:space="preserve"><value>Tümü</value></data>
+  <data name="Notices_Info" xml:space="preserve"><value>Bilgi</value></data>
+  <data name="Notices_Warning" xml:space="preserve"><value>Uyarı</value></data>
+  <data name="Notices_Error" xml:space="preserve"><value>Hata</value></data>
+  <data name="Settings_Reports" xml:space="preserve"><value>Hata raporları</value></data>
+  <data name="Settings_ReportsHint" xml:space="preserve"><value>Yalnız hatanın türü ve program içindeki yeri kaydedilir; şarkı adı, dosya yolu ve parola yazılmaz. Kayıtlar bu bilgisayarda kalır, hiçbir yere gönderilmez. Uygulama güncellenince silinir.</value></data>
+  <data name="Reports_Empty" xml:space="preserve"><value>Kayıtlı hata yok.</value></data>
+  <data name="Reports_Count" xml:space="preserve"><value>{0} kayıt var.</value></data>
+  <data name="Reports_Show" xml:space="preserve"><value>Kayıtları göster</value></data>
+  <data name="Reports_Mail" xml:space="preserve"><value>E-posta ile bildir</value></data>
+  <data name="Reports_ExportTitle" xml:space="preserve"><value>Hata raporunun kaydedileceği yeri seçin</value></data>
+  <data name="Reports_FileName" xml:space="preserve"><value>hata-raporu</value></data>
+  <data name="Reports_Cleared" xml:space="preserve"><value>Hata raporları silindi.</value></data>
+  <data name="Reports_ClearFailed" xml:space="preserve"><value>Hata raporları silinemedi.</value></data>
+  <data name="Help_Search" xml:space="preserve"><value>Yardımda ara</value></data>
+  <data name="Help_NoMatch" xml:space="preserve"><value>Bu konuda bir şey bulunamadı. Başka bir sözcük deneyin.</value></data>
+  <data name="Help_Hints" xml:space="preserve"><value>Yardım balonları</value></data>
+  <data name="Help_HintsText" xml:space="preserve"><value>Bir özelliği ilk kullandığınızda kısa açıklamalar çıkar.</value></data>
+  <data name="Help_ShowsHints" xml:space="preserve"><value>Yardım balonlarını göster</value></data>
+  <data name="Help_RestartHints" xml:space="preserve"><value>Baştan göster</value></data>
+  <data name="Help_HintsRestarted" xml:space="preserve"><value>Balonlar, sayfaları açtıkça yeniden görünecek.</value></data>
+  <data name="Help_About" xml:space="preserve"><value>Mulip hakkında</value></data>
+  <data name="Help_Version" xml:space="preserve"><value>Sürüm {0}</value></data>
+  <data name="Help_Technology" xml:space="preserve"><value>.NET {0} ve Avalonia {1} ile yapıldı.</value></data>
+  <data name="Help_LinkHint" xml:space="preserve"><value>GitHub sayfası tarayıcınızda açılır ve internet gerektirir.</value></data>
+  <data name="Help_Repository" xml:space="preserve"><value>GitHub sayfasını aç</value></data>
+  <data name="Help_Mail" xml:space="preserve"><value>Geliştiriciye yaz</value></data>
+  <data name="Help_LinkFailed" xml:space="preserve"><value>Bağlantı açılamadı: {0}</value></data>
+  <data name="Hint_Next" xml:space="preserve"><value>İleri</value></data>
+  <data name="Hint_Back" xml:space="preserve"><value>Geri</value></data>
+  <data name="Hint_Skip" xml:space="preserve"><value>Atla</value></data>
+  <data name="Hint_Finish" xml:space="preserve"><value>Anladım</value></data>
+  <data name="Hint_Close" xml:space="preserve"><value>Şimdilik kapat</value></data>
+  <data name="Hint_Home1Title" xml:space="preserve"><value>Sayfalar</value></data>
+  <data name="Hint_Home1" xml:space="preserve"><value>Bütün sayfalara buradan geçersiniz. En alttaki Yardım sayfasında internetsiz kılavuz vardır.</value></data>
+  <data name="Hint_Home2Title" xml:space="preserve"><value>Oynatıcı</value></data>
+  <data name="Hint_Home2" xml:space="preserve"><value>Hangi sayfada olursanız olun müzik buradan yönetilir.</value></data>
+  <data name="Hint_Home3Title" xml:space="preserve"><value>Ana ekranı düzenleyin</value></data>
+  <data name="Hint_Home3" xml:space="preserve"><value>Bölümleri gizleyebilir, sıralayabilir ve kaç öğe görüneceğini seçebilirsiniz.</value></data>
+  <data name="Hint_Library1Title" xml:space="preserve"><value>Şarkı ekleyin</value></data>
+  <data name="Hint_Library1" xml:space="preserve"><value>Elle kayıt oluşturur. Müzik dosyalarınızı eklemek için İçe Aktar sayfasını kullanın.</value></data>
+  <data name="Hint_Library2Title" xml:space="preserve"><value>Arayın ve süzün</value></data>
+  <data name="Hint_Library2" xml:space="preserve"><value>Yazdıkça liste daralır. Yandaki filtreler aramayla birlikte çalışır.</value></data>
+  <data name="Hint_Library3Title" xml:space="preserve"><value>Sağ tıklayın</value></data>
+  <data name="Hint_Library3" xml:space="preserve"><value>Çalma, listeye ekleme, düzenleme ve dışa aktarma sağ tık menüsündedir. Ctrl veya Shift ile birden çok şarkı seçebilirsiniz.</value></data>
+  <data name="Hint_Playlists1Title" xml:space="preserve"><value>Liste oluşturun</value></data>
+  <data name="Hint_Playlists1" xml:space="preserve"><value>Listenize ad ve kapak verin; şarkıları sonra ekleyin.</value></data>
+  <data name="Hint_Playlists2Title" xml:space="preserve"><value>Kartı açın</value></data>
+  <data name="Hint_Playlists2" xml:space="preserve"><value>Listenin sayfasında şarkıları sürükleyerek sıralarsınız. Listeyi silmek şarkıları silmez.</value></data>
+  <data name="Hint_Import1Title" xml:space="preserve"><value>Dosyalarınızı seçin</value></data>
+  <data name="Hint_Import1" xml:space="preserve"><value>Dosyaları pencereye sürükleyebilirsiniz de. Mulip kendi kopyasını oluşturur, kaynak dosyalarınıza dokunmaz.</value></data>
+  <data name="Hint_Import2Title" xml:space="preserve"><value>Denetleyip onaylayın</value></data>
+  <data name="Hint_Import2" xml:space="preserve"><value>Dosya seçince şarkı bilgileri listelenir. Düzeltip onayladıklarınız aktarılır.</value></data>
+  <data name="Hint_Mix1Title" xml:space="preserve"><value>Smart Mix</value></data>
+  <data name="Hint_Mix1" xml:space="preserve"><value>Kütüphanenizden, dinleme alışkanlığınıza uyan bir kuyruk kurar.</value></data>
+  <data name="Hint_Mix2Title" xml:space="preserve"><value>Türlerin yakınlığı</value></data>
+  <data name="Hint_Mix2" xml:space="preserve"><value>Bir türe tıklayıp diğerlerine yakınlığını değiştirin veya o türü önerilerden çıkarın.</value></data>
+  <data name="Hint_Statistics1Title" xml:space="preserve"><value>Dönemi seçin</value></data>
+  <data name="Hint_Statistics1" xml:space="preserve"><value>Bütün kartlar seçtiğiniz döneme göre yeniden hesaplanır.</value></data>
+  <data name="Hint_Statistics2Title" xml:space="preserve"><value>Hedef koyun</value></data>
+  <data name="Hint_Statistics2" xml:space="preserve"><value>Günlük, haftalık veya aylık dinleme hedefi ekleyebilirsiniz.</value></data>
+  <data name="Hint_Trash1Title" xml:space="preserve"><value>Silinenler burada</value></data>
+  <data name="Hint_Trash1" xml:space="preserve"><value>Geri yükleyebilir veya kalıcı olarak silebilirsiniz. Süresi dolanlar kendiliğinden silinir; süreyi Ayarlar'dan değiştirin.</value></data>
+  <data name="Hint_Player1Title" xml:space="preserve"><value>Karıştırma</value></data>
+  <data name="Hint_Player1" xml:space="preserve"><value>Her tıklayışta değişir: kapalı, rastgele, Smart Mix.</value></data>
+  <data name="Hint_Player2Title" xml:space="preserve"><value>Kuyruk</value></data>
+  <data name="Hint_Player2" xml:space="preserve"><value>Sıradaki şarkıları görün, sürükleyerek sıralayın.</value></data>
+  <data name="Hint_Player3Title" xml:space="preserve"><value>Uyku zamanlayıcısı</value></data>
+  <data name="Hint_Player3" xml:space="preserve"><value>Müzik seçtiğiniz süre sonunda yavaşça kısılıp durur.</value></data>
 </root>

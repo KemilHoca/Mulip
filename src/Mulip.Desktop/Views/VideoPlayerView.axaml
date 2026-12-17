@@ -37,7 +37,7 @@
           </StackPanel>
           <StackPanel VerticalAlignment="Center">
             <TextBlock Classes="h3" TextTrimming="CharacterEllipsis" Foreground="White" Text="{Binding Title}" />
-            <TextBlock FontSize="12" TextTrimming="CharacterEllipsis" Foreground="#D6DBE3" Text="{Binding SongTitle}"
+            <TextBlock FontSize="{DynamicResource FontSize.Caption}" TextTrimming="CharacterEllipsis" Foreground="#D6DBE3" Text="{Binding SongTitle}"
                        IsVisible="{Binding SongTitle, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
           </StackPanel>
         </DockPanel>

@@ -1,3 +1,4 @@
+using Mulip.Application.Diagnostics;
 using Mulip.Application.Import;
 using Mulip.Application.Videos;
 using Mulip.Core.Library;
@@ -300,6 +301,7 @@ public sealed partial class LibraryService(
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
+            Errors.Report("library-save", exception);
             return LibraryError.SaveFailed;
         }
     }

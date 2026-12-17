@@ -1,0 +1,93 @@
+# Getting started
+## Account or demo?
+The demo has no password and comes with sample songs. Its data is not encrypted; it is for trying things out.
+A real account is protected by a password and its data is encrypted on disk. Accounts cannot see each other's data.
+The encrypted music format has not been independently reviewed yet, so music and video files can only be added to the demo for now.
+## Creating an account
+1. Choose Create New Account on the welcome screen.
+2. Enter the account name, the main password and the backup password.
+3. Keep the recovery key somewhere away from this computer. It is shown only once.
+If all three secrets are lost, nobody can open the account.
+## Adding your first song
+1. Open the Import page in the demo.
+2. Choose files or a folder, or drag them onto the window.
+3. Check the details, approve and start.
+Mulip makes its own copy. Your source files are never changed, moved or deleted.
+
+# Library
+## Adding, updating and deleting songs
+- The Add Song button on the Library page creates an entry without a music file.
+- Select a song and choose Update or Delete. The right-click menu has the same actions.
+- A deleted song goes to the Trash and can be restored.
+## Working with several songs
+Select one by one with Ctrl, or a range with Shift. When you choose Update, only the fields you tick are changed.
+## Search and filters
+Ctrl+F searches the whole library: songs, artists, albums, playlists and lyrics. Accents are ignored.
+The filters on the Library page work together. Clear Filters removes them all.
+## Albums, artists and playlists
+- Add a song to an album or playlist from the right-click menu.
+- Drag songs to reorder them in an album or playlist.
+- Deleting an album, artist or playlist does not delete its songs.
+## Undo
+The Undo button in the message, or Ctrl+Z, reverses the last action. The last 20 actions can be undone.
+
+# Music and video
+## Player
+- Double-clicking a song builds the queue in the order of the list you see.
+- The shuffle button has three states: off, random, Smart Mix.
+- The moon icon is the sleep timer.
+- Equalizer, crossfade and loudness matching are in Settings > Player.
+## Lyrics
+1. Open the Lyrics tab in the side panel and choose Add lyrics.
+2. Type the text or pick a TXT or LRC file.
+3. In the Timing view, press Enter as each line begins while the song plays.
+## Video and Canvas
+Add a video on the Videos page and link it to a song. A Canvas is a silent 3–10 second loop in the full-screen player; a song can have up to three.
+## Exporting
+Right-click a song, album, playlist or artist and choose Export. Several songs become a ZIP file. Exported files are not encrypted.
+
+# Statistics and Smart Mix
+## When does a play count?
+After at least 30 seconds. For songs shorter than 60 seconds, half is enough. Paused and skipped parts are not counted.
+## How does Smart Mix choose?
+It looks at genre, artist and your listening history. The queue shows why each song was picked. Everything is calculated on your computer and nothing is sent anywhere.
+
+# Security and backup
+## Making a backup
+1. In a real account choose Settings > Backup > Back Up.
+2. Enter your backup password and choose where to save the file.
+3. You see the completed message once the whole file has been checked.
+Backups are never automatic. Keep them on another disk.
+## Restoring a backup
+Start with Restore from Backup on the welcome screen. If the account exists on this computer you can merge the backup into it; otherwise you can set it up again. You see what will change before merging.
+## When is the password asked?
+Not after closing and reopening the app normally. It is asked if the computer restarts, the app crashes or you lock the account.
+
+# Keyboard shortcuts
+## Everywhere
+`F1` Opens the Help page
+`Ctrl+F` Opens the Search page
+`Ctrl+Z` Undoes the last action
+`Ctrl+Y` Redoes it
+`Space` Plays or pauses
+`Esc` Leaves full screen or an open dialog
+## In lists
+`Enter` Plays the selected song, opens a card
+`Delete` Deletes the selection
+`Ctrl+A` Selects everything
+`Alt+↑ ↓` Moves an item in a sortable list
+## Player and images
+`← →` Seeks on the progress bar, browses images
+`Media keys` Play, pause, previous and next
+
+# Frequently asked questions
+## Why does a song look faded?
+It has no music file. Entries you add by hand are like this; their details are kept but they cannot be played.
+## Why did my MP3 get bigger?
+Mulip stores audio as lossless FLAC. FLAC is larger; converting from MP3 does not improve quality.
+## I forgot my password. What can I do?
+On the password screen choose Verify another way. The backup password or the recovery key opens the account; then set a new password in Settings.
+## I removed my external disk. Where is my account?
+The account cannot be opened without the disk, and no empty library is created. Connect the disk and try again.
+## Is the internet needed?
+No. Mulip does not connect to the internet, update itself or send information. Your browser opens only if you click the GitHub link on this page.

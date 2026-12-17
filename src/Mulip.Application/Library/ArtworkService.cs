@@ -1,3 +1,4 @@
+using Mulip.Application.Diagnostics;
 using Mulip.Application.Import;
 using Mulip.Application.Workspaces;
 
@@ -24,6 +25,7 @@ public sealed class ArtworkService(IWorkspace workspace, IArtworkProcessor proce
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
+            Errors.Report("artwork-save", exception);
             return null;
         }
     });

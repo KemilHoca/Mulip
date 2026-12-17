@@ -19,7 +19,7 @@
 
 ## Mulip'in kendi içeriği
 
-Demo'daki dört melodi ve kapakları `tools/demo-music/Generate.cs`, uygulama simgesini `tools/app-icon/Generate.cs` üretir. Örnek video ve Canvas'ları `tools/demo-video/Generate.cs` çizer; örnek sözler Mulip için yazıldı. Hazır kayıt, örnekleme veya başka bir eser kullanılmaz.
+Demo'daki dört melodi ve kapakları `tools/demo-music/Generate.cs`, uygulama simgesini `tools/app-icon/Generate.cs` üretir. Örnek video ve Canvas'ları `tools/demo-video/Generate.cs` çizer; örnek sözler Mulip için yazıldı. Bildirim seslerini uygulama çalışırken `InterfaceSounds` üretir. Hazır kayıt, örnekleme veya başka bir eser kullanılmaz.
 
 ## Yalnız geliştirmede
 

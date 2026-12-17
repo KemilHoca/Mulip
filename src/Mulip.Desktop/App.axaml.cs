@@ -33,6 +33,7 @@ public sealed partial class App : Avalonia.Application
         var main = services.GetRequiredService<MainViewModel>();
         main.StartCommand.Execute(null);
         var window = new ShellWindow { DataContext = main };
+        services.GetRequiredService<WindowPlacementService>().Attach(window);
         services.GetRequiredService<SystemIntegration>().Attach(window);
         return window;
     }

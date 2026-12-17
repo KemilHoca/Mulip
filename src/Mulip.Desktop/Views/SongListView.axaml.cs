@@ -18,9 +18,9 @@ namespace Mulip.Desktop.Views;
 public sealed partial class SongListView : UserControl
 {
     private static readonly FuncTemplate<Panel?> RowsPanel = new(() => new VirtualizingStackPanel());
-    private static readonly FuncTemplate<Panel?> TilesPanel = new(() => new VirtualizingTilePanel { TileWidth = 168, TileHeight = 212 });
+    private static readonly FuncTemplate<Panel?> TilesPanel = new(() => VirtualizingTilePanel.Create(168, "Tile.SongHeight"));
 
-    private static readonly FuncTemplate<Panel?> ShelfPanel = new(() => new VirtualizingTilePanel { TileWidth = 160, TileHeight = 212, IsSingleRow = true });
+    private static readonly FuncTemplate<Panel?> ShelfPanel = new(() => VirtualizingTilePanel.Create(160, "Tile.SongHeight", isSingleRow: true));
 
     private SongListViewModel? _viewModel;
     private bool _isApplyingSelection;
