@@ -1,0 +1,40 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mulip.Desktop.ViewModels"
+             x:Class="Mulip.Desktop.Views.DeleteAccountView"
+             x:DataType="vm:DeleteAccountViewModel">
+  <StackPanel MinWidth="380" Spacing="16">
+    <TextBlock Classes="h3" Text="{Binding Title}" />
+    <TextBlock TextWrapping="Wrap" Text="{Binding Intro}" />
+    <StackPanel Spacing="8">
+      <RadioButton x:Name="DeleteKeepBackup" GroupName="DeleteAccount" IsChecked="{Binding KeepsBackup}">
+        <StackPanel>
+          <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{DynamicResource Str.Account_DeleteElsewhere}" />
+          <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource Str.Account_DeleteElsewhereText}" />
+        </StackPanel>
+      </RadioButton>
+      <RadioButton x:Name="DeleteForever" GroupName="DeleteAccount" IsChecked="{Binding !KeepsBackup}">
+        <StackPanel>
+          <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{DynamicResource Str.Account_DeleteForever}" />
+          <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource Str.Account_DeleteForeverText}" />
+        </StackPanel>
+      </RadioButton>
+    </StackPanel>
+    <StackPanel Spacing="4" IsVisible="{Binding IsForever}">
+      <TextBlock Classes="label" Text="{DynamicResource Str.Unlock_Password}" />
+      <TextBox x:Name="DeletePassword" PasswordChar="●" Text="{Binding Password}" AutomationProperties.Name="{DynamicResource Str.Unlock_Password}" />
+      <TextBlock Classes="error" Text="{Binding PasswordError}" AutomationProperties.LiveSetting="Assertive"
+                 IsVisible="{Binding PasswordError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <TextBlock Classes="label" Margin="0,8,0,0" TextWrapping="Wrap" Text="{Binding NameLabel}" />
+      <TextBox x:Name="DeleteName" Text="{Binding TypedName}" AutomationProperties.Name="{Binding NameLabel}" />
+      <TextBlock Classes="error" Text="{Binding NameError}" AutomationProperties.LiveSetting="Assertive"
+                 IsVisible="{Binding NameError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    </StackPanel>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{DynamicResource Space.S}">
+      <!-- Odak güvenli seçenekte başlar; Enter'a yanlışlıkla basmak silmez. -->
+      <Button x:Name="CancelDelete" Classes="action initial-focus" IsCancel="True" IsEnabled="{Binding IsIdle}" Content="{DynamicResource Str.Common_Cancel}" Command="{Binding CancelCommand}" />
+      <Button x:Name="ContinueWithBackup" Classes="action primary" IsVisible="{Binding KeepsBackup}" Content="{DynamicResource Str.Create_Continue}" Command="{Binding ContinueCommand}" />
+      <Button x:Name="DeleteNow" Classes="action danger" IsVisible="{Binding IsForever}" Content="{DynamicResource Str.Account_DeleteAction}" Command="{Binding ContinueCommand}" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

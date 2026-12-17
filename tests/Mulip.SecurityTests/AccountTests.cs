@@ -3,6 +3,7 @@ using Mulip.Application.Accounts;
 using Mulip.Application.Demo;
 using Mulip.Application.Integrity;
 using Mulip.Application.Library;
+using Mulip.Application.Storage;
 using Mulip.Core.Library;
 using Mulip.Core.Preferences;
 using Mulip.Infrastructure.Accounts;
@@ -592,6 +593,27 @@ public sealed class AccountTests : IDisposable
 
         await using var reopened = await OpenAsync(accounts, id, new(CredentialKind.Password, Password));
         Assert.Equal(["Eski Şarkı", "Yeni Şarkı"], (await LibraryOf(reopened)).Titles().Order());
+    }
+
+    [Fact]
+    public async Task Replaced_history_and_index_files_are_cleaned_up()
+    {
+        var accounts = await StartAsync();
+        var (id, _) = await CreateAsync(accounts, "Ada", async session =>
+        {
+            var library = await LibraryOf(session);
+            for (var i = 0; i < 3; i++)
+            {
+                await session.Documents.SaveAsync("history-2026-12", new OperationBook([]));
+                await session.Documents.SaveAsync(DocumentNames.SearchIndex, new OperationBook([]));
+                await library.AddAsync($"Şarkı {i}");
+            }
+
+            Assert.Empty(await session.Inspector.InspectAllAsync());
+        });
+
+        await using var reopened = await OpenAsync(accounts, id, new(CredentialKind.Password, Password));
+        Assert.Empty(await reopened.Inspector.InspectAllAsync());
     }
 
     private static NewAccount Request(string name) => new(name, Password, Backup, "");

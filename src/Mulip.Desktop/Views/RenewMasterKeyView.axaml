@@ -1,0 +1,37 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mulip.Desktop.ViewModels"
+             xmlns:views="using:Mulip.Desktop.Views"
+             x:Class="Mulip.Desktop.Views.RenewMasterKeyView"
+             x:DataType="vm:RenewMasterKeyViewModel">
+  <StackPanel MinWidth="380" Spacing="16">
+    <TextBlock Classes="h3" Text="{Binding Title}" />
+    <StackPanel Spacing="4" IsVisible="{Binding IsPasswordStep}">
+      <TextBlock TextWrapping="Wrap" Text="{DynamicResource Str.Account_RenewText}" />
+      <TextBlock Classes="muted" Margin="0,8,0,0" TextWrapping="Wrap" Text="{DynamicResource Str.Account_RenewNotes}" />
+      <TextBlock Classes="label" Margin="0,12,0,0" Text="{DynamicResource Str.Unlock_Password}" />
+      <TextBox x:Name="RenewPassword" Classes="initial-focus" PasswordChar="●" Text="{Binding Password}" AutomationProperties.Name="{DynamicResource Str.Unlock_Password}" />
+      <TextBlock Classes="error" Text="{Binding PasswordError}" AutomationProperties.LiveSetting="Assertive"
+                 IsVisible="{Binding PasswordError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <TextBlock Classes="label" Margin="0,8,0,0" Text="{DynamicResource Str.Unlock_BackupPassword}" />
+      <TextBox x:Name="RenewBackupPassword" PasswordChar="●" Text="{Binding BackupPassword}" AutomationProperties.Name="{DynamicResource Str.Unlock_BackupPassword}" />
+      <TextBlock Classes="error" Text="{Binding BackupPasswordError}" AutomationProperties.LiveSetting="Assertive"
+                 IsVisible="{Binding BackupPasswordError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    </StackPanel>
+    <ContentControl Content="{Binding Key}" IsVisible="{Binding !IsPasswordStep}">
+      <ContentControl.ContentTemplate>
+        <DataTemplate x:DataType="vm:RecoveryKeyDisplayViewModel">
+          <views:RecoveryKeyDisplayView />
+        </DataTemplate>
+      </ContentControl.ContentTemplate>
+    </ContentControl>
+    <TextBlock Classes="error" TextWrapping="Wrap" Text="{Binding GeneralError}" AutomationProperties.LiveSetting="Assertive"
+               IsVisible="{Binding GeneralError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{DynamicResource Space.S}">
+      <TextBlock Classes="muted" VerticalAlignment="Center" Text="{DynamicResource Str.Change_Working}" IsVisible="{Binding IsBusy}" />
+      <Button x:Name="CancelRenewal" Classes="action" IsCancel="True" IsEnabled="{Binding IsIdle}" Content="{DynamicResource Str.Common_Cancel}" Command="{Binding CancelCommand}" />
+      <Button x:Name="ContinueRenewal" Classes="action primary" IsDefault="True" IsVisible="{Binding IsPasswordStep}" Content="{DynamicResource Str.Create_Continue}" Command="{Binding ContinueCommand}" />
+      <Button x:Name="StartRenewal" Classes="action primary" IsVisible="{Binding !IsPasswordStep}" Content="{DynamicResource Str.Account_RenewStart}" Command="{Binding StartCommand}" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

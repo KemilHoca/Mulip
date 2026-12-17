@@ -42,6 +42,8 @@
                     Command="{Binding ChangeBackupPasswordCommand}" />
             <Button x:Name="RenewRecoveryKey" Classes="action" Content="{DynamicResource Str.Settings_RenewRecoveryKey}"
                     Command="{Binding RenewRecoveryKeyCommand}" />
+            <Button x:Name="RenewMasterKey" Classes="action" Content="{DynamicResource Str.Settings_RenewMasterKey}"
+                    Command="{Binding RenewMasterKeyCommand}" />
           </WrapPanel>
           <TextBlock Classes="label" Margin="0,12,0,0" Text="{DynamicResource Str.Settings_Devices}" />
           <TextBlock Classes="muted" Text="{DynamicResource Str.Settings_DevicesHint}" IsVisible="{Binding HasDevices}" />
@@ -71,6 +73,18 @@
           <WrapPanel ItemSpacing="8" LineSpacing="8">
             <Button x:Name="BackUp" Classes="action primary" Content="{DynamicResource Str.Settings_BackUpNow}" Command="{Binding BackUpCommand}" />
             <Button x:Name="RestoreFromBackup" Classes="action" Content="{DynamicResource Str.Settings_RestoreBackup}" Command="{Binding RestoreBackupCommand}" />
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+
+      <Border x:Name="AccountStorage" Classes="card" IsVisible="{Binding Account.IsAvailable}">
+        <StackPanel Spacing="{DynamicResource Space.S}" DataContext="{Binding Account}" x:DataType="vm:AccountSettingsViewModel">
+          <TextBlock Classes="h3" Text="{DynamicResource Str.Settings_Storage}" />
+          <TextBlock Classes="label" Text="{DynamicResource Str.Settings_Folder}" />
+          <SelectableTextBlock x:Name="AccountFolder" TextWrapping="Wrap" Text="{Binding Folder}" AutomationProperties.Name="{DynamicResource Str.Settings_Folder}" />
+          <WrapPanel ItemSpacing="8" LineSpacing="8">
+            <Button x:Name="MoveAccount" Classes="action" Content="{DynamicResource Str.Settings_MoveFolder}" Command="{Binding MoveFolderCommand}" />
+            <Button x:Name="DeleteAccount" Classes="action danger" Content="{DynamicResource Str.Settings_DeleteAccount}" Command="{Binding DeleteAccountCommand}" />
           </WrapPanel>
         </StackPanel>
       </Border>

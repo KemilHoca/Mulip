@@ -24,7 +24,7 @@ internal static class RestoredAccountWriter
 
         // Bütünlük raporları eski klasöre aittir. Cihaz kayıtları ayrı bir hesaba taşınmaz.
         var documents = backup.Documents
-            .Where(name => name != VaultDocuments.Integrity && !(isNew && name == VaultDocuments.Devices))
+            .Where(name => name != VaultDocuments.Integrity && !(isNew && name is VaultDocuments.Devices or VaultDocuments.FormerKeys))
             .ToDictionary(name => name, name => backup.ReadDocument(name)!);
         if (isNew)
         {

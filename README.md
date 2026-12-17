@@ -33,6 +33,7 @@ Mulip (Music Library), kendi müzik koleksiyonunu bilgisayarında düzenlemek is
 - Dinleme geçmişi, düzenlenebilir grafik panosu, hedefler, kesintisiz gün sayısı ve yıl özeti
 - İstatistikleri PDF, PNG, CSV, JSON; geçmişi CSV, JSON olarak dışa aktarma
 - Smart Mix ve Kişisel Keşif: nedenini yazan, internetsiz öneriler ve düzenlenebilir tür ilişkileri
+- Hesap klasörünü taşıma, ana şifreleme anahtarını yenileme ve hesabı (isterseniz önce yedekleyerek) silme
 - Hesap yedeği: tek şifreli `.mylibrary` dosyası, denetimli geri yükleme, ön izlemeli birleştirme ve rapor
 - Müziği MP3, WAV, FLAC, M4A, OGG veya WMA olarak dışa aktarma; birden çok şarkı ZIP ve raporla
 - İşlem geçmişi: son 20 işlem
@@ -41,7 +42,7 @@ Mulip (Music Library), kendi müzik koleksiyonunu bilgisayarında düzenlemek is
 - Koyu/açık/sistem teması, Türkçe ve İngilizce arayüz
 
 **Planlananlar**
-- Gerçek hesaplarda şifreli müzik ve video, hesap silme ve `docs/specs` içindeki diğer özellikler
+- Gerçek hesaplarda şifreli müzik ve video ve `docs/specs` içindeki diğer özellikler
 
 ### Kısa kullanım örneği
 
@@ -131,6 +132,12 @@ Geçmiş, bu özelliğin eklendiği sürümü ilk açtığınızda başlar. Demo
 3. Ana parolanızı unutursanız parola ekranında **Başka yolla doğrula** bölümünden yedekleme parolasını veya kurtarma anahtarını kullanın, sonra Ayarlar'dan yeni parola belirleyin.
 
 **Üç sırrın üçü de kaybolursa hesabı kimse açamaz.** Uygulamayı normal kapatıp açınca parola sorulmaz; bilgisayar yeniden başlarsa, uygulama çökerse veya hesabı siz kilitlerseniz sorulur.
+
+### Hesabı taşıma, anahtar yenileme ve silme
+
+- **Ayarlar > Hesap klasörü ve silme > Hesap Klasörünü Taşı:** hesabı başka bir klasöre veya diske taşır. Kopya denetlenmeden eskisi silinmez.
+- **Ayarlar > Güvenlik > Ana Şifreleme Anahtarını Yenile:** eski bir yedeğiniz ve parolası ya da kurtarma anahtarınız başkasının eline geçtiyse kullanın. Yeni kurtarma anahtarını saklayın.
+- **Hesabı Sil:** "Başka cihazda devam edeceğim" önce yedek alır ve son kez sorar. "Bir daha kullanmayacağım" ana parolayı ve hesap adını ister, geri alınamaz.
 
 ## Yedekleme ve geri yükleme
 
@@ -289,6 +296,7 @@ Bağımlılık yönü: `Desktop → Application → Core`. `Infrastructure` ve `
 | `src/Mulip.Application/Library/SongValidator.cs` | Girdi doğrulama |
 | `src/Mulip.Application/Library/LibraryQueries.cs` | Arama, filtre ve sıralama |
 | `src/Mulip.Application/Accounts/AccountService.cs` | Hesap listesi, oluşturma ve açma |
+| `src/Mulip.Infrastructure/Accounts/AccountTransfer.cs` | Hesabı taşıma ve yeni anahtarla yeniden şifreleme |
 | `src/Mulip.Application/Backup/LibraryMerge.cs` | Yedekle birleştirme kuralları |
 | `src/Mulip.Infrastructure/Backup/AccountBackups.cs` | Yedek alma, açma ve geri yükleme |
 | `src/Mulip.Application/Export/MusicExportService.cs` | Müziği dışa aktarma |

@@ -17,6 +17,12 @@ public sealed class AccountVaults(ISecureKeyStore secureStore, IBootIdentity boo
 {
     private readonly SessionTicket _ticket = new(secureStore, boot);
 
+    /// <summary>Testler taşıma, yenileme ve silmenin her adımında kesintiyi buradan canlandırır.</summary>
+    internal Action<string>? StepReached { get; set; }
+
+    /// <summary>Testler dolu diski buradan canlandırır.</summary>
+    internal Func<string, long?> MeasureSpace { get; set; } = path => DiskSpace.Of(path).Available;
+
     public async Task<(AccountError Error, Guid Id)> IdentifyAsync(string folder)
     {
         if (!Directory.Exists(folder))
@@ -185,6 +191,123 @@ public sealed class AccountVaults(ISecureKeyStore secureStore, IBootIdentity boo
     }
 
     public void ForgetSession() => _ticket.Forget();
+
+    public void ForgetDevice(Guid accountId) => DeviceIdentity.Forget(secureStore, accountId);
+
+    public Task<AccountResult<IAccountSession>> CopyAsync(
+        IAccountSession account, NewFolder folder, IProgress<double>? progress = null, CancellationToken cancellationToken = default)
+    {
+        var source = (AccountSession)account;
+        return TransferAsync(
+            folder, source.Header, source.Key,
+            () => AccountTransfer.CopyAsync(source, folder.Draft, MeasureSpace, StepReached, progress, cancellationToken), cancellationToken);
+    }
+
+    public async Task<AccountResult<IPendingAccount>> PrepareRenewalAsync(IAccountSession account, string password, string backupPassword)
+    {
+        var session = (AccountSession)account;
+        try
+        {
+            if (await AccountTransfer.NeedsRepairAsync(session).ConfigureAwait(false))
+            {
+                return AccountResult<IPendingAccount>.Fail(AccountError.NeedsRepair);
+            }
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            Errors.Report("account", exception);
+            return AccountResult<IPendingAccount>.Fail(AccountError.StorageFailed);
+        }
+
+        foreach (var credential in new Credential[] { new(CredentialKind.Password, password), new(CredentialKind.BackupPassword, backupPassword) })
+        {
+            if (await session.VerifyAsync(credential).ConfigureAwait(false) is var error and not AccountError.None)
+            {
+                return AccountResult<IPendingAccount>.Fail(error);
+            }
+        }
+
+        return AccountResult<IPendingAccount>.Ok(await Task.Run(() =>
+        {
+            var key = MasterKey.Generate();
+            var recoveryKey = RandomNumberGenerator.GetBytes(RecoveryKey.Size);
+            var header = AccountHeader.Create(key, session.Id, session.Header.CreatedAt, password, backupPassword, recoveryKey);
+            var pending = new PendingAccount(
+                header, key, RecoveryKey.Format(recoveryKey), new NewAccount(session.Profile.Name, password, backupPassword, session.Folder));
+            CryptographicOperations.ZeroMemory(recoveryKey);
+            return pending;
+        }).ConfigureAwait(false));
+    }
+
+    public Task<AccountResult<IAccountSession>> RenewAsync(
+        IAccountSession account, IPendingAccount renewed, NewFolder folder, IProgress<double>? progress = null, CancellationToken cancellationToken = default)
+    {
+        var (source, pending) = ((AccountSession)account, (PendingAccount)renewed);
+        if (pending.Id != source.Id || pending.Backup is not null)
+        {
+            throw new ArgumentException("Bu anahtar başka bir hesaba hazırlandı.", nameof(renewed));
+        }
+
+        return TransferAsync(
+            folder, pending.Header, pending.Key,
+            async () =>
+            {
+                VerifySecrets(pending);
+                await AccountTransfer.RenewAsync(source, pending, folder.Draft, MeasureSpace, clock, StepReached, progress, cancellationToken)
+                    .ConfigureAwait(false);
+            },
+            cancellationToken);
+    }
+
+    public Task<FolderRemoval> RemoveFolderAsync(Guid accountId, string folder) =>
+        Task.Run(() => AccountFiles.RemoveAsync(accountId, folder, StepReached));
+
+    /// <summary>Kopyayı taslak klasörde hazırlatır, adını verir ve gerçekten açar. Artıkları çağıran siler.</summary>
+    private async Task<AccountResult<IAccountSession>> TransferAsync(
+        NewFolder folder, AccountHeader header, MasterKey key, Func<Task> write, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await Task.Run(write, CancellationToken.None).ConfigureAwait(false);
+            if (await new HeaderStore(folder.Draft).ReadAsync().ConfigureAwait(false) is not { } written || !written.IsSignedBy(key))
+            {
+                throw new IOException("Yeni klasörün başlığı doğrulanamadı.");
+            }
+
+            StepReached?.Invoke("ready");
+            cancellationToken.ThrowIfCancellationRequested();
+            Directory.Move(folder.Draft, folder.Path);
+
+            // Diske aktarılan bu yazım, ad değişikliğinin de diske inmesini sağlar; eskisi ancak bundan sonra silinebilir.
+            await new HeaderStore(folder.Path).WriteAsync(header).ConfigureAwait(false);
+            StepReached?.Invoke("moved");
+        }
+        catch (Exception exception)
+        {
+            AccountError? error = exception switch
+            {
+                OperationCanceledException => AccountError.Cancelled,
+                AccountNeedsRepairException or VaultDamagedException => AccountError.NeedsRepair,
+                BackupException { Error: BackupError.NotEnoughSpace } => AccountError.NotEnoughSpace,
+                IOException io when DiskSpace.IsFull(io) => AccountError.NotEnoughSpace,
+                IOException or UnauthorizedAccessException or InvalidDataException => AccountError.StorageFailed,
+                _ => null,
+            };
+            if (error is null)
+            {
+                throw;
+            }
+
+            if (error == AccountError.StorageFailed)
+            {
+                Errors.Report("account-transfer", exception);
+            }
+
+            return AccountResult<IAccountSession>.Fail(error.Value);
+        }
+
+        return await OpenCoreAsync(folder.Path, header, MasterKey.From(key.Bytes), finding: null, registerDevice: false).ConfigureAwait(false);
+    }
 
     private async Task<AccountResult<IAccountSession>> OpenCoreAsync(
         string folder, AccountHeader header, MasterKey key, Application.Integrity.IntegrityFinding? finding, bool registerDevice)

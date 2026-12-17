@@ -1289,4 +1289,65 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Hint_Player2" xml:space="preserve"><value>Sıradaki şarkıları görün, sürükleyerek sıralayın.</value></data>
   <data name="Hint_Player3Title" xml:space="preserve"><value>Uyku zamanlayıcısı</value></data>
   <data name="Hint_Player3" xml:space="preserve"><value>Müzik seçtiğiniz süre sonunda yavaşça kısılıp durur.</value></data>
+  <data name="Settings_Storage" xml:space="preserve"><value>Hesap klasörü ve silme</value></data>
+  <data name="Settings_Folder" xml:space="preserve"><value>Hesabın klasörü</value></data>
+  <data name="Settings_MoveFolder" xml:space="preserve"><value>Hesap Klasörünü Taşı</value></data>
+  <data name="Settings_DeleteAccount" xml:space="preserve"><value>Hesabı Sil</value></data>
+  <data name="Settings_RenewMasterKey" xml:space="preserve"><value>Ana Şifreleme Anahtarını Yenile</value></data>
+  <data name="Operation_MoveAccount" xml:space="preserve"><value>hesap klasörünü taşıma</value></data>
+  <data name="Operation_RenewMasterKey" xml:space="preserve"><value>ana şifreleme anahtarını yenileme</value></data>
+  <data name="Account_InsideAccount" xml:space="preserve"><value>Hesap kendi klasörünün içine taşınamaz. Başka bir yer seçin.</value></data>
+  <data name="Account_SameFolder" xml:space="preserve"><value>Hesap zaten seçtiğiniz yerde.</value></data>
+  <data name="Account_NeedsRepair" xml:space="preserve"><value>Hesapta onarılmamış bozuk dosya var. Ayarlar &gt; Veri bütünlüğü bölümüne bakın. Bozuk bir görseli kaldırmak da sorunu çözer.</value></data>
+  <data name="Account_TransferHint" xml:space="preserve"><value>Hesap bu sırada kilitli. Bilgisayarı kapatmayın ve diski çıkarmayın. Bir sorun çıkarsa hesap eski yerinde, eski hâliyle kalır.</value></data>
+  <data name="Account_MoveChoose" xml:space="preserve"><value>Hesabın taşınacağı yeri seçin</value></data>
+  <data name="Account_MoveTitle" xml:space="preserve"><value>Hesap klasörü taşınsın mı?</value></data>
+  <data name="Account_MoveText" xml:space="preserve"><value>Şimdiki yeri:
+{0}
+
+Yeni yeri:
+{1}
+
+Orada yeni bir klasör açılır. Dosyalar kopyalanıp denetlendikten sonra eski klasör silinir. Müzik durur ve hesap bu sırada kilitlenir. Harici disk seçtiyseniz hesap yalnız o disk takılıyken açılır.</value></data>
+  <data name="Account_MoveAction" xml:space="preserve"><value>Taşı</value></data>
+  <data name="Account_Moving" xml:space="preserve"><value>Hesap taşınıyor</value></data>
+  <data name="Account_Moved" xml:space="preserve"><value>Hesap taşındı. Yeni klasörü: {0}</value></data>
+  <data name="Account_MoveKept" xml:space="preserve"><value>Hesap eski yerinde.</value></data>
+  <data name="Account_RenewText" xml:space="preserve"><value>Hesabın bütün dosyaları yeni bir anahtarla yeniden şifrelenir. Bunu, eski bir yedeğiniz ve onun parolası ya da kurtarma anahtarınız başkasının eline geçtiyse yapın.</value></data>
+  <data name="Account_RenewNotes" xml:space="preserve"><value>• Parolalarınız değişmez, yeni bir kurtarma anahtarı gösterilir. Eski kurtarma anahtarı bu hesabı açamaz.
+• Eski yedekler eski parolalarıyla açılmaya ve bu hesapla birleşmeye devam eder.
+• Parolanızı başkası biliyorsa onu da değiştirin.
+• Son birleştirmeden önceki ve bozulduğu için ayrılmış eski kopyalar (Recovery klasörü) silinir.</value></data>
+  <data name="Account_RenewStart" xml:space="preserve"><value>Anahtarı Yenile</value></data>
+  <data name="Account_Renewing" xml:space="preserve"><value>Ana şifreleme anahtarı yenileniyor</value></data>
+  <data name="Account_Renewed" xml:space="preserve"><value>Ana şifreleme anahtarı yenilendi. Eski kurtarma anahtarınız artık çalışmaz; yenisini saklayın.</value></data>
+  <data name="Account_RenewKept" xml:space="preserve"><value>Anahtar değişmedi. Eski kurtarma anahtarınız geçerli; az önce gösterilen yeni anahtar kullanılamaz.</value></data>
+  <data name="Account_DeleteIntro" xml:space="preserve"><value>“{0}” hesabı bu bilgisayardan silinecek. Klasörü:
+{1}
+
+Yalnız Mulip'in dosyaları silinir. Aldığınız yedekler ve kaynak müzik dosyalarınız yerinde kalır.</value></data>
+  <data name="Account_DeleteElsewhere" xml:space="preserve"><value>Başka cihazda devam edeceğim</value></data>
+  <data name="Account_DeleteElsewhereText" xml:space="preserve"><value>Önce yedek alınır ve denetlenir. Yedek hazır olunca son kez sorulur.</value></data>
+  <data name="Account_DeleteForever" xml:space="preserve"><value>Bu hesabı bir daha kullanmayacağım</value></data>
+  <data name="Account_DeleteForeverText" xml:space="preserve"><value>Yedek alınmadan silinir ve geri alınamaz.</value></data>
+  <data name="Account_DeleteTypeName" xml:space="preserve"><value>Onaylamak için hesap adını yazın: {0}</value></data>
+  <data name="Account_DeleteNameMismatch" xml:space="preserve"><value>Ad aynı değil. Büyük ve küçük harfler de aynı olmalı.</value></data>
+  <data name="Account_DeleteAction" xml:space="preserve"><value>Hesabı Sil</value></data>
+  <data name="Account_KeepAction" xml:space="preserve"><value>Hesabı Koru</value></data>
+  <data name="Account_DeleteBackupHint" xml:space="preserve"><value>Önce yedek alınıyor. Yedek tamamlanıp denetlenmeden hiçbir şey silinmez. İptal ederseniz hesap olduğu gibi kalır.</value></data>
+  <data name="Account_DeleteReady" xml:space="preserve"><value>Yedek hazır. Hesap silinsin mi?</value></data>
+  <data name="Account_DeleteReadyText" xml:space="preserve"><value>Yedek denetlendi, sorun yok:
+{0}
+Boyut: {1}
+
+“{2}” hesabı şimdi bu bilgisayardan silinecek. Yedeği açmak için yedekleme parolanız gerekir; parolayı unutursanız yedek açılamaz.</value></data>
+  <data name="Account_Deleting" xml:space="preserve"><value>Hesap siliniyor</value></data>
+  <data name="Account_DeletingHint" xml:space="preserve"><value>Bu adım durdurulamaz. Yarıda kesilirse Mulip yeniden açılınca tamamlanır.</value></data>
+  <data name="Account_Deleted" xml:space="preserve"><value>“{0}” hesabı bu bilgisayardan silindi.</value></data>
+  <data name="Account_DeletedBackup" xml:space="preserve"><value>Yedeği burada: {0}</value></data>
+  <data name="Account_DeleteKept" xml:space="preserve"><value>Hesap silinmedi.</value></data>
+  <data name="Account_DeleteDeclined" xml:space="preserve"><value>Hesap silinmedi. Alınan yedek yerinde duruyor.</value></data>
+  <data name="Account_BackupGone" xml:space="preserve"><value>Yedek dosyası artık yerinde değil veya değişmiş. Hesap silinmedi.</value></data>
+  <data name="Account_OtherFiles" xml:space="preserve"><value>Klasörde Mulip'e ait olmayan {0} dosya yerinde bırakıldı: {1}</value></data>
+  <data name="Account_RemovalPending" xml:space="preserve"><value>Bazı eski dosyalar henüz silinemedi; Mulip yeniden açılınca silinecek.</value></data>
 </root>

@@ -60,6 +60,12 @@ Türe, sanatçıya ve dinleme geçmişinize bakar. Neden seçtiği kuyrukta yaza
 Otomatik yedek alınmaz. Yedeği başka bir diskte saklayın.
 ## Yedekten geri yükleme
 Karşılama ekranındaki Yedekten Geri Yükle ile başlayın. Hesap bu bilgisayarda varsa yedeği onunla birleştirebilir, yoksa yeniden kurabilirsiniz. Birleştirmeden önce nelerin değişeceği gösterilir.
+## Hesabı başka bir diske taşıma
+Ayarlar > Hesap klasörü ve silme > Hesap Klasörünü Taşı deyin. Dosyalar kopyalanıp denetlendikten sonra eski klasör silinir. Bir sorun çıkarsa hesap eski yerinde kalır.
+## Hesabı silme
+Ayarlar'da Hesabı Sil deyin. Başka cihazda devam edecekseniz önce yedek alınır ve son kez sorulur. Yedeksiz silmek geri alınamaz.
+## Ana şifreleme anahtarı ne zaman yenilenir?
+Eski bir yedeğiniz ve parolası ya da kurtarma anahtarınız başkasının eline geçtiyse. Yeni bir kurtarma anahtarı alırsınız; eskisi bu hesabı açmaz. Eski yedekleriniz açılmaya devam eder.
 ## Ne zaman parola sorulur?
 Uygulamayı normal kapatıp açınca sorulmaz. Bilgisayar yeniden başlarsa, uygulama çökerse veya hesabı kilitlerseniz sorulur.
 

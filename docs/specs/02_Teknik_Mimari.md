@@ -246,6 +246,11 @@ Türkçe karakter folding (I/İ/ı/i ve diakritik normalize etme) kültüre duya
 - Yedekleme ve birleştirme sırasında kütüphane kapsamı kapatılır (`WorkspaceHost.RunLockedAsync`); hesaba yalnız o iş yazar.
 - Dışa aktarma FFmpeg ve ATL ile yapılır, yeni paket eklenmedi. En çok iki dönüştürme aynı anda sürer.
 
+**[TEKNİK KARAR — 17.12.2026, Aşama 12]**
+- Taşıma ve anahtar yenileme aynı yolu kullanır (`AccountService.ReplaceAsync`): kopyayı taslak klasörde hazırla ve doğrula → aç → `registry.json` dosyasını tek yazmada çevir → eski klasörü sil.
+- Silinecek klasörler `registry.json` içindeki `foldersToRemove` listesindedir. Yarıda kalan iş açılışta bu listeden tamamlanır. Taşınan hesabın yeni klasörü görülmeden eskisi silinmez.
+- `AccountFiles`, Mulip'in hesap klasörüne yazdığı bütün adları tanır. Yeni bir dosya türü eklenirse oraya da eklenmelidir; yoksa taşımada geride kalır. Bunu denetleyen test vardır.
+
 ## 15. Günlükleme, bildirimler ve geçmiş
 
 Local technical logs, no secrets/content. Notification history 7d. Operation history max 20 / 30d. Undo stack last 20 eligible actions. ListeningEvent source of truth for listening stats; historical snapshot preserved when song deleted. These are separate repositories and lifecycle policies.

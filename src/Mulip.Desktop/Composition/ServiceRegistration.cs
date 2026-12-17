@@ -55,6 +55,7 @@ public static class ServiceRegistration
         services.AddSingleton<AccountService>();
         services.AddSingleton<IAccountBackups, AccountBackups>();
         services.AddSingleton<BackupFlow>();
+        services.AddSingleton<AccountFlow>();
         services.AddSingleton(_ => new WelcomePreferences(
             new PreferencesService(new JsonPreferencesStore(paths.WelcomeSettingsFile), TimeProvider.System)));
         services.AddSingleton(_ => FfmpegLocation.Find(AppContext.BaseDirectory));

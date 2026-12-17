@@ -58,6 +58,51 @@ public sealed class VaultTests : IAsyncLifetime
         Assert.Null(await reopened.ReadAsync("yok"));
     }
 
+    /// <summary>Yeni ayın klasörü daha oluşmamışken çökme, hesabın açılmasını engellemez.</summary>
+    [Fact]
+    public async Task Crash_before_the_first_file_of_a_new_folder_is_recovered()
+    {
+        using (var vault = await OpenAsync())
+        {
+            vault.StepReached = step => throw (step == "journal" ? new SimulatedCrashException() : new InvalidOperationException(step));
+            await Assert.ThrowsAsync<SimulatedCrashException>(
+                () => vault.CommitAsync(new Dictionary<string, byte[]> { ["history-2027-01"] = Encoding.UTF8.GetBytes("geçmiş") }));
+        }
+
+        Assert.False(Directory.Exists(Path.Combine(_folder, "History")));
+        using var reopened = await OpenAsync();
+        Assert.Equal(("şarkı-1", "çöp-1", "ayar-1"), await ReadAllAsync(reopened));
+    }
+
+    /// <summary>Eski sürümlerin biriktirdiği dosyalar temizlenir; başka hiçbir tanınmayan dosyaya dokunulmaz.</summary>
+    [Fact]
+    public async Task Full_check_removes_only_replaced_history_files()
+    {
+        using var vault = await OpenAsync();
+        await vault.CommitAsync(new Dictionary<string, byte[]> { ["history-2026-12"] = Encoding.UTF8.GetBytes("yeni") });
+        var replaced = Write("history-2026-12", _key, TimeSpan.FromDays(-1));
+        var newer = Write("history-2026-12", _key, TimeSpan.FromDays(1));
+        using var otherKey = MasterKey.Generate();
+        var foreign = Write("history-2026-12", otherKey, TimeSpan.FromDays(-1));
+        var otherMonth = Write("history-2026-11", _key, TimeSpan.FromDays(-1));
+
+        var findings = await vault.VerifyAllAsync();
+
+        Assert.Equal(3, findings.Count);
+        Assert.All(findings, finding => Assert.Equal(IntegrityProblem.UnknownFile, finding.Problem));
+        Assert.Equal([false, true, true, true], new[] { replaced, newer, foreign, otherMonth }.Select(File.Exists));
+        Assert.Equal("yeni", Text(await vault.ReadAsync("history-2026-12")));
+
+        string Write(string name, MasterKey key, TimeSpan age)
+        {
+            var id = Guid.NewGuid();
+            var path = Path.Combine(_folder, "History", "2026", "12", $"{name}.{id:N}.json.enc");
+            File.WriteAllBytes(path, EncryptedBlob.Encrypt(key, _accountId, name, id, "eski"u8));
+            File.SetLastWriteTimeUtc(path, (_clock.Now + age).UtcDateTime);
+            return path;
+        }
+    }
+
     [Theory]
     [MemberData(nameof(Steps))]
     public async Task Crash_at_any_step_leaves_one_complete_state(string step)

@@ -36,6 +36,15 @@ public enum AccountError
     StorageFailed,
     NotEnoughSpace,
     Cancelled,
+
+    /// <summary>Seçilen yer hesabın kendi klasörünün içinde.</summary>
+    InsideAccount,
+
+    /// <summary>Hesap zaten seçilen yerde.</summary>
+    SameFolder,
+
+    /// <summary>Onarılmamış bozuk dosya var; anahtar yenilenirse o dosya kurtarılamaz olur.</summary>
+    NeedsRepair,
 }
 
 public readonly record struct AccountResult<T>(AccountError Error, T? Value)
@@ -59,6 +68,23 @@ public sealed record AccountEntry
 
     public DateTimeOffset? LastOpenedAt { get; init; }
 }
+
+/// <summary>Artık kullanılmayan ama dosyaları henüz silinmemiş klasör. Silme yarıda kalırsa açılışta tamamlanır.</summary>
+public sealed record FolderToRemove(Guid AccountId, string Folder);
+
+public sealed record AccountList(IReadOnlyList<AccountEntry> Accounts, IReadOnlyList<FolderToRemove> FoldersToRemove);
+
+/// <param name="Path">Hesabın yeni klasörü.</param>
+/// <param name="Draft">Kopya tamamlanıp doğrulanana kadar kullanılan klasör.</param>
+public sealed record NewFolder(string Path, string Draft);
+
+/// <param name="IsComplete">Mulip'in bütün dosyaları silindi.</param>
+/// <param name="OtherFiles">Mulip'in yazmadığı, yerinde bırakılan dosyalar; klasöre göreli.</param>
+public sealed record FolderRemoval(bool IsComplete, IReadOnlyList<string> OtherFiles);
+
+/// <summary>Klasörü veya anahtarı değişen hesap.</summary>
+/// <param name="Session">Bundan sonra kullanılacak oturum. Hata olduysa eski oturumdur ve açıktır.</param>
+public sealed record AccountChange(AccountError Error, IAccountSession Session, FolderRemoval? OldFolder = null);
 
 public sealed record AccountProfile
 {

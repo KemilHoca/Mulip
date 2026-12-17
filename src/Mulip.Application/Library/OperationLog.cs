@@ -21,9 +21,11 @@ public static class OperationKinds
     public const string Backup = "Backup";
     public const string Merge = "Merge";
     public const string ExportMusic = "ExportMusic";
+    public const string MoveAccount = "MoveAccount";
+    public const string RenewMasterKey = "RenewMasterKey";
 
     public static IReadOnlyList<string> All { get; } =
-        [.. Enum.GetNames<LibraryOperation>(), Undo, Redo, Import, DeletePermanently, EmptyTrash, Backup, Merge, ExportMusic];
+        [.. Enum.GetNames<LibraryOperation>(), Undo, Redo, Import, DeletePermanently, EmptyTrash, Backup, Merge, ExportMusic, MoveAccount, RenewMasterKey];
 }
 
 /// <summary>

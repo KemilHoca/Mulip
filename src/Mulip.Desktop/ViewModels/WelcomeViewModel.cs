@@ -35,7 +35,8 @@ public sealed partial class WelcomeViewModel : ObservableObject
         LocalizationService localization,
         IFilePicker files,
         IAccountBackups backups,
-        BackupFlow flow)
+        BackupFlow flow,
+        AccountFlow accountFlow)
     {
         _accounts = accounts;
         _host = host;
@@ -48,6 +49,11 @@ public sealed partial class WelcomeViewModel : ObservableObject
         _backups = backups;
         _flow = flow;
         _flow.SeparateAccountRequested += (_, backup) => ShowRestore().Use(backup);
+        accountFlow.Deleted += (_, message) =>
+        {
+            ShowHome();
+            Message = message;
+        };
         _localization.LanguageChanged += (_, _) => (Step as WelcomeHomeViewModel)?.Refresh();
     }
 

@@ -58,13 +58,16 @@ public sealed class AccountBackups(TimeProvider clock) : IAccountBackups
         IAccountSession account, IOpenedBackup backup, CancellationToken cancellationToken = default) => Task.Run(async () =>
     {
         var (session, reader) = ((AccountSession)account, (BackupReader)backup);
-        if (reader.AccountId != session.Id || !CryptographicOperations.FixedTimeEquals(reader.Key.Bytes, session.Key.Bytes))
-        {
-            return BackupResult<IPreparedMerge>.Fail(BackupError.DifferentAccount);
-        }
-
         try
         {
+            // Ana anahtar yedekten sonra yenilenmiş olabilir; o zaman anahtarlar farklı ama hesap aynıdır.
+            if (reader.AccountId != session.Id || !await KeyLineage.IsSharedAsync(
+                session.Id, session.Key, session.Vault.ReadAsync, reader.Key, (name, _) => Task.FromResult(reader.ReadDocument(name)), cancellationToken)
+                .ConfigureAwait(false))
+            {
+                return BackupResult<IPreparedMerge>.Fail(BackupError.DifferentAccount);
+            }
+
             if (await AccountContentReader.ReadAsync(
                 session.Vault.ReadAsync, session.Vault.Files.Select(file => file.Name), cancellationToken).ConfigureAwait(false) is not { } current)
             {

@@ -19,12 +19,14 @@ public sealed partial class AccountSettingsViewModel : ObservableObject, IDispos
     private readonly IFilePicker _files;
     private readonly ArtworkService _artwork;
     private readonly BackupFlow _backup;
+    private readonly AccountFlow _flow;
 
     public AccountSettingsViewModel(
         WorkspaceHost host, AccountService accounts, DialogService dialogs,
         NotificationService notifications, LocalizationService localization, IFilePicker files, ArtworkService artwork,
-        BackupFlow backup)
+        BackupFlow backup, AccountFlow flow)
     {
+        _flow = flow;
         _backup = backup;
         _artwork = artwork;
         _account = host.Account;
@@ -45,6 +47,8 @@ public sealed partial class AccountSettingsViewModel : ObservableObject, IDispos
     public bool IsAvailable => _account is not null;
 
     public string? AccountName => _account?.Profile.Name;
+
+    public string? Folder => _account?.Folder;
 
     public ArtworkSource? Photo => ArtworkSource.From(_artwork.Store, _account?.Profile.PhotoId);
 
@@ -129,6 +133,15 @@ public sealed partial class AccountSettingsViewModel : ObservableObject, IDispos
 
     [RelayCommand]
     private Task RestoreBackupAsync() => _backup.RestoreAsync();
+
+    [RelayCommand]
+    private Task MoveFolderAsync() => _flow.MoveAsync();
+
+    [RelayCommand]
+    private Task RenewMasterKeyAsync() => _flow.RenewKeyAsync();
+
+    [RelayCommand]
+    private Task DeleteAccountAsync() => _flow.DeleteAsync();
 
     [RelayCommand]
     private Task ChangePasswordAsync() => ChangeAsync(CredentialKind.Password, "Message_PasswordChanged");

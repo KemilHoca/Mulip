@@ -60,6 +60,12 @@ It looks at genre, artist and your listening history. The queue shows why each s
 Backups are never automatic. Keep them on another disk.
 ## Restoring a backup
 Start with Restore from Backup on the welcome screen. If the account exists on this computer you can merge the backup into it; otherwise you can set it up again. You see what will change before merging.
+## Moving the account to another disk
+Choose Settings > Account folder and deletion > Move Account Folder. The old folder is deleted after the files are copied and checked. If something goes wrong, the account stays in its old place.
+## Deleting the account
+Choose Delete Account in Settings. If you will continue on another device, a backup is made first and you are asked once more. Deleting without a backup cannot be undone.
+## When should the master encryption key be renewed?
+When someone else got hold of an old backup and its password, or your recovery key. You get a new recovery key and the old one no longer opens this account. Your old backups still open.
 ## When is the password asked?
 Not after closing and reopening the app normally. It is asked if the computer restarts, the app crashes or you lock the account.
 

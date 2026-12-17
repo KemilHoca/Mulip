@@ -7,7 +7,7 @@ namespace Mulip.Infrastructure.Accounts;
 /// <summary><c>AccountRegistry/registry.json</c>: hesapların adı, yeri ve son açılışı. Sır içermez.</summary>
 public sealed class JsonAccountRegistry(MulipDataPaths paths, IAccountVaults vaults) : IAccountRegistry
 {
-    public async Task<IReadOnlyList<AccountEntry>> LoadAsync(CancellationToken cancellationToken = default)
+    public async Task<AccountList> LoadAsync(CancellationToken cancellationToken = default)
     {
         try
         {
@@ -15,7 +15,7 @@ public sealed class JsonAccountRegistry(MulipDataPaths paths, IAccountVaults vau
             if (JsonSerializer.Deserialize<RegistryDocument>(content, MulipJson.Options) is { SchemaVersion: 1 } document
                 && !document.Accounts.Contains(null!))
             {
-                return document.Accounts;
+                return new AccountList(document.Accounts, [.. (document.FoldersToRemove ?? []).OfType<FolderToRemove>()]);
             }
         }
         catch (Exception exception) when (exception is FileNotFoundException or DirectoryNotFoundException)
@@ -32,21 +32,21 @@ public sealed class JsonAccountRegistry(MulipDataPaths paths, IAccountVaults vau
         return await FindInDefaultFolderAsync().ConfigureAwait(false);
     }
 
-    public Task SaveAsync(IReadOnlyList<AccountEntry> accounts, CancellationToken cancellationToken = default) =>
+    public Task SaveAsync(AccountList list, CancellationToken cancellationToken = default) =>
         AtomicFileWriter.WriteAsync(
             paths.AccountRegistryFile,
-            JsonSerializer.SerializeToUtf8Bytes(new RegistryDocument(1, accounts), MulipJson.Options),
+            JsonSerializer.SerializeToUtf8Bytes(new RegistryDocument(1, list.Accounts, list.FoldersToRemove.Count == 0 ? null : list.FoldersToRemove), MulipJson.Options),
             cancellationToken);
 
     public string FolderForNewAccount(string? parentFolder) =>
         Path.Combine(parentFolder ?? paths.AccountsDirectory, $"Mulip-{Guid.NewGuid():N}");
 
     /// <summary>Kayıt defteri yoksa hesap verisi kaybolmuş değildir; varsayılan klasördeki hesaplar yeniden listelenir.</summary>
-    private async Task<IReadOnlyList<AccountEntry>> FindInDefaultFolderAsync()
+    private async Task<AccountList> FindInDefaultFolderAsync()
     {
         if (!Directory.Exists(paths.AccountsDirectory))
         {
-            return [];
+            return new AccountList([], []);
         }
 
         var found = new List<AccountEntry>();
@@ -60,8 +60,10 @@ public sealed class JsonAccountRegistry(MulipDataPaths paths, IAccountVaults vau
             }
         }
 
-        return found;
+        return new AccountList(found, []);
     }
 
-    private sealed record RegistryDocument(int SchemaVersion, IReadOnlyList<AccountEntry> Accounts);
+    /// <param name="FoldersToRemove">Aşama 12'de eklendi; yoksa silinecek klasör yoktur.</param>
+    private sealed record RegistryDocument(
+        int SchemaVersion, IReadOnlyList<AccountEntry> Accounts, IReadOnlyList<FolderToRemove>? FoldersToRemove = null);
 }

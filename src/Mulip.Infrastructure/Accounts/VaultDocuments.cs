@@ -38,6 +38,9 @@ internal static class VaultDocuments
     public const string Playback = "playback";
     public const string Integrity = "integrity";
 
+    /// <summary>Yenilenmiş ana anahtarların tanıma özetleri; bkz. <see cref="KeyLineage"/>.</summary>
+    public const string FormerKeys = "former-keys";
+
     /// <summary>Birlikte tutarlı olması gereken belgeler; önceki sürüme hep birlikte dönülür.</summary>
     public static IReadOnlyList<string> Library { get; } =
         [Songs, Artists, SongArtists, Trash, Tombstones, Media, Albums, AlbumTracks, Genres, SongGenres,

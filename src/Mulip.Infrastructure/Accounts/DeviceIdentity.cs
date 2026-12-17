@@ -53,6 +53,9 @@ internal sealed class DeviceIdentity
         }
     }
 
+    /// <summary>Hesap silinince bu bilgisayardaki özel anahtarı da silinir.</summary>
+    public static void Forget(ISecureKeyStore store, Guid accountId) => store.Delete(NameFor(accountId));
+
     /// <summary>Rastgele bir metni imzalayıp hesaptaki açık anahtarla sınar; iptal edilmiş kayıt kabul edilmez.</summary>
     public bool IsTrustedBy(IEnumerable<TrustedDevice> devices)
     {

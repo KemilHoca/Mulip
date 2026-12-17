@@ -156,6 +156,14 @@ Parola değişikliği yalnızca Master Key zarfını yeniden oluşturur. Master 
 
 “Başka cihazda devam et” hesap silme seçeneğinde önce `.mylibrary` oluşturulur ve bütünlüğü doğrulanır. Yedekleme başarısızsa yerel hesap korunur; başarılı olursa kullanıcıdan son onay alınır ve yerel hesap kaldırılır. “Bir daha kullanmayacağım” seçeneğinde kullanıcı doğrulanır, geri alınamaz işlem onayı alınır ve yerel hesap/kayıt defteri girdisi kaldırılır. SSD veya dosya sistemi anlık görüntülerinden adli düzeyde kesin silme garantisi verilmez.
 
+**[TEKNİK KARAR — 17.12.2026, Aşama 12, kullanıcı onaylı]**
+- **Anahtar yenilemede DEK'ler yeniden sarılmaz; dosyalar yeni DEK ile baştan şifrelenir.** Eski Master Key'i bilen biri eski DEK'leri de bilir; yalnız yeniden sarmak eski dosyaları ona açık bırakırdı. Müzik ve video hesaplara bağlanınca büyük dosyalar için bu karar yeniden değerlendirilmelidir.
+- Ana parola ve yedekleme parolası sorulur, ikisi de aynı kalır. Kurtarma anahtarı yenilenir; kullanıcı onu sakladığını onaylamadan iş başlamaz.
+- Bozuk dosya varsa yenileme başlamaz. `Recovery` içindeki eski kopyalar yeni anahtara taşınmaz ve silinir; kullanıcıya önceden söylenir.
+- Eski yedekler tanınsın diye hesabın şifreli `former-keys` belgesinde eski anahtarın HKDF-SHA-256 özeti durur; özetten anahtar elde edilemez.
+- Silme kayıt defterine yazıldığı anda geçerlidir. Önce anahtar zarflarını taşıyan `header` silinir; geri kalan dosyalar yarım kalsa da açılamaz. Cihazın özel anahtarı ve oturum belirteci de silinir.
+- Yalnız Mulip'in yazdığı adlar silinir. Klasörde bağlantı (junction) varsa içine girilmez.
+
 ## 16. Geçici çözülmüş medya ve bellek
 
 Öncelik, medya içeriğini kalıcı dosya oluşturmadan bellek akışı üzerinden çözmektir. Şifresiz medya kalıcı olarak saklanmamalıdır. Medya motoru mutlaka dosya yolu gerektirirse erişimi sınırlandırılmış, yalnız oturum boyunca kullanılan geçici dizin tercih edilir; hesap kilitlendiğinde/uygulama kapandığında dosyalar silinir, sonraki açılışta kalanlar kontrol edilir ve temizleme hatası raporlanır. .NET yönetilen belleğindeki her anahtar kopyasının adli düzeyde kesin silindiği iddia edilmemelidir; mümkün olduğunda `CryptographicOperations.ZeroMemory` kullanılmalı, bellek kopyaları ve anahtarların yaşam süresi azaltılmalıdır. Günlüklerde parola/anahtar/içerik bulunmaz.

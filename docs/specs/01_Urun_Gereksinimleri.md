@@ -30,6 +30,11 @@
 
 İlk kullanım seçenekleri: yeni hesap oluştur, mevcut hesap klasörünü aç, `.mylibrary` yedeğinden geri yükle. Yedekten geri yükleme yeni/var olan hesap akışıdır; ayrıca boş bir hesap oluşturmaya zorlamaz.
 
+**[ONAYLANDI — 17.12.2026, Aşama 12]** Ayarlar'da hesap klasörü taşınabilir, hesap silinebilir ve ana şifreleme anahtarı yenilenebilir.
+- Silme iki yolludur. "Başka cihazda devam edeceğim": yedek alınır, denetlenir, son kez sorulur, hesap silinir. "Bir daha kullanmayacağım": ana parola ve hesap adı yazılarak onaylanır; geri alınamaz.
+- Hesap klasöründeki yabancı dosyalar silinmez ve taşınmaz; kullanıcıya adlarıyla bildirilir.
+- Anahtar yenilenince parolalar aynı kalır, kurtarma anahtarı değişir. Eski yedekler açılmaya ve hesapla birleşmeye devam eder.
+
 ### 3.2 Şifresiz Demo hesabı — nihai ürün özelliği
 
 **[ONAYLANDI]** Demo hesabı geçici test aracı değildir; nihai ürünün parçasıdır ve öğretmene ürün sunumunda kullanılacaktır.

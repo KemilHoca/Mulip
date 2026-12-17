@@ -123,6 +123,15 @@
     <DataTemplate DataType="vm:MergeRunViewModel">
       <views:MergeRunView />
     </DataTemplate>
+    <DataTemplate DataType="vm:DeleteAccountViewModel">
+      <views:DeleteAccountView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:RenewMasterKeyViewModel">
+      <views:RenewMasterKeyView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:AccountRunViewModel">
+      <views:AccountRunView />
+    </DataTemplate>
     <DataTemplate DataType="vm:RenewRecoveryKeyViewModel">
       <views:RenewRecoveryKeyView />
     </DataTemplate>

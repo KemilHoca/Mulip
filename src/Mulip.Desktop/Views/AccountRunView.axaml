@@ -1,0 +1,25 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mulip.Desktop.ViewModels"
+             x:Class="Mulip.Desktop.Views.AccountRunView"
+             x:DataType="vm:AccountRunViewModel">
+  <Panel Background="{DynamicResource Brush.Background}">
+    <Border Classes="card" MaxWidth="560" MinWidth="480" Margin="24" HorizontalAlignment="Center" VerticalAlignment="Center">
+      <StackPanel Spacing="16">
+        <TextBlock Classes="h1" TextWrapping="Wrap" Text="{Binding Title}" AutomationProperties.LiveSetting="Polite" />
+        <TextBlock x:Name="AccountRunHint" TextWrapping="Wrap" Text="{Binding Hint}" />
+        <StackPanel Spacing="16" IsVisible="{Binding IsWorking}">
+          <ProgressBar Maximum="1" Height="8" Value="{Binding Progress, Mode=OneWay}" IsIndeterminate="{Binding !IsCancellable}" AutomationProperties.Name="{Binding Title}" />
+          <DockPanel IsVisible="{Binding IsCancellable}">
+            <Button x:Name="CancelOperation" DockPanel.Dock="Right" Classes="action" Content="{DynamicResource Str.Common_Cancel}" Command="{Binding CancelCommand}" />
+            <TextBlock VerticalAlignment="Center" Text="{Binding ProgressText}" />
+          </DockPanel>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{DynamicResource Space.S}" IsVisible="{Binding IsConfirming}">
+          <Button x:Name="KeepAccount" Classes="action" Content="{DynamicResource Str.Account_KeepAction}" Command="{Binding DeclineCommand}" />
+          <Button x:Name="ConfirmDelete" Classes="action danger" Content="{DynamicResource Str.Account_DeleteAction}" Command="{Binding AcceptCommand}" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+  </Panel>
+</UserControl>

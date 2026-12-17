@@ -1289,4 +1289,65 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Hint_Player2" xml:space="preserve"><value>See what plays next and drag to reorder.</value></data>
   <data name="Hint_Player3Title" xml:space="preserve"><value>Sleep timer</value></data>
   <data name="Hint_Player3" xml:space="preserve"><value>The music fades out and stops after the time you choose.</value></data>
+  <data name="Settings_Storage" xml:space="preserve"><value>Account folder and deletion</value></data>
+  <data name="Settings_Folder" xml:space="preserve"><value>Account folder</value></data>
+  <data name="Settings_MoveFolder" xml:space="preserve"><value>Move Account Folder</value></data>
+  <data name="Settings_DeleteAccount" xml:space="preserve"><value>Delete Account</value></data>
+  <data name="Settings_RenewMasterKey" xml:space="preserve"><value>Renew Master Encryption Key</value></data>
+  <data name="Operation_MoveAccount" xml:space="preserve"><value>moving the account folder</value></data>
+  <data name="Operation_RenewMasterKey" xml:space="preserve"><value>renewing the master encryption key</value></data>
+  <data name="Account_InsideAccount" xml:space="preserve"><value>An account cannot be moved into its own folder. Choose another place.</value></data>
+  <data name="Account_SameFolder" xml:space="preserve"><value>The account is already in the place you chose.</value></data>
+  <data name="Account_NeedsRepair" xml:space="preserve"><value>The account has a damaged file that was not repaired. See Settings &gt; Data integrity. Removing a damaged image also solves this.</value></data>
+  <data name="Account_TransferHint" xml:space="preserve"><value>The account is locked meanwhile. Do not turn off the computer or remove the disk. If something goes wrong, the account stays where it was, unchanged.</value></data>
+  <data name="Account_MoveChoose" xml:space="preserve"><value>Choose where to move the account</value></data>
+  <data name="Account_MoveTitle" xml:space="preserve"><value>Move the account folder?</value></data>
+  <data name="Account_MoveText" xml:space="preserve"><value>Current place:
+{0}
+
+New place:
+{1}
+
+A new folder is created there. The old folder is deleted after the files are copied and checked. Music stops and the account is locked meanwhile. If you chose an external disk, the account opens only while that disk is connected.</value></data>
+  <data name="Account_MoveAction" xml:space="preserve"><value>Move</value></data>
+  <data name="Account_Moving" xml:space="preserve"><value>Moving the account</value></data>
+  <data name="Account_Moved" xml:space="preserve"><value>The account was moved. New folder: {0}</value></data>
+  <data name="Account_MoveKept" xml:space="preserve"><value>The account is still in its old place.</value></data>
+  <data name="Account_RenewText" xml:space="preserve"><value>All files in the account are encrypted again with a new key. Do this if someone else got hold of an old backup and its password, or your recovery key.</value></data>
+  <data name="Account_RenewNotes" xml:space="preserve"><value>• Your passwords stay the same and a new recovery key is shown. The old recovery key can no longer open this account.
+• Old backups still open with their old passwords and can be merged with this account.
+• If someone knows your password, change it as well.
+• Old copies kept before the last merge or set aside because of damage (Recovery folder) are deleted.</value></data>
+  <data name="Account_RenewStart" xml:space="preserve"><value>Renew Key</value></data>
+  <data name="Account_Renewing" xml:space="preserve"><value>Renewing the master encryption key</value></data>
+  <data name="Account_Renewed" xml:space="preserve"><value>The master encryption key was renewed. Your old recovery key no longer works; keep the new one.</value></data>
+  <data name="Account_RenewKept" xml:space="preserve"><value>The key did not change. Your old recovery key is still valid; the new one shown a moment ago cannot be used.</value></data>
+  <data name="Account_DeleteIntro" xml:space="preserve"><value>“{0}” will be deleted from this computer. Folder:
+{1}
+
+Only files created by Mulip are deleted. Your backups and original music files stay.</value></data>
+  <data name="Account_DeleteElsewhere" xml:space="preserve"><value>I will continue on another device</value></data>
+  <data name="Account_DeleteElsewhereText" xml:space="preserve"><value>A backup is made and checked first. You are asked once more when it is ready.</value></data>
+  <data name="Account_DeleteForever" xml:space="preserve"><value>I will not use this account again</value></data>
+  <data name="Account_DeleteForeverText" xml:space="preserve"><value>It is deleted without a backup and cannot be undone.</value></data>
+  <data name="Account_DeleteTypeName" xml:space="preserve"><value>To confirm, type the account name: {0}</value></data>
+  <data name="Account_DeleteNameMismatch" xml:space="preserve"><value>The name does not match. Upper and lower case must match too.</value></data>
+  <data name="Account_DeleteAction" xml:space="preserve"><value>Delete Account</value></data>
+  <data name="Account_KeepAction" xml:space="preserve"><value>Keep Account</value></data>
+  <data name="Account_DeleteBackupHint" xml:space="preserve"><value>The backup is made first. Nothing is deleted until it is complete and checked. If you cancel, the account stays as it is.</value></data>
+  <data name="Account_DeleteReady" xml:space="preserve"><value>The backup is ready. Delete the account?</value></data>
+  <data name="Account_DeleteReadyText" xml:space="preserve"><value>The backup was checked and is fine:
+{0}
+Size: {1}
+
+“{2}” will now be deleted from this computer. You need your backup password to open the backup; without it the backup cannot be opened.</value></data>
+  <data name="Account_Deleting" xml:space="preserve"><value>Deleting the account</value></data>
+  <data name="Account_DeletingHint" xml:space="preserve"><value>This step cannot be stopped. If it is interrupted, it is finished the next time Mulip starts.</value></data>
+  <data name="Account_Deleted" xml:space="preserve"><value>“{0}” was deleted from this computer.</value></data>
+  <data name="Account_DeletedBackup" xml:space="preserve"><value>Its backup is here: {0}</value></data>
+  <data name="Account_DeleteKept" xml:space="preserve"><value>The account was not deleted.</value></data>
+  <data name="Account_DeleteDeclined" xml:space="preserve"><value>The account was not deleted. The backup was kept.</value></data>
+  <data name="Account_BackupGone" xml:space="preserve"><value>The backup file is no longer there or has changed. The account was not deleted.</value></data>
+  <data name="Account_OtherFiles" xml:space="preserve"><value>{0} files in the folder that do not belong to Mulip were left in place: {1}</value></data>
+  <data name="Account_RemovalPending" xml:space="preserve"><value>Some old files could not be deleted yet; they will be deleted the next time Mulip starts.</value></data>
 </root>

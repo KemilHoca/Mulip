@@ -141,7 +141,20 @@ public sealed class WorkspaceHost(
     /// kaldığı için parola yeniden sorulmaz.
     /// </summary>
     /// <param name="session">Kilidi açılmış ama ekranı kurulmamış hesap; boşsa açık hesap.</param>
-    public async Task RunLockedAsync(LockedOperationViewModel operation, Func<IAccountSession, Task> run, IAccountSession? session = null)
+    public Task RunLockedAsync(LockedOperationViewModel operation, Func<IAccountSession, Task> run, IAccountSession? session = null) =>
+        RunAndReplaceAsync(
+            operation,
+            async account =>
+            {
+                await run(account);
+                return account;
+            },
+            session);
+
+    /// <summary><see cref="RunLockedAsync"/> gibidir; iş, hesabın oturumunu değiştirebilir veya hesabı silebilir.</summary>
+    /// <param name="run">Açılacak oturumu verir; hesap silindiyse <c>null</c> ve karşılama ekranına dönülür.</param>
+    public async Task RunAndReplaceAsync(
+        LockedOperationViewModel operation, Func<IAccountSession, Task<IAccountSession?>> run, IAccountSession? session = null)
     {
         if ((session ?? Account) is not { } account || Operation is not null)
         {
@@ -156,12 +169,13 @@ public sealed class WorkspaceHost(
 
         await CloseScopeAsync();
         var isLost = false;
+        IAccountSession? result = account;
         account.StorageLost += OnLost;
         (Operation, _locked) = (operation, account);
         Changed?.Invoke(this, EventArgs.Empty);
         try
         {
-            await run(account);
+            result = await run(account);
         }
         finally
         {
@@ -171,18 +185,24 @@ public sealed class WorkspaceHost(
             {
                 // Hesap kapatıldı; yeniden açılmaz.
             }
-            else if (isLost)
+            else if (result is null)
+            {
+                _lastPages.Remove(account.Id);
+                Apply(welcome.Service.Current);
+                Changed?.Invoke(this, EventArgs.Empty);
+            }
+            else if ((isLost && result == account) || !Directory.Exists(result.Folder))
             {
                 // Harici disk çıkarıldı: boş bir kütüphane gösterilmez, hesap kilitlenir (Belge 03 §18).
-                await accounts.LockAsync(account);
+                await accounts.LockAsync(result);
                 Apply(welcome.Service.Current);
                 Changed?.Invoke(this, EventArgs.Empty);
                 StorageLost?.Invoke(this, EventArgs.Empty);
             }
             else
             {
-                await OpenAsync(account);
-                await accounts.RememberAsync(account);
+                await OpenAsync(result);
+                await accounts.RememberAsync(result);
             }
         }
 

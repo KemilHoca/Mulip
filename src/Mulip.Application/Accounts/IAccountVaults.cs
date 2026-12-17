@@ -83,16 +83,33 @@ public interface IAccountVaults
 
     /// <summary>Bekleyen oturum belirtecini geçersiz kılar.</summary>
     void ForgetSession();
+
+    /// <summary>Silinen hesabın bu bilgisayardaki cihaz anahtarını siler.</summary>
+    void ForgetDevice(Guid accountId);
+
+    /// <summary>Hesabın doğrulanmış kopyasını yeni klasöre yazar ve açar. Verilen oturum ve klasörü değişmez.</summary>
+    Task<AccountResult<IAccountSession>> CopyAsync(
+        IAccountSession account, NewFolder folder, IProgress<double>? progress = null, CancellationToken cancellationToken = default);
+
+    /// <summary>İki parolayı sınar, yeni ana anahtarı ve kurtarma anahtarını üretir. Diske yazmaz.</summary>
+    Task<AccountResult<IPendingAccount>> PrepareRenewalAsync(IAccountSession account, string password, string backupPassword);
+
+    /// <summary><see cref="CopyAsync"/> gibidir; kopya yeni ana anahtarla şifrelenir.</summary>
+    Task<AccountResult<IAccountSession>> RenewAsync(
+        IAccountSession account, IPendingAccount renewed, NewFolder folder, IProgress<double>? progress = null, CancellationToken cancellationToken = default);
+
+    /// <summary>Klasördeki yalnız Mulip'e ait dosyaları siler. Klasör başka bir hesabınsa dokunmaz.</summary>
+    Task<FolderRemoval> RemoveFolderAsync(Guid accountId, string folder);
 }
 
 public interface IAccountRegistry
 {
     /// <summary>Kayıt defteri bozuksa kopyası saklanır ve varsayılan klasördeki hesaplardan yeniden kurulur.</summary>
-    Task<IReadOnlyList<AccountEntry>> LoadAsync(CancellationToken cancellationToken = default);
+    Task<AccountList> LoadAsync(CancellationToken cancellationToken = default);
 
     /// <exception cref="IOException">Kayıt defteri yazılamadı.</exception>
     /// <exception cref="UnauthorizedAccessException">Klasöre yazma izni yok.</exception>
-    Task SaveAsync(IReadOnlyList<AccountEntry> accounts, CancellationToken cancellationToken = default);
+    Task SaveAsync(AccountList list, CancellationToken cancellationToken = default);
 
     /// <summary>Yeni hesap için klasör; <paramref name="parentFolder"/> boşsa uygulamanın veri klasöründe.</summary>
     string FolderForNewAccount(string? parentFolder);

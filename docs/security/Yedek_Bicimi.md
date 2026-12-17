@@ -35,7 +35,7 @@ Hesapta zaten eksik veya bozuk olan görsel ve sözler atlanır, sayısı kullan
 
 | Yol | Kimlik ve Master Key | Sırlar |
 |---|---|---|
-| Birleştirme | Değişmez; yalnız aynı hesap kabul edilir | Değişmez |
+| Birleştirme | Değişmez; yalnız aynı hesap kabul edilir (anahtarı yenilenmişse eski anahtarın özetinden tanınır) | Değişmez |
 | Aynı hesabı kurma | Yedektekiyle aynı | Ana parola ve kurtarma anahtarı yeni, yedekleme parolası aynı |
 | Ayrı hesap | İkisi de yeni | Hepsi yeni; cihaz kayıtları taşınmaz |
 
@@ -63,7 +63,7 @@ Kasa kaydından önceki her kesinti eski hesabı, sonrakiler yeni hesabı bırak
 
 - Görünen: hesabın UUID'si, yedek tarihi, dosya sayısı ve boyutları. Hesap adı, şarkı adları ve belge adları görünmez.
 - Yedek, yedekleme parolası kadar güçlüdür. Dosyayı ele geçiren biri parolayı çevrimdışı deneyebilir; Argon2id bunu yavaşlatır, engellemez.
-- Yedek, hesabın Master Key'ini içerir. Eski yedeği ve onun parolasını bilen biri, hesap klasörüne de erişirse güncel hesabı çözebilir; hesabın parolalarını değiştirmek bunu engellemez. Bunun için Master Key yenileme gerekir (Aşama 12 listesinde).
+- Yedek, hesabın Master Key'ini içerir. Eski yedeği ve onun parolasını bilen biri, hesap klasörüne de erişirse güncel hesabı çözebilir; hesabın parolalarını değiştirmek bunu engellemez. Bunun için Ayarlar > Güvenlik > Ana Şifreleme Anahtarını Yenile kullanılır; yedeğin kendisi yine açılabilir.
 - ZIP'in tarih gibi alanlarındaki değişiklik fark edilmez; içeriği etkilemez.
 
 ## Ölçüm

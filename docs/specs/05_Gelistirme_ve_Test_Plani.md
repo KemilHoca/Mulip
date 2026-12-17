@@ -114,6 +114,7 @@ Akademik çekirdek, nihai ürünün atılacak bir demosu değil; aynı mimari ve
 - Daha önce hiçbir aşamada yazmayan özellikler: vurgu rengi, arayüz ölçeği, yoğunluk ve yazı boyutu, pencere konumunu hatırlama, bildirim düzeyleri, geçmişi ve sesleri, yardım balonları (Belge 01 §5); uygulama içi kılavuz ve hata raporları (Belge 01 §18).
   - **Tamamlandı (Bölüm 1, 17.12.2026):** bu maddedekilerin hepsi. Yalnız Windows'ta denendi.
 - Hesaplarla ilgili kalan işler: hesap silme ("başka cihazda devam et" ve "bir daha kullanmayacağım", Belge 03 §15), hesap klasörünü uygulama içinden taşıma (Belge 03 §18), Master Key yenileme (Belge 03 §15).
+  - **Tamamlandı (Bölüm 2, 17.12.2026).** Kesinti, iptal, dolu disk ve çıkarılan disk testlerde yazılımla canlandırıldı; gerçek elektrik kesintisi ve gerçek harici diskle denenmedi.
 - Erişilebilirlik, yerelleştirme, performans, güvenlik, lisans denetimi, kurulum paketleri, taşınabilir paket ve kullanıcı kılavuzu.
 - Windows Portable ZIP/EXE + Installer; macOS DMG; Linux AppImage/DEB.
 - .NET çalışma zamanı uygulamayla birlikte dağıtılır; yerel FFmpeg ve işletim sistemi bağımlılıkları ayrıca belgelenip paketlenir/kurulur.

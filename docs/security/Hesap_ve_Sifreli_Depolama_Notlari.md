@@ -25,7 +25,7 @@ header                         kimlik ve anahtar zarfları (şifresiz, sır içe
 manifest.json.enc              geçerli dosyaların listesi
 manifest.previous.json.enc     kütüphanedeki son değişiklikten önceki liste
 account.<uuid>.json.enc        hesap adı, açıklama
-Data/                          songs, artists, song-artists, settings, devices
+Data/                          songs, artists, song-artists, settings, devices, former-keys
 Trash/  Tombstones/            Çöp Kutusu ve kalıcı silme izleri
 Operations/                    işlem günlüğü, işlem geçmişi, bütünlük raporları, açık hesap kilidi
 Recovery/                      her dosyanın ikinci kopyası, saklanan bozuk dosyalar, son birleştirmeden önceki belgeler
@@ -64,11 +64,12 @@ Hesabın görünen adı ve klasörü, parola girmeden listelenebilmesi için `Ac
 - [ ] `Accounts/AccountVault.cs`: kayıt sırası, günlük ve onarım kuralları
 - [ ] `Accounts/SessionTicket.cs` ve `Mulip.Platform/WindowsBootIdentity.cs`: yeniden başlatma, hızlı başlatma ve oturum kapatma
 - [ ] `Backup/`: yedek biçimi ve birleştirme ([Yedek_Bicimi.md](Yedek_Bicimi.md))
+- [ ] `Accounts/AccountTransfer.cs`, `AccountFiles.cs`, `KeyLineage.cs` ve `AccountService.ReplaceAsync`: taşıma, anahtar yenileme ve silmenin sırası
 - [ ] Gerçek elektrik kesintisi ve çıkarılabilir diskte deneme (testler adımları yazılımla keser)
 
 ## Henüz yapılmayanlar
 
-Şifreli müzik/video biçimi (ayrı inceleme kapısı), hesabı silme, hesap klasörünü uygulama içinden taşıma ve Master Key yenileme.
+Şifreli müzik/video biçimi (ayrı inceleme kapısı).
 
 ## Ölçüm
 
@@ -101,3 +102,22 @@ Geliştirme bilgisayarında, 10.000 şarkıyla, Release derlemede tek çalışt�
 - Yedeğin biçimi, korudukları ve korumadıkları ayrı belgededir: [Yedek_Bicimi.md](Yedek_Bicimi.md).
 - İşlem geçmişi (son 20 işlem) şifreli kasadadır; kayıt adlarını içerebilir. Parola, anahtar veya dosya içeriği içermez.
 - Dışa aktarılan müzik dosyaları ve birleştirme raporunun metin dosyası şifresizdir.
+
+## Taşıma, anahtar yenileme ve silme (Aşama 12)
+
+| Adım | Kesilirse geçerli olan |
+|---|---|
+| 1. Taslak klasörün yeri kayıt defterine yazılır | Eski klasör |
+| 2. Dosyalar taslağa yazılır, diskten yeniden okunup karşılaştırılır | Eski klasör; taslak açılışta silinir |
+| 3. Taslak asıl adını alır ve gerçekten açılır | Eski klasör |
+| 4. `registry.json` tek yazmada yeni klasörü gösterir | Yeni klasör |
+| 5. Eski klasör silinir (önce `header`) | Yeni klasör; silme açılışta tamamlanır |
+
+- Yeni klasör 4. adımdan sonra okunamıyorsa (disk çıkarıldıysa) eskisine dönülür.
+- Anahtar yenilemede bütün dosyalar yeni Master Key ve yeni DEK'lerle yazılır. Eski kurtarma anahtarı, eski zarflar ve eski oturum belirteci yeni klasörü açmaz.
+- Yenileme geçmişe işlemez: eski yedeği veya eski klasörün kopyasını elinde tutan ve onun sırrını bilen biri o günkü veriyi okuyabilir.
+- Eski anahtarı bilen biri, aynı hesaba aitmiş gibi görünen sahte bir yedek üretebilir. Kullanıcı onu açıp ön izlemeyi onaylamadıkça hesaba girmez.
+- `registry.json` şifresizdir; `foldersToRemove` yalnız hesap kimliği ve klasör yolu içerir.
+- Silinen dosyaların SSD'den veya sistem anlık görüntülerinden kurtarılamayacağı garanti edilmez. Anahtar zarfları da aynı diskte olduğu için bu sınır onları da kapsar.
+
+**Düzeltilen hata:** Yenilenen dinleme geçmişi ve arama dizini dosyalarının eski sürümleri silinmiyor, "tanınmayan dosya" olarak bildiriliyordu. Artık siliniyor. Eski birikenleri tam kontrol temizler; yalnız hesabın anahtarıyla açılan ve yerine daha yenisi geçerli olan dosya silinir.

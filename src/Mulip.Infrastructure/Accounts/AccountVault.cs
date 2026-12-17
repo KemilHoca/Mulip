@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using Mulip.Application.Integrity;
 using Mulip.Application.Library;
+using Mulip.Application.Storage;
 using Mulip.Infrastructure.Security;
 using Mulip.Infrastructure.Storage;
 
@@ -31,7 +32,7 @@ internal sealed partial class AccountVault : IDisposable
 
     private static readonly string ManifestMirror = Path.Combine(RecoveryDirectory, ManifestFile);
     private static readonly string JournalFile = Path.Combine("Operations", "journal.json");
-    private static readonly string LockFile = Path.Combine("Operations", "session.lock");
+    private static readonly string LockFile = AccountFiles.LockFile;
 
     private readonly string _folder;
     private readonly Guid _accountId;
@@ -181,7 +182,14 @@ internal sealed partial class AccountVault : IDisposable
                 await CheckFileAsync(file, findings).ConfigureAwait(false);
             }
 
-            findings.AddRange(FindUnknownFiles());
+            foreach (var finding in FindUnknownFiles())
+            {
+                if (!await TryDeleteReplacedAsync(finding.Subject).ConfigureAwait(false))
+                {
+                    findings.Add(finding);
+                }
+            }
+
             return findings;
         }
         finally
@@ -417,7 +425,7 @@ internal sealed partial class AccountVault : IDisposable
         var retained = Paths(RetainedFiles(_manifest, _previous)).ToHashSet(StringComparer.Ordinal);
         foreach (var path in (journal?.Created ?? []).Concat(journal?.Obsolete ?? []))
         {
-            if (path is not null && DocumentPath().IsMatch(path) && !retained.Contains(path))
+            if (path is not null && AccountFiles.IsDocument(path) && !retained.Contains(path) && File.Exists(Full(path)))
             {
                 File.Delete(Full(path));
             }
@@ -518,6 +526,33 @@ internal sealed partial class AccountVault : IDisposable
                 && !path.StartsWith(Path.Combine(RecoveryDirectory, SnapshotPrefix), StringComparison.Ordinal))
             .Select(path => new IntegrityFinding(IntegrityProblem.UnknownFile, IntegrityAction.LeftUntouched, path))
             .ToList();
+    }
+
+    /// <summary>
+    /// Önceki sürümler, yenilenen geçmiş ve arama dizini dosyalarının eskisini silmiyordu. Yalnız bu hesabın anahtarıyla
+    /// açılan ve yerine daha yenisi geçerli olan dosya silinir; ötekiler "tanınmayan dosya" olarak kalır.
+    /// </summary>
+    private async Task<bool> TryDeleteReplacedAsync(string path)
+    {
+        var name = Path.GetFileName(path).Split('.')[0];
+        if (!AccountFiles.IsDocument(path)
+            || (name != DocumentNames.SearchIndex && !name.StartsWith(DocumentNames.HistoryPrefix, StringComparison.Ordinal))
+            || _manifest.Find(name) is not { } current
+            || File.GetLastWriteTimeUtc(Full(path)) >= current.SavedAt.UtcDateTime)
+        {
+            return false;
+        }
+
+        try
+        {
+            _ = EncryptedBlob.Decrypt(_key, _accountId, name, await File.ReadAllBytesAsync(Full(path)).ConfigureAwait(false));
+            File.Delete(Full(path));
+            return true;
+        }
+        catch (Exception exception) when (exception is CryptographicException or NewerFormatException or IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
     }
 
     private async Task EnsureNotChangedOutsideAsync()
@@ -649,9 +684,6 @@ internal sealed partial class AccountVault : IDisposable
             return null;
         }
     }
-
-    [GeneratedRegex(@"^((Data|Trash|Tombstones|Operations|Recovery)[\\/])?[a-z-]+\.[0-9a-f]{32}\.json\.enc$")]
-    private static partial Regex DocumentPath();
 
     [GeneratedRegex(@"\.[0-9a-f]{32}\.tmp$")]
     private static partial Regex TemporaryFile();
