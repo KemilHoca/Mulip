@@ -702,6 +702,7 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Video_Empty" xml:space="preserve"><value>No videos yet. Add a concert or a clip and link it to your songs.</value></data>
   <data name="Video_AccountClosed" xml:space="preserve"><value>Videos cannot be added to encrypted accounts yet. The encryption format for large files is waiting for an independent security review.</value></data>
   <data name="Video_NoTools" xml:space="preserve"><value>FFmpeg, which videos need, was not found.</value></data>
+  <data name="Video_NoEncoder" xml:space="preserve"><value>Adding videos and Canvas needs the H.264 encoder of a graphics card, and none was found on this computer. Videos already added can be played.</value></data>
   <data name="Video_NoVideo" xml:space="preserve"><value>The file has no supported video in it.</value></data>
   <data name="Video_Choose" xml:space="preserve"><value>Choose videos</value></data>
   <data name="Video_Waiting" xml:space="preserve"><value>Waiting</value></data>
@@ -1350,4 +1351,7 @@ Size: {1}
   <data name="Account_BackupGone" xml:space="preserve"><value>The backup file is no longer there or has changed. The account was not deleted.</value></data>
   <data name="Account_OtherFiles" xml:space="preserve"><value>{0} files in the folder that do not belong to Mulip were left in place: {1}</value></data>
   <data name="Account_RemovalPending" xml:space="preserve"><value>Some old files could not be deleted yet; they will be deleted the next time Mulip starts.</value></data>
+  <data name="Help_Licenses" xml:space="preserve"><value>Licenses</value></data>
+  <data name="Help_LicensesText" xml:space="preserve"><value>Components used by Mulip and their license texts.</value></data>
+  <data name="Help_LicenseComponent" xml:space="preserve"><value>Component</value></data>
 </root>

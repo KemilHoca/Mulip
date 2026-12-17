@@ -5,11 +5,11 @@
              x:Class="Mulip.Desktop.Views.YearSummaryView"
              x:DataType="vm:YearSummaryViewModel">
   <StackPanel Width="520" Spacing="16">
-    <DockPanel>
+    <views:HeaderPanel>
       <ComboBox x:Name="SummaryYear" DockPanel.Dock="Right" MinWidth="110" ItemsSource="{Binding Years}" SelectedItem="{Binding Year}"
                 AutomationProperties.Name="{DynamicResource Str.Year_Year}" />
       <TextBlock Classes="h1" VerticalAlignment="Center" Text="{Binding Title}" />
-    </DockPanel>
+    </views:HeaderPanel>
     <TextBlock Classes="muted" Text="{DynamicResource Str.Year_Empty}" IsVisible="{Binding IsEmpty}" />
     <ItemsControl ItemsSource="{Binding Tiles}" IsVisible="{Binding !IsEmpty}">
       <ItemsControl.ItemsPanel>

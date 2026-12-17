@@ -12,6 +12,12 @@
           "Microsoft.TestPlatform.TestHost": "18.13.0"
         }
       },
+      "SkiaSharp.NativeAssets.Linux": {
+        "type": "Direct",
+        "requested": "[3.119.4, )",
+        "resolved": "3.119.4",
+        "contentHash": "UAyVzbqNfZsZbKbzj68zXLyUyF/SbTKmzTfOO6qDu++dtIUMMTzPBe8oOuzU/DiewpfKoUUlOSsJmqWc6blxBw=="
+      },
       "xunit.runner.visualstudio": {
         "type": "Direct",
         "requested": "[3.1.5, )",
@@ -175,7 +181,7 @@
       "mulip.application": {
         "type": "Project",
         "dependencies": {
-          "Mulip.Core": "[1.0.0, )"
+          "Mulip.Core": "[0.12.0, )"
         }
       },
       "mulip.core": {
@@ -184,7 +190,7 @@
       "mulip.infrastructure": {
         "type": "Project",
         "dependencies": {
-          "Mulip.Application": "[1.0.0, )",
+          "Mulip.Application": "[0.12.0, )",
           "NSec.Cryptography": "[26.4.0, )",
           "SkiaSharp": "[3.119.4, )",
           "SoundFlow": "[1.4.2, )",
@@ -194,8 +200,9 @@
       "mulip.platform": {
         "type": "Project",
         "dependencies": {
-          "Mulip.Application": "[1.0.0, )",
-          "System.Security.Cryptography.ProtectedData": "[10.0.16, )"
+          "Mulip.Application": "[0.12.0, )",
+          "System.Security.Cryptography.ProtectedData": "[10.0.16, )",
+          "Tmds.DBus.Protocol": "[0.94.1, )"
         }
       },
       "NSec.Cryptography": {
@@ -227,6 +234,12 @@
         "requested": "[10.0.16, )",
         "resolved": "10.0.16",
         "contentHash": "OQ//5KAkMYVd4qboo5sUKfYZW+BDprAgx7wzLNBkNXB1+hmh8u0GIglDwakZ2rEDUHpczbIipqlIfNscAPV2tw=="
+      },
+      "Tmds.DBus.Protocol": {
+        "type": "CentralTransitive",
+        "requested": "[0.94.1, )",
+        "resolved": "0.94.1",
+        "contentHash": "11YMr7FnAbL83bQmVxlhbIKHvSLxjO81D12Ej0QMSGXMDTxNA9MTOa4MQxx43nv5el/efuPHwzyrj6a5ha2gug=="
       },
       "z440.atl.core": {
         "type": "CentralTransitive",

@@ -5,10 +5,10 @@
              x:Class="Mulip.Desktop.Views.CollectionPageView"
              x:DataType="vm:CollectionPageViewModel">
   <Grid RowDefinitions="Auto,Auto,*" RowSpacing="16" Margin="{DynamicResource Padding.Page}">
-    <DockPanel>
+    <views:HeaderPanel>
       <Button x:Name="AddCollection" DockPanel.Dock="Right" Classes="action primary" Content="{Binding AddText}" Command="{Binding AddCommand}" />
       <TextBlock Classes="h1" VerticalAlignment="Center" Text="{Binding Title}" />
-    </DockPanel>
+    </views:HeaderPanel>
     <WrapPanel Grid.Row="1" ItemSpacing="8" LineSpacing="8">
       <TextBox x:Name="CollectionSearch" Width="220" MinHeight="{DynamicResource Density.ControlHeight}" VerticalContentAlignment="Center"
                CornerRadius="{DynamicResource Radius.Control}" PlaceholderText="{DynamicResource Str.Collection_Search}"

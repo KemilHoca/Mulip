@@ -5,13 +5,14 @@
              x:Class="Mulip.Desktop.Views.VideosView"
              x:DataType="vm:VideosViewModel">
   <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="12" Margin="{DynamicResource Padding.Page}">
-    <DockPanel>
+    <views:HeaderPanel>
       <Button x:Name="AddVideo" DockPanel.Dock="Right" Classes="action primary" Content="{DynamicResource Str.Video_Add}" Command="{Binding AddCommand}" />
       <TextBlock Classes="h1" Text="{DynamicResource Str.Nav_Videos}" />
-    </DockPanel>
+    </views:HeaderPanel>
 
     <StackPanel Grid.Row="1" Spacing="8">
       <TextBlock Classes="muted" Text="{DynamicResource Str.Video_AccountClosed}" IsVisible="{Binding !IsSupported}" />
+      <TextBlock x:Name="NoVideoEncoder" Classes="muted" TextWrapping="Wrap" Text="{DynamicResource Str.Video_NoEncoder}" IsVisible="{Binding HasNoEncoder}" />
       <TextBox x:Name="VideoSearch" Width="280" HorizontalAlignment="Left" Text="{Binding SearchText}" IsVisible="{Binding IsSupported}"
                PlaceholderText="{DynamicResource Str.Video_Search}" AutomationProperties.Name="{DynamicResource Str.Video_Search}" />
     </StackPanel>

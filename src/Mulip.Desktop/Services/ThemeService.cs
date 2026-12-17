@@ -160,7 +160,7 @@ public sealed class ThemeService
         Set(isDark ? "#1C1C1C" : "#F0F0F0", "Brush.Button");
         Set(isDark ? "#3A3A3A" : "#D0D0D0", "Brush.ButtonHover", "ExpanderHeaderBackgroundPointerOver", "ExpanderHeaderBackgroundPressed");
         Set(isDark ? "#FFD166" : "#5C3B00", "Brush.Warning");
-        Set(isDark ? "#FFB3B3" : "#8A0000", "Brush.Error");
+        Set(isDark ? "#FFC2C2" : "#7A0000", "Brush.Error");
         Set(isDark ? "#E6000000" : "#CC000000", "Brush.Scrim");
 
         void Set(string color, params string[] keys)

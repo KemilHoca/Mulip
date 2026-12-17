@@ -213,7 +213,7 @@ public sealed class SmartMixTests
         _events.Reverse();
         var watch = Stopwatch.StartNew();
         Assert.Equal(10_000, Profile().Order(_songs.Select(song => song.Id), null, new Random(1)).Count);
-        Assert.True(watch.ElapsedMilliseconds < 3000, $"{watch.ElapsedMilliseconds} ms");
+        Assert.True(watch.ElapsedMilliseconds < TimedTests.Limit(3000), $"{watch.ElapsedMilliseconds} ms");
     }
 
     private static Guid Genre(string name) => GenreCatalog.All.Single(genre => genre.Name == name).Id;

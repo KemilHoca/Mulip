@@ -1,0 +1,35 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mulip.Desktop.ViewModels"
+             xmlns:services="using:Mulip.Desktop.Services"
+             x:Class="Mulip.Desktop.Views.LicensesView"
+             x:DataType="vm:LicensesViewModel">
+  <StackPanel Spacing="12">
+    <TextBlock Classes="h3" Text="{Binding Title}" />
+    <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource Str.Help_LicensesText}" />
+    <ComboBox x:Name="LicenseComponent" Classes="initial-focus" HorizontalAlignment="Stretch" ItemsSource="{Binding Components}" SelectedItem="{Binding Selected}"
+              AutomationProperties.Name="{DynamicResource Str.Help_LicenseComponent}">
+      <ComboBox.ItemTemplate>
+        <DataTemplate x:DataType="services:LicenseText">
+          <TextBlock MaxWidth="460" TextTrimming="CharacterEllipsis" Text="{Binding Name}" />
+        </DataTemplate>
+      </ComboBox.ItemTemplate>
+    </ComboBox>
+    <!-- Metin uzun olduğu için satır satır sanallaştırılır. -->
+    <ListBox x:Name="LicenseLines" Height="340" ItemsSource="{Binding Selected.Lines}" Background="{DynamicResource Brush.Background}"
+             AutomationProperties.Name="{Binding Title}">
+      <ListBox.Styles>
+        <Style Selector="ListBoxItem">
+          <Setter Property="Padding" Value="8,0" />
+          <Setter Property="MinHeight" Value="0" />
+        </Style>
+      </ListBox.Styles>
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="x:String">
+          <TextBlock Classes="caption" TextWrapping="Wrap" Text="{Binding}" />
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+    <Button x:Name="CloseLicenses" Classes="action" HorizontalAlignment="Right" IsCancel="True" Content="{DynamicResource Str.Common_Close}" Command="{Binding CancelCommand}" />
+  </StackPanel>
+</UserControl>

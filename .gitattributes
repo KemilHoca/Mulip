@@ -1,0 +1,3 @@
+# Kabuk betikleri Windows'te de Linux satır sonuyla durur; yoksa çalışmaz.
+*.sh text eol=lf
+tools/package/linux/* text eol=lf

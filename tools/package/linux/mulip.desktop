@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Mulip
+GenericName=Music Library
+GenericName[tr]=Müzik Kütüphanesi
+Comment=Local, offline music library
+Comment[tr]=Yerel ve çevrimdışı müzik kütüphanesi
+Exec=mulip
+Icon=mulip
+Terminal=false
+Categories=AudioVideo;Audio;Player;
+Keywords=music;player;library;müzik;oynatıcı;
+StartupWMClass=Mulip.Desktop

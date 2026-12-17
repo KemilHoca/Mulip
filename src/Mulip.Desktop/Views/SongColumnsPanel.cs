@@ -90,12 +90,14 @@ public sealed class SongColumnsPanel : Panel
     private double[] Widths(double total)
     {
         // Sabit sütunlar: parça no, yayın tarihi, eklenme, favori, süre. Esnekler: ad 3, sanatçı 2, albüm 2, tür 1,5 pay.
-        double[] widths = [ShowsTrack ? 34 : 0, 0, 0, 0, 0, 0, 0, 28, 58];
+        // Sabit sütunlar yazı boyutuyla birlikte genişler; yoksa "Süre" gibi başlıklar bölünür.
+        var text = this.TryFindResource("FontSize.Body", out var size) && size is double body ? Math.Max(1, body / 14) : 1;
+        double[] widths = [ShowsTrack ? 34 * text : 0, 0, 0, 0, 0, 0, 0, 28, 58 * text];
         double[] shares = [0, 3, 2, 0, 0, 0, 0, 0, 0];
         TryAdd(ShowsAlbum, 3, 0, 2);
-        TryAdd(ShowsReleaseDate, 5, 84, 0);
+        TryAdd(ShowsReleaseDate, 5, 84 * text, 0);
         TryAdd(ShowsGenres, 4, 0, 1.5);
-        TryAdd(ShowsAddedAt, 6, 120, 0);
+        TryAdd(ShowsAddedAt, 6, 120 * text, 0);
 
         var unit = Math.Max(0, Free(widths, shares) / shares.Sum());
         for (var index = 0; index < widths.Length; index++)

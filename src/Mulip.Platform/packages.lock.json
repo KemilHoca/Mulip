@@ -8,10 +8,16 @@
         "resolved": "10.0.16",
         "contentHash": "OQ//5KAkMYVd4qboo5sUKfYZW+BDprAgx7wzLNBkNXB1+hmh8u0GIglDwakZ2rEDUHpczbIipqlIfNscAPV2tw=="
       },
+      "Tmds.DBus.Protocol": {
+        "type": "Direct",
+        "requested": "[0.94.1, )",
+        "resolved": "0.94.1",
+        "contentHash": "11YMr7FnAbL83bQmVxlhbIKHvSLxjO81D12Ej0QMSGXMDTxNA9MTOa4MQxx43nv5el/efuPHwzyrj6a5ha2gug=="
+      },
       "mulip.application": {
         "type": "Project",
         "dependencies": {
-          "Mulip.Core": "[1.0.0, )"
+          "Mulip.Core": "[0.12.0, )"
         }
       },
       "mulip.core": {

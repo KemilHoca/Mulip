@@ -1,0 +1,78 @@
+# Gönderilen kodu üç işletim sisteminde derler ve test eder. Depoya yazmaz, sürüm yayımlamaz.
+# Elle başlatmak için: GitHub > Actions > "Derle ve test et" > Run workflow
+name: Derle ve test et
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: ${{ matrix.system }}
+    runs-on: ${{ matrix.system }}
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        system: [windows-2025, ubuntu-24.04, macos-15]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: FFmpeg (Windows)
+        if: runner.os == 'Windows'
+        run: ./tools/ffmpeg/Get-FFmpeg.ps1
+      - name: FFmpeg (Linux)
+        if: runner.os == 'Linux'
+        run: bash tools/ffmpeg/get-ffmpeg-linux.sh
+      - name: FFmpeg önbelleği (macOS)
+        if: runner.os == 'macOS'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: tools/ffmpeg/bin-macos
+          key: ffmpeg-macos-${{ runner.arch }}-${{ hashFiles('tools/ffmpeg/build-macos.sh') }}
+      - name: FFmpeg (macOS, kaynaktan)
+        if: runner.os == 'macOS'
+        run: bash tools/ffmpeg/build-macos.sh
+
+      - name: Bağımlılıklar (kilit dosyası değişmişse durur)
+        if: runner.os == 'Windows'
+        run: dotnet restore Mulip.sln --locked-mode
+      - name: Derle
+        run: dotnet build Mulip.sln -c Release
+      - name: Bilinen güvenlik açıkları
+        shell: bash
+        run: |
+          dotnet list Mulip.sln package --vulnerable --include-transitive | tee acik.txt
+          ! grep -qE '> .*(Low|Moderate|High|Critical)' acik.txt
+
+      - name: Test
+        if: runner.os != 'Linux'
+        run: dotnet test Mulip.sln -m:1 -c Release --no-build --logger trx
+      - name: Test (Linux, parola deposuyla)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends gnome-keyring dbus-x11 libfontconfig1 libasound2t64
+          dbus-run-session -- bash -c 'echo -n test | gnome-keyring-daemon --unlock --components=secrets > /dev/null; dotnet test Mulip.sln -m:1 -c Release --no-build --logger trx'
+
+      - name: Test sonuçları
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-${{ matrix.system }}
+          path: '**/TestResults/*.trx'
+          retention-days: 7

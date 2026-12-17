@@ -5,7 +5,7 @@ using Mulip.Application.Security;
 
 namespace Mulip.Platform;
 
-/// <summary>Güvenli deposu henüz desteklenmeyen sistemler: sır düz metin yazılmaz, parola her açılışta istenir.</summary>
+/// <summary>Desteklenmeyen sistemler: sır düz metin yazılmaz, parola her açılışta istenir.</summary>
 public sealed class UnavailableSecureKeyStore : ISecureKeyStore
 {
     public bool IsAvailable => false;
@@ -22,7 +22,7 @@ public sealed class UnknownBootIdentity : IBootIdentity
     public string? Current => null;
 }
 
-/// <summary>Medya kutusu, uyku bildirimi ve tek pencere desteği henüz yazılmamış sistemler.</summary>
+/// <summary>Desteklenmeyen sistemlerde medya kutusu, uyku bildirimi ve tek pencere.</summary>
 public sealed class UnavailableSystemIntegration : ISystemMediaControls, IPowerEvents, ISingleInstance
 {
     public event EventHandler<MediaCommand>? CommandReceived { add { } remove { } }
@@ -54,22 +54,33 @@ public static class PlatformServices
 #if WINDOWS
         new WindowsMediaControls();
 #else
-        new UnavailableSystemIntegration();
+        OperatingSystem.IsLinux() ? new LinuxMediaControls()
+        : OperatingSystem.IsMacOS() ? new MacMediaControls()
+        : new UnavailableSystemIntegration();
 #endif
 
     public static IPowerEvents CreatePowerEvents() =>
-        OperatingSystem.IsWindows() ? new WindowsPowerEvents() : new UnavailableSystemIntegration();
+        OperatingSystem.IsWindows() ? new WindowsPowerEvents()
+        : OperatingSystem.IsLinux() ? new LinuxPowerEvents()
+        : OperatingSystem.IsMacOS() ? new MacPowerEvents()
+        : new UnavailableSystemIntegration();
 
     /// <param name="dataFolder">Farklı veri klasörü kullanan Mulip'ler birbirini engellemez.</param>
     public static ISingleInstance CreateSingleInstance(string dataFolder)
     {
         var name = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(dataFolder.ToUpperInvariant())), 0, 8);
-        return OperatingSystem.IsWindows() ? new WindowsSingleInstance($"Mulip-{name}") : new UnavailableSystemIntegration();
+        return OperatingSystem.IsWindows() ? new WindowsSingleInstance($"Mulip-{name}") : new UnixSingleInstance(dataFolder, $"Mulip-{name}");
     }
 
     public static ISecureKeyStore CreateSecureKeyStore(string folder) =>
-        OperatingSystem.IsWindows() ? new WindowsSecureKeyStore(folder) : new UnavailableSecureKeyStore();
+        OperatingSystem.IsWindows() ? new WindowsSecureKeyStore(folder)
+        : OperatingSystem.IsLinux() ? new LinuxSecureKeyStore(folder)
+        : OperatingSystem.IsMacOS() ? new MacSecureKeyStore(folder)
+        : new UnavailableSecureKeyStore();
 
     public static IBootIdentity CreateBootIdentity() =>
-        OperatingSystem.IsWindows() ? new WindowsBootIdentity() : new UnknownBootIdentity();
+        OperatingSystem.IsWindows() ? new WindowsBootIdentity()
+        : OperatingSystem.IsLinux() ? new LinuxBootIdentity()
+        : OperatingSystem.IsMacOS() ? new MacBootIdentity()
+        : new UnknownBootIdentity();
 }

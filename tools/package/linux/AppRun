@@ -1,0 +1,13 @@
+#!/bin/sh
+# AppImage'ın başlangıç noktası.
+here="$(dirname "$(readlink -f "$0")")"
+
+# .NET, dil kuralları (ör. Türkçe i/İ) için sistemin ICU kitaplığını ister; hemen her masaüstünde kuruludur.
+if ! ldconfig -p 2>/dev/null | grep -q libicuuc && ! ls /usr/lib*/libicuuc.so.* /usr/lib/*/libicuuc.so.* >/dev/null 2>&1; then
+    message="Mulip için ICU kitaplığı gerekir. Ubuntu/Debian: sudo apt install libicu-dev   Fedora: sudo dnf install libicu"
+    echo "$message" >&2
+    command -v zenity >/dev/null && zenity --error --text="$message" 2>/dev/null
+    exit 1
+fi
+
+exec "$here/usr/lib/mulip/Mulip.Desktop" "$@"

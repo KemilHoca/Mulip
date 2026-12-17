@@ -119,6 +119,7 @@ Akademik çekirdek, nihai ürünün atılacak bir demosu değil; aynı mimari ve
 - Windows Portable ZIP/EXE + Installer; macOS DMG; Linux AppImage/DEB.
 - .NET çalışma zamanı uygulamayla birlikte dağıtılır; yerel FFmpeg ve işletim sistemi bağımlılıkları ayrıca belgelenip paketlenir/kurulur.
 - GitHub sürümleri manuel yayımlanır; otomatik güncelleme yoktur.
+  - **Yazıldı (Bölüm 3, 17.12.2026):** platform servisleri, erişilebilirlik ve taşma testleri, performans ölçümü, lisans metinleri, paketler ve GitHub iş akışları. Windows ve Ubuntu (WSL) paketleri denendi. **Açık kalanlar:** macOS'un tamamı, gerçek Linux bilgisayarda uyku, tepsi ve video ekleme, ekran okuyucuyla kullanım, GitHub iş akışlarının ilk çalışması. Ayrıntı: `docs/Yayin_Kontrol_Listesi.md`.
 
 ## 3. Üniversite değerlendirme ölçütleriyle eşleştirme
 
@@ -180,6 +181,20 @@ JSON yazma/içe aktarma/yedekleme/geri yükleme/parola değiştirme sırasında 
 - Şarkı değiştirme: 1 saniyeden az.
 
 Bunlar kabul hedefidir, gerçekleşmiş başarı iddiası değildir. Referans test sınıfı: en az 4 çekirdekli CPU, 8 GB RAM ve SSD; kesin CPU/depolama/işletim sistemi ile sıcak/soğuk önbellek koşulları kaydedilir. Bütünlük/indeks kontrolü bitmeden arayüz kullanılabilir olmalı; arka plan işleri oynatmayı takılmaya zorlamamalıdır.
+
+**Ölçüm (17.12.2026, `PerformanceTests`):** Ryzen AI 7 350, 20 GB RAM, NVMe SSD, Windows 11, Release, sıcak önbellek, 10.000 şarkı, 800 sanatçı, 1.000 albüm; üç çalıştırmanın en yavaşı.
+
+| İş | Süre | Hedef |
+|---|---|---|
+| Paketlenmiş uygulamanın penceresi (ilk / sonraki açılış) | 2,9 sn / 1,5 sn | - |
+| Kütüphaneyi açma | 0,3–0,8 sn | toplam açılış 5 sn |
+| Kütüphane ekranı | 74 ms | 2 sn |
+| Kütüphanede arama (250 ms yazma beklemesi dahil) | 352 ms | 500 ms |
+| Genel arama (275 ms yazma beklemesi dahil) | 401 ms | 500 ms |
+| Filtre | 86 ms | 300 ms |
+| Şarkı ekleme ve kaydetme | 540 ms | - |
+
+Bilgisayar referans sınıftan (4 çekirdek, 8 GB RAM) hızlıdır; hedefler referans donanımda doğrulanmadı. Şarkı değiştirme süresi ayrıca ölçülmedi.
 
 ## 7. Platform test matrisi
 

@@ -5,10 +5,10 @@
              x:Class="Mulip.Desktop.Views.MixView"
              x:DataType="vm:MixViewModel">
   <Grid RowDefinitions="Auto,*" RowSpacing="12" Margin="{DynamicResource Padding.Page}">
-    <DockPanel>
+    <views:HeaderPanel>
       <Button x:Name="StartMix" DockPanel.Dock="Right" Classes="action primary" Content="{DynamicResource Str.Mix_Start}" Command="{Binding StartCommand}" />
       <TextBlock Classes="h1" VerticalAlignment="Center" Text="{DynamicResource Str.Nav_Mix}" />
-    </DockPanel>
+    </views:HeaderPanel>
     <ScrollViewer Grid.Row="1">
       <StackPanel Spacing="20" Margin="0,0,12,16">
         <TextBlock Classes="muted" Text="{DynamicResource Str.Mix_Intro}" />

@@ -384,4 +384,12 @@
   <Style Selector="views|GenreGraphView">
     <Setter Property="TextSize" Value="{DynamicResource FontSize.Caption}" />
   </Style>
+
+  <!-- Ekran okuyucu, odaklanan iç kutunun adını okur; ad dıştaki denetimden alınır. -->
+  <Style Selector="AutoCompleteBox /template/ TextBox#PART_TextBox">
+    <Setter Property="AutomationProperties.Name" Value="{Binding (AutomationProperties.Name), RelativeSource={RelativeSource TemplatedParent}}" />
+  </Style>
+  <Style Selector="CalendarDatePicker /template/ TextBox#PART_TextBox">
+    <Setter Property="AutomationProperties.Name" Value="{Binding (AutomationProperties.Name), RelativeSource={RelativeSource TemplatedParent}}" />
+  </Style>
 </Styles>

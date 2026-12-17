@@ -72,6 +72,8 @@ Hesap oluşturulurken yüksek entropili rastgele kurtarma anahtarı zorunlu olar
 
 Oturum belirteci önerisi: tek kullanımlık olmalı, işletim sisteminin güvenli deposuyla korunmalı ve mümkünse mevcut OS açılış kimliğine bağlanmalıdır; normal kapanış sonrasında yalnız bir kez tüketilmelidir. Açılış kimliği veya tek kullanımlık belirteç yaklaşımı işletim sistemleri arasında güvenilir biçimde uygulanamıyorsa platforma özgü güvenli geri dönüş tanımlanmalıdır. Oturum sırrı düz metin dosyada tutulamaz.
 
+**[TEKNİK KARAR — 17.12.2026, Aşama 12]** Linux'ta Secret Service deposu yoksa veya kilitliyse kullanılmaz sayılır: fazladan parola penceresi açılmaz, hesap parolası her açılışta sorulur. Sır, kullanıcının kendi D-Bus oturumundan "plain" aktarımla geçer; o oturuma erişen program aynı sırrı depodan zaten isteyebilir. macOS'ta imzasız uygulamanın kullanabildiği dosya tabanlı Anahtar Zinciri seçildi. **[DOĞRULAMA]** macOS bölümü hiçbir Mac'te denenmedi.
+
 ## 8. Demo hesabı izolasyonu
 
 Demo hesabı şifresiz, şifrelenmemiş ve sahte örnek veriler içeren yerleşik bir çalışma alanıdır. Nihai ürünün parçasıdır ve öğretmen sunumu için hızlı erişim yolu bulunmalıdır; normal ilk kurulumda öne çıkarılmaz. Demo veri alanı gerçek hesap depolamasından ayrıdır ve gerçek Master Key'lere ya da gerçek hesap klasörlerine erişemez. Demo verisi değiştirilebilir; yalnızca kullanıcının açık “Demo Verilerini Sıfırla” komutuyla başlangıç paketine döner. Uygulama güncellemesi kullanıcının demo değişikliklerini silmez. Demo hesabı silinemez, başka hesaba aktarılamaz ve gerçek kullanıcı hesabına dönüştürülemez. İzolasyon testleri zorunludur. Demo içerikleri sahte ve dağıtım/telif koşulları uygun örnek medyadan oluşur.

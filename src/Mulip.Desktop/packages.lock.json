@@ -171,11 +171,6 @@
         "resolved": "10.0.16",
         "contentHash": "kKh8j78Ec09QGH5Vp82pHxlPIa6U1svZPpGDdKSLK9/3sj02Ot93CDLGZQe8rX8T0ga8dGmD4cOJM302qwMzxw=="
       },
-      "SkiaSharp.NativeAssets.Linux": {
-        "type": "Transitive",
-        "resolved": "3.119.4",
-        "contentHash": "UAyVzbqNfZsZbKbzj68zXLyUyF/SbTKmzTfOO6qDu++dtIUMMTzPBe8oOuzU/DiewpfKoUUlOSsJmqWc6blxBw=="
-      },
       "SkiaSharp.NativeAssets.WebAssembly": {
         "type": "Transitive",
         "resolved": "3.119.4",
@@ -186,11 +181,6 @@
         "resolved": "3.119.4",
         "contentHash": "XOpbx/4CReO2wYsq2s6rbvdauc6dntG4Zv499sHGTJ87bwZaFXszFkwql3+FIZMc8kUPeaj3Mx2ezIJmo8a1Kg=="
       },
-      "Tmds.DBus.Protocol": {
-        "type": "Transitive",
-        "resolved": "0.94.1",
-        "contentHash": "11YMr7FnAbL83bQmVxlhbIKHvSLxjO81D12Ej0QMSGXMDTxNA9MTOa4MQxx43nv5el/efuPHwzyrj6a5ha2gug=="
-      },
       "Ude.NetStandard": {
         "type": "Transitive",
         "resolved": "1.2.0",
@@ -199,7 +189,7 @@
       "mulip.application": {
         "type": "Project",
         "dependencies": {
-          "Mulip.Core": "[1.0.0, )"
+          "Mulip.Core": "[0.12.0, )"
         }
       },
       "mulip.core": {
@@ -208,7 +198,7 @@
       "mulip.infrastructure": {
         "type": "Project",
         "dependencies": {
-          "Mulip.Application": "[1.0.0, )",
+          "Mulip.Application": "[0.12.0, )",
           "NSec.Cryptography": "[26.4.0, )",
           "SkiaSharp": "[3.119.4, )",
           "SoundFlow": "[1.4.2, )",
@@ -218,8 +208,9 @@
       "mulip.platform": {
         "type": "Project",
         "dependencies": {
-          "Mulip.Application": "[1.0.0, )",
-          "System.Security.Cryptography.ProtectedData": "[10.0.16, )"
+          "Mulip.Application": "[0.12.0, )",
+          "System.Security.Cryptography.ProtectedData": "[10.0.16, )",
+          "Tmds.DBus.Protocol": "[0.94.1, )"
         }
       },
       "NSec.Cryptography": {
@@ -240,6 +231,12 @@
           "SkiaSharp.NativeAssets.Win32": "3.119.4"
         }
       },
+      "SkiaSharp.NativeAssets.Linux": {
+        "type": "CentralTransitive",
+        "requested": "[3.119.4, )",
+        "resolved": "3.119.4",
+        "contentHash": "UAyVzbqNfZsZbKbzj68zXLyUyF/SbTKmzTfOO6qDu++dtIUMMTzPBe8oOuzU/DiewpfKoUUlOSsJmqWc6blxBw=="
+      },
       "SoundFlow": {
         "type": "CentralTransitive",
         "requested": "[1.4.2, )",
@@ -251,6 +248,12 @@
         "requested": "[10.0.16, )",
         "resolved": "10.0.16",
         "contentHash": "OQ//5KAkMYVd4qboo5sUKfYZW+BDprAgx7wzLNBkNXB1+hmh8u0GIglDwakZ2rEDUHpczbIipqlIfNscAPV2tw=="
+      },
+      "Tmds.DBus.Protocol": {
+        "type": "CentralTransitive",
+        "requested": "[0.94.1, )",
+        "resolved": "0.94.1",
+        "contentHash": "11YMr7FnAbL83bQmVxlhbIKHvSLxjO81D12Ej0QMSGXMDTxNA9MTOa4MQxx43nv5el/efuPHwzyrj6a5ha2gug=="
       },
       "z440.atl.core": {
         "type": "CentralTransitive",

@@ -60,7 +60,7 @@ public sealed class GlobalSearchTests
         var watch = Stopwatch.StartNew();
         Assert.Equal(10_000, Find(library, "sarki", lines).Songs.Count);
         Assert.Equal(10_000, Find(library, "39 uzun", lines).Lyrics.Count);
-        Assert.True(watch.ElapsedMilliseconds < 1000, $"{watch.ElapsedMilliseconds} ms");
+        Assert.True(watch.ElapsedMilliseconds < TimedTests.Limit(1000), $"{watch.ElapsedMilliseconds} ms");
     }
 
     private static SearchResults Find(LibraryData library, string text, Dictionary<Guid, IReadOnlyList<(string, string)>> lyrics) =>

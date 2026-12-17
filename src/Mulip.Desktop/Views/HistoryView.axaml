@@ -15,7 +15,7 @@
     </Style>
   </UserControl.Styles>
   <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12" Margin="{DynamicResource Padding.Page}">
-    <DockPanel>
+    <views:HeaderPanel>
       <Button x:Name="HistoryBack" Classes="icon" Margin="-8,0,8,0" Command="{Binding BackCommand}"
               ToolTip.Tip="{DynamicResource Str.Nav_Back}" AutomationProperties.Name="{DynamicResource Str.Nav_Back}">
         <Path Classes="icon" Data="{DynamicResource Icon.Back}" />
@@ -25,7 +25,7 @@
         <Button x:Name="DeleteAllHistory" Classes="action danger" Content="{DynamicResource Str.History_DeleteAll}" Command="{Binding DeleteAllCommand}" />
       </StackPanel>
       <TextBlock Classes="h1" VerticalAlignment="Center" Text="{DynamicResource Str.Nav_History}" />
-    </DockPanel>
+    </views:HeaderPanel>
     <WrapPanel Grid.Row="1" ItemSpacing="8" LineSpacing="8" IsVisible="{Binding !IsEmpty}">
       <TextBox x:Name="HistorySearch" Width="180" MinHeight="{DynamicResource Density.ControlHeight}" VerticalContentAlignment="Center"
                CornerRadius="{DynamicResource Radius.Control}" PlaceholderText="{DynamicResource Str.History_Search}" Text="{Binding SearchText}"

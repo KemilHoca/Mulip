@@ -2,6 +2,7 @@ using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -90,12 +91,17 @@ public sealed partial class ShellView : UserControl
             player.LeaveFullScreenCommand.Execute(null);
             e.Handled = true;
         }
-        else if (e.KeyModifiers == KeyModifiers.Control && e.Key is Key.Z or Key.Y && e.Source is not TextBox && ViewModel is { } viewModel)
+        else if (e.Source is not TextBox && ViewModel is { } viewModel && Matches(keys => keys.Undo))
         {
-            (e.Key == Key.Z ? viewModel.UndoCommand : viewModel.RedoCommand).Execute(null);
+            viewModel.UndoCommand.Execute(null);
             e.Handled = true;
         }
-        else if (e.KeyModifiers == KeyModifiers.Control && e.Key == Key.F && ViewModel is { IsCovered: false } shell)
+        else if (e.Source is not TextBox && ViewModel is { } model && Matches(keys => keys.Redo))
+        {
+            model.RedoCommand.Execute(null);
+            e.Handled = true;
+        }
+        else if (e.Key == Key.F && e.KeyModifiers == (Shortcuts?.CommandModifiers ?? KeyModifiers.Control) && ViewModel is { IsCovered: false } shell)
         {
             shell.OpenSearchCommand.Execute(null);
             Dispatcher.UIThread.Post(() => this.GetVisualDescendants().OfType<TextBox>().FirstOrDefault(box => box.Name == "SearchBox")?.Focus(), DispatcherPriority.Loaded);
@@ -110,7 +116,13 @@ public sealed partial class ShellView : UserControl
         {
             TogglePlay(e);
         }
+
+        bool Matches(Func<PlatformHotkeyConfiguration, List<KeyGesture>> select) =>
+            Shortcuts is { } keys && select(keys).Any(gesture => gesture.Matches(e));
     }
+
+    /// <summary>Windows ve Linux'ta Ctrl, macOS'ta Cmd ile çalışan kısayollar.</summary>
+    private static PlatformHotkeyConfiguration? Shortcuts => Avalonia.Application.Current?.PlatformSettings?.HotkeyConfiguration;
 
     private void OnPreviewKeyDown(object? sender, KeyEventArgs e)
     {

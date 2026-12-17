@@ -16,6 +16,12 @@ internal static class Program
     {
         var paths = MulipDataPaths.ForCurrentUser();
 
+        if (!OperatingSystem.IsWindows())
+        {
+            // Windows'ta klasör zaten yalnız kullanıcınındır; burada da bilgisayarın öteki kullanıcıları demo'yu okuyamasın.
+            Directory.CreateDirectory(paths.RootDirectory, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        }
+
         // Tepsideki Mulip yeniden açılmak istenirse ikinci bir kopya değil, çalışan pencere görünür.
         using var instance = PlatformServices.CreateSingleInstance(paths.RootDirectory);
         if (!instance.IsFirst)

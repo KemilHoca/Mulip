@@ -5,11 +5,11 @@
              x:Class="Mulip.Desktop.Views.FavoritesView"
              x:DataType="vm:FavoritesViewModel">
   <Grid RowDefinitions="Auto,Auto,*" RowSpacing="12" Margin="{DynamicResource Padding.Page}">
-    <DockPanel>
+    <views:HeaderPanel>
       <Button DockPanel.Dock="Right" Classes="action primary" Content="{DynamicResource Str.Collection_PlayAll}" Command="{Binding PlayAllCommand}"
               IsVisible="{Binding ShowsSongs}" />
       <TextBlock Classes="h1" VerticalAlignment="Center" Text="{DynamicResource Str.Nav_Favorites}" />
-    </DockPanel>
+    </views:HeaderPanel>
     <DockPanel Grid.Row="1">
       <ComboBox x:Name="FavoriteSort" DockPanel.Dock="Right" MinWidth="190" ItemsSource="{Binding Sorts}" SelectedItem="{Binding SelectedSort}"
                 DisplayMemberBinding="{Binding Label, DataType={x:Type vm:IChoice}}" AutomationProperties.Name="{DynamicResource Str.Sort_Label}" />

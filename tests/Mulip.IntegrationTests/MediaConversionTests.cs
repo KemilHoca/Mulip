@@ -175,8 +175,7 @@ public sealed class MediaConversionTests : IDisposable
     [Fact]
     public async Task Video_becomes_h264_mp4_at_full_resolution()
     {
-        MediaFixture.RequireFfmpeg();
-        Assert.SkipUnless(OperatingSystem.IsWindows() || OperatingSystem.IsMacOS(), "Bu sistemde H.264 kodlayıcısı seçilmedi.");
+        MediaFixture.RequireVideoEncoder();
         // Tek sayılı boyut: H.264 bunu doğrudan kabul etmez.
         var source = Path.Combine(_root, "video.mkv");
         MediaFixture.Run("-f", "lavfi", "-i", "testsrc=s=1281x721:r=25:d=2", "-f", "lavfi", "-i", "sine=d=2",

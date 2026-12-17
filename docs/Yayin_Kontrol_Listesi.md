@@ -1,0 +1,69 @@
+# Yayın Kontrol Listesi
+
+Her sürümde baştan uygulanır. Sürümü GitHub'da yayımlamak size aittir; hiçbir araç bunu kendiliğinden yapmaz.
+
+## 1. Sürümü hazırlama
+
+- [ ] `Directory.Build.props` içindeki `Version` artırıldı. Sürüm yalnız orada yazar.
+- [ ] Paket eklendiyse veya yükseltildiyse: `dotnet run tools/licenses/Generate.cs`
+- [ ] `dotnet test Mulip.sln -m:1` geçti.
+- [ ] `dotnet list Mulip.sln package --vulnerable --include-transitive` açık bildirmedi.
+- [ ] Performans ölçüldü: `MULIP_PERFORMANCE=1` ile Release derlemede `PerformanceTests`.
+- [ ] README'deki özellik listesi ve bilinen sınırlar güncel.
+
+## 2. Paketleri yapma
+
+İki yol vardır:
+
+- **GitHub:** Actions > Paketleri yap > Run workflow. Dört sistemin paketleri iş sayfasına eklenir.
+- **Bilgisayarda (Windows):** PowerShell'de, proje klasöründe:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools/ffmpeg/Get-FFmpeg.ps1
+powershell -ExecutionPolicy Bypass -File tools/package/Get-Tools.ps1
+powershell -ExecutionPolicy Bypass -File tools/package/build-windows.ps1
+```
+
+Linux paketleri Linux'ta (veya WSL'de) `tools/ffmpeg/get-ffmpeg-linux.sh` ve `tools/package/build-linux.sh` ile, macOS paketi Mac'te `tools/package/build-macos.sh` ile yapılır. Paketler `artifacts` klasöründedir ve Git'e girmez.
+
+## 3. Paketleri deneme
+
+Asıl verinize dokunmadan denemek için önce `MULIP_DATA_DIRECTORY` değişkenine boş bir klasörün tam yolunu yazın.
+
+| Deneme | 0.12.0 sonucu (17.12.2026) |
+|---|---|
+| Windows ZIP: Türkçe harfli klasörde açma, demo | Geçti |
+| Windows kurulum: kurma, açma, üzerine kurma, kaldırma; hesap verisinin kalması | Geçti (sessiz kurulumla) |
+| Linux DEB: kurma, açma, şarkı çalma, medya kutusu, yeniden kurma, kaldırma; verinin kalması | Geçti (Ubuntu 24.04, WSL) |
+| Linux AppImage: açma | Geçti (aynı sistem) |
+| Linux: gerçek bilgisayarda ses, uyku, tepsi simgesi, ekran kartıyla video ekleme | **Denenmedi** |
+| macOS: hepsi ([liste](macOS_Deneme_Listesi.md)) | **Denenmedi** |
+| Eski sürümden yeni sürüme gerçek güncelleme | **Denenmedi**; yayımlanmış eski sürüm yok |
+| İki monitör, ekran okuyucuyla (Narrator, Orca, VoiceOver) kullanım | **Denenmedi** |
+
+## 4. Lisans yükümlülükleri
+
+Hukuki görüş değildir.
+
+- [ ] Paketlerde `THIRD-PARTY-LICENSES.txt` ve `ffmpeg/FFMPEG-LICENSE.txt` var (betikler denetler).
+- [ ] FFmpeg'in **tam karşılık gelen kaynak kodu** sürüm sayfasında sunuldu. En güvenli yol, kaynakları aynı GitHub sürümüne eklemektir:
+  - FFmpeg kaynağı: `https://github.com/FFmpeg/FFmpeg/archive/945159fc5b.tar.gz`
+  - Derleme betikleri ve içindeki kitaplıkların tam sürümleri: `https://github.com/FFmpeg-Builds/FFmpeg-Builds` deposunun `autobuild-2026-11-30-12-45` etiketi
+  - macOS için: `tools/ffmpeg/build-macos.sh` içindeki kaynak arşivleri
+- [ ] `docs/licenses/texts/FFMPEG-NOTICE.txt` içindeki kitaplık listesi, kullanılan derlemeyle karşılaştırıldı.
+- [ ] H.264 ve AAC patent durumu, yayımlanacak ülkeler için değerlendirildi.
+- [ ] Mulip'in kendi lisansı seçildi (`LICENSE` dosyası). Seçilmezse kodu başkaları kullanamaz; "tüm hakları saklıdır" sayılır.
+
+## 5. Yayın öncesi kapılar
+
+- [ ] Şifrelemenin bağımsız güvenlik incelemesi ([Hesap notları](security/Hesap_ve_Sifreli_Depolama_Notlari.md), [Yedek biçimi](security/Yedek_Bicimi.md), [Müzik biçimi](security/Sifreli_Muzik_Bicimi.md)). Yapılmadıysa sürüm açıklamasında yazılmalıdır.
+- [ ] Paketlerin imzasız olduğu sürüm açıklamasında yazıyor:
+  - Windows "Bilinmeyen yayıncı" uyarısı verir: **Ek bilgi > Yine de çalıştır**.
+  - macOS'ta **Sistem Ayarları > Gizlilik ve Güvenlik > Yine de Aç** gerekir.
+
+## 6. Yayımlama
+
+1. `main` dalı güncel ve GitHub'a gönderilmiş olmalıdır.
+2. GitHub'da **Releases > Draft a new release** deyin, `v0.12.0` gibi bir etiket yazın.
+3. Paketleri, SHA-256 özetlerini (betikler yazar) ve kaynak arşivlerini ekleyin.
+4. Yenilikleri, bilinen sınırları ve denenmeyenleri yazın; ilk sürüm için **Set as a pre-release** işaretleyin.

@@ -45,7 +45,7 @@ public sealed class LibraryMergeSpeedTests
         var merged = AccountMerge.Merge(Content(here), Content(there), now.AddDays(2)).Content.Library;
 
         Assert.Equal((9000, 1000), (merged.Songs.Count, merged.Trash.Count));
-        Assert.True(watch.ElapsedMilliseconds < 5000, $"{watch.ElapsedMilliseconds} ms");
+        Assert.True(watch.ElapsedMilliseconds < TimedTests.Limit(5000), $"{watch.ElapsedMilliseconds} ms");
 
         AccountContent Content(LibraryData library) => new()
         {

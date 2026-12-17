@@ -146,7 +146,7 @@ public sealed class StatisticsTests
         ListeningStatistics.Top(selected, StatisticsSubject.Songs, StatisticsMetric.Plays, library, 10);
         ListeningStatistics.StreakOf(selected, Today, Istanbul);
         Assert.Equal(100_000, selected.Count);
-        Assert.True(watch.ElapsedMilliseconds < 2000, $"{watch.ElapsedMilliseconds} ms");
+        Assert.True(watch.ElapsedMilliseconds < TimedTests.Limit(2000), $"{watch.ElapsedMilliseconds} ms");
     }
 
     private static DateRange Range(StatisticsPeriod period) => ListeningStatistics.RangeOf(period, Today, null, DayOfWeek.Monday);

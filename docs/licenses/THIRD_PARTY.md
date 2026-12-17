@@ -1,6 +1,6 @@
 # Üçüncü Taraf Bileşenler
 
-16 Aralık 2026 itibarıyla. Hukuki görüş değildir; uygulama dağıtılmadan önce yeniden kontrol edilmelidir.
+17 Aralık 2026 itibarıyla. Uygulamayla dağıtılan tam metinler `src/Mulip.Desktop/Resources/Licenses.txt` dosyasındadır; `tools/licenses/Generate.cs` üretir, Yardım > Lisanslar'da görünür ve her pakete girer. Hukuki görüş değildir; uygulama dağıtılmadan önce yeniden kontrol edilmelidir.
 
 | Bileşen | Sürüm | Lisans | Kullanım |
 |---|---|---|---|
@@ -8,6 +8,8 @@
 | CommunityToolkit.Mvvm | 8.4.2 | MIT | MVVM |
 | Microsoft.Extensions.DependencyInjection | 10.0.16 | MIT | Bağımlılık yönetimi |
 | System.Security.Cryptography.ProtectedData | 10.0.16 | MIT | Windows güvenli deposu |
+| Tmds.DBus.Protocol | 0.94.1 | MIT | Linux masaüstü servisleri |
+| .NET çalışma zamanı | 10.0 | MIT | Paketlerin içindedir |
 | NSec.Cryptography / libsodium | 26.4.0 / 1.0.22 | MIT / ISC | Şifreleme |
 | z440.atl.core (ATL) | 7.23.0 | MIT | Müzik etiketlerini okuma ve dışa aktarırken yazma |
 | Ude.NetStandard (ATL'nin bağımlılığı) | 1.2.0 | MPL 1.1, GPL 2.0 veya LGPL 2.1; **MPL 1.1 seçildi** | Yazı kodlaması tanıma |
@@ -30,12 +32,15 @@ Google Tink 1.16.1 (Apache-2.0), şifreli müzik biçimini karşılaştırmak i�
 - **Kaynak:** `FFmpeg-Builds/FFmpeg-Builds` deposunun 30 Kasım 2026 tarihli `win64-lgpl-shared` derlemesi. Adres ve SHA-256 özeti `tools/ffmpeg/Get-FFmpeg.ps1` içinde sabittir.
 - **Doğrulanan:** `--enable-gpl` ve `--enable-nonfree` yok, `--enable-version3` var. libx264 ve libfdk_aac içermiyor.
 - **Dışa aktarma kodlayıcıları:** libmp3lame (LGPL) ve libvorbis (BSD) bu derlemenin içindedir; AAC ve WMA için FFmpeg'in kendi kodlayıcıları kullanılır.
-- **Kullanım biçimi:** Ayrı program olarak çalıştırılır, uygulamaya bağlanmaz. Lisans metni `FFMPEG-LICENSE.txt` adıyla yanında durur; Ayarlar > Lisanslar bölümünde belirtilir.
+- **Kullanım biçimi:** Ayrı program olarak çalıştırılır, uygulamaya bağlanmaz. Lisans metni `FFMPEG-LICENSE.txt` adıyla yanında durur; Yardım > Lisanslar bölümünde belirtilir.
+- **Linux:** Aynı derlemenin `linux64-lgpl-shared` hâli (`tools/ffmpeg/get-ffmpeg-linux.sh`).
+- **macOS:** Hazır LGPL derleme bulunamadı. `tools/ffmpeg/build-macos.sh`, FFmpeg 8.1.4'ü resmî kaynaktan libmp3lame ve libvorbis ile derler. **Denenmedi.** HDR ve AV1 video desteği yoktur.
 
 ### Dağıtımdan önce yapılacaklar
 
 - [ ] Dağıtılan ikili dosyalara **tam karşılık gelen** FFmpeg ve LGPL bağımlılıklarının kaynak kodunu, derleme betikleriyle birlikte uygulamanın indirildiği yerde sunmak.
-- [ ] Paketteki bütün kitaplıkların lisans bildirimlerini çıkarmak. SoundFlow paketindeki `SOUNDFLOW-THIRD-PARTY-NOTICES.txt` de eklenir.
+- [x] NuGet paketlerinin ve .NET'in lisans bildirimleri toplandı (17.12.2026).
+- [ ] `docs/licenses/texts/FFMPEG-NOTICE.txt` içindeki kitaplık listesini derlemenin kaynaklarıyla karşılaştırmak. Liste derleme seçeneklerinden elle yazıldı.
 - [ ] H.264 ve AAC patent durumunu hedef ülkeler için değerlendirmek.
 
 ## H.264
@@ -44,6 +49,10 @@ Google Tink 1.16.1 (Apache-2.0), şifreli müzik biçimini karşılaştırmak i�
 |---|---|---|
 | Windows | `h264_mf` (Windows'un kendi kodlayıcısı) | Çalışıyor, test edildi |
 | macOS | `h264_videotoolbox` | Kodda var, **denenmedi** |
-| Linux | Seçilmedi | **Yayın engeli.** Aday: kullanıcının ayrıca indirdiği Cisco OpenH264 |
+| Linux | Ekran kartınınki: `h264_nvenc` veya `h264_vaapi` | Kodda var, gerçek ekran kartıyla **denenmedi**. Yoksa ekleme kapalıdır |
 
 Paketteki OpenH264 kullanılmaz: Cisco'nun patent lisansı yalnız kendi derlediği ve kullanıcının cihazına ayrıca indirilen dosyayı kapsar.
+
+## Paketleme araçları
+
+Yalnız paket yapılırken kullanılır. Inno Setup 6.7.4 (Inno Setup License) kurulum programının kendi bölümünü, AppImage type2-runtime 20251108 (MIT) AppImage'ın başlatıcısını pakete ekler. appimagetool 1.9.1 (MIT) dağıtılmaz.

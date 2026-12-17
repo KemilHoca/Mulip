@@ -191,6 +191,39 @@ public sealed class AppearanceUiTests : IDisposable
         Assert.False(shell.Find<Button>("HelpMail").IsVisible);
     }
 
+    [AvaloniaFact]
+    public async Task Every_shipped_package_has_its_license_in_the_app()
+    {
+        using var shell = await ShellFixture.OpenAsync(page: AppPage.Help);
+        shell.Click("ShowLicenses");
+        var dialog = Assert.IsType<LicensesViewModel>(shell.Dialogs.Current);
+        shell.Settle();
+        shell.Capture("lisanslar");
+        shell.Click("CloseLicenses");
+        Assert.False(shell.Dialogs.IsOpen);
+
+        var names = string.Join(", ", dialog.Components.Select(component => component.Name));
+        Assert.All(dialog.Components, component => Assert.True(component.Lines.Count > 10, component.Name));
+        Assert.All((string[])["FFmpeg", ".NET Runtime", "Plus Jakarta Sans"], name => Assert.Contains(name, names));
+
+        // Paket eklenir veya yükseltilirse tools/licenses/Generate.cs yeniden çalıştırılmalıdır.
+        var root = new DirectoryInfo(AppContext.BaseDirectory);
+        while (!File.Exists(Path.Combine(root.FullName, "Mulip.sln")))
+        {
+            root = root.Parent!;
+        }
+
+        using var packages = System.Text.Json.JsonDocument.Parse(
+            await File.ReadAllTextAsync(Path.Combine(root.FullName, "src", "Mulip.Desktop", "packages.lock.json"), TestContext.Current.CancellationToken));
+        foreach (var package in packages.RootElement.GetProperty("dependencies").EnumerateObject().SelectMany(target => target.Value.EnumerateObject()))
+        {
+            if (package.Value.TryGetProperty("resolved", out var version) && package.Name != "Avalonia.BuildServices" && !package.Name.EndsWith(".WebAssembly", StringComparison.Ordinal))
+            {
+                Assert.Contains($"{package.Name} {version}", names);
+            }
+        }
+    }
+
     [Fact]
     public void Guides_have_the_same_structure_in_both_languages()
     {

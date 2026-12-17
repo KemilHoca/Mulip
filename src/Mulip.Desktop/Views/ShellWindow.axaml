@@ -99,6 +99,9 @@
     <DataTemplate DataType="vm:SongFormViewModel">
       <views:SongFormView />
     </DataTemplate>
+    <DataTemplate DataType="vm:LicensesViewModel">
+      <views:LicensesView />
+    </DataTemplate>
     <DataTemplate DataType="vm:ConfirmDialogViewModel">
       <views:ConfirmDialogView />
     </DataTemplate>

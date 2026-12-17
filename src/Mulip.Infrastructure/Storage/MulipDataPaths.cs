@@ -50,9 +50,18 @@ public sealed class MulipDataPaths(string rootDirectory)
     /// <summary>Demo alanının kurulduğunu belirten işaret.</summary>
     public string DemoMarkerFile => Path.Combine(DemoDirectory, "demo.json");
 
-    /// <summary>Windows'ta <c>%LOCALAPPDATA%\Mulip\MulipData</c>.</summary>
-    public static MulipDataPaths ForCurrentUser() => new(Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.DoNotVerify),
-        "Mulip",
-        "MulipData"));
+    /// <summary>Geliştirme ve paket denemesi için: tanımlıysa veriler bu klasörde tutulur, asıl veriye dokunulmaz.</summary>
+    public const string OverrideVariable = "MULIP_DATA_DIRECTORY";
+
+    /// <summary>
+    /// Windows'ta <c>%LOCALAPPDATA%\Mulip\MulipData</c>, Linux'ta <c>~/.local/share/Mulip/MulipData</c>, macOS'ta
+    /// <c>~/Library/Application Support/Mulip/MulipData</c>.
+    /// </summary>
+    public static MulipDataPaths ForCurrentUser() => new(
+        Environment.GetEnvironmentVariable(OverrideVariable) is { Length: > 0 } folder && Path.IsPathFullyQualified(folder)
+            ? folder
+            : Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.DoNotVerify),
+                "Mulip",
+                "MulipData"));
 }

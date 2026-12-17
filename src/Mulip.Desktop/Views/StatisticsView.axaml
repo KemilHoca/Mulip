@@ -17,13 +17,13 @@
     </Style>
   </UserControl.Styles>
   <Grid RowDefinitions="Auto,Auto,*" RowSpacing="12" Margin="{DynamicResource Padding.Page}">
-    <DockPanel>
+    <views:HeaderPanel>
       <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
         <Button x:Name="OpenHistory" Classes="action" Content="{DynamicResource Str.Stats_OpenHistory}" Command="{Binding OpenHistoryCommand}" />
         <Button x:Name="OpenYear" Classes="action" Content="{DynamicResource Str.Stats_YearSummary}" Command="{Binding OpenYearCommand}" IsVisible="{Binding !IsEmpty}" />
       </StackPanel>
       <TextBlock Classes="h1" VerticalAlignment="Center" Text="{DynamicResource Str.Nav_Statistics}" />
-    </DockPanel>
+    </views:HeaderPanel>
     <WrapPanel Grid.Row="1" ItemSpacing="8" LineSpacing="8" IsVisible="{Binding !IsEmpty}">
       <ComboBox x:Name="StatsPeriod" MinWidth="150" ItemsSource="{Binding Periods}" SelectedItem="{Binding SelectedPeriod}"
                 DisplayMemberBinding="{Binding Label, DataType={x:Type vm:IChoice}}" AutomationProperties.Name="{DynamicResource Str.Stats_Period}" />

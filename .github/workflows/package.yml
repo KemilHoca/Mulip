@@ -1,0 +1,56 @@
+# Kurulum paketlerini yapar ve iş sayfasına ek olarak koyar. Yalnız elle başlatılır. Depoya yazmaz, sürüm yayımlamaz;
+# dosyaları indirip GitHub sürümüne eklemek size aittir.
+# Başlatmak için: GitHub > Actions > "Paketleri yap" > Run workflow
+name: Paketleri yap
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.system }}
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: windows-x64, system: windows-2025 }
+          - { name: linux-x64, system: ubuntu-24.04 }
+          - { name: macos-arm64, system: macos-15 }
+          - { name: macos-x64, system: macos-15-intel }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - name: Windows
+        if: runner.os == 'Windows'
+        run: |
+          ./tools/ffmpeg/Get-FFmpeg.ps1
+          ./tools/package/Get-Tools.ps1
+          ./tools/package/build-windows.ps1
+      - name: Linux
+        if: runner.os == 'Linux'
+        run: |
+          bash tools/ffmpeg/get-ffmpeg-linux.sh
+          bash tools/package/build-linux.sh
+      - name: macOS
+        if: runner.os == 'macOS'
+        run: bash tools/package/build-macos.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Mulip-${{ matrix.name }}
+          path: |
+            artifacts/*.exe
+            artifacts/*.zip
+            artifacts/*.deb
+            artifacts/*.AppImage
+            artifacts/*.dmg
+          if-no-files-found: error
+          retention-days: 14

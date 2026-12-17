@@ -155,7 +155,7 @@ public sealed class VideoPlayerTests : IDisposable
     private void CreateClip(string video, string? audio = null)
     {
         MediaFixture.RequireFfmpeg();
-        var encoder = OperatingSystem.IsWindows() ? "h264_mf" : "libopenh264";
+        var encoder = OperatingSystem.IsWindows() ? "h264_mf" : OperatingSystem.IsMacOS() ? "h264_videotoolbox" : "libopenh264";
         MediaFixture.Run(
         [
             "-f", "lavfi", "-i", video,

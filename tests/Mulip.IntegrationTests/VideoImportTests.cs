@@ -21,8 +21,7 @@ public sealed class VideoImportTests : IDisposable
 
     public VideoImportTests()
     {
-        MediaFixture.RequireFfmpeg();
-        Assert.SkipUnless(OperatingSystem.IsWindows() || OperatingSystem.IsMacOS(), "Bu sistemde H.264 kodlayıcısı seçilmedi.");
+        MediaFixture.RequireVideoEncoder();
         _paths = new(Path.Combine(_root, "veri"));
         _workspace = new(_paths);
         _library = new(_workspace.Library, TimeProvider.System, _workspace.Media, _workspace.Artwork, null, _workspace.Lyrics, _workspace.Videos);

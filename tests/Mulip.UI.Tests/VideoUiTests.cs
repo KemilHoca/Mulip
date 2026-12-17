@@ -267,8 +267,7 @@ public sealed class VideoUiTests : IDisposable
 
     private string CreateClip(string name, int seconds)
     {
-        MediaFixture.RequireFfmpeg();
-        Assert.SkipUnless(OperatingSystem.IsWindows() || OperatingSystem.IsMacOS(), "Bu sistemde H.264 kodlayıcısı seçilmedi.");
+        MediaFixture.RequireVideoEncoder();
         var path = Path.Combine(_folder, name);
         MediaFixture.Run("-f", "lavfi", "-i", $"testsrc2=s=640x360:r=25:d={seconds}", "-f", "lavfi", "-i", $"sine=d={seconds}", "-c:v", "mpeg4", "-q:v", "4", path);
         return path;

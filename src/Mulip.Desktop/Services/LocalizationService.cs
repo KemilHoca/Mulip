@@ -92,6 +92,6 @@ public sealed class LocalizationService(CultureInfo systemCulture)
         var set = Strings.GetResourceSet(culture, createIfNotExists: true, tryParents: false)
             ?? throw new MissingManifestResourceException($"Dil kaynağı bulunamadı: {language}");
 
-        return set.Cast<DictionaryEntry>().ToDictionary(entry => (string)entry.Key, entry => (string)entry.Value!);
+        return set.Cast<DictionaryEntry>().ToDictionary(entry => (string)entry.Key, entry => ShortcutText.For((string)entry.Value!));
     }
 }

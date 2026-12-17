@@ -262,6 +262,21 @@ Local technical logs, no secrets/content. Notification history 7d. Operation his
 - Kılavuz metni uygulamaya gömülü `Resources/Guide.tr.md` ve `Guide.en.md` dosyalarıdır.
 - Uygulamanın sürümü yalnız `Directory.Build.props` içindedir.
 
+**[TEKNİK KARAR — 17.12.2026, Aşama 12, Bölüm 3]** `Mulip.Platform`:
+
+| Servis | Windows | Linux | macOS (denenmedi) |
+|---|---|---|---|
+| Güvenli depo | DPAPI | Secret Service (D-Bus) | Anahtar Zinciri |
+| Açılış kimliği | Açılış sayacı ve oturum kimliği | `boot_id` ve `XDG_SESSION_ID` | `kern.bootsessionuuid` ve güvenlik oturumu |
+| Medya tuşları | SMTC | MPRIS (D-Bus) | MediaPlayer çatısı |
+| Uyku bildirimi | `powrprof` | systemd-logind | IOKit |
+| Tek pencere | Adlandırılmış olay | Kilit dosyası ve adlandırılmış kanal | Linux ile aynı |
+
+- D-Bus için `Tmds.DBus.Protocol` kullanılır; Avalonia.Desktop zaten getirdiği için yeni bağımlılık değildir.
+- Kısayollar Avalonia'nın sistem ayarından gelir: macOS'ta Ctrl yerine Cmd. Metinleri `ShortcutText` uyarlar.
+- Linux'ta H.264 kodlayıcısı (`VideoEncoder`) birkaç kare gerçekten kodlanarak seçilir: önce NVENC, sonra VA-API.
+- `MULIP_DATA_DIRECTORY` veri klasörünü değiştirir; paket denemesi içindir.
+
 ## 16. Test araçları
 
 - xUnit: Core/Application unit tests.
@@ -278,6 +293,7 @@ Local technical logs, no secrets/content. Notification history 7d. Operation his
 - .NET çalışma zamanı kendi içinde bulunan yayın paketi kullanılır; yerel FFmpeg ve sistem kütüphaneleri platforma özgü bağımlılıklardır, ayrıca paketlenmeli veya belgelenmelidir.
 - User account data is outside executable folder; running executable from external drive does not automatically move account data.
 - App manual GitHub releases; no auto-update.
+- **[TEKNİK KARAR — 17.12.2026, Aşama 12]** Paketleri `tools/package` betikleri yapar: Windows ZIP ve Inno Setup, Linux DEB ve AppImage, macOS DMG. İndirilen araçlar sürüm ve SHA-256 ile sabittir. `.github/workflows` içindeki iş akışları derler, test eder ve elle istenince paket yapar; depoya yazmaz, sürüm yayımlamaz.
 - macOS signing/notarization and Linux system dependency requirements are release gates.
 
 ## 18. Teknik doğrulama listesi
@@ -285,7 +301,7 @@ Local technical logs, no secrets/content. Notification history 7d. Operation his
 - Actual package/framework compatibility; lock resolved versions.
 - Argon2id API parameters and security tuning.
 - Random-access encrypted media file format, seek, integrity and crash recovery.
-- Video yüzeyi ve FFmpeg kare aktarımı: Windows'ta ölçüldü; Linux ve macOS bekliyor.
+- Video yüzeyi ve FFmpeg kare aktarımı: Windows'ta ölçüldü; Linux'ta testler geçti, macOS bekliyor.
 - FFmpeg build/coding license compliance.
 - ATL tag compatibility and malformed metadata resilience.
 - OS secure storage availability and failure handling.

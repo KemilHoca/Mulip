@@ -37,12 +37,13 @@ Mulip (Music Library), kendi müzik koleksiyonunu bilgisayarında düzenlemek is
 - Hesap yedeği: tek şifreli `.mylibrary` dosyası, denetimli geri yükleme, ön izlemeli birleştirme ve rapor
 - Müziği MP3, WAV, FLAC, M4A, OGG veya WMA olarak dışa aktarma; birden çok şarkı ZIP ve raporla
 - İşlem geçmişi: son 20 işlem
-- Windows medya tuşları, medya kutusu ve isteğe bağlı sistem tepsisi
+- Windows ve Linux medya tuşları, medya kutusu ve isteğe bağlı sistem tepsisi
 - Her değişikliğin JSON dosyasına kaydı ve yeniden açılışta yüklenmesi
 - Koyu/açık/sistem teması, Türkçe ve İngilizce arayüz
 
 **Planlananlar**
-- Gerçek hesaplarda şifreli müzik ve video ve `docs/specs` içindeki diğer özellikler
+- Gerçek hesaplarda şifreli müzik ve video (bağımsız güvenlik incelemesini bekliyor)
+- macOS desteği: kodu yazıldı, henüz hiçbir Mac'te denenmedi ([deneme listesi](docs/macOS_Deneme_Listesi.md))
 
 ### Kısa kullanım örneği
 
@@ -75,10 +76,28 @@ Bu adımı atlarsanız uygulama yine çalışır; yalnız içe aktarma ve video 
 Testler:
 
 ```powershell
-dotnet test Mulip.sln
+dotnet test Mulip.sln -m:1
 ```
 
-Uygulama şimdiye kadar yalnız Windows 11 üzerinde denendi. Linux ve macOS hedeflenir, henüz doğrulanmadı.
+`-m:1`, test projelerini sırayla çalıştırır; hız ölçen testler aynı anda çalışınca yanılabilir.
+
+Uygulama Windows 11'de ve Ubuntu 24.04'te (WSL) denendi. macOS henüz denenmedi.
+
+Linux'ta geliştirmek için FFmpeg'i `bash tools/ffmpeg/get-ffmpeg-linux.sh` indirir; Mac'te `bash tools/ffmpeg/build-macos.sh` kaynaktan derler.
+
+## Paketler
+
+.NET kurmadan çalışan paketler `tools/package` içindeki betiklerle yapılır ve `artifacts` klasöründe oluşur:
+
+| Sistem | Paket |
+|---|---|
+| Windows 10 (2004) ve sonrası | Taşınabilir ZIP ve kurulum programı; yönetici izni istemez |
+| Linux (x64) | DEB (Debian, Ubuntu) ve AppImage |
+| macOS 14 ve sonrası | DMG; yalnız Mac'te yapılır |
+
+Adımlar ve yayın öncesi denetimler: [Yayin_Kontrol_Listesi.md](docs/Yayin_Kontrol_Listesi.md). Mulip'i kaldırmak hesaplarınızı ve demo verilerinizi silmez. Paketler imzasızdır; Windows ve macOS ilk açılışta uyarı verir.
+
+Linux'ta video ve Canvas eklemek ekran kartının H.264 kodlayıcısını (VA-API veya NVIDIA) ister. Yoksa ekleme kapalıdır, ekli videolar oynar.
 
 ## Demo hesabı
 
@@ -171,6 +190,8 @@ Mulip kendi FLAC kopyasını oluşturur; **kaynak dosyalarınız değişmez, ta�
 - **Ayarlar > Hata raporları:** teknik hata kayıtlarını görün, dosyaya aktarın veya silin. Hiçbir şey kendiliğinden gönderilmez.
 
 ## Veriler nerede?
+
+Linux'ta veri klasörü `~/.local/share/Mulip/MulipData`, macOS'ta `~/Library/Application Support/Mulip/MulipData` yoludur. Aşağıda Windows yolları yazar. `MULIP_DATA_DIRECTORY` değişkeni tanımlıysa o klasör kullanılır; denemeler içindir.
 
 Gerçek hesaplar `%LOCALAPPDATA%\Mulip\MulipData\Accounts` altında veya sizin seçtiğiniz klasörde, şifreli dosyalardadır. Dosya düzeni ve korumanın sınırları: [docs/security](docs/security/Hesap_ve_Sifreli_Depolama_Notlari.md). İncelemeyi bekleyen şifreli müzik biçimi: [Sifreli_Muzik_Bicimi.md](docs/security/Sifreli_Muzik_Bicimi.md).
 

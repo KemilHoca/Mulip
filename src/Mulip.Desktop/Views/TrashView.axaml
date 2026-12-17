@@ -5,11 +5,11 @@
              x:Class="Mulip.Desktop.Views.TrashView"
              x:DataType="vm:TrashViewModel">
   <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="12" Margin="{DynamicResource Padding.Page}">
-    <DockPanel Grid.Row="0">
+    <views:HeaderPanel Grid.Row="0">
       <Button x:Name="EmptyTrash" DockPanel.Dock="Right" Classes="action danger"
               Content="{DynamicResource Str.Trash_EmptyAll}" Command="{Binding EmptyTrashCommand}" />
       <TextBlock Classes="h1" VerticalAlignment="Center" Text="{DynamicResource Str.Nav_Trash}" />
-    </DockPanel>
+    </views:HeaderPanel>
     <TextBlock Grid.Row="1" Classes="muted" Text="{Binding InfoText}" />
 
     <WrapPanel Grid.Row="2" ItemSpacing="8" LineSpacing="8" IsVisible="{Binding !IsEmpty}">

@@ -18,7 +18,11 @@ public sealed class FfmpegLocation : IMediaToolchain
 
     public bool IsAvailable => Folder is not null && File.Exists(PathOf("ffmpeg")) && File.Exists(PathOf("ffprobe"));
 
-    /// <summary>Yayında uygulamanın yanındaki <c>ffmpeg</c>, geliştirmede depodaki <c>tools/ffmpeg/bin</c> klasörü.</summary>
+    /// <summary>Geliştirmede kullanılan klasör; her sistemin programı ayrı yerdedir.</summary>
+    private static readonly string DevelopmentFolder =
+        OperatingSystem.IsWindows() ? "bin" : OperatingSystem.IsMacOS() ? "bin-macos" : "bin-linux";
+
+    /// <summary>Yayında uygulamanın yanındaki <c>ffmpeg</c>, geliştirmede depodaki <c>tools/ffmpeg</c> klasörü.</summary>
     public static FfmpegLocation Find(string applicationFolder)
     {
         var bundled = new FfmpegLocation(Path.Combine(applicationFolder, "ffmpeg"));
@@ -31,7 +35,7 @@ public sealed class FfmpegLocation : IMediaToolchain
         {
             if (File.Exists(Path.Combine(folder.FullName, "Mulip.sln")))
             {
-                return new FfmpegLocation(Path.Combine(folder.FullName, "tools", "ffmpeg", "bin"));
+                return new FfmpegLocation(Path.Combine(folder.FullName, "tools", "ffmpeg", DevelopmentFolder));
             }
         }
 
@@ -203,6 +207,12 @@ public sealed class FfmpegRunner(FfmpegLocation location) : IDisposable
         foreach (var argument in arguments)
         {
             start.ArgumentList.Add(argument);
+        }
+
+        if (OperatingSystem.IsLinux())
+        {
+            // FFmpeg'in kitaplıkları programın yanındadır; sistemdeki başka bir sürüm kullanılmaz.
+            start.Environment["LD_LIBRARY_PATH"] = location.Folder;
         }
 
         return new Process { StartInfo = start };

@@ -46,7 +46,7 @@ Hesabın görünen adı ve klasörü, parola girmeden listelenebilmesi için `Ac
 - Windows'ta cihazın özel anahtarı ve tek kullanımlık oturum belirteci DPAPI ile, hesap klasörünün dışında (`Device/`) saklanır.
 - Belirteç yalnız normal kapanışta yazılır ve okunduktan sonra kullanılmadan önce silinir. Windows açılış sayacına ve oturum kimliğine bağlıdır; yeniden başlatma, çökme ve elle kilitleme sonrasında parola istenir.
 - Cihaz, hesaptaki Ed25519 açık anahtarına karşı imza sınavını geçemezse oturum sürdürülmez.
-- Linux ve macOS güvenli depoları henüz bağlanmadı. Orada hiçbir sır yazılmaz, parola her açılışta sorulur.
+- Linux'ta aynı sırlar parola deposundadır (GNOME Keyring veya KWallet). Depo yoksa veya kilitliyse hiçbir sır yazılmaz, parola her açılışta sorulur. macOS'ta Anahtar Zinciri kullanılır; **denenmedi**.
 
 ## Korumanın sınırları
 
@@ -65,6 +65,7 @@ Hesabın görünen adı ve klasörü, parola girmeden listelenebilmesi için `Ac
 - [ ] `Accounts/SessionTicket.cs` ve `Mulip.Platform/WindowsBootIdentity.cs`: yeniden başlatma, hızlı başlatma ve oturum kapatma
 - [ ] `Backup/`: yedek biçimi ve birleştirme ([Yedek_Bicimi.md](Yedek_Bicimi.md))
 - [ ] `Accounts/AccountTransfer.cs`, `AccountFiles.cs`, `KeyLineage.cs` ve `AccountService.ReplaceAsync`: taşıma, anahtar yenileme ve silmenin sırası
+- [ ] `Mulip.Platform/LinuxSecureKeyStore.cs`, `MacSecureKeyStore.cs`, `UnixBootIdentity.cs`: güvenli depo ve açılış kimliği
 - [ ] Gerçek elektrik kesintisi ve çıkarılabilir diskte deneme (testler adımları yazılımla keser)
 
 ## Henüz yapılmayanlar
@@ -121,3 +122,13 @@ Geliştirme bilgisayarında, 10.000 şarkıyla, Release derlemede tek çalışt�
 - Silinen dosyaların SSD'den veya sistem anlık görüntülerinden kurtarılamayacağı garanti edilmez. Anahtar zarfları da aynı diskte olduğu için bu sınır onları da kapsar.
 
 **Düzeltilen hata:** Yenilenen dinleme geçmişi ve arama dizini dosyalarının eski sürümleri silinmiyor, "tanınmayan dosya" olarak bildiriliyordu. Artık siliniyor. Eski birikenleri tam kontrol temizler; yalnız hesabın anahtarıyla açılan ve yerine daha yenisi geçerli olan dosya silinir.
+
+## Yayın öncesi gözden geçirme (17 Aralık 2026)
+
+Kod taramasıyla bakıldı; bağımsız inceleme yerine geçmez.
+
+- Uygulama ağ bağlantısı kurmaz. Tek dış bağlantı, kullanıcının tıkladığı GitHub adresidir.
+- Sistemin geçici klasörü kullanılmaz; geçici dosyalar hedefin yanındadır ve şifreli hesapta şifrelidir.
+- Hata günlüğüne yalnız hata türü, kodu ve metot adları yazılır. Parola ve dosya yolu sızmadığını testler denetler.
+- Bilinen güvenlik açığı olan NuGet paketi yoktur (`dotnet list package --vulnerable`).
+- Windows bir çökmede bellek dökümü alırsa, açık hesabın anahtarı o dökümde bulunabilir. Mulip döküm oluşturmaz veya göndermez.

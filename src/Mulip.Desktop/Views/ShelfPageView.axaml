@@ -5,14 +5,14 @@
              x:Class="Mulip.Desktop.Views.ShelfPageView"
              x:DataType="vm:ShelfPageViewModel">
   <Grid RowDefinitions="Auto,*" RowSpacing="16" Margin="{DynamicResource Padding.Page}">
-    <DockPanel>
+    <views:HeaderPanel>
       <Button x:Name="ShelfBack" Classes="icon" Margin="-8,0,8,0" Command="{Binding BackCommand}"
               ToolTip.Tip="{DynamicResource Str.Nav_Back}" AutomationProperties.Name="{DynamicResource Str.Nav_Back}">
         <Path Classes="icon" Data="{DynamicResource Icon.Back}" />
       </Button>
       <Button DockPanel.Dock="Right" Classes="action primary" Content="{DynamicResource Str.Collection_PlayAll}" Command="{Binding PlayAllCommand}" IsVisible="{Binding ShowsSongs}" />
       <TextBlock Classes="h1" VerticalAlignment="Center" Text="{Binding Title}" />
-    </DockPanel>
+    </views:HeaderPanel>
     <views:SongListView Grid.Row="1" DataContext="{Binding List}" IsVisible="{Binding $parent[views:ShelfPageView].((vm:ShelfPageViewModel)DataContext).ShowsSongs}" />
     <views:CardGridView Grid.Row="1" Cards="{Binding Cards}" Actions="{Binding Actions}" IsVisible="{Binding ShowsCards}" />
     <TextBlock Grid.Row="1" Classes="muted" HorizontalAlignment="Center" VerticalAlignment="Center" Text="{DynamicResource Str.Home_ShelfEmpty}" IsVisible="{Binding IsEmpty}" />

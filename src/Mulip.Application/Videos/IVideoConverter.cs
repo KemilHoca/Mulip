@@ -9,6 +9,9 @@ public sealed record VideoClip(TimeSpan Start, TimeSpan Length);
 /// <summary>Kaynağa yazmaz; hata olursa hedef dosya kullanılmamalıdır.</summary>
 public interface IVideoConverter
 {
+    /// <summary>Bu bilgisayarda H.264 kodlayıcısı var mı? Yalnız Linux'ta bulunmayabilir.</summary>
+    Task<bool> CanEncodeAsync();
+
     /// <exception cref="MediaException">Dosya okunamadı veya içinde video yok.</exception>
     Task<VideoInfo> ProbeAsync(string source, CancellationToken cancellationToken = default);
 

@@ -17,11 +17,11 @@
     </Style>
   </UserControl.Styles>
   <Grid RowDefinitions="Auto,*" RowSpacing="16" Margin="{DynamicResource Padding.Page}">
-    <DockPanel Grid.Row="0">
+    <views:HeaderPanel Grid.Row="0">
       <Button x:Name="AddSong" DockPanel.Dock="Right" Classes="action primary"
               Content="{DynamicResource Str.Library_Add}" Command="{Binding AddCommand}" />
       <TextBlock Classes="h1" VerticalAlignment="Center" Text="{DynamicResource Str.Nav_Library}" />
-    </DockPanel>
+    </views:HeaderPanel>
 
     <!-- Yükleniyor -->
     <TextBlock Grid.Row="1" Classes="muted" HorizontalAlignment="Center" VerticalAlignment="Center"

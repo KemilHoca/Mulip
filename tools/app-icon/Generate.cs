@@ -27,6 +27,33 @@ foreach (var (size, image) in sizes.Zip(images))
 
 images.ForEach(writer.Write);
 
+// Linux masaüstü PNG, macOS paketi ICNS ister.
+var icons = Path.Combine(Directory.GetCurrentDirectory(), "tools", "package", "icons");
+foreach (var size in (int[])[48, 128, 256, 512])
+{
+    File.WriteAllBytes(Path.Combine(icons, $"mulip-{size}.png"), Draw(size));
+}
+
+(string Type, int Size)[] parts = [("ic11", 32), ("ic12", 64), ("ic07", 128), ("ic13", 256), ("ic08", 256), ("ic14", 512), ("ic09", 512), ("ic10", 1024)];
+var entries = parts.Select(part => (part.Type, Image: Draw(part.Size))).ToList();
+using var icns = new MemoryStream();
+WriteHeader(icns, "icns", 8 + entries.Sum(entry => 8 + entry.Image.Length));
+foreach (var (type, image) in entries)
+{
+    WriteHeader(icns, type, 8 + image.Length);
+    icns.Write(image);
+}
+
+File.WriteAllBytes(Path.Combine(icons, "mulip.icns"), icns.ToArray());
+
+static void WriteHeader(Stream stream, string type, int length)
+{
+    stream.Write(System.Text.Encoding.ASCII.GetBytes(type));
+    Span<byte> bytes = stackalloc byte[4];
+    System.Buffers.Binary.BinaryPrimitives.WriteInt32BigEndian(bytes, length);
+    stream.Write(bytes);
+}
+
 static byte[] Draw(int size)
 {
     using var bitmap = new SKBitmap(size, size);

@@ -14,13 +14,14 @@ public sealed partial class HelpViewModel : PageViewModel, IDisposable
     private readonly NotificationService _notifications;
     private readonly HintsViewModel _hints;
     private readonly IExternalLinks _links;
+    private readonly DialogService _dialogs;
     private IReadOnlyList<HelpSection> _guide;
 
     public HelpViewModel(
         LocalizationService localization, PreferencesService preferences, NotificationService notifications, HintsViewModel hints,
-        IExternalLinks links)
+        IExternalLinks links, DialogService dialogs)
     {
-        (_localization, _preferences, _notifications, _hints, _links) = (localization, preferences, notifications, hints, links);
+        (_localization, _preferences, _notifications, _hints, _links, _dialogs) = (localization, preferences, notifications, hints, links, dialogs);
         _guide = HelpGuide.Read(localization.Language);
         _localization.LanguageChanged += OnLanguageChanged;
     }
@@ -84,6 +85,9 @@ public sealed partial class HelpViewModel : PageViewModel, IDisposable
 
     [RelayCommand]
     private Task OpenRepositoryAsync() => OpenAsync(AppInfo.Repository);
+
+    [RelayCommand]
+    private Task ShowLicensesAsync() => _dialogs.ShowAsync(new LicensesViewModel(_localization));
 
     [RelayCommand]
     private Task SendMailAsync() => OpenAsync(new Uri($"mailto:{AppInfo.ContactEmail}"));

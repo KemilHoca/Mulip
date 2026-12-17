@@ -11,3 +11,8 @@ MulipData/
 # İndirilen FFmpeg (tools/ffmpeg/Get-FFmpeg.ps1)
 tools/ffmpeg/bin/
 tools/ffmpeg/indirme-*/
+tools/ffmpeg/bin-linux/
+tools/ffmpeg/bin-macos/
+
+# Paketleme araçları (tools/package/Get-Tools.ps1); oluşan paketler artifacts/ içindedir
+tools/package/bin/

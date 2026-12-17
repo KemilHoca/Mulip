@@ -12,7 +12,16 @@ internal static class MediaFixture
     public static FfmpegRunner Runner { get; } = new(Location);
 
     public static void RequireFfmpeg() =>
-        Assert.SkipUnless(Location.IsAvailable, "FFmpeg yok: tools/ffmpeg/Get-FFmpeg.ps1 betiğini çalıştırın.");
+        Assert.SkipUnless(Location.IsAvailable, "FFmpeg yok: tools/ffmpeg klasöründeki betiği çalıştırın.");
+
+    /// <summary>Linux'ta video dönüştürmek ekran kartı ister; sanal makinede ve derleme sunucusunda atlanır.</summary>
+    public static void RequireVideoEncoder()
+    {
+        RequireFfmpeg();
+        Assert.SkipUnless(Encoder.Value, "Bu bilgisayarda H.264 kodlayıcısı yok.");
+    }
+
+    private static Lazy<bool> Encoder { get; } = new(() => Task.Run(() => new VideoConverter(Runner).CanEncodeAsync()).GetAwaiter().GetResult());
 
     /// <param name="codec">FFmpeg kodlayıcısı; uzantıyla uyumlu olmalıdır.</param>
     public static string CreateAudio(
@@ -39,6 +48,11 @@ internal static class MediaFixture
         foreach (var argument in (string[])["-nostdin", "-v", "error", "-y", .. arguments])
         {
             start.ArgumentList.Add(argument);
+        }
+
+        if (OperatingSystem.IsLinux())
+        {
+            start.Environment["LD_LIBRARY_PATH"] = Location.Folder;
         }
 
         using var process = Process.Start(start)!;

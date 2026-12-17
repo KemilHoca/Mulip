@@ -702,6 +702,7 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Video_Empty" xml:space="preserve"><value>Henüz video yok. Konser kaydı veya klip ekleyip şarkılarınıza bağlayabilirsiniz.</value></data>
   <data name="Video_AccountClosed" xml:space="preserve"><value>Şifreli hesaplara şimdilik video eklenemez. Büyük dosyaların şifreleme biçimi bağımsız güvenlik incelemesini bekliyor.</value></data>
   <data name="Video_NoTools" xml:space="preserve"><value>Video için gereken FFmpeg bulunamadı.</value></data>
+  <data name="Video_NoEncoder" xml:space="preserve"><value>Video ve Canvas eklemek için ekran kartının H.264 kodlayıcısı gerekir; bu bilgisayarda bulunamadı. Ekli videolar oynatılabilir.</value></data>
   <data name="Video_NoVideo" xml:space="preserve"><value>Dosyanın içinde desteklenen bir görüntü yok.</value></data>
   <data name="Video_Choose" xml:space="preserve"><value>Video seçin</value></data>
   <data name="Video_Waiting" xml:space="preserve"><value>Sırada</value></data>
@@ -1350,4 +1351,7 @@ Boyut: {1}
   <data name="Account_BackupGone" xml:space="preserve"><value>Yedek dosyası artık yerinde değil veya değişmiş. Hesap silinmedi.</value></data>
   <data name="Account_OtherFiles" xml:space="preserve"><value>Klasörde Mulip'e ait olmayan {0} dosya yerinde bırakıldı: {1}</value></data>
   <data name="Account_RemovalPending" xml:space="preserve"><value>Bazı eski dosyalar henüz silinemedi; Mulip yeniden açılınca silinecek.</value></data>
+  <data name="Help_Licenses" xml:space="preserve"><value>Lisanslar</value></data>
+  <data name="Help_LicensesText" xml:space="preserve"><value>Mulip'in kullandığı bileşenler ve lisans metinleri. Metinler İngilizcedir.</value></data>
+  <data name="Help_LicenseComponent" xml:space="preserve"><value>Bileşen</value></data>
 </root>

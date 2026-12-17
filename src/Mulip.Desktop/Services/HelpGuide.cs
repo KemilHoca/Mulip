@@ -30,7 +30,7 @@ public static class HelpGuide
         using var stream = typeof(HelpGuide).Assembly.GetManifestResourceStream(name)
             ?? throw new InvalidOperationException($"Kılavuz bulunamadı: {name}");
         using var reader = new StreamReader(stream, Encoding.UTF8);
-        return Parse(reader.ReadToEnd());
+        return Parse(ShortcutText.For(reader.ReadToEnd()));
     }
 
     internal static IReadOnlyList<HelpSection> Parse(string text)

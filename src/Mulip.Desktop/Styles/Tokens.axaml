@@ -24,7 +24,7 @@
       <!-- Jade üzerinde beyazdan daha okunaklıdır. -->
       <SolidColorBrush x:Key="Brush.OnAccent" Color="#0B1220" />
       <SolidColorBrush x:Key="Brush.Warning" Color="#F5B94A" />
-      <SolidColorBrush x:Key="Brush.Error" Color="#FF8A8A" />
+      <SolidColorBrush x:Key="Brush.Error" Color="#FF9E9E" />
       <SolidColorBrush x:Key="Brush.Scrim" Color="#B3060A12" />
     </ResourceDictionary>
     <ResourceDictionary x:Key="Light">
@@ -45,10 +45,10 @@
       <SolidColorBrush x:Key="Brush.TextMuted" Color="#4B5563" />
       <SolidColorBrush x:Key="Brush.Accent" Color="#00A878" />
       <SolidColorBrush x:Key="Brush.AccentHover" Color="#12B384" />
-      <SolidColorBrush x:Key="Brush.AccentText" Color="#007A57" />
+      <SolidColorBrush x:Key="Brush.AccentText" Color="#007854" />
       <SolidColorBrush x:Key="Brush.OnAccent" Color="#0B1220" />
       <SolidColorBrush x:Key="Brush.Warning" Color="#8A5A00" />
-      <SolidColorBrush x:Key="Brush.Error" Color="#B42318" />
+      <SolidColorBrush x:Key="Brush.Error" Color="#AD2016" />
       <SolidColorBrush x:Key="Brush.Scrim" Color="#80111827" />
     </ResourceDictionary>
   </ResourceDictionary.ThemeDictionaries>

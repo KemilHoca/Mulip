@@ -46,7 +46,7 @@ public sealed class VideoActions : IDisposable
     /// <param name="songIds">Hazır olunca bağlanacak şarkılar.</param>
     public async Task AddAsync(IReadOnlyList<Guid> songIds)
     {
-        if (!CheckSupport())
+        if (!await CheckSupportAsync())
         {
             return;
         }
@@ -106,7 +106,7 @@ public sealed class VideoActions : IDisposable
     /// <summary>Video seçtirir, istenen bölümü ayarlatır ve şarkının Canvas'ı yapar.</summary>
     public async Task AddCanvasAsync(Guid songId)
     {
-        if (!CheckSupport())
+        if (!await CheckSupportAsync())
         {
             return;
         }
@@ -153,7 +153,9 @@ public sealed class VideoActions : IDisposable
 
     private string TitleOf(Guid videoId) => _library.Current.Videos.FirstOrDefault(video => video.Id == videoId)?.Title ?? "";
 
-    private bool CheckSupport()
+    public Task<bool> CanEncodeAsync() => _converter.CanEncodeAsync();
+
+    private async Task<bool> CheckSupportAsync()
     {
         if (!_import.IsSupported)
         {
@@ -162,6 +164,10 @@ public sealed class VideoActions : IDisposable
         else if (!_toolchain.IsAvailable)
         {
             _notifications.ShowWarning(_localization["Video_NoTools"]);
+        }
+        else if (!await _converter.CanEncodeAsync())
+        {
+            _notifications.ShowWarning(_localization["Video_NoEncoder"]);
         }
         else
         {

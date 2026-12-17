@@ -25,6 +25,11 @@ public sealed class VideoConverter(FfmpegRunner ffmpeg) : IVideoConverter
     /// <summary>Canvas en çok bu boyuttadır; ekranı dolduran bir görselde piksel görünmez.</summary>
     private const int MaxCanvasSide = 1920;
 
+    /// <summary>Bir kez aranır; ekran kartı uygulama açıkken değişmez.</summary>
+    private readonly Lazy<Task<VideoEncoder?>> _encoder = new(() => VideoEncoder.FindAsync(ffmpeg));
+
+    public async Task<bool> CanEncodeAsync() => await _encoder.Value.ConfigureAwait(false) is not null;
+
     public async Task<VideoInfo> ProbeAsync(string source, CancellationToken cancellationToken = default) =>
         (await ReadAsync(source, cancellationToken).ConfigureAwait(false)).ToInfo(source);
 
@@ -117,21 +122,20 @@ public sealed class VideoConverter(FfmpegRunner ffmpeg) : IVideoConverter
         string source, string target, SourceVideo video, int width, int height, VideoClip? clip,
         IProgress<double>? progress, CancellationToken cancellationToken)
     {
-        var encoder = OperatingSystem.IsWindows() ? "h264_mf"
-            : OperatingSystem.IsMacOS() ? "h264_videotoolbox"
-            : throw new MediaException(ImportError.ConversionFailed, "Bu sistemde H.264 kodlayıcısı seçilmedi.");
+        var encoder = await _encoder.Value.ConfigureAwait(false)
+            ?? throw new MediaException(ImportError.ConversionFailed, "Bu bilgisayarda H.264 kodlayıcısı bulunamadı.");
 
         var length = clip?.Length ?? video.Duration;
         await ffmpeg.RunAsync(
             "ffmpeg",
             [
-                "-nostdin", "-hide_banner", "-v", "error", "-y", "-progress", "pipe:1", "-nostats",
+                "-nostdin", "-hide_banner", "-v", "error", "-y", "-progress", "pipe:1", "-nostats", .. encoder.Device,
                 .. clip is null ? Array.Empty<string>() : ["-ss", Number(clip.Start.TotalSeconds), "-t", Number(clip.Length.TotalSeconds)],
                 .. FfmpegRunner.Input(source, FfmpegRunner.VideoFormats),
                 "-map", "0:v:0", .. clip is null ? ["-map", "0:a:0?"] : Array.Empty<string>(),
                 "-map_metadata", "-1", "-map_chapters", "-1",
-                "-vf", FiltersOf(video, width, height),
-                "-c:v", encoder, "-b:v", Number(BitRateOf(video, width, height)),
+                "-vf", FiltersOf(video, width, height) + encoder.Upload,
+                "-c:v", encoder.Name, "-b:v", Number(BitRateOf(video, width, height)),
                 "-c:a", "aac", "-b:a", "256k", "-ac", "2", "-movflags", "+faststart", "-f", "mp4", $"file:{target}",
             ],
             position => progress?.Report(length > TimeSpan.Zero ? Math.Clamp(position / length, 0, 1) : 0),

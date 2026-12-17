@@ -7,6 +7,11 @@
     <ProjectReference Include="..\Mulip.Application\Mulip.Application.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="Mulip.SecurityTests" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="System.Security.Cryptography.ProtectedData" />
+    <!-- Linux masaüstü servisleri. Avalonia.Desktop aynı sürümü zaten getirir. -->
+    <PackageReference Include="Tmds.DBus.Protocol" />
   </ItemGroup>
 </Project>

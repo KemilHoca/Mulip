@@ -19,7 +19,10 @@
               <ItemsControl ItemsSource="{Binding Topics}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="services:HelpTopic">
-                    <Expander HorizontalAlignment="Stretch" Margin="0,0,0,4" IsExpanded="{Binding IsOpen, Mode=OneTime}" Header="{Binding Title}">
+                    <Expander HorizontalAlignment="Stretch" Margin="0,0,0,4" IsExpanded="{Binding IsOpen, Mode=OneTime}" AutomationProperties.Name="{Binding Title}">
+                      <Expander.Header>
+                        <TextBlock TextWrapping="Wrap" Text="{Binding Title}" />
+                      </Expander.Header>
                       <ItemsControl ItemsSource="{Binding Blocks}">
                         <ItemsControl.ItemTemplate>
                           <DataTemplate x:DataType="services:HelpBlock">
@@ -59,6 +62,7 @@
           <TextBlock Classes="muted" Text="{DynamicResource Str.Help_LinkHint}" />
           <WrapPanel ItemSpacing="8" LineSpacing="8">
             <Button x:Name="OpenRepository" Classes="action" Content="{DynamicResource Str.Help_Repository}" Command="{Binding OpenRepositoryCommand}" />
+            <Button x:Name="ShowLicenses" Classes="action" Content="{DynamicResource Str.Help_Licenses}" Command="{Binding ShowLicensesCommand}" />
             <Button x:Name="HelpMail" Classes="action" Content="{DynamicResource Str.Help_Mail}" Command="{Binding SendMailCommand}" IsVisible="{Binding HasContact}" />
           </WrapPanel>
         </StackPanel>
