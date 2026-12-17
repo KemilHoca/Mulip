@@ -48,7 +48,8 @@
           <TextBlock Classes="h3" Margin="0,14,0,4" Text="{Binding Title}" />
         </DataTemplate>
         <DataTemplate DataType="vm:HistoryRow">
-          <Grid ColumnDefinitions="Auto,3*,2*,2*,56,56" ColumnSpacing="12" Background="Transparent">
+          <!-- Sağdaki boşluk, kaydırma çubuğu genişlediğinde süreleri örtmesin diye. -->
+          <Grid ColumnDefinitions="Auto,3*,2*,2*,56,56" ColumnSpacing="12" Margin="0,0,14,0" Background="Transparent">
             <views:ArtworkView Width="{DynamicResource Density.RowArtwork}" Height="{DynamicResource Density.RowArtwork}" Margin="0,4" Source="{Binding Artwork}" />
             <TextBlock Grid.Column="1" VerticalAlignment="Center" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding Title}" />
             <TextBlock Grid.Column="2" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{Binding Artist}" />

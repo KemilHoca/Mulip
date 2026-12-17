@@ -60,7 +60,8 @@
         </ItemsControl>
 
         <TextBlock Classes="muted" Text="{DynamicResource Str.Home_NoShelves}" IsVisible="{Binding HasNoShelves}" />
-        <ItemsControl x:Name="HomeShelves" ItemsSource="{Binding Shelves}">
+        <!-- Raflar sayfa kenarından 12 piksel taşar; seçili kartın zemini kesilmesin diye kırpılmaz. -->
+        <ItemsControl x:Name="HomeShelves" ClipToBounds="False" ItemsSource="{Binding Shelves}">
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate>
               <StackPanel Spacing="20" />

@@ -109,6 +109,11 @@ public sealed class ListeningUiTests
         shell.Window.KeyPress(Key.Down, RawInputModifiers.None, PhysicalKey.ArrowDown, null);
         Assert.Equal(0, chart.SelectedIndex);
 
+        // Grafiğin dışına tıklamak seçimi kaldırır; ayrıntı kutusu ekranda takılı kalmaz.
+        shell.Window.MouseDown(new Point(5, 5), MouseButton.Left);
+        shell.Window.MouseUp(new Point(5, 5), MouseButton.Left);
+        Assert.Equal(-1, chart.SelectedIndex);
+
         shell.Click("ResetBoard");
         Assert.Equal(6, page.Cards.Count);
 
@@ -226,6 +231,24 @@ public sealed class ListeningUiTests
         shell.Click("StartMix");
         await shell.WaitAsync(() => shell.Player.IsSmart);
         Assert.True(shell.Player.HasSong);
+    }
+
+    [AvaloniaFact]
+    public async Task Selected_first_shelf_tile_is_not_cut_at_the_left()
+    {
+        using var shell = await ShellFixture.OpenAsync(page: AppPage.Home);
+        var list = shell.Window.GetVisualDescendants().OfType<ListBox>().First(box => box.Name == "SongList" && box.IsEffectivelyVisible);
+        var tile = (ListBoxItem)list.ContainerFromIndex(0)!;
+        shell.Click(tile);
+        shell.Settle();
+        Assert.True(tile.IsSelected);
+
+        // Kartın zemini sayfa kenarına taşar; arada kırpan hiçbir öğe kartın solundan başlamamalı.
+        var left = tile.TranslatePoint(default, shell.Window)!.Value.X;
+        var page = list.GetVisualAncestors().OfType<ScrollViewer>().Last();
+        Assert.All(
+            tile.GetVisualAncestors().TakeWhile(visual => visual != page).Where(visual => visual.ClipToBounds),
+            visual => Assert.True(visual.TranslatePoint(default, shell.Window)!.Value.X <= left, $"{visual.GetType().Name} kartı kesiyor."));
     }
 
     [AvaloniaFact]

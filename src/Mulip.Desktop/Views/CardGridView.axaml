@@ -31,10 +31,10 @@
         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" Background="Transparent">
           <Panel Width="80" Height="80" VerticalAlignment="Center">
             <views:ArtworkView IsRound="{Binding IsArtist}" DecodeWidth="180" Source="{Binding Artwork}" />
-            <Button Classes="row-play" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="4" Focusable="False"
+            <Button Classes="tile-play" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="4" Focusable="False"
                     IsVisible="{Binding SongCount}" CommandParameter="{Binding}" Click="OnCardPlayClick"
                     AutomationProperties.Name="{DynamicResource Str.Library_Play}">
-              <Path Classes="icon filled" Width="18" Height="18" Stretch="Uniform" Data="{DynamicResource Icon.Play}" />
+              <Path Classes="icon filled" Stretch="Uniform" Data="{DynamicResource Icon.Play}" />
             </Button>
           </Panel>
           <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">

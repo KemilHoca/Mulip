@@ -4,7 +4,7 @@
              xmlns:views="using:Mulip.Desktop.Views"
              x:Class="Mulip.Desktop.Views.PlayerBar"
              x:DataType="vm:ShellViewModel">
-  <Grid ColumnDefinitions="*,2*,Auto" ColumnSpacing="12">
+  <views:PlayerBarPanel>
     <!-- Şarkı -->
     <Panel VerticalAlignment="Center">
       <TextBlock Classes="muted caption" VerticalAlignment="Center" Text="{DynamicResource Str.Player_Empty}" IsVisible="{Binding !Player.HasSong}" />
@@ -26,7 +26,7 @@
     </Panel>
 
     <!-- Denetimler -->
-    <StackPanel Grid.Column="1" VerticalAlignment="Center" DataContext="{Binding Player}" x:DataType="vm:PlayerViewModel">
+    <StackPanel VerticalAlignment="Center" DataContext="{Binding Player}" x:DataType="vm:PlayerViewModel">
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="4">
         <Button x:Name="Shuffle" Classes="icon" Classes.active="{Binding IsShuffled}" Command="{Binding CycleShuffleCommand}"
                 ToolTip.Tip="{Binding ShuffleText}" AutomationProperties.Name="{Binding ShuffleText}">
@@ -68,7 +68,7 @@
     </StackPanel>
 
     <!-- Ses ve görünüm -->
-    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
       <Button x:Name="Mute" Classes="icon" Command="{Binding Player.ToggleMuteCommand}"
               ToolTip.Tip="{Binding Player.MuteText}" AutomationProperties.Name="{Binding Player.MuteText}">
         <Panel>
@@ -93,5 +93,5 @@
         <Path Classes="icon" Data="{DynamicResource Icon.Panel}" />
       </Button>
     </StackPanel>
-  </Grid>
+  </views:PlayerBarPanel>
 </UserControl>

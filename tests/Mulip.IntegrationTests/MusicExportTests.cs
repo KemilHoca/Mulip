@@ -83,6 +83,52 @@ public sealed class MusicExportTests : IDisposable
     }
 
     [Fact]
+    public async Task Mp3_and_wav_tags_are_written_where_windows_reads_them()
+    {
+        var id = await AddFullSongAsync();
+        var mp3 = Path.Combine(Out, "şarkı.mp3");
+        var wav = Path.Combine(Out, "şarkı.wav");
+        await _export.ExportAsync([id], MusicFormat.Mp3, mp3, isArchive: false, "Bilinmeyen", _ => "", null, Token);
+        await _export.ExportAsync([id], MusicFormat.Wav, wav, isArchive: false, "Bilinmeyen", _ => "", null, Token);
+
+        // Kapak çerçevesinde "veri uzunluğu" bayrağı olursa Windows kapağı göstermiyor (ID3v2.4, bayrak 0x01).
+        var tag = await File.ReadAllBytesAsync(mp3, Token);
+        var apic = tag.AsSpan().IndexOf("APIC"u8);
+        Assert.True(apic > 0);
+        Assert.Equal(0, tag[apic + 9] & 0x01);
+
+        // Gezgin bilgileri yalnız ses verisinden sonra gelen INFO bölümünden okur.
+        var bytes = await File.ReadAllBytesAsync(wav, Token);
+        var order = new List<string>();
+        var info = Array.Empty<byte>();
+        for (var at = 12; at + 8 <= bytes.Length;)
+        {
+            var size = BitConverter.ToInt32(bytes, at + 4);
+            var name = Encoding.ASCII.GetString(bytes, at, 4);
+            order.Add(name);
+            if (name == "LIST")
+            {
+                info = bytes[(at + 8)..(at + 8 + size)];
+            }
+
+            at += 8 + size + (size & 1);
+        }
+
+        Assert.Equal(["fmt ", "data", "id3 ", "LIST"], order);
+        Assert.Equal(bytes.Length - 8, BitConverter.ToInt32(bytes, 4));
+        if (OperatingSystem.IsWindows() && CodePagesEncodingProvider.Instance.GetEncoding(0) is { CodePage: 1254 } turkish)
+        {
+            Assert.Contains("Iğdır'ın Gülü", turkish.GetString(info), StringComparison.Ordinal);
+        }
+
+        // Mulip dosyayı geri okurken zengin etiketleri kullanır; hiçbir şey kaybolmaz.
+        var read = await new MediaReader(MediaFixture.Runner).ReadAsync(wav, Token);
+        Assert.Equal(("Iğdır'ın Gülü", "Güz Albümü"), (read.Title, read.Album));
+        Assert.Equal(["Şule", "Çağrı", "AC/DC"], read.Artists);
+        Assert.InRange(read.Duration.TotalSeconds, 1.9, 2.2);
+    }
+
+    [Fact]
     public async Task Archive_has_folders_by_artist_unique_names_and_a_report()
     {
         var ids = new List<Guid>

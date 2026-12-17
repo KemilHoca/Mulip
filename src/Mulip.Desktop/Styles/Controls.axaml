@@ -131,22 +131,51 @@
     <Setter Property="CornerRadius" Value="30" />
   </Style>
 
-  <!-- Satırın üzerine gelince kapağın üstünde beliren çal düğmesi -->
-  <Style Selector="Button.row-play">
-    <Setter Property="Width" Value="36" />
-    <Setter Property="Height" Value="36" />
+  <!--
+    Fareyle üzerine gelince kapağın üstünde beliren çal düğmesi.
+    row-play: liste satırında kapağın tamamını yarı saydam karartır, ortasında beyaz üçgen durur. Kapağın kenarıyla aynı
+    yere düşen düz renkli bir kare, kenarlarda kapağın rengini halka gibi gösteriyordu.
+    tile-play: ızgara ve kartlarda kapağın köşesinde yuvarlak, vurgu renginde düğme.
+  -->
+  <Style Selector="Button.row-play, Button.tile-play">
     <Setter Property="Padding" Value="0" />
+    <Setter Property="BorderThickness" Value="0" />
     <Setter Property="Opacity" Value="0" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
   </Style>
-  <Style Selector="ListBoxItem:pointerover Button.row-play">
+  <Style Selector="ListBoxItem:pointerover Button.row-play, ListBoxItem:pointerover Button.tile-play">
     <Setter Property="Opacity" Value="1" />
   </Style>
-  <Style Selector="Button.row-play /template/ ContentPresenter">
+  <Style Selector="Button.row-play /template/ ContentPresenter, Button.row-play:pointerover /template/ ContentPresenter, Button.row-play:pressed /template/ ContentPresenter">
     <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Background" Value="#8C000000" />
+    <Setter Property="Foreground" Value="White" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <Style Selector="Button.row-play Path">
+    <Setter Property="Width" Value="16" />
+    <Setter Property="Height" Value="16" />
+    <!-- Üçgenin ağırlık merkezi çizim kutusunun solunda kalır; göze ortalı görünsün diye 2 piksel sağa alınır. -->
+    <Setter Property="Margin" Value="4,0,0,0" />
+  </Style>
+  <Style Selector="Button.tile-play">
+    <Setter Property="Width" Value="40" />
+    <Setter Property="Height" Value="40" />
+  </Style>
+  <Style Selector="Button.tile-play /template/ ContentPresenter, Button.tile-play:pointerover /template/ ContentPresenter, Button.tile-play:pressed /template/ ContentPresenter">
+    <Setter Property="CornerRadius" Value="20" />
     <Setter Property="Background" Value="{DynamicResource Brush.Accent}" />
     <Setter Property="Foreground" Value="{DynamicResource Brush.OnAccent}" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <Style Selector="Button.tile-play:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Brush.AccentHover}" />
+  </Style>
+  <Style Selector="Button.tile-play Path">
+    <Setter Property="Width" Value="18" />
+    <Setter Property="Height" Value="18" />
+    <Setter Property="Margin" Value="5,0,0,0" />
   </Style>
 
   <!-- Favori kalbi: favoriyse dolu, değilse satırın üzerine gelince görünür -->
@@ -336,9 +365,9 @@
   <Style Selector="ListBox.rows ListBoxItem:pointerover /template/ ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource Brush.Surface}" />
   </Style>
+  <!-- Seçilen satırın yalnız zemini değişir; vurgu rengi çalan şarkıya ayrılmıştır. -->
   <Style Selector="ListBox.rows ListBoxItem:selected /template/ ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource Brush.SurfaceHover}" />
-    <Setter Property="Foreground" Value="{DynamicResource Brush.AccentText}" />
   </Style>
 
   <Style Selector="ListBox.navigation">

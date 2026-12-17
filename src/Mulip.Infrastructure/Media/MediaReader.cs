@@ -16,8 +16,7 @@ public sealed class MediaReader(FfmpegRunner ffmpeg) : IMediaReader
 
     private readonly AudioProbe _probe = new(ffmpeg);
 
-    /// <summary>Başlık yoksa dosya adını kullanma kuralı burada uygulanır; ATL kendiliğinden doldurmasın.</summary>
-    static MediaReader() => Settings.UseFileNameWhenNoTitle = false;
+    static MediaReader() => AtlDefaults.Apply();
 
     public async Task<SourceMetadata> ReadAsync(string path, CancellationToken cancellationToken = default)
     {

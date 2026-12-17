@@ -408,6 +408,10 @@ public sealed class OrganizationUiTests : IDisposable
         Assert.Equal(0, shell.Store.Saved!.TrashRetentionDays);
         Assert.Equal("Silinen öğeler siz kaldırana kadar burada kalır.", shell.Trash.InfoText);
 
+        var genres = shell.Find<Expander>("GenreExpander");
+        Assert.False(genres.IsExpanded);
+        genres.IsExpanded = true;
+        shell.Settle();
         shell.Find<TextBox>("NewGenre").Text = "Uzay Müziği";
         shell.Click("AddGenre");
         await shell.WaitAsync(() => shell.ViewModel.Settings.Genres.Genres.Count == 1);

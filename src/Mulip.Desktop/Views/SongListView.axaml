@@ -91,10 +91,11 @@
                   <Panel Width="{DynamicResource Density.RowArtwork}" Height="{DynamicResource Density.RowArtwork}" Margin="0,4,4,4"
                          IsVisible="{Binding $parent[ListBox].((vm:SongListViewModel)DataContext).ShowsArtwork}">
                     <views:ArtworkView Source="{Binding Artwork}" />
-                    <Button Classes="row-play" IsVisible="{Binding CanPlay}" Focusable="False" CommandParameter="{Binding}"
+                    <Button Classes="row-play" Width="{DynamicResource Density.RowArtwork}" Height="{DynamicResource Density.RowArtwork}"
+                            IsVisible="{Binding CanPlay}" Focusable="False" CommandParameter="{Binding}"
                             Command="{Binding $parent[ListBox].((vm:SongListViewModel)DataContext).PlayRowCommand}"
                             AutomationProperties.Name="{DynamicResource Str.Library_Play}">
-                      <Path Classes="icon filled" Width="18" Height="18" Stretch="Uniform" Data="{DynamicResource Icon.Play}" />
+                      <Path Classes="icon filled" Stretch="Uniform" Data="{DynamicResource Icon.Play}" />
                     </Button>
                   </Panel>
                   <Path Grid.Column="1" Classes="icon playing" Width="14" Height="14" Stretch="Uniform" Data="{DynamicResource Icon.Volume}" />
@@ -126,10 +127,10 @@
                 </Classes.current>
                 <Panel HorizontalAlignment="Left">
                   <views:ArtworkView Width="136" Height="136" DecodeWidth="280" Source="{Binding Artwork}" />
-                  <Button Classes="row-play" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="6" IsVisible="{Binding CanPlay}" Focusable="False"
+                  <Button Classes="tile-play" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="6" IsVisible="{Binding CanPlay}" Focusable="False"
                           CommandParameter="{Binding}" Command="{Binding $parent[ListBox].((vm:SongListViewModel)DataContext).PlayRowCommand}"
                           AutomationProperties.Name="{DynamicResource Str.Library_Play}">
-                    <Path Classes="icon filled" Width="18" Height="18" Stretch="Uniform" Data="{DynamicResource Icon.Play}" />
+                    <Path Classes="icon filled" Stretch="Uniform" Data="{DynamicResource Icon.Play}" />
                   </Button>
                 </Panel>
                 <TextBlock FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding Title}" />

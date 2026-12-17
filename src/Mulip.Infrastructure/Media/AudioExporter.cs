@@ -11,6 +11,8 @@ public sealed class AudioExporter(FfmpegRunner ffmpeg) : IAudioExporter
 {
     private readonly AudioProbe _probe = new(ffmpeg);
 
+    static AudioExporter() => AtlDefaults.Apply();
+
     public async Task<IReadOnlyList<ExportField>> ExportAsync(
         string source, string target, MusicFormat format, SongTags tags, IProgress<double>? progress = null, CancellationToken cancellationToken = default)
     {
@@ -32,7 +34,7 @@ public sealed class AudioExporter(FfmpegRunner ffmpeg) : IAudioExporter
                 cancellationToken).ConfigureAwait(false);
         }
 
-        var missing = await Task.Run(() => Write(target, tags), cancellationToken).ConfigureAwait(false);
+        var missing = await Task.Run(() => Write(target, format, tags), cancellationToken).ConfigureAwait(false);
 
         // ATL, WMA'ya kendi yazdığı kapağı geri okuyamıyor; başka programlar okuyor. Yazılıp yazılmadığına FFmpeg ile bakılır.
         if (missing.Contains(ExportField.Artwork) && await HasArtworkAsync(target, tags.Artwork!, cancellationToken).ConfigureAwait(false))
@@ -96,7 +98,7 @@ public sealed class AudioExporter(FfmpegRunner ffmpeg) : IAudioExporter
         await input.CopyToAsync(output, cancellationToken).ConfigureAwait(false);
     }
 
-    private static List<ExportField> Write(string path, SongTags tags)
+    private static List<ExportField> Write(string path, MusicFormat format, SongTags tags)
     {
         try
         {
@@ -141,6 +143,11 @@ public sealed class AudioExporter(FfmpegRunner ffmpeg) : IAudioExporter
             if (!track.Save())
             {
                 throw new MediaException(ImportError.StorageFailed);
+            }
+
+            if (format == MusicFormat.Wav)
+            {
+                WavChunks.MoveTagsAfterAudio(path);
             }
 
             return FindMissing(new Track(path), tags);

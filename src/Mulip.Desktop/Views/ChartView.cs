@@ -3,6 +3,8 @@ using Avalonia;
 using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.VisualTree;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Mulip.Core.Preferences;
@@ -47,6 +49,12 @@ public sealed class ChartView : Control
     private DateTime _animatedFrom;
     private double _growth = 1;
     private int _hovered = -1;
+
+    /// <summary>Tıklanarak seçimi kaldırılan nokta; fare ondan ayrılana kadar üzerine gelmek onu yeniden göstermez.</summary>
+    private int _released = -1;
+
+    /// <summary>Pencerenin başka bir yerine tıklanınca seçimi kaldırmak için dinlenen pencere.</summary>
+    private TopLevel? _window;
 
     static ChartView()
     {
@@ -197,8 +205,39 @@ public sealed class ChartView : Control
         base.OnPointerPressed(e);
         Focus();
         var index = HitTest(e.GetPosition(this));
-        SetCurrentValue(SelectedIndexProperty, index == SelectedIndex ? -1 : index);
+        if (index >= 0 && index == SelectedIndex)
+        {
+            // Aynı noktaya ikinci tıklama seçimi kaldırır; fare hâlâ üstünde olsa da ayrıntı kapanır.
+            (_released, _hovered) = (index, -1);
+            index = -1;
+        }
+
+        SetCurrentValue(SelectedIndexProperty, index);
+        InvalidateVisual();
         e.Handled = true;
+    }
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        _window = TopLevel.GetTopLevel(this);
+        _window?.AddHandler(PointerPressedEvent, OnWindowPressed, RoutingStrategies.Tunnel, handledEventsToo: true);
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnDetachedFromVisualTree(e);
+        _window?.RemoveHandler(PointerPressedEvent, OnWindowPressed);
+        _window = null;
+    }
+
+    /// <summary>Grafiğin dışına tıklanınca seçili nokta bırakılır; ayrıntı kutusu ekranda takılı kalmaz.</summary>
+    private void OnWindowPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (SelectedIndex >= 0 && e.Source is Visual source && source != this && !this.IsVisualAncestorOf(source))
+        {
+            SetCurrentValue(SelectedIndexProperty, -1);
+        }
     }
 
     protected override void OnKeyDown(KeyEventArgs e)
@@ -530,6 +569,15 @@ public sealed class ChartView : Control
 
     private void SetHovered(int index)
     {
+        if (index != _released)
+        {
+            _released = -1;
+        }
+        else
+        {
+            index = -1;
+        }
+
         if (index != _hovered)
         {
             _hovered = index;
