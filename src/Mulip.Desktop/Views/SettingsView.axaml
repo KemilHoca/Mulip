@@ -143,6 +143,8 @@
               </StackPanel>
             </Expander>
             <Button x:Name="ResetAccent" Classes="link" Content="{DynamicResource Str.Settings_ResetAccent}" Command="{Binding ResetAccentCommand}" IsVisible="{Binding !IsDefaultAccent}" />
+            <CheckBox x:Name="TintsSurfaces" Content="{DynamicResource Str.Settings_TintsSurfaces}" IsChecked="{Binding TintsSurfaces}" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource Str.Settings_TintsSurfacesHint}" />
 
             <TextBlock Classes="label" Text="{DynamicResource Str.Settings_Scale}" />
             <ComboBox x:Name="InterfaceScaleChoice" MinWidth="220" ItemsSource="{Binding Scales}" SelectedItem="{Binding Scale}"

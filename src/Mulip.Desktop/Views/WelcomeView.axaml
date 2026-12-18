@@ -5,18 +5,14 @@
              xmlns:prefs="using:Mulip.Core.Preferences"
              x:Class="Mulip.Desktop.Views.WelcomeView"
              x:DataType="vm:WelcomeViewModel">
-  <!-- Açılış ekranı her temada koyudur (Belge 04 §14). -->
-  <ThemeVariantScope RequestedThemeVariant="Dark">
-    <Panel Background="#080D17" TextElement.Foreground="{DynamicResource Brush.Text}">
-      <Rectangle IsHitTestVisible="False">
-        <Rectangle.Fill>
-          <RadialGradientBrush Center="50%,0%" GradientOrigin="50%,0%" RadiusX="75%" RadiusY="70%">
-            <GradientStop Offset="0" Color="#3000A878" />
-            <GradientStop Offset="1" Color="#0000A878" />
-          </RadialGradientBrush>
-        </Rectangle.Fill>
-      </Rectangle>
-      <views:ParticleField IsDispersing="{Binding IsOpening}" IsStill="{Binding ReduceMotion}" />
+  <!--
+    Açılış ekranı seçilen temaya ve vurgu rengine uyar (özellik turu, 22. madde; Belge 04 §14 karar kaydı):
+    zemin, üstten gelen ışık ve parçacıklar bu renklerden gelir.
+  -->
+    <Panel Background="{DynamicResource Brush.Background}" TextElement.Foreground="{DynamicResource Brush.Text}">
+      <Rectangle IsHitTestVisible="False" Fill="{DynamicResource Brush.WelcomeGlow}" />
+      <views:ParticleField x:Name="Particles" IsDispersing="{Binding IsOpening}" IsStill="{Binding ReduceMotion}" Progress="{Binding Progress}"
+                           Ink="{DynamicResource Brush.TextMuted}" Glow="{DynamicResource Brush.Accent}" />
 
       <DockPanel>
         <DockPanel DockPanel.Dock="Bottom" Margin="24,12">
@@ -24,6 +20,34 @@
                   Content="{DynamicResource Str.Welcome_Language}" Command="{Binding SwitchLanguageCommand}" />
           <CheckBox DockPanel.Dock="Right" HorizontalAlignment="Right" Content="{DynamicResource Str.Welcome_ReduceMotion}"
                     IsChecked="{Binding ReduceMotion}" />
+          <!-- Tema ve vurgu rengi; yeni hesap da bu seçimle açılır. -->
+          <StackPanel x:Name="WelcomeLook" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="12">
+            <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+              <RadioButton x:Name="WelcomeDark" GroupName="WelcomeTheme" Content="{DynamicResource Str.Theme_Dark}" IsChecked="{Binding !IsLightTheme}" />
+              <RadioButton x:Name="WelcomeLight" GroupName="WelcomeTheme" Content="{DynamicResource Str.Theme_Light}" IsChecked="{Binding IsLightTheme}" />
+            </StackPanel>
+            <ListBox x:Name="WelcomeAccents" Classes="swatches space-selects" ItemsSource="{Binding Swatches}" SelectedItem="{Binding Swatch}"
+                     VerticalAlignment="Center" AutomationProperties.Name="{DynamicResource Str.Settings_Accent}">
+              <ListBox.Styles>
+                <Style Selector="ListBoxItem" x:DataType="vm:AccentSwatch">
+                  <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+                  <Setter Property="ToolTip.Tip" Value="{Binding Name}" />
+                </Style>
+              </ListBox.Styles>
+              <ListBox.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Orientation="Horizontal" />
+                </ItemsPanelTemplate>
+              </ListBox.ItemsPanel>
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:AccentSwatch">
+                  <Border CornerRadius="16" Background="{Binding Brush}" TextElement.Foreground="{Binding Mark}">
+                    <Path Classes="icon" Width="18" Height="18" Stretch="Uniform" Data="{DynamicResource Icon.Done}" />
+                  </Border>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </StackPanel>
         </DockPanel>
 
         <ScrollViewer>
@@ -41,7 +65,7 @@
               <TextBlock TextWrapping="Wrap" Text="{Binding Message}" AutomationProperties.LiveSetting="Assertive" />
             </Border>
 
-            <ContentControl x:Name="StepHost" Content="{Binding Step}">
+            <ContentControl x:Name="StepHost" Content="{Binding Step}" views:PageEntrance.Key="{Binding Step}">
               <ContentControl.DataTemplates>
                 <!-- Başlangıç: hesap listesi ve seçenekler -->
                 <DataTemplate DataType="vm:WelcomeHomeViewModel">
@@ -114,42 +138,56 @@
                   </Border>
                 </DataTemplate>
 
-                <!-- Yeni hesap -->
+                <!-- Yeni hesap: dört adım (özellik turu, 11. madde). Adım değişince içerik yumuşakça belirir. -->
                 <DataTemplate DataType="vm:CreateAccountViewModel">
                   <Border Classes="card">
                     <StackPanel Spacing="16">
-                      <TextBlock Classes="h1" Text="{DynamicResource Str.Create_Title}" />
-                      <StackPanel Spacing="4">
-                        <TextBlock Classes="label" Text="{DynamicResource Str.Create_Name}" />
-                        <TextBlock Classes="muted caption" Text="{DynamicResource Str.Create_NameHint}" />
-                        <TextBox x:Name="AccountNameBox" Classes="initial-focus" Text="{Binding Name}"
-                                 AutomationProperties.Name="{DynamicResource Str.Create_Name}" />
-                        <TextBlock Classes="error" Text="{Binding NameError}"
-                                   IsVisible="{Binding NameError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                      <StackPanel Spacing="6">
+                        <DockPanel>
+                          <TextBlock x:Name="CreateStageText" DockPanel.Dock="Right" Classes="muted caption" VerticalAlignment="Center" Text="{Binding StageText}" />
+                          <TextBlock Classes="muted caption" VerticalAlignment="Center" Text="{DynamicResource Str.Create_Title}" />
+                        </DockPanel>
+                        <ProgressBar x:Name="CreateProgress" Classes="stages" Minimum="0" Maximum="4"
+                                     Value="{Binding StageNumber, Mode=OneWay}" AutomationProperties.Name="{Binding StageText}" />
                       </StackPanel>
-                      <views:NewPasswordView x:Name="MainPassword" DataContext="{Binding Password}"
-                                             Label="{DynamicResource Str.Unlock_Password}"
-                                             Hint="{DynamicResource Str.Create_PasswordHint}" />
-                      <views:NewPasswordView x:Name="BackupPassword" DataContext="{Binding BackupPassword}"
-                                             Label="{DynamicResource Str.Unlock_BackupPassword}"
-                                             Hint="{DynamicResource Str.Create_BackupHint}" />
-                      <StackPanel Spacing="4">
-                        <TextBlock Classes="label" Text="{DynamicResource Str.Create_Theme}" />
-                        <StackPanel Orientation="Horizontal" Spacing="16">
-                          <RadioButton GroupName="NewTheme" Content="{DynamicResource Str.Theme_Dark}"
-                                       IsChecked="{Binding Theme, Converter={x:Static views:EnumEqualsConverter.Instance}, ConverterParameter={x:Static prefs:ThemeMode.Dark}}" />
-                          <RadioButton GroupName="NewTheme" Content="{DynamicResource Str.Theme_Light}"
-                                       IsChecked="{Binding Theme, Converter={x:Static views:EnumEqualsConverter.Instance}, ConverterParameter={x:Static prefs:ThemeMode.Light}}" />
+
+                      <StackPanel Spacing="16" views:PageEntrance.Key="{Binding Stage}">
+                        <TextBlock Classes="h1" TextWrapping="Wrap" Text="{Binding StageTitle}" />
+
+                        <StackPanel Spacing="4" IsVisible="{Binding IsNameStage}">
+                          <TextBlock Classes="label" Text="{DynamicResource Str.Create_Name}" />
+                          <TextBlock Classes="muted caption" TextWrapping="Wrap" Text="{DynamicResource Str.Create_NameHint}" />
+                          <TextBox x:Name="AccountNameBox" Classes="initial-focus" Text="{Binding Name}"
+                                   AutomationProperties.Name="{DynamicResource Str.Create_Name}" />
+                          <TextBlock Classes="error" Text="{Binding NameError}"
+                                     IsVisible="{Binding NameError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        </StackPanel>
+                        <views:NewPasswordView x:Name="MainPassword" DataContext="{Binding Password}" IsVisible="{Binding $parent[StackPanel].((vm:CreateAccountViewModel)DataContext).IsPasswordStage}"
+                                               Label="{DynamicResource Str.Unlock_Password}"
+                                               Hint="{DynamicResource Str.Create_PasswordHint}" />
+                        <views:NewPasswordView x:Name="BackupPassword" DataContext="{Binding BackupPassword}" IsVisible="{Binding $parent[StackPanel].((vm:CreateAccountViewModel)DataContext).IsBackupStage}"
+                                               Label="{DynamicResource Str.Unlock_BackupPassword}"
+                                               Hint="{DynamicResource Str.Create_BackupHint}" />
+                        <StackPanel Spacing="16" IsVisible="{Binding IsFinalStage}">
+                          <StackPanel Spacing="4">
+                            <TextBlock Classes="label" Text="{DynamicResource Str.Create_Theme}" />
+                            <TextBlock Classes="muted caption" TextWrapping="Wrap" Text="{DynamicResource Str.Create_ThemeHint}" />
+                            <StackPanel Orientation="Horizontal" Spacing="16" DataContext="{Binding Welcome}">
+                              <RadioButton x:Name="NewDark" GroupName="NewTheme" Content="{DynamicResource Str.Theme_Dark}" IsChecked="{Binding !IsLightTheme}" />
+                              <RadioButton x:Name="NewLight" GroupName="NewTheme" Content="{DynamicResource Str.Theme_Light}" IsChecked="{Binding IsLightTheme}" />
+                            </StackPanel>
+                          </StackPanel>
+                          <StackPanel Spacing="4">
+                            <TextBlock Classes="label" Text="{DynamicResource Str.Create_Location}" />
+                            <TextBlock Classes="muted" Text="{Binding Location}" />
+                            <Button Classes="action" Content="{DynamicResource Str.Create_ChooseLocation}"
+                                    Command="{Binding ChooseLocationCommand}" />
+                          </StackPanel>
                         </StackPanel>
                       </StackPanel>
-                      <StackPanel Spacing="4">
-                        <TextBlock Classes="label" Text="{DynamicResource Str.Create_Location}" />
-                        <TextBlock Classes="muted" Text="{Binding Location}" />
-                        <Button Classes="action" Content="{DynamicResource Str.Create_ChooseLocation}"
-                                Command="{Binding ChooseLocationCommand}" />
-                      </StackPanel>
+
                       <DockPanel>
-                        <Button DockPanel.Dock="Left" Classes="action" Content="{DynamicResource Str.Welcome_Back}"
+                        <Button x:Name="BackCreate" DockPanel.Dock="Left" Classes="action" Content="{DynamicResource Str.Welcome_Back}"
                                 Command="{Binding BackCommand}" />
                         <Button x:Name="ContinueCreate" DockPanel.Dock="Right" Classes="action primary" IsDefault="True"
                                 Content="{DynamicResource Str.Create_Continue}" Command="{Binding ContinueCommand}" />
@@ -243,5 +281,4 @@
         </ScrollViewer>
       </DockPanel>
     </Panel>
-  </ThemeVariantScope>
 </UserControl>

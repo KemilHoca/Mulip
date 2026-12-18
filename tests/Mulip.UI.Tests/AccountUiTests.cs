@@ -1,8 +1,10 @@
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
 using Mulip.Application.Accounts;
+using Mulip.Core.Preferences;
 using Mulip.Desktop.Services;
 using Mulip.Desktop.ViewModels;
 using Mulip.Desktop.Views;
@@ -68,22 +70,74 @@ public sealed class AccountUiTests : IDisposable
         Assert.Contains("Gizli Şarkı", shell.VisibleTexts());
     }
 
+    /// <summary>Açılış ekranında seçilen tema ve vurgu rengi ekrana uygulanır ve yeni hesaba geçer (özellik turu, 22. madde).</summary>
     [AvaloniaFact]
-    public async Task Create_form_shows_every_problem_at_once()
+    public async Task Welcome_theme_and_accent_carry_over_to_the_new_account()
+    {
+        using var shell = await StartAsync();
+        Assert.Equal(ThemeVariant.Dark, Avalonia.Application.Current!.ActualThemeVariant);
+        shell.Click("WelcomeLight");
+        var purple = shell.Welcome.Swatches.First(swatch => swatch.Color != AccentColors.Default);
+        shell.Welcome.Swatch = purple;
+        shell.Settle();
+        Assert.Equal(ThemeVariant.Light, Avalonia.Application.Current.ActualThemeVariant);
+        Assert.Equal(purple.Color, shell.Welcome.Swatch?.Color);
+        var particles = shell.Find<ParticleField>("Particles");
+        Assert.Equal(Color.Parse(purple.Color).ToHsl().H, ((ISolidColorBrush)particles.Glow!).Color.ToHsl().H, 0);
+        shell.Capture("acilis-acik-tema");
+
+        await CreateAccountAsync(shell);
+        Assert.Equal(ThemeMode.Light, shell.ViewModel.Settings.Theme);
+        Assert.Equal(purple.Color, shell.ViewModel.Settings.Appearance.Accent);
+    }
+
+    /// <summary>Yeni hesap adım adım ilerler (özellik turu, 11. madde); her adımda yalnız o adımın alanları sınanır.</summary>
+    [AvaloniaFact]
+    public async Task Create_form_checks_each_step_and_goes_back()
     {
         using var shell = await StartAsync();
         shell.Click("CreateAccount");
-        PasswordBoxes(shell)[0].Text = "kısa";
-        PasswordBoxes(shell)[2].Text = Backup;
+        var form = Assert.IsType<CreateAccountViewModel>(shell.Welcome.Step);
+        var progress = shell.Welcome.Progress;
+        Assert.True(progress > 0);
+        Assert.Contains("Adım 1 / 4", shell.VisibleTexts());
+        Assert.Contains("Hesabınıza bir ad verin", shell.VisibleTexts());
 
+        // Ad boşsa ilerlemez; parola alanları henüz görünmez.
         shell.Click("ContinueCreate");
+        Assert.Contains("Hesap adını yazın.", shell.VisibleTexts());
+        Assert.Equal(0, form.Stage);
+        Assert.False(shell.Find<NewPasswordView>("MainPassword").IsEffectivelyVisible);
+        shell.Find<TextBox>("AccountNameBox").Text = "Ada";
+        shell.Click("ContinueCreate");
+        Assert.Equal(1, form.Stage);
+        Assert.Contains("Adım 2 / 4", shell.VisibleTexts());
+        Assert.True(shell.Welcome.Progress > progress, "Parçacıklar ilerlemeli.");
 
-        var texts = shell.VisibleTexts();
-        Assert.Contains("Hesap adını yazın.", texts);
-        Assert.Contains("En az 8 karakter yazın.", texts);
-        Assert.Contains("İki alan aynı değil.", texts);
-        Assert.False(Directory.Exists(Path.Combine(_root, "Accounts")));
+        // Ana parola: kısa ve uyuşmayan parola ayrı ayrı söylenir.
+        PasswordBoxes(shell)[0].Text = "kısa";
+        shell.Click("ContinueCreate");
+        Assert.Contains("En az 8 karakter yazın.", shell.VisibleTexts());
+        PasswordBoxes(shell)[0].Text = Password;
+        shell.Click("ContinueCreate");
+        Assert.Contains("İki alan aynı değil.", shell.VisibleTexts());
+        PasswordBoxes(shell)[1].Text = Password;
+        shell.Click("ContinueCreate");
+        Assert.Equal(2, form.Stage);
         shell.Capture("hesap-formu");
+
+        // Geri bir önceki adıma döner, yazılanlar kalır.
+        shell.Click("BackCreate");
+        Assert.Equal(1, form.Stage);
+        Assert.Equal(Password, PasswordBoxes(shell)[0].Text);
+        shell.Click("ContinueCreate");
+        PasswordBoxes(shell)[0].Text = Backup;
+        PasswordBoxes(shell)[1].Text = Backup;
+        shell.Click("ContinueCreate");
+        Assert.Equal(3, form.Stage);
+        Assert.Contains("Görünüm ve konum", shell.VisibleTexts());
+        Assert.False(Directory.Exists(Path.Combine(_root, "Accounts")));
+        shell.Capture("hesap-formu-son-adim");
     }
 
     [AvaloniaFact]
@@ -345,13 +399,18 @@ public sealed class AccountUiTests : IDisposable
     {
         shell.Click("CreateAccount");
         shell.Find<TextBox>("AccountNameBox").Text = "Ada";
-        foreach (var (box, text) in PasswordBoxes(shell).Zip([Password, Password, Backup, Backup]))
+        shell.Click("ContinueCreate");
+        foreach (var secret in (string[])[Password, Backup])
         {
-            box.Text = text;
+            foreach (var box in PasswordBoxes(shell))
+            {
+                box.Text = secret;
+            }
+
+            shell.Click("ContinueCreate");
         }
 
-        shell.Click("ContinueCreate");
-        await shell.WaitAsync(() => shell.Welcome.Step is RecoveryKeyViewModel);
+        await shell.CompleteCreateFormAsync();
     }
 
     private static async Task<string> CreateAccountAsync(ShellFixture shell)
@@ -405,7 +464,7 @@ public sealed class AccountUiTests : IDisposable
     private static TextBox[] PasswordBoxes(ShellFixture shell)
     {
         shell.VisibleTexts();
-        return [.. shell.Window.GetVisualDescendants().OfType<NewPasswordView>()
+        return [.. shell.Window.GetVisualDescendants().OfType<NewPasswordView>().Where(view => view.IsEffectivelyVisible)
             .SelectMany(view => view.GetVisualDescendants().OfType<TextBox>())];
     }
 

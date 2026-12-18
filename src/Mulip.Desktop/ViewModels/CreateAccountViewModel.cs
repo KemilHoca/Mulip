@@ -30,6 +30,10 @@ public sealed partial class NewPasswordViewModel(LocalizationService localizatio
     public void Clear() => (Password, Repeated) = ("", "");
 }
 
+/// <summary>
+/// Yeni hesap, adım adım (özellik turu, 11. madde): ad → ana parola → yedekleme parolası → görünüm ve konum. Her adımda yalnız
+/// o adımın alanları sınanır; Geri bir önceki adıma döner. Son adımdan sonra kurtarma anahtarı gösterilir.
+/// </summary>
 public sealed partial class CreateAccountViewModel(
     WelcomeViewModel welcome,
     AccountService accounts,
@@ -49,8 +53,30 @@ public sealed partial class CreateAccountViewModel(
 
     public NewPasswordViewModel BackupPassword { get; } = new(localization);
 
+    public const int StageCount = 4;
+
+    /// <summary>0: ad, 1: ana parola, 2: yedekleme parolası, 3: görünüm ve konum.</summary>
     [ObservableProperty]
-    public partial ThemeMode Theme { get; set; } = ThemeMode.Dark;
+    [NotifyPropertyChangedFor(nameof(IsNameStage), nameof(IsPasswordStage), nameof(IsBackupStage), nameof(IsFinalStage))]
+    [NotifyPropertyChangedFor(nameof(StageNumber), nameof(StageText), nameof(StageTitle))]
+    public partial int Stage { get; private set; }
+
+    public bool IsNameStage => Stage == 0;
+
+    public bool IsPasswordStage => Stage == 1;
+
+    public bool IsBackupStage => Stage == 2;
+
+    public bool IsFinalStage => Stage == StageCount - 1;
+
+    public int StageNumber => Stage + 1;
+
+    public string StageText => string.Format(localization.Culture, localization["Create_Stage"], StageNumber, StageCount);
+
+    public string StageTitle => localization[$"Create_Stage{Stage}"];
+
+    /// <summary>Görünüm adımı açılış ekranının seçimini gösterir ve değiştirir; yeni hesap bu seçimle açılır.</summary>
+    public WelcomeViewModel Welcome => welcome;
 
     public string Location => _parentFolder ?? localization["Create_DefaultLocation"];
 
@@ -74,21 +100,34 @@ public sealed partial class CreateAccountViewModel(
     [RelayCommand(CanExecute = nameof(IsIdle))]
     private async Task ContinueAsync()
     {
-        NameError = string.IsNullOrWhiteSpace(Name) ? localization["Account_NameRequired"] : null;
-
-        // Bütün alanlar birlikte sınanır; kullanıcı hataları tek seferde görür.
-        if (!(Password.Validate() & BackupPassword.Validate()) || NameError is not null)
+        if (!IsValid(Stage))
         {
             return;
         }
 
+        if (!IsFinalStage)
+        {
+            Stage++;
+            return;
+        }
+
+        // Önceki adımlar geri dönülüp değiştirilmiş olabilir; hepsi yeniden sınanır, sorunlu ilk adım açılır.
+        if (Enumerable.Range(0, StageCount).FirstOrDefault(stage => !IsValid(stage), -1) is var invalid and >= 0)
+        {
+            Stage = invalid;
+            return;
+        }
+
         IsBusy = true;
+        var look = preferences.Service.Current;
         var prepared = await accounts.PrepareAsync(
             new NewAccount(Name!, Password.Password!, BackupPassword.Password!, "")
             {
                 Preferences = AppPreferences.Default with
                 {
-                    Theme = Theme,
+                    Theme = look.Theme,
+                    Accent = look.Accent,
+                    TintsSurfaces = look.TintsSurfaces,
                     Language = localization.Language,
                     ReduceMotion = preferences.Service.Current.ReduceMotion,
                 },
@@ -110,9 +149,33 @@ public sealed partial class CreateAccountViewModel(
         }
     }
 
+    private bool IsValid(int stage)
+    {
+        switch (stage)
+        {
+            case 0:
+                NameError = string.IsNullOrWhiteSpace(Name) ? localization["Account_NameRequired"] : null;
+                return NameError is null;
+            case 1:
+                return Password.Validate();
+            case 2:
+                return BackupPassword.Validate();
+            default:
+                return true;
+        }
+    }
+
+    partial void OnStageChanged(int value) => welcome.RefreshProgress();
+
     [RelayCommand(CanExecute = nameof(IsIdle))]
     private void Back()
     {
+        if (Stage > 0)
+        {
+            Stage--;
+            return;
+        }
+
         Password.Clear();
         BackupPassword.Clear();
         welcome.ShowHome();

@@ -18,6 +18,8 @@ Mulip iki ayrı görsel atmosfere sahiptir: açılış/hesap ekranları sinemati
 
 Turkuaz yalnızca aktif navigasyon, seçili öğeler, oynatma kontrolleri, ilerleme göstergeleri ve sınırlı vurgu alanlarında kullanılır. Yüzeyler çoğunlukla nötr kalır. Logo PS logosuna veya başka bir markaya benzemez.
 
+**[KARAR — 18.12.2026, "yüzeyler nötr" kuralının yanına]** "Renk teması" (Ayarlar > Görünüm, varsayılan açık): zemin, kart, düğme ve kenarlıklar vurgu rengine hafifçe çalar (koyu temada %10–20, açık temada %2–10 pay; çok açık vurgular koyu temada önce koyulaştırılır) ve pencerenin sol üst köşesinden ortaya doğru kaybolan yumuşak bir vurgu rengi geçişi gelir. Kapalıyken koyu tema simsiyahtır (zemin `#000000`, kart `#121212`, üzerine gelince `#1F1F1F`, yazı beyaz, soluk yazı `#B3B3B3`); açık tema bugünkü gri tonlarında kalır. Yüksek kontrast her ikisinin de önüne geçer. Her vurgu rengi, her iki durumda ve her iki temada kontrast testinden geçer.
+
 ## 3. Tipografi
 
 Plus Jakarta Sans uygulamayla birlikte paketlenir; Türkçe ve İngilizce karakterleri test edilir. Başlıklar SemiBold/Bold; şarkı ve sanatçı adları Medium/SemiBold; menü ve gövde Regular/Medium; yardımcı metinler Regular kullanır. Merkezi hiyerarşi Display, H1–H3, Subtitle, Body, Label, Caption ve Helper stillerinden oluşur. Spotify'ın yuvarlak ve modern tipografik hissi yalnızca estetik referanstır; Spotify Mix yazı tipi kullanılmaz.
@@ -86,7 +88,7 @@ Kapak, şarkı/sanatçı adı, favori, oynat/duraklat, önceki/sonraki, ilerleme
 
 Büyük, merkezî kapak veya Canvas; altında şarkı/sanatçı/albüm; alt alanda ilerleme ve kontroller bulunur. Kapaktan türetilen ortam arka planı yumuşak geçiş yapar; efekt kapatılabilir veya yoğunluğu ayarlanabilir. Birincil kontroller önceki, belirgin merkezî oynat/duraklat ve sonraki; karıştır/tekrar daha küçük; ses/kuyruk ikincil kontrollerdir. Ek bilgiler gerektiğinde açılır.
 
-**[KARAR — 18.12.2026]** Sözler paneli sağdan, sıra paneli soldan açılır; kapak ve altındaki yazılar ortada kalır. İçeriğin iki yanına panel genişliği kadar eşit boşluk bırakılır: geniş ekranda hiçbir şey kaymaz, dar ekranda kapak küçülür. Pencere çok darsa kapağa en az 280 piksel kalır ve panel içeriğin kenarını örter. Kapağın küçülüp büyümesi 0,25 sn sürer; "Hareketi azalt" açıkken anında olur.
+**[KARAR — 18.12.2026]** Sözler paneli sağdan, sıra paneli soldan açılır; ikisi ayrı ayrı veya birlikte açılabilir. Kapak ve altındaki yazılar ortada kalır. İçeriğin iki yanına panel genişliği kadar eşit boşluk bırakılır: geniş ekranda hiçbir şey kaymaz, dar ekranda kapak küçülür. Pencere çok darsa kapağa en az 280 piksel kalır ve panel içeriğin kenarını örter. Kapağın küçülüp büyümesi 0,25 sn sürer; "Hareketi azalt" açıkken anında olur.
 
 ### 10.3 Canvas sunumu
 
@@ -98,7 +100,11 @@ Mod A: albüm kapağı önde, Canvas arka planda. **[KARAR — 18.12.2026]** Ark
 
 ## 12. Bağlam menüsü, sürükle-bırak ve toplu işlem geri bildirimi
 
-Bağlam menüsü seçili öğeye göre davranır ve geçersiz komutları gizler. Sürükleme ön izlemesi imleci takip eder; geçerli hedef vurgulanır, geçersiz hedef belirtilir; çoklu seçim adedi gösterilir. İşlem sonucu ve uygun olduğunda geri alma olanağı bildirilir. Toplu metadata değişiminde etkilenecek alanlar ve kayıtlar açıkça gösterilir. Silme onayı sonuçları açıklar; örneğin albüm silinince şarkıların Single olacağı, ancak şarkıların korunacağı belirtilir.
+Bağlam menüsü seçili öğeye göre davranır ve geçersiz komutları gizler. Sürükleme ön izlemesi imleci takip eder; geçerli hedef vurgulanır, geçersiz hedef belirtilir; çoklu seçim adedi gösterilir.
+
+**[KARAR — 18.12.2026]** Tek satır sürüklenirken (çalma sırası, çalma listesi, albüm, ızgara kartları) diğer satırlar 0,18 sn'de yumuşakça kayarak yer açar; sürüklenen satır bırakılacağı yerde yarı saydam görünür. Taşıma fare bırakılınca yapılır; çalma sırası artık sürüklerken anında yer değiştirmez. Birden çok satır sürüklenirken hedef satır vurgulanır. "Hareketi azalt" açıkken satırlar beklemeden yerini alır.
+
+**[KARAR — 18.12.2026]** Orta tuşla otomatik kaydırma (tarayıcılardaki gibi): kayabilen bir alanda orta tuşa basılan yere yön okları olan yuvarlak bir işaret çıkar; fare işaretten uzaklaştıkça sayfa o yöne daha hızlı kayar. Tıklayıp bırakınca kaydırma sürer; sonraki tıklama (altındaki düğmeye ulaşmadan), tekerlek veya Esc durdurur. Basılı tutup sürükleyince tuş bırakılınca durur. İşlem sonucu ve uygun olduğunda geri alma olanağı bildirilir. Toplu metadata değişiminde etkilenecek alanlar ve kayıtlar açıkça gösterilir. Silme onayı sonuçları açıklar; örneğin albüm silinince şarkıların Single olacağı, ancak şarkıların korunacağı belirtilir.
 
 ## 13. Formlar ve diyaloglar
 
@@ -106,11 +112,17 @@ Alan etiketleri açık, zorunlu alanlar işaretli, doğrulama ilgili alanın yan
 
 ## 14. Açılış ve giriş deneyimi
 
-PS5 yalnızca atmosferik referanstır; logo, menü veya hareket kopyalanmaz. Çok koyu siyah/lacivert alan, farklı büyüklükte küçük parçacıklar, yavaş süzülme/parlama/sönme, hafif turkuaz/zümrüt yansımalar, sis/ışık huzmeleri ve merkezde özgün Mulip logosu kullanılır. Büyük gradient baloncuklar kullanılmaz. Hesap oluşturma adımlarında parçacık yönü/yoğunluğu/ışık dağılımı hafifçe değişir; geçişler kesintisizdir. Kullanıcı etkileşimdeyken parçacıklar sürer. Başarılı girişte parçacıklar sinematik biçimde dağılır ve ana arayüz görünür; ani kesilme veya gereksiz bekleme olmaz. GPU hızlandırma ve kaynak kontrolü hedeflenir; azaltılmış hareket ve animasyonu kapatma tercihleri uygulanır. Ana arayüz sade kalır, sinematikleşmez.
+PS5 yalnızca atmosferik referanstır; logo, menü veya hareket kopyalanmaz. Çok koyu siyah/lacivert alan, farklı büyüklükte küçük parçacıklar, yavaş süzülme/parlama/sönme, hafif turkuaz/zümrüt yansımalar, sis/ışık huzmeleri ve merkezde özgün Mulip logosu kullanılır. Büyük gradient baloncuklar kullanılmaz. Hesap oluşturma adımlarında parçacık yönü/yoğunluğu/ışık dağılımı hafifçe değişir; geçişler kesintisizdir. Kullanıcı etkileşimdeyken parçacıklar sürer.
+
+**[KARAR — 18.12.2026, "çok koyu alan" kuralının yerine]** Açılış ekranının altında tema (koyu/açık) ve hazır vurgu renkleri seçilir; ekranın zemini, üstten gelen ışık ve parçacıkların renkleri bu seçime uyar ve yeni hesap bu seçimle açılır. Parçacık sayısı 110'dan 150'ye çıktı. Yeni hesap dört adımdır: hesap adı → ana parola → yedekleme parolası → görünüm ve konum; ardından kurtarma anahtarı gelir. Her adımda yalnız o adımın alanları sınanır, Geri önceki adıma döner ve yazılanlar kalır. Kartın üstünde "Adım 2 / 4" yazısı ve ilerleme çubuğu bulunur; adım değişince içerik 0,2 sn'de belirir ve parçacık alanı her adımda bir parça sola ve yukarı kayar (yaklaşık 0,6 sn'de). "Hareketi azalt" açıkken içerik ve parçacıklar beklemeden yerini alır.
+
+Başarılı girişte parçacıklar sinematik biçimde dağılır ve ana arayüz görünür; ani kesilme veya gereksiz bekleme olmaz. GPU hızlandırma ve kaynak kontrolü hedeflenir; azaltılmış hareket ve animasyonu kapatma tercihleri uygulanır. Ana arayüz sade kalır, sinematikleşmez.
 
 ## 15. Animasyon kuralları
 
 Animasyonlar hafif, yumuşak, doğal, kısa ve engelleyici olmayan türde olmalıdır. Hover, navigasyon, panel açma/kapama, kart, oynatıcı geçişi, tema değişimi ve bildirimlerde kullanılabilir. Aşırı parlama, spring/bounce ve flaş efektlerinden kaçınılır. Azaltılmış hareket, gereksiz hareketi ve dekoratif parallax'ı kapatır.
+
+**[KARAR — 18.12.2026]** Sayfa geçişi: yeni sayfa (ve açılış ekranından ana arayüze geçiş) 0,2 sn'de belirir ve 10 pikselden yukarı süzülür; eski sayfa hemen kaybolur, iki sayfa üst üste binmez. Açılır menüler, sağ tık menüleri ve açılır kutular 0,16 sn'de belirir. "Hareketi azalt" açıkken bu geçişlerin, satır kaymalarının ve sözlerin kaymasının hepsi kapalıdır.
 
 ## 16. Bildirim ve ses
 

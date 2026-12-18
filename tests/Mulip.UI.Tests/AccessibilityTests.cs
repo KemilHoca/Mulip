@@ -97,13 +97,28 @@ public sealed class AccessibilityTests
     {
         var application = Avalonia.Application.Current!;
         var service = new ThemeService { SystemWantsHighContrast = () => false };
-        service.Apply(application, AppPreferences.Default with
-        {
-            Accent = accent,
-            Theme = isDark ? ThemeMode.Dark : ThemeMode.Light,
-            HighContrast = isHighContrast ? HighContrastMode.On : HighContrastMode.Off,
-        });
+
+        // Renk teması açıkken ve kapalıyken (simsiyah koyu tema) ayrı ayrı denenir.
         try
+        {
+            foreach (var tints in (bool[])[true, false])
+            {
+                service.Apply(application, AppPreferences.Default with
+                {
+                    Accent = accent,
+                    Theme = isDark ? ThemeMode.Dark : ThemeMode.Light,
+                    HighContrast = isHighContrast ? HighContrastMode.On : HighContrastMode.Off,
+                    TintsSurfaces = tints,
+                });
+                Check();
+            }
+        }
+        finally
+        {
+            service.Apply(application, AppPreferences.Default);
+        }
+
+        void Check()
         {
             var text = isHighContrast ? 7 : 4.5;
             string[] surfaces = ["Brush.Background", "Brush.Surface", "Brush.SurfaceHover"];
@@ -123,10 +138,6 @@ public sealed class AccessibilityTests
 
             AssertContrast("Brush.OnAccent", "Brush.Accent", 4.5);
             AssertContrast("Brush.OnAccent", "Brush.AccentHover", 4.5);
-        }
-        finally
-        {
-            service.Apply(application, AppPreferences.Default);
         }
 
         void AssertContrast(string ink, string surface, double least)

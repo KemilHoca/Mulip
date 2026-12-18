@@ -154,10 +154,22 @@ public sealed class PlayerUiTests
         shell.Window.MouseDown(Handle(0), MouseButton.Left);
         shell.Window.MouseMove(Handle(1));
         shell.VisibleTexts();
+        var places = Enumerable.Range(0, 3).Select(index => list.ContainerFromIndex(index)!.Bounds.Top).ToList();
         shell.Window.MouseMove(Handle(2));
         shell.VisibleTexts();
+
+        // Sürüklerken sıra değişmez; aradaki satırlar yumuşakça bir sıra yukarı kayar, sürüklenen yarı saydam hedefte görünür.
+        Assert.Equal(moved, shell.Player.Queue[0].Id);
+        await InteractionUiTests.SettleAsync(shell, list, (0, places[2]), (1, places[0]), (2, places[1]));
+        Assert.Equal(places[2], InteractionUiTests.DrawnTop(list, 0), 1);
+        Assert.Equal(places[0], InteractionUiTests.DrawnTop(list, 1), 1);
+        Assert.Equal(places[1], InteractionUiTests.DrawnTop(list, 2), 1);
+        Assert.Contains(RowShift.DraggedClass, list.ContainerFromIndex(0)!.Classes);
+        shell.Capture("kuyruk-surukleme");
+
         shell.Window.MouseUp(Handle(2), MouseButton.Left);
         Assert.Equal(moved, shell.Player.Queue[2].Id);
+        Assert.All(Enumerable.Range(0, 3), index => Assert.Null(list.ContainerFromIndex(index)!.RenderTransform));
         Assert.Equal(1, shell.Engine.PlayCount);
 
         var row = list.ContainerFromIndex(0)!;

@@ -138,6 +138,12 @@
   <data name="Create_Repeat" xml:space="preserve"><value>Tekrar</value></data>
   <data name="Create_BackupHint" xml:space="preserve"><value>En az 8 karakter. Yedek dosyalarını korur; ana parolanız yerine de kullanılabilir. Ondan farklı olması önerilir.</value></data>
   <data name="Create_Theme" xml:space="preserve"><value>Görünüm</value></data>
+  <data name="Create_Stage" xml:space="preserve"><value>Adım {0} / {1}</value></data>
+  <data name="Create_Stage0" xml:space="preserve"><value>Hesabınıza bir ad verin</value></data>
+  <data name="Create_Stage1" xml:space="preserve"><value>Ana parolayı belirleyin</value></data>
+  <data name="Create_Stage2" xml:space="preserve"><value>Yedekleme parolasını belirleyin</value></data>
+  <data name="Create_Stage3" xml:space="preserve"><value>Görünüm ve konum</value></data>
+  <data name="Create_ThemeHint" xml:space="preserve"><value>Açılış ekranında seçtiğiniz tema ve vurgu rengi hesabınıza da geçer. Sonra Ayarlar'dan değiştirebilirsiniz.</value></data>
   <data name="Create_Location" xml:space="preserve"><value>Hesabın saklanacağı yer</value></data>
   <data name="Create_DefaultLocation" xml:space="preserve"><value>Bu bilgisayardaki Mulip klasörü</value></data>
   <data name="Create_ChooseLocation" xml:space="preserve"><value>Başka Yer Seç</value></data>
@@ -1179,6 +1185,8 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Settings_Scale" xml:space="preserve"><value>Arayüz ölçeği</value></data>
   <data name="Settings_Density" xml:space="preserve"><value>Yoğunluk</value></data>
   <data name="Settings_TextSize" xml:space="preserve"><value>Yazı boyutu</value></data>
+  <data name="Settings_TintsSurfaces" xml:space="preserve"><value>Renk teması</value></data>
+  <data name="Settings_TintsSurfacesHint" xml:space="preserve"><value>Zeminler vurgu rengine hafifçe çalar ve pencerenin köşesinden yumuşak bir renk geçişi gelir. Kapalıyken koyu tema simsiyah olur.</value></data>
   <data name="Settings_Contrast" xml:space="preserve"><value>Yüksek kontrast</value></data>
   <data name="Accent_Jade" xml:space="preserve"><value>Yeşim</value></data>
   <data name="Accent_Blue" xml:space="preserve"><value>Mavi</value></data>

@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Platform;
+using Avalonia.Markup.Xaml.Styling;
 using Avalonia.Styling;
 using Mulip.Core.Preferences;
 
@@ -24,6 +25,12 @@ public sealed class ThemeService
     private AppPreferences _current = AppPreferences.Default;
     private object? _applied;
     private Avalonia.Application? _application;
+
+    /// <summary>Menülerin belirme animasyonu; yalnız hareket azaltma kapalıyken uygulamaya eklenir.</summary>
+    private readonly StyleInclude _motion = new(new Uri("avares://Mulip.Desktop/"))
+    {
+        Source = new Uri("avares://Mulip.Desktop/Styles/Motion.axaml"),
+    };
 
     /// <summary>İşletim sistemi yüksek kontrast istiyor; testler değiştirebilsin diye ayrı tutulur.</summary>
     public Func<bool> SystemWantsHighContrast { get; set; } = () =>
@@ -63,9 +70,22 @@ public sealed class ThemeService
             _ => ThemeVariant.Dark,
         };
 
+        // Başka bir ThemeService örneği (ör. testlerde) eklemiş olabilir; dosya adresinden tanınır, tek kopya kalır.
+        var added = application.Styles.OfType<StyleInclude>().Where(style => style.Source == _motion.Source).ToList();
+        foreach (var extra in preferences.ReduceMotion ? added : added.Skip(1))
+        {
+            application.Styles.Remove(extra);
+        }
+
+        if (!preferences.ReduceMotion && added.Count == 0)
+        {
+            application.Styles.Add(_motion);
+        }
+
         var isHighContrast = preferences.HighContrast == HighContrastMode.On
             || (preferences.HighContrast == HighContrastMode.System && SystemWantsHighContrast());
-        var look = (preferences.Accent, preferences.Scale, preferences.Density, preferences.TextSize, isHighContrast);
+        var look = (preferences.Accent, preferences.Scale, preferences.Density, preferences.TextSize, isHighContrast, preferences.TintsSurfaces,
+            preferences.ReduceMotion);
         if (look.Equals(_applied) && _overrides is not null && application.Resources.MergedDictionaries.Contains(_overrides))
         {
             return;
@@ -73,8 +93,11 @@ public sealed class ThemeService
 
         _applied = look;
         var resources = new Overrides();
-        AddColors(resources, preferences.Accent, isHighContrast);
+        AddColors(resources, preferences.Accent, isHighContrast, preferences.TintsSurfaces);
         AddSizes(application, resources, preferences);
+
+        // Görünüm katmanındaki hareketler (sürükleme, sayfa geçişi) bu değere bakar.
+        resources["Motion.Reduced"] = preferences.ReduceMotion;
         var dictionaries = application.Resources.MergedDictionaries;
         if (dictionaries.OfType<Overrides>().FirstOrDefault() is { } previous)
         {
@@ -90,16 +113,11 @@ public sealed class ThemeService
 
     private sealed class Overrides : ResourceDictionary;
 
-    private static void AddColors(ResourceDictionary resources, string accent, bool isHighContrast)
+    private static void AddColors(ResourceDictionary resources, string accent, bool isHighContrast, bool tints)
     {
-        if (accent == AccentColors.Default && !isHighContrast)
-        {
-            return;
-        }
-
         foreach (var isDark in (bool[])[true, false])
         {
-            var surfaces = SurfacesOf(isDark, isHighContrast);
+            var surfaces = SurfacesOf(isDark, isHighContrast, accent, tints);
             var shades = AccentPalette.For(Color.Parse(accent), isDark, [.. surfaces.Values], isHighContrast ? 7 : 4.5);
             var variant = new ResourceDictionary
             {
@@ -118,6 +136,12 @@ public sealed class ThemeService
             if (isHighContrast)
             {
                 AddHighContrast(variant, surfaces, isDark);
+                variant["Brush.Glow"] = Brushes.Transparent;
+                variant["Brush.WelcomeGlow"] = Brushes.Transparent;
+            }
+            else
+            {
+                AddSurfaces(variant, Color.Parse(accent), isDark, tints);
             }
 
             resources.ThemeDictionaries[isDark ? ThemeVariant.Dark : ThemeVariant.Light] = variant;
@@ -130,14 +154,21 @@ public sealed class ThemeService
     }
 
     /// <summary>Vurgu renginin üzerinde yazı olarak göründüğü zeminler.</summary>
-    public static IReadOnlyDictionary<string, Color> SurfacesOf(bool isDark, bool isHighContrast) =>
-        (isHighContrast, isDark) switch
+    public static IReadOnlyDictionary<string, Color> SurfacesOf(bool isDark, bool isHighContrast, string accent, bool tints)
+    {
+        if (isHighContrast)
         {
-            (true, true) => Surfaces("#000000", "#000000", "#262626"),
-            (true, false) => Surfaces("#FFFFFF", "#FFFFFF", "#E2E2E2"),
-            (false, true) => Surfaces("#111827", "#182132", "#232E42"),
-            _ => Surfaces("#F3F4F6", "#FFFFFF", "#E8EBF0"),
+            return isDark ? Surfaces("#000000", "#000000", "#262626") : Surfaces("#FFFFFF", "#FFFFFF", "#E2E2E2");
+        }
+
+        var palette = PaletteOf(Color.Parse(accent), isDark, tints);
+        return new Dictionary<string, Color>
+        {
+            ["Brush.Background"] = palette.Background,
+            ["Brush.Surface"] = palette.Surface,
+            ["Brush.SurfaceHover"] = palette.Hover,
         };
+    }
 
     private static Dictionary<string, Color> Surfaces(string background, string surface, string hover) => new()
     {
@@ -145,6 +176,86 @@ public sealed class ThemeService
         ["Brush.Surface"] = Color.Parse(surface),
         ["Brush.SurfaceHover"] = Color.Parse(hover),
     };
+
+    /// <summary>Temanın zemin ve yazı renkleri.</summary>
+    private sealed record Palette(
+        Color Background, Color Surface, Color Hover, Color Border, Color Button, Color ButtonHover, Color Text, Color Muted);
+
+    /// <summary>
+    /// Renk teması açıkken her zemin, nötr bir tonla vurgu renginin karışımıdır; zemin yükseldikçe vurgu payı artar.
+    /// Kapalıyken koyu tema simsiyah (Spotify benzeri), açık tema bugünkü gridir (karar: 18.12.2026).
+    /// </summary>
+    private static Palette PaletteOf(Color accent, bool isDark, bool tints)
+    {
+        // Koyu temada karışan renk koyulaştırılır: beyaz veya sarı gibi açık bir vurgu zeminleri fazla açmasın.
+        var tint = isDark ? AccentPalette.Mix(accent, Colors.Black, 0.4) : accent;
+        Color Tint(string neutral, double amount) =>
+            tints ? AccentPalette.Mix(Color.Parse(neutral), tint, amount) : Color.Parse(neutral);
+
+        return (isDark, tints) switch
+        {
+            (true, true) => new(
+                Tint("#0C0D0E", 0.10), Tint("#15171A", 0.13), Tint("#1F2226", 0.16), Tint("#2A2E33", 0.20),
+                Tint("#272A2F", 0.18), Tint("#30343A", 0.20), Color.Parse("#F3F4F6"), Color.Parse("#A9B2C1")),
+            (true, false) => new(
+                Color.Parse("#000000"), Color.Parse("#121212"), Color.Parse("#1F1F1F"), Color.Parse("#2A2A2A"),
+                Color.Parse("#2A2A2A"), Color.Parse("#333333"), Color.Parse("#FFFFFF"), Color.Parse("#B3B3B3")),
+            _ => new(
+                Tint("#F3F4F6", 0.06), Tint("#FFFFFF", 0.02), Tint("#ECEEF2", 0.05), Tint("#D6DBE3", 0.10),
+                Tint("#E6E9EE", 0.06), Tint("#DDE1E7", 0.06), Color.Parse("#111827"), Color.Parse("#4B5563")),
+        };
+    }
+
+    /// <summary>Zemin, kenar, düğme ve yazı renklerini ve pencere köşesindeki renk geçişini yazar.</summary>
+    private static void AddSurfaces(ResourceDictionary variant, Color accent, bool isDark, bool tints)
+    {
+        var palette = PaletteOf(accent, isDark, tints);
+        Set(palette.Background, "Brush.Background");
+        Set(palette.Surface, "Brush.Surface");
+        Set(palette.Hover, "Brush.SurfaceHover", "ExpanderHeaderBackgroundPointerOver", "ExpanderHeaderBackgroundPressed");
+        Set(palette.Border, "Brush.Border");
+        Set(palette.Button, "Brush.Button");
+        Set(palette.ButtonHover, "Brush.ButtonHover");
+        Set(palette.Text, "Brush.Text");
+        Set(palette.Muted, "Brush.TextMuted", "TextControlPlaceholderForeground", "TextControlPlaceholderForegroundPointerOver", "TextControlPlaceholderForegroundFocused");
+        variant["SystemRegionColor"] = palette.Background;
+
+        // Sol üst köşeden vurgu rengi, pencerenin ortasına doğru kaybolur.
+        variant["Brush.Glow"] = tints
+            ? new LinearGradientBrush
+            {
+                StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+                EndPoint = new RelativePoint(0.7, 0.7, RelativeUnit.Relative),
+                GradientStops =
+                [
+                    new GradientStop(Color.FromArgb(isDark ? (byte)0x40 : (byte)0x35, accent.R, accent.G, accent.B), 0),
+                    new GradientStop(Color.FromArgb(0, accent.R, accent.G, accent.B), 1),
+                ],
+            }
+            : Brushes.Transparent;
+
+        // Açılış ekranının üstten gelen ışığı her zaman vurgu rengindedir (özellik turu, 22. madde).
+        variant["Brush.WelcomeGlow"] = new RadialGradientBrush
+        {
+            Center = new RelativePoint(0.5, 0, RelativeUnit.Relative),
+            GradientOrigin = new RelativePoint(0.5, 0, RelativeUnit.Relative),
+            RadiusX = new RelativeScalar(0.75, RelativeUnit.Relative),
+            RadiusY = new RelativeScalar(0.7, RelativeUnit.Relative),
+            GradientStops =
+            [
+                new GradientStop(Color.FromArgb(isDark ? (byte)0x38 : (byte)0x40, accent.R, accent.G, accent.B), 0),
+                new GradientStop(Color.FromArgb(0, accent.R, accent.G, accent.B), 1),
+            ],
+        };
+
+        void Set(Color color, params string[] keys)
+        {
+            foreach (var key in keys)
+            {
+                variant[key] = new SolidColorBrush(color);
+            }
+        }
+    }
 
     private static void AddHighContrast(ResourceDictionary variant, IReadOnlyDictionary<string, Color> surfaces, bool isDark)
     {

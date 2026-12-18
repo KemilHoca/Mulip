@@ -321,8 +321,7 @@ public sealed class BackupUiTests : IDisposable
         form.Name = "Ada";
         (form.Password.Password, form.Password.Repeated) = (Password, Password);
         (form.BackupPassword.Password, form.BackupPassword.Repeated) = (Backup, Backup);
-        shell.Click("ContinueCreate");
-        await shell.WaitAsync(() => shell.Welcome.Step is RecoveryKeyViewModel);
+        await shell.CompleteCreateFormAsync();
         shell.Find<CheckBox>("ConfirmRecoveryKey").IsChecked = true;
         shell.Click("FinishCreate");
         await shell.WaitForLibraryAsync();

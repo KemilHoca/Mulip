@@ -8,7 +8,8 @@ namespace Mulip.Desktop.Views;
 
 /// <summary>
 /// Karşılama ekranının arka planı: yavaşça süzülen, parlayıp sönen küçük parçacıklar (Belge 04 §14).
-/// Hesap açılırken merkezden dışarı dağılır. Pencere arka plandayken durur; hareket azaltılınca sabit bir görüntü çizer.
+/// Renkleri temadan ve vurgu renginden gelir. Hesap oluştururken her adımda alan bir parça ileri (sola ve yukarı) kayar;
+/// hesap açılırken merkezden dışarı dağılır. Pencere arka plandayken durur; hareket azaltılınca sabit bir görüntü çizer.
 /// </summary>
 public sealed class ParticleField : Control
 {
@@ -18,16 +19,33 @@ public sealed class ParticleField : Control
     public static readonly StyledProperty<bool> IsStillProperty =
         AvaloniaProperty.Register<ParticleField, bool>(nameof(IsStill));
 
-    private const int Count = 110;
+    /// <summary>Hesap oluşturmada ilerleme, 0 ile 1 arası.</summary>
+    public static readonly StyledProperty<double> ProgressProperty =
+        AvaloniaProperty.Register<ParticleField, double>(nameof(Progress));
+
+    /// <summary>Parçacıkların çoğunun rengi (soluk yazı rengi).</summary>
+    public static readonly StyledProperty<IBrush?> InkProperty =
+        AvaloniaProperty.Register<ParticleField, IBrush?>(nameof(Ink));
+
+    /// <summary>Parçacıkların bir kısmının rengi (vurgu rengi).</summary>
+    public static readonly StyledProperty<IBrush?> GlowProperty =
+        AvaloniaProperty.Register<ParticleField, IBrush?>(nameof(Glow));
+
+    private const int Count = 150;
+
+    /// <summary>İlerleme tamamlanınca alanın kaydığı pay (genişliğin ve yüksekliğin oranı).</summary>
+    private const double DriftX = 0.35;
+    private const double DriftY = 0.12;
     private const double MaxStepSeconds = 0.1;
 
     /// <summary>Yavaş hareket için yeterli; ekran hızında çizmek işlemciyi boşa yorar.</summary>
     private static readonly TimeSpan FrameInterval = TimeSpan.FromMilliseconds(33);
 
-    private static readonly Color[] Colors = [Color.Parse("#E8EEF6"), Color.Parse("#2CCB9C"), Color.Parse("#00A878")];
+    private static readonly Color[] DefaultColors = [Color.Parse("#E8EEF6"), Color.Parse("#2CCB9C"), Color.Parse("#00A878")];
 
     private readonly Particle[] _particles = new Particle[Count];
-    private readonly ImmutableBrushCache _brushes = new(Colors);
+    private ImmutableBrushCache _brushes = new(DefaultColors);
+    private double _drift;
     private readonly DispatcherTimer _timer;
     private readonly Stopwatch _clock = new();
     private double _time;
@@ -47,7 +65,7 @@ public sealed class ParticleField : Control
                 Radius: 0.6 + (Math.Pow(random.NextDouble(), 3) * 2.6),
                 Speed: 0.004 + (random.NextDouble() * 0.010),
                 Phase: random.NextDouble() * Math.Tau,
-                Color: random.NextDouble() < 0.62 ? 0 : random.Next(1, Colors.Length));
+                Color: random.NextDouble() < 0.62 ? 0 : random.Next(1, DefaultColors.Length));
         }
 
         _timer = new DispatcherTimer(FrameInterval, DispatcherPriority.Background, OnFrame);
@@ -68,6 +86,24 @@ public sealed class ParticleField : Control
         set => SetValue(IsStillProperty, value);
     }
 
+    public double Progress
+    {
+        get => GetValue(ProgressProperty);
+        set => SetValue(ProgressProperty, value);
+    }
+
+    public IBrush? Ink
+    {
+        get => GetValue(InkProperty);
+        set => SetValue(InkProperty, value);
+    }
+
+    public IBrush? Glow
+    {
+        get => GetValue(GlowProperty);
+        set => SetValue(GlowProperty, value);
+    }
+
     public override void Render(DrawingContext context)
     {
         var (width, height) = Bounds.Size;
@@ -75,8 +111,9 @@ public sealed class ParticleField : Control
         foreach (var particle in _particles)
         {
             // Yukarı doğru yavaş süzülme; üstten çıkan alttan girer.
-            var x = particle.X + (Math.Sin((_time * 0.15) + particle.Phase) * 0.012);
-            var y = particle.Y - (_time * particle.Speed);
+            var x = particle.X + (Math.Sin((_time * 0.15) + particle.Phase) * 0.012) - (_drift * DriftX);
+            var y = particle.Y - (_time * particle.Speed) - (_drift * DriftY);
+            x -= Math.Floor(x);
             y -= Math.Floor(y);
 
             var position = new Point(x * width, y * height);
@@ -107,6 +144,18 @@ public sealed class ParticleField : Control
         {
             UpdateTimer(TopLevel.GetTopLevel(this) is not null);
         }
+        else if (change.Property == ProgressProperty && IsStill)
+        {
+            // Hareket yokken yeni yerine hemen geçer.
+            _drift = Progress;
+            InvalidateVisual();
+        }
+        else if (change.Property == InkProperty || change.Property == GlowProperty)
+        {
+            var glow = ColorOf(Glow, DefaultColors[2]);
+            _brushes = new ImmutableBrushCache([ColorOf(Ink, DefaultColors[0]), Mix(glow, ColorOf(Ink, DefaultColors[0]), 0.3), glow]);
+            InvalidateVisual();
+        }
     }
 
     private void UpdateTimer(bool isAttached)
@@ -126,8 +175,18 @@ public sealed class ParticleField : Control
 
         _time += elapsed;
         _dispersion = Math.Clamp(_dispersion + (IsDispersing ? elapsed * 1.6 : -elapsed * 3), 0, 1);
+
+        // Adım değişince alan yumuşakça yeni yerine kayar (yaklaşık 0,6 saniyede).
+        _drift += (Progress - _drift) * Math.Min(1, elapsed * 5);
         InvalidateVisual();
     }
+
+    private static Color ColorOf(IBrush? brush, Color fallback) => brush is ISolidColorBrush solid ? solid.Color : fallback;
+
+    private static Color Mix(Color color, Color other, double amount) => Color.FromRgb(
+        (byte)(color.R + ((other.R - color.R) * amount)),
+        (byte)(color.G + ((other.G - color.G) * amount)),
+        (byte)(color.B + ((other.B - color.B) * amount)));
 
     private readonly record struct Particle(double X, double Y, double Radius, double Speed, double Phase, int Color);
 

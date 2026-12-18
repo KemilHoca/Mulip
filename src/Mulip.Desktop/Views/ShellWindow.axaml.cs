@@ -11,6 +11,9 @@ public sealed partial class ShellWindow : Window
 {
     private IInputElement? _lastFocusedInMainArea;
 
+    /// <summary>Orta tuşla otomatik kaydırma.</summary>
+    public AutoScroller AutoScroll { get; }
+
     public ShellWindow()
     {
         InitializeComponent();
@@ -22,6 +25,8 @@ public sealed partial class ShellWindow : Window
             }
         };
         MainArea.AddHandler(GotFocusEvent, (_, e) => _lastFocusedInMainArea = e.Source as IInputElement);
+        AutoScroll = new AutoScroller(this);
+        PageEntrance.Attach(MainArea);
         DialogLayer.PropertyChanged += (_, e) =>
         {
             if (e.Property == IsVisibleProperty)

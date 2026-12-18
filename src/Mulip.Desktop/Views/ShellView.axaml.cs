@@ -27,6 +27,7 @@ public sealed partial class ShellView : UserControl
 
         // Listeler Boşluk tuşunu kendileri yutar; orada da oynat/duraklat olması beklenir.
         AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Tunnel);
+        PageEntrance.Attach(PageHost);
     }
 
     private ShellViewModel? ViewModel => DataContext as ShellViewModel;

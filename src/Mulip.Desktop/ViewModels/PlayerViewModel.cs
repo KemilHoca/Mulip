@@ -164,7 +164,7 @@ public sealed partial class PlayerViewModel : ObservableObject, IDisposable
     /// <summary>Tam ekran görünümünün içeriği; kapalıyken görünüm hiç oluşturulmaz.</summary>
     public PlayerViewModel? FullScreen => IsFullScreen ? this : null;
 
-    /// <summary>Tam ekranda kuyruk veya sözler açıktır; ikisi birden açılmaz.</summary>
+    /// <summary>Tam ekranda kuyruk (solda) ve sözler (sağda) ayrı ayrı veya birlikte açılır (karar: 18.12.2026).</summary>
     [ObservableProperty]
     public partial bool IsFullScreenQueueOpen { get; private set; }
 
@@ -331,10 +331,10 @@ public sealed partial class PlayerViewModel : ObservableObject, IDisposable
     private void LeaveFullScreen() => IsFullScreen = false;
 
     [RelayCommand]
-    private void ToggleFullScreenQueue() => (IsFullScreenQueueOpen, IsFullScreenLyricsOpen) = (!IsFullScreenQueueOpen, false);
+    private void ToggleFullScreenQueue() => IsFullScreenQueueOpen = !IsFullScreenQueueOpen;
 
     [RelayCommand]
-    private void ToggleFullScreenLyrics() => (IsFullScreenLyricsOpen, IsFullScreenQueueOpen) = (!IsFullScreenLyricsOpen, false);
+    private void ToggleFullScreenLyrics() => IsFullScreenLyricsOpen = !IsFullScreenLyricsOpen;
 
     private bool CanGoNext() => _playback.HasNext;
 

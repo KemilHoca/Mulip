@@ -28,6 +28,8 @@
 
 **[ONAYLANDI]** Birden fazla yerel hesap oluşturulabilir; her hesabın ayrı veri klasörü, kütüphanesi, ayarları ve güvenlik anahtarları vardır. Aynı anda yalnızca bir gerçek hesap etkin olur. Hesap kimliği UUID'dir; görünen hesap adı değiştirilebilir. Profil fotoğrafı ve açıklama isteğe bağlıdır; istatistikler otomatik türetilir.
 
+**[KARAR — 18.12.2026]** Yeni hesap formu dört adımdır (ad, ana parola, yedekleme parolası, görünüm ve konum); her adım yalnız kendi alanlarını sınar (Belge 04 §14). Kurallar ve kurtarma anahtarı adımı değişmedi.
+
 İlk kullanım seçenekleri: yeni hesap oluştur, mevcut hesap klasörünü aç, `.mylibrary` yedeğinden geri yükle. Yedekten geri yükleme yeni/var olan hesap akışıdır; ayrıca boş bir hesap oluşturmaya zorlamaz.
 
 **[ONAYLANDI — 17.12.2026, Aşama 12]** Ayarlar'da hesap klasörü taşınabilir, hesap silinebilir ve ana şifreleme anahtarı yenilenebilir.
@@ -66,6 +68,8 @@ Ana pencere: solda sabit/daraltılabilir navigasyon, ortada içerik, altta kalı
 
 - Koyu, açık ve OS temasını takip et seçenekleri; varsayılan koyu.
 - Vurgu rengi varsayılan `#00A878`; hazır veya özel renk seçilebilir.
+- **[KARAR — 18.12.2026]** "Renk teması" (varsayılan açık): yüzeyler vurgu rengine hafifçe çalar ve pencere köşesinden yumuşak bir renk geçişi gelir; kapalıyken koyu tema simsiyahtır (Belge 04 §2). Açılış ekranında da tema ve vurgu rengi seçilir; yeni hesap bu seçimle açılır (Belge 04 §14).
+- **[KARAR — 18.12.2026]** Sayfa ve menü geçişleri, sürüklerken satırların yer açması ve orta tuşla otomatik kaydırma Belge 04 §12 ve §15'te tanımlıdır; "Hareketi azalt" bütün geçişleri kapatır.
 - Arayüz ölçeği küçük/normal/büyük; yoğunluk rahat/standart/kompakt; yazı boyutu ayrıca ayarlanabilir.
 - Pencere boyutu/konumu, monitör ve tam ekran tercihi hesap bazında saklanır; monitör yoksa ana ekranda güvenli konumda açılır.
 - Klavye gezinme, ekran okuyucu etiketleri, yüksek kontrast, görünür odak, azaltılmış hareket ve yeterli metin kontrastı desteklenir.

@@ -221,23 +221,38 @@ public sealed class LyricsUiTests : IDisposable
 
         // Aktif satır görünen alanın ortasına yakındır.
         var view = shell.Window.GetVisualDescendants().OfType<LyricsView>().Single(item => item.Classes.Contains("large"));
-        var line = view.GetVisualDescendants().OfType<Button>().Single(button => button.Classes.Contains("active") && button.Classes.Contains("lyric"));
-        var middle = line.TranslatePoint(new Point(0, line.Bounds.Height / 2), view)!.Value.Y;
-        Assert.InRange(middle, view.Bounds.Height * 0.3, view.Bounds.Height * 0.7);
+        AssertActiveLineCentered();
         shell.Window.Width = 1600;
         await AssertStageCenteredAsync("LyricsPanel");
+        // Kuyruk soldan açılır, sözler açık kalır; ikisi birlikteyken kapak ortadadır.
         shell.Click("FullScreenQueue");
-        Assert.False(shell.Player.IsFullScreenLyricsOpen);
+        Assert.True(shell.Player.IsFullScreenLyricsOpen);
         Assert.True(shell.Player.IsFullScreenQueueOpen);
         Assert.Equal(song, shell.Player.Song!.Id);
         await AssertStageCenteredAsync("QueuePanel");
-        shell.Capture("tam-ekran-sira");
+        await AssertStageCenteredAsync("LyricsPanel");
+        shell.Capture("tam-ekran-sira-ve-sozler");
 
-        // Dar pencerede panel daralır; kapak yine panelin altına girmez.
+        // Panel genişliği değişince satırlar yeniden sarılır; çalan satır yine görünen alanın ortasına yakındır.
+        AssertActiveLineCentered();
+
+        shell.Click("FullScreenLyrics");
+        Assert.False(shell.Player.IsFullScreenLyricsOpen);
+        await AssertStageCenteredAsync("QueuePanel");
+
+        // Dar pencerede paneller daralır; kapak yine panellerin altına girmez.
         shell.Click("FullScreenLyrics");
         shell.Window.Width = 1240;
+        await AssertStageCenteredAsync("QueuePanel");
         await AssertStageCenteredAsync("LyricsPanel");
         Assert.InRange(shell.Find<Control>("LyricsPanel").Bounds.Width, 260, 459);
+
+        void AssertActiveLineCentered()
+        {
+            var line = view.GetVisualDescendants().OfType<Button>().Single(button => button.Classes.Contains("active") && button.Classes.Contains("lyric"));
+            var middle = line.TranslatePoint(new Point(0, line.Bounds.Height / 2), view)!.Value.Y;
+            Assert.InRange(middle, view.Bounds.Height * 0.3, view.Bounds.Height * 0.7);
+        }
 
         // Panel açılınca kapak ve yazılar ortada kalır, panelin altına girmez. Sözler sağda, sıra soldadır (karar: 18.12.2026).
         async Task AssertStageCenteredAsync(string panelName)

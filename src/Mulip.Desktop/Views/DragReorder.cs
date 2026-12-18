@@ -8,8 +8,9 @@ using Avalonia.VisualTree;
 namespace Mulip.Desktop.Views;
 
 /// <summary>
-/// Liste ve ızgaralarda sürükleyerek sıralama. Satır, bırakıldığı satırın yerine geçer. Sürüklerken hedef vurgulanır;
-/// sürüklenenin adı veya seçili öğe sayısı imleci izler, bırakılamayan yerde imleç bunu gösterir.
+/// Liste ve ızgaralarda sürükleyerek sıralama. Satır, bırakıldığı satırın yerine geçer. Tek satır sürüklenirken diğer satırlar
+/// yumuşakça yer açar (<see cref="RowShift"/>); birden çok satır sürüklenirken hedef vurgulanır. Sürüklenenin adı veya seçili
+/// öğe sayısı imleci izler, bırakılamayan yerde imleç bunu gösterir.
 /// Klavyede karşılığı Alt + ok tuşlarıdır.
 /// </summary>
 public sealed class DragReorder
@@ -27,6 +28,7 @@ public sealed class DragReorder
     private Point _start;
     private bool _isDragging;
     private ListBoxItem? _target;
+    private bool _isShifted;
 
     private DragReorder(
         ListBox list, Func<bool> isEnabled, Func<IReadOnlyList<object>, object, Task> move, Func<IReadOnlyList<object>, string> describe)
@@ -86,8 +88,9 @@ public sealed class DragReorder
             OverlayLayer.GetOverlayLayer(_list)?.Children.Add(_preview);
         }
 
+        // Kayan satırlar çizildikleri yeri değiştirir; hedef, satırların asıl (kaymamış) yerine göre bulunur.
         SetTarget(_list.GetVisualDescendants().OfType<ListBoxItem>()
-            .FirstOrDefault(item => item.IsVisible && new Rect(item.Bounds.Size).Contains(e.GetPosition(item))
+            .FirstOrDefault(item => item.IsVisible && item.GetVisualParent() is { } panel && item.Bounds.Contains(e.GetPosition(panel))
                 && item.DataContext is { } content && content.GetType() == _dragged[0].GetType() && !_dragged.Contains(content)));
         _list.Cursor = new Cursor(_target is null ? StandardCursorType.No : StandardCursorType.SizeAll);
         if (_preview.Parent is OverlayLayer layer)
@@ -103,7 +106,7 @@ public sealed class DragReorder
     private void OnReleased(object? sender, PointerReleasedEventArgs e)
     {
         var (dragged, target, isDragging) = (_dragged, _target?.DataContext, _isDragging);
-        Stop();
+        Stop(keepsShift: target is not null);
         if (!isDragging)
         {
             return;
@@ -113,7 +116,23 @@ public sealed class DragReorder
         e.Handled = true;
         if (dragged is not null && target is not null)
         {
-            _ = _move(dragged, target);
+            _ = MoveAsync(dragged, target);
+        }
+    }
+
+    /// <summary>Satırlar taşınana dek kaymış görünür; yoksa bir an eski yerlerine dönerlerdi.</summary>
+    private async Task MoveAsync(IReadOnlyList<object> dragged, object target)
+    {
+        try
+        {
+            await _move(dragged, target);
+        }
+        finally
+        {
+            if (!_isDragging)
+            {
+                RowShift.Clear(_list);
+            }
         }
     }
 
@@ -138,20 +157,40 @@ public sealed class DragReorder
 
     private void SetTarget(ListBoxItem? target)
     {
+        if (_dragged is [var single] && _isDragging)
+        {
+            // Her fare hareketinde yeniden başlatılırsa kayma hiç bitmez.
+            if (_isShifted && target == _target)
+            {
+                return;
+            }
+
+            _isShifted = true;
+            var from = _list.Items.IndexOf(single);
+            RowShift.Show(_list, from, target is null ? from : _list.IndexFromContainer(target));
+            _target = target;
+            return;
+        }
+
         _target?.Classes.Remove(TargetClass);
         _target = target;
         _target?.Classes.Add(TargetClass);
     }
 
-    private void Stop()
+    private void Stop(bool keepsShift = false)
     {
-        SetTarget(null);
+        _target?.Classes.Remove(TargetClass);
+        _target = null;
         if (_isDragging)
         {
             _list.Cursor = null;
             (_preview.Parent as OverlayLayer)?.Children.Remove(_preview);
+            if (!keepsShift)
+            {
+                RowShift.Clear(_list);
+            }
         }
 
-        (_dragged, _isDragging) = (null, false);
+        (_dragged, _isDragging, _isShifted) = (null, false, false);
     }
 }

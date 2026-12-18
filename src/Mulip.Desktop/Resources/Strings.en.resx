@@ -138,6 +138,12 @@
   <data name="Create_Repeat" xml:space="preserve"><value>Repeat</value></data>
   <data name="Create_BackupHint" xml:space="preserve"><value>At least 8 characters. Protects backup files and can be used instead of your main password. Choosing a different one is recommended.</value></data>
   <data name="Create_Theme" xml:space="preserve"><value>Appearance</value></data>
+  <data name="Create_Stage" xml:space="preserve"><value>Step {0} of {1}</value></data>
+  <data name="Create_Stage0" xml:space="preserve"><value>Name your account</value></data>
+  <data name="Create_Stage1" xml:space="preserve"><value>Choose your main password</value></data>
+  <data name="Create_Stage2" xml:space="preserve"><value>Choose your backup password</value></data>
+  <data name="Create_Stage3" xml:space="preserve"><value>Look and location</value></data>
+  <data name="Create_ThemeHint" xml:space="preserve"><value>The theme and accent colour you chose on the welcome screen carry over to your account. You can change them later in Settings.</value></data>
   <data name="Create_Location" xml:space="preserve"><value>Where to keep the account</value></data>
   <data name="Create_DefaultLocation" xml:space="preserve"><value>The Mulip folder on this computer</value></data>
   <data name="Create_ChooseLocation" xml:space="preserve"><value>Choose Another Place</value></data>
@@ -1179,6 +1185,8 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Settings_Scale" xml:space="preserve"><value>Interface scale</value></data>
   <data name="Settings_Density" xml:space="preserve"><value>Density</value></data>
   <data name="Settings_TextSize" xml:space="preserve"><value>Text size</value></data>
+  <data name="Settings_TintsSurfaces" xml:space="preserve"><value>Colour theme</value></data>
+  <data name="Settings_TintsSurfacesHint" xml:space="preserve"><value>Surfaces take on a light shade of the accent colour and a soft gradient comes from the window corner. When it is off, the dark theme is pure black.</value></data>
   <data name="Settings_Contrast" xml:space="preserve"><value>High contrast</value></data>
   <data name="Accent_Jade" xml:space="preserve"><value>Jade</value></data>
   <data name="Accent_Blue" xml:space="preserve"><value>Blue</value></data>

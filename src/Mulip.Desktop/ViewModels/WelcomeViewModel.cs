@@ -54,7 +54,13 @@ public sealed partial class WelcomeViewModel : ObservableObject
             ShowHome();
             Message = message;
         };
-        _localization.LanguageChanged += (_, _) => (Step as WelcomeHomeViewModel)?.Refresh();
+        _localization.LanguageChanged += (_, _) =>
+        {
+            (Step as WelcomeHomeViewModel)?.Refresh();
+            Swatches = AccentSwatch.Presets(_localization);
+            OnPropertyChanged(nameof(Swatch));
+        };
+        Swatches = AccentSwatch.Presets(_localization);
     }
 
     /// <summary>İlk okuma sürerken boştur.</summary>
@@ -75,10 +81,63 @@ public sealed partial class WelcomeViewModel : ObservableObject
         {
             if (value != ReduceMotion)
             {
-                _ = _preferences.Service.UpdateAsync(current => current with { ReduceMotion = value });
+                Update(current => current with { ReduceMotion = value });
                 OnPropertyChanged();
             }
         }
+    }
+
+    /// <summary>
+    /// Açılış ekranının teması (özellik turu, 22. madde). Ekran, parçacıklar ve arka plan ışığı tema ile vurgu rengine uyar;
+    /// yeni hesap bu seçimle açılır.
+    /// </summary>
+    public bool IsLightTheme
+    {
+        get => _preferences.Service.Current.Theme == ThemeMode.Light;
+        set
+        {
+            if (value != IsLightTheme)
+            {
+                Update(current => current with { Theme = value ? ThemeMode.Light : ThemeMode.Dark });
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    [ObservableProperty]
+    public partial IReadOnlyList<AccentSwatch> Swatches { get; private set; }
+
+    public AccentSwatch? Swatch
+    {
+        get => Swatches.FirstOrDefault(swatch => swatch.Color == _preferences.Service.Current.Accent);
+        set
+        {
+            if (value is not null && value.Color != _preferences.Service.Current.Accent)
+            {
+                Update(current => current with { Accent = value.Color });
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    /// <summary>Hesap oluşturmada ilerleme (0–1); parçacıklar her adımda bir parça ileri kayar.</summary>
+    [ObservableProperty]
+    public partial double Progress { get; private set; }
+
+    public void RefreshProgress() => Progress = Step switch
+    {
+        CreateAccountViewModel create => (double)create.StageNumber / (CreateAccountViewModel.StageCount + 1),
+        RecoveryKeyViewModel => 1,
+        _ => 0,
+    };
+
+    partial void OnStepChanged(WelcomeStepViewModel? value) => RefreshProgress();
+
+    /// <summary>Tercih hemen uygulanır; dosyaya yazma arkadan sürer.</summary>
+    private void Update(Func<AppPreferences, AppPreferences> change)
+    {
+        _ = _preferences.Service.UpdateAsync(change);
+        _host.ApplyWelcomePreferences();
     }
 
     public async Task StartAsync()

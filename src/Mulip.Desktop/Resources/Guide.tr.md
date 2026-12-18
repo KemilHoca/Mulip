@@ -4,8 +4,8 @@ Demo parolasızdır ve örnek şarkılarla gelir. Verileri şifrelenmez; denemek
 Gerçek hesap parolayla korunur ve verileri diskte şifreli durur. Hesaplar birbirinin verisini göremez.
 Şifreli müzik biçimi henüz bağımsız bir güvenlik incelemesinden geçmediği için müzik ve video dosyaları şimdilik yalnız demo'ya eklenebilir.
 ## Yeni hesap oluşturma
-1. Karşılama ekranında Yeni Hesap Oluştur deyin.
-2. Hesap adını, ana parolayı ve yedekleme parolasını yazın.
+1. Karşılama ekranında Yeni Hesap Oluştur deyin. Ekranın altında tema ve vurgu rengini seçebilirsiniz; hesabınız bu seçimle açılır.
+2. Dört adımda hesap adını, ana parolayı, yedekleme parolasını ve hesabın saklanacağı yeri belirleyin. Geri ile önceki adıma dönebilirsiniz.
 3. Gösterilen kurtarma anahtarını bilgisayardan ayrı bir yerde saklayın. Yalnız bir kez gösterilir.
 Üç sırrın üçü de kaybolursa hesabı kimse açamaz.
 ## İlk şarkıyı ekleme
@@ -26,7 +26,8 @@ Ctrl+F bütün kütüphanede arar: şarkı, sanatçı, albüm, tür, liste ve s�
 Kütüphane sayfasındaki arama kutusu şarkı adına, sanatçıya ve albüme bakar. Sanatçı, albüm, tür ve diğer filtreler Filtreler düğmesinin altındadır ve birlikte çalışır. Filtreleri Temizle hepsini kaldırır.
 ## Albüm, sanatçı ve çalma listesi
 - Şarkıyı sağ tık menüsünden albüme veya listeye ekleyin.
-- Albüm ve listede şarkıları sürükleyerek sıralayın.
+- Albüm, liste ve çalma sırasında şarkıları sürükleyerek sıralayın. Sürüklerken diğer şarkılar yer açar; şarkı bıraktığınız yere geçer.
+- Uzun bir sayfada farenin orta tuşuna basın: fareyi uzaklaştırdığınız yöne sayfa kendiliğinden kayar. Durdurmak için tıklayın veya Esc'ye basın.
 - Albüm, sanatçı veya liste silmek şarkıları silmez.
 ## Geri alma
 Mesajdaki Geri al düğmesi veya Ctrl+Z son işlemi geri alır. Son 20 işlem geri alınabilir.
@@ -98,5 +99,7 @@ Mulip, sesi kayıpsız FLAC olarak saklar. FLAC daha büyüktür; MP3'ten dönü
 Parola ekranında Başka yolla doğrula deyin. Yedekleme parolası veya kurtarma anahtarı hesabı açar; sonra Ayarlar'dan yeni parola belirleyin.
 ## Harici diski çıkardım, hesabım nerede?
 Disk yokken hesap açılmaz ve boş bir kütüphane oluşturulmaz. Diski takıp yeniden deneyin.
+## Renkler neden vurgu rengine çalıyor?
+Ayarlar > Görünüm'deki Renk teması açıktır. Kapatırsanız koyu tema simsiyah olur. Hareketi azalt, sayfa ve menü geçişlerini de kapatır.
 ## İnternet gerekir mi?
 Hayır. Mulip internete bağlanmaz, otomatik güncellenmez ve bilgi göndermez. Yalnız bu sayfadaki GitHub bağlantısına tıklarsanız tarayıcınız açılır.

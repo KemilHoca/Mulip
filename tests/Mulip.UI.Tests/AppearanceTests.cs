@@ -16,11 +16,14 @@ public sealed class AppearanceTests
     [MemberData(nameof(Colors))]
     public void Every_accent_stays_readable_in_every_theme(string accent)
     {
-        foreach (var isDark in (bool[])[true, false])
+        foreach (var (isDark, isHighContrast, tints) in
+            from isDark in (bool[])[true, false]
+            from isHighContrast in (bool[])[true, false]
+            from tints in (bool[])[true, false]
+            select (isDark, isHighContrast, tints))
         {
-            foreach (var isHighContrast in (bool[])[true, false])
             {
-                var surfaces = ThemeService.SurfacesOf(isDark, isHighContrast).Values.ToList();
+                var surfaces = ThemeService.SurfacesOf(isDark, isHighContrast, accent, tints).Values.ToList();
                 var needed = isHighContrast ? 7 : 4.5;
                 var shades = AccentPalette.For(Color.Parse(accent), isDark, surfaces, needed);
 

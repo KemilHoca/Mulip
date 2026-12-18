@@ -213,8 +213,7 @@ public sealed class ImportUiTests : IDisposable
         create.Name = "Ada";
         (create.Password.Password, create.Password.Repeated) = ("ana parola 1", "ana parola 1");
         (create.BackupPassword.Password, create.BackupPassword.Repeated) = ("yedek parola", "yedek parola");
-        create.ContinueCommand.Execute(null);
-        await shell.WaitAsync(() => shell.Welcome.Step is RecoveryKeyViewModel);
+        await shell.CompleteCreateFormAsync();
         var key = (RecoveryKeyViewModel)shell.Welcome.Step!;
         key.Key.IsConfirmed = true;
         key.CreateCommand.Execute(null);

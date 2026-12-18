@@ -126,7 +126,7 @@ public sealed class OrganizationUiTests : IDisposable
         var before = page.List.Songs.Select(song => song.Id).ToList();
         Assert.Equal(["1.01", "1.02", "1.03", "1.04"], page.List.Songs.Select(song => song.TrackNumber));
 
-        DragRow(shell, 0, 2);
+        await DragRowAsync(shell, 0, 2);
         await shell.WaitAsync(() => page.List.Songs[2].Id == before[0]);
         Assert.Equal(["1.01", "1.02", "1.03", "1.04"], page.List.Songs.Select(song => song.TrackNumber));
 
@@ -310,7 +310,7 @@ public sealed class OrganizationUiTests : IDisposable
 
         shell.Find<ComboBox>("SongSort").SelectedItem = shell.Library.Sorts.Single(choice => choice.Value == SongSort.Custom);
         var first = shell.Library.Songs[0].Id;
-        DragRow(shell, 0, 2);
+        await DragRowAsync(shell, 0, 2);
         await shell.WaitAsync(() => shell.Library.Songs[2].Id == first);
         shell.Library.OnlyFavorites = true;
         Assert.False(shell.Library.List.CanArrange);
@@ -507,15 +507,22 @@ public sealed class OrganizationUiTests : IDisposable
         shell.VisibleTexts();
     }
 
-    private static void DragRow(ShellFixture shell, int from, int to)
+    private static async Task DragRowAsync(ShellFixture shell, int from, int to)
     {
         var list = shell.Find<ListBox>("SongList");
         shell.VisibleTexts();
         Point Center(int index) => list.ContainerFromIndex(index)!.TranslatePoint(new(200, 20), shell.Window)!.Value;
+        var target = Center(to);
+        var places = Enumerable.Range(0, to + 1).Select(index => list.ContainerFromIndex(index)!.Bounds.Top).ToList();
         shell.Window.MouseDown(Center(from), MouseButton.Left);
         shell.Window.MouseMove(Center(from) + new Vector(0, 10));
-        shell.Window.MouseMove(Center(to));
-        shell.Window.MouseUp(Center(to), MouseButton.Left);
+        shell.Window.MouseMove(target);
+
+        // Sürüklerken aradaki satırlar yer açar (14. madde); sürüklenen hedefte görünür.
+        await InteractionUiTests.SettleAsync(shell, list, (from, places[to]), (to, places[to - 1]));
+        Assert.Equal(places[to], InteractionUiTests.DrawnTop(list, from), 1);
+        Assert.Equal(places[to - 1], InteractionUiTests.DrawnTop(list, to), 1);
+        shell.Window.MouseUp(target, MouseButton.Left);
         shell.VisibleTexts();
     }
 

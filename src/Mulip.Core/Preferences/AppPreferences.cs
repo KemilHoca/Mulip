@@ -52,6 +52,12 @@ public sealed record AppPreferences
 
     public HighContrastMode HighContrast { get; init; } = HighContrastMode.System;
 
+    /// <summary>
+    /// Renk teması: zeminler vurgu rengine hafifçe çalar, pencere köşesinden yumuşak bir renk geçişi gelir. Kapalıyken
+    /// koyu tema simsiyahtır (karar: 18.12.2026).
+    /// </summary>
+    public bool TintsSurfaces { get; init; } = true;
+
     /// <summary>Kapatılan düzey ekrana gelmez, bildirim geçmişine yine yazılır.</summary>
     public bool ShowsInfoNotices { get; init; } = true;
 

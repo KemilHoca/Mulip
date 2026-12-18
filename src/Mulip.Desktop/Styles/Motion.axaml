@@ -1,0 +1,19 @@
+<!--
+  Açılır menü ve kutuların belirme animasyonu (özellik turu, 5. madde). ThemeService bu dosyayı yalnız hareket azaltma
+  kapalıyken uygulamaya ekler; açıkken menüler doğrudan görünür.
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Style Selector="MenuFlyoutPresenter, ContextMenu, FlyoutPresenter">
+    <Style.Animations>
+      <Animation Duration="0:0:0.16" Easing="CubicEaseOut" FillMode="Forward">
+        <KeyFrame Cue="0%">
+          <Setter Property="Opacity" Value="0" />
+        </KeyFrame>
+        <KeyFrame Cue="100%">
+          <Setter Property="Opacity" Value="1" />
+        </KeyFrame>
+      </Animation>
+    </Style.Animations>
+  </Style>
+</Styles>

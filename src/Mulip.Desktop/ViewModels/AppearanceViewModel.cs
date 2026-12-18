@@ -11,6 +11,18 @@ namespace Mulip.Desktop.ViewModels;
 
 public sealed record AccentSwatch(string Color, string Name, IBrush Brush, IBrush Mark)
 {
+    /// <summary>Hazır vurgu renkleri; Ayarlar'da ve açılış ekranında aynı liste kullanılır.</summary>
+    public static IReadOnlyList<AccentSwatch> Presets(LocalizationService localization) =>
+    [
+        .. AccentColors.Presets.Select(preset =>
+        {
+            var color = Avalonia.Media.Color.Parse(preset.Color);
+            return new AccentSwatch(
+                preset.Color, localization[$"Accent_{preset.Name}"], new SolidColorBrush(color),
+                new SolidColorBrush(AccentPalette.For(color, isDark: true, []).OnAccent));
+        }),
+    ];
+
     // Fırçalar her okumada yeniden üretilir; seçim renkle eşleşir.
     public bool Equals(AccentSwatch? other) => other is not null && (Color, Name) == (other.Color, other.Name);
 
@@ -50,16 +62,7 @@ public sealed partial class AppearanceViewModel : ObservableObject, IDisposable
         _preferences.Changed -= OnPreferencesChanged;
     }
 
-    public IReadOnlyList<AccentSwatch> Swatches =>
-    [
-        .. AccentColors.Presets.Select(preset =>
-        {
-            var color = Color.Parse(preset.Color);
-            return new AccentSwatch(
-                preset.Color, _localization[$"Accent_{preset.Name}"], new SolidColorBrush(color),
-                new SolidColorBrush(AccentPalette.For(color, isDark: true, []).OnAccent));
-        }),
-    ];
+    public IReadOnlyList<AccentSwatch> Swatches => AccentSwatch.Presets(_localization);
 
     /// <summary>Özel renk seçiliyse boştur.</summary>
     public AccentSwatch? Swatch
@@ -104,6 +107,20 @@ public sealed partial class AppearanceViewModel : ObservableObject, IDisposable
     {
         get => _lightness;
         set => Slide(ref _lightness, value);
+    }
+
+    /// <summary>Renk teması: zeminler vurgu rengine çalar; kapalıyken koyu tema simsiyahtır.</summary>
+    public bool TintsSurfaces
+    {
+        get => _preferences.Current.TintsSurfaces;
+        set
+        {
+            if (value != TintsSurfaces)
+            {
+                _ = _preferences.UpdateAsync(current => current with { TintsSurfaces = value });
+                OnPropertyChanged();
+            }
+        }
     }
 
     public IReadOnlyList<Choice<InterfaceScale>> Scales => ChoicesOf<InterfaceScale>("Scale");

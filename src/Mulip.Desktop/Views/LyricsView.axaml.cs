@@ -1,7 +1,6 @@
 using System.ComponentModel;
+using System.Diagnostics;
 using Avalonia;
-using Avalonia.Animation;
-using Avalonia.Animation.Easings;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
@@ -28,6 +27,9 @@ public sealed partial class LyricsView : UserControl
         Scroller.AddHandler(PointerPressedEvent, OnScrollerPressed, RoutingStrategies.Tunnel);
         Scroller.AddHandler(InputElement.ScrollGestureEvent, (_, _) => StopFollowing(), RoutingStrategies.Tunnel);
         Scroller.AddHandler(KeyDownEvent, OnScrollerKeyDown, RoutingStrategies.Tunnel);
+
+        // Panel daralıp genişleyince satırlar yeniden sarılır; çalan satır yine ortaya getirilir.
+        Scroller.LayoutUpdated += OnScrollerLayoutUpdated;
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
@@ -117,15 +119,73 @@ public sealed partial class LyricsView : UserControl
             return;
         }
 
-        Scroller.Transitions = isAnimated && !viewModel.ReducesMotion
-            ? [new VectorTransition { Property = ScrollViewer.OffsetProperty, Duration = TimeSpan.FromMilliseconds(400), Easing = new CubicEaseInOut() }]
-            : null;
-        Scroller.Offset = new Vector(0, Math.Clamp(y, 0, Math.Max(0, Scroller.Extent.Height - Scroller.Viewport.Height)));
+        var offset = Math.Clamp(y, 0, Math.Max(0, Scroller.Extent.Height - Scroller.Viewport.Height));
+        if (isAnimated && !viewModel.ReducesMotion)
+        {
+            SlideTo(offset);
+        }
+        else
+        {
+            _slide = null;
+            Scroller.Offset = new Vector(0, offset);
+        }
     }, DispatcherPriority.Background);
+
+    /// <summary>Süren kaydırma: başlangıç, hedef ve başlama anı.</summary>
+    private (double From, double To, long Started)? _slide;
+
+    /// <summary>
+    /// Listeyi 0,4 sn'de yumuşakça kaydırır. Avalonia'nın hazır geçişi (VectorTransition) bitince değeri bırakmadığı
+    /// için sonraki kaydırmaları engelliyordu; kaydırma bu yüzden her ekran karesinde elle hesaplanır.
+    /// </summary>
+    private void SlideTo(double target)
+    {
+        var isRunning = _slide is not null;
+        _slide = (Scroller.Offset.Y, target, Stopwatch.GetTimestamp());
+        if (!isRunning)
+        {
+            TopLevel.GetTopLevel(this)?.RequestAnimationFrame(_ => Step());
+        }
+    }
+
+    private void Step()
+    {
+        if (_slide is not { } slide)
+        {
+            return;
+        }
+
+        var progress = Math.Min(1, Stopwatch.GetElapsedTime(slide.Started).TotalMilliseconds / SlideMilliseconds);
+        var eased = progress < 0.5 ? 4 * progress * progress * progress : 1 - (Math.Pow((-2 * progress) + 2, 3) / 2);
+        Scroller.Offset = new Vector(0, slide.From + ((slide.To - slide.From) * eased));
+        if (progress < 1 && TopLevel.GetTopLevel(this) is { } top)
+        {
+            top.RequestAnimationFrame(_ => Step());
+        }
+        else
+        {
+            _slide = null;
+        }
+    }
+
+    private const double SlideMilliseconds = 400;
+
+    private Size _laidOut;
+
+    /// <summary>Satırların toplam boyu veya görünen alan değiştiyse (ör. panel genişliği) çalan satır yeniden ortalanır.</summary>
+    private void OnScrollerLayoutUpdated(object? sender, EventArgs e)
+    {
+        var size = new Size(Scroller.Viewport.Width, Scroller.Extent.Height);
+        if (size != _laidOut)
+        {
+            _laidOut = size;
+            ScrollToActive(isAnimated: false);
+        }
+    }
 
     private void StopFollowing()
     {
-        Scroller.Transitions = null;
+        _slide = null;
         _viewModel?.StopFollowing();
     }
 

@@ -26,6 +26,8 @@
   </UserControl.Styles>
 
   <Panel>
+  <!-- Renk teması: sol üst köşeden yumuşak vurgu rengi (Brush.Glow); kapalıyken saydamdır. -->
+  <Border x:Name="AccentGlow" Background="{DynamicResource Brush.Glow}" IsHitTestVisible="False" />
   <Grid x:Name="ShellContent" RowDefinitions="Auto,*,Auto" IsEnabled="{Binding !IsCovered}">
     <!-- Bildirim satırı: yalnız tercih dosyasında sorun olduğunda görünür -->
     <Border x:Name="NoticeBar" Grid.Row="0" Padding="16,6"

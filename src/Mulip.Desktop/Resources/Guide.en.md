@@ -4,8 +4,8 @@ The demo has no password and comes with sample songs. Its data is not encrypted;
 A real account is protected by a password and its data is encrypted on disk. Accounts cannot see each other's data.
 The encrypted music format has not been independently reviewed yet, so music and video files can only be added to the demo for now.
 ## Creating an account
-1. Choose Create New Account on the welcome screen.
-2. Enter the account name, the main password and the backup password.
+1. Choose Create New Account on the welcome screen. You can pick the theme and accent colour at the bottom of the screen; your account opens with that choice.
+2. In four steps, set the account name, the main password, the backup password and where the account is kept. Back returns to the previous step.
 3. Keep the recovery key somewhere away from this computer. It is shown only once.
 If all three secrets are lost, nobody can open the account.
 ## Adding your first song
@@ -26,7 +26,8 @@ Ctrl+F searches the whole library: songs, artists, albums, genres, playlists and
 The search box on the Library page looks at song titles, artists and albums. The artist, album, genre and other filters are under the Filters button and work together. Clear Filters removes them all.
 ## Albums, artists and playlists
 - Add a song to an album or playlist from the right-click menu.
-- Drag songs to reorder them in an album or playlist.
+- Drag songs to reorder them in an album, a playlist or the play queue. While you drag, the other songs make room; the song moves where you drop it.
+- On a long page, press the middle mouse button: the page scrolls on its own in the direction you move the mouse. Click or press Esc to stop.
 - Deleting an album, artist or playlist does not delete its songs.
 ## Undo
 The Undo button in the message, or Ctrl+Z, reverses the last action. The last 20 actions can be undone.
@@ -98,5 +99,7 @@ Mulip stores audio as lossless FLAC. FLAC is larger; converting from MP3 does no
 On the password screen choose Verify another way. The backup password or the recovery key opens the account; then set a new password in Settings.
 ## I removed my external disk. Where is my account?
 The account cannot be opened without the disk, and no empty library is created. Connect the disk and try again.
+## Why do the colours follow the accent colour?
+Colour theme is on in Settings > Appearance. Turn it off and the dark theme becomes pure black. Reduce motion also turns off page and menu transitions.
 ## Is the internet needed?
 No. Mulip does not connect to the internet, update itself or send information. Your browser opens only if you click the GitHub link on this page.

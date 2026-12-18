@@ -54,6 +54,9 @@
   </ResourceDictionary.ThemeDictionaries>
 
   <SolidColorBrush x:Key="Brush.Badge" Color="#C62828" />
+  <!-- Pencere köşesindeki renk geçişi; renk teması açıkken ThemeService vurgu renginden üretir. -->
+  <SolidColorBrush x:Key="Brush.Glow" Color="Transparent" />
+  <SolidColorBrush x:Key="Brush.WelcomeGlow" Color="Transparent" />
 
   <!-- Fluent denetimlerinin üzerine gelme/basma tonları; otomatik üretilen tonlar fazla parlak kalıyor. -->
   <Color x:Key="SystemAccentColorLight1">#12B384</Color>

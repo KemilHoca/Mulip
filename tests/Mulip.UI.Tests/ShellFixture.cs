@@ -220,8 +220,32 @@ internal sealed class ShellFixture : IDisposable
     }
 
     /// <summary>MULIP_SCREENSHOT_DIR tanımlıysa görünümü gözle kontrol için PNG olarak kaydeder.</summary>
+    /// <summary>Yeni hesap formunu adım adım sonuna dek ilerletir ve kurtarma anahtarı ekranını bekler.</summary>
+    public async Task CompleteCreateFormAsync()
+    {
+        for (var stage = 0; stage < CreateAccountViewModel.StageCount && Welcome.Step is CreateAccountViewModel { IsIdle: true }; stage++)
+        {
+            Click("ContinueCreate");
+        }
+
+        if (Welcome.Step is CreateAccountViewModel { IsIdle: true } stuck)
+        {
+            Assert.Fail($"Form {stuck.Stage + 1}. adımda kaldı: {stuck.NameError} {stuck.Password.Error} {stuck.BackupPassword.Error}");
+        }
+
+        await WaitAsync(() => Welcome.Step is RecoveryKeyViewModel);
+    }
+
     public void Capture(string name)
     {
+        // Sayfa geçişi (0,2 sn) bitmeden alınan görüntü soluk çıkar.
+        for (var wait = 0; wait < 30 && Window.GetVisualDescendants().OfType<ContentControl>()
+            .Any(host => host.Name is "PageHost" or "MainArea" && host.Opacity < 1); wait++)
+        {
+            Thread.Sleep(20);
+            Settle();
+        }
+
         var frame = Window.CaptureRenderedFrame();
         Assert.NotNull(frame);
         if (Environment.GetEnvironmentVariable("MULIP_SCREENSHOT_DIR") is { Length: > 0 } directory)
