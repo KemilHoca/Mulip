@@ -62,6 +62,8 @@ Ana ekran arka planı varsayılan olarak geçerli/seçili kapaktan türetilen ha
 
 Varsayılan kapaklı listede 1:1 görsel solda; şarkı adı, birincil sanatçı, albüm, süre ve isteğe bağlı sütunlar sağda yer alır. Boyut ve aralık çok sayıda şarkıyı gösterecek dengede olmalıdır. Hover durumunda hızlı işlemler gereksiz kalabalık yaratmadan görünür. Çoklu seçim açıkça ayırt edilir; sağ tık bağlam menüsü açar. Çöp Kutusu öğeleri gri görünür ve oynatılamaz. Izgara ve kompakt liste alternatifleri bulunur. Sütun görünürlüğü/sırası/genişliği uygulandığı ölçüde saklanabilir.
 
+**[KARAR — 18.12.2026]** Çalan şarkının satırı ve kartı vurgu rengiyle işaretlenir, ama üzerindeki oynat düğmesinin üçgeni kendi rengini korur (ızgarada vurgu rengi düğme üzerinde açık renk üçgen); üçgen düğmenin içinde kaybolmaz.
+
 ### 8.2 Albüm ve çalma listesi kartları
 
 Varsayılan kart yataydır: kapak solda, metadata sağdadır. Orta yoğunlukta ve kompakt olmalıdır. Kartın tamamı ilgili sayfayı açar; hover oynat düğmesini gösterir; oynat düğmesi anında başlatır. Varsayılan olarak uzun, dikey kare kart kullanılmaz.
@@ -89,6 +91,8 @@ Kapak, şarkı/sanatçı adı, favori, oynat/duraklat, önceki/sonraki, ilerleme
 Büyük, merkezî kapak veya Canvas; altında şarkı/sanatçı/albüm; alt alanda ilerleme ve kontroller bulunur. Kapaktan türetilen ortam arka planı yumuşak geçiş yapar; efekt kapatılabilir veya yoğunluğu ayarlanabilir. Birincil kontroller önceki, belirgin merkezî oynat/duraklat ve sonraki; karıştır/tekrar daha küçük; ses/kuyruk ikincil kontrollerdir. Ek bilgiler gerektiğinde açılır.
 
 **[KARAR — 18.12.2026]** Sözler paneli sağdan, sıra paneli soldan açılır; ikisi ayrı ayrı veya birlikte açılabilir. Kapak ve altındaki yazılar ortada kalır. İçeriğin iki yanına panel genişliği kadar eşit boşluk bırakılır: geniş ekranda hiçbir şey kaymaz, dar ekranda kapak küçülür. Pencere çok darsa kapağa en az 280 piksel kalır ve panel içeriğin kenarını örter. Kapağın küçülüp büyümesi 0,25 sn sürer; "Hareketi azalt" açıkken anında olur.
+
+**[KARAR — 18.12.2026]** Alt sıradaki düğmeler panellerin açıldığı tarafa uyar: önce sıra düğmesi (sol panel), sonra sözler düğmesi (sağ panel). Sözler düğmesinin simgesi mikrofondur; sıra simgesi değişmez. Açılan panel, sayfa geçişindeki gibi 0,2 sn'de belirir ve 10 pikselden yukarı süzülür (yandan değil, aşağıdan); "Hareketi azalt" açıkken anında görünür.
 
 ### 10.3 Canvas sunumu
 
@@ -124,6 +128,8 @@ Animasyonlar hafif, yumuşak, doğal, kısa ve engelleyici olmayan türde olmal�
 
 **[KARAR — 18.12.2026]** Sayfa geçişi: yeni sayfa (ve açılış ekranından ana arayüze geçiş) 0,2 sn'de belirir ve 10 pikselden yukarı süzülür; eski sayfa hemen kaybolur, iki sayfa üst üste binmez. Açılır menüler, sağ tık menüleri ve açılır kutular 0,16 sn'de belirir. "Hareketi azalt" açıkken bu geçişlerin, satır kaymalarının ve sözlerin kaymasının hepsi kapalıdır.
 
+**[KARAR — 18.12.2026]** Sayfa geçişi, sol menüdeki her sayfa değişiminde oynar; aynı görünümü paylaşan sayfalar (Sanatçılar/Albümler/Çalma Listeleri ile albüm/liste ayrıntısı) arasında geçişte de. Sağ paneldeki sekmeler (Sıra, Sözler vb.) değişince yeni sekmenin içeriği aynı kısa geçişle belirir.
+
 ## 16. Bildirim ve ses
 
 Bilgi/uyarı/hata bildirimleri engelleyici olmaz ve müziği kesmez. Kritik hatalar kullanıcı kapatana kadar kalabilir. Bildirim geçmişi 7 gün saklanır. Arayüz sesleri varsayılan kapalıdır; bağımsız açma/kapama ve ses seviyesi bulunur. Bildirim sesi müziği kesmez.
@@ -131,6 +137,8 @@ Bilgi/uyarı/hata bildirimleri engelleyici olmaz ve müziği kesmez. Kritik hata
 ## 17. İlk kullanım ve yardım balonları
 
 İlk kurulum kısadır: karşılama, dil/tema, hesap oluştur/aç/geri yükle. Özellik ilk kullanıldığında isteğe bağlı bağlamsal yardım balonları gösterilir. Arka planı hafif karartır ve hedef kontrolü işaret eder; ileri/geri/atla/kapat seçenekleri vardır. İlerleme yalnız gerçek kullanıcı eyleminden sonra kaydedilir; keşfedilmiş ipuçları tekrar gösterilmez. Yardım bölümünden yeniden başlatılabilir. Uzun ve zorunlu eğitim turu yoktur.
+
+**[KARAR — 18.12.2026]** Hedef kontrolün etrafındaki vurgu çerçevesi, balon açık kaldığı sürece kontrolü her ekran karesinde izler; sayfa geçişi veya kaydırma sırasında kayık ya da çift görünmez.
 
 ## 18. Erişilebilirlik ve yerelleştirme
 

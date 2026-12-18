@@ -14,6 +14,10 @@ public sealed class AccountService(IAccountRegistry registry, IAccountVaults vau
     /// <summary>Kayıt defteri okunamadıysa liste eksik olabilir ve üzerine yazılmaz.</summary>
     public bool IsRegistryAvailable { get; private set; } = true;
 
+    /// <summary>
+    /// Hesap listesini (kayıt defterini) okur, ardından önceki açılışta yarıda kalmış klasör silme işlerini tamamlar.
+    /// Liste okunamazsa hata kaydedilir ve hesap işlemleri güvenli biçimde kapalı kalır.
+    /// </summary>
     public async Task LoadAsync(CancellationToken cancellationToken = default)
     {
         try
@@ -33,6 +37,7 @@ public sealed class AccountService(IAccountRegistry registry, IAccountVaults vau
         await FinishRemovalsAsync();
     }
 
+    /// <summary>Hesap klasörü şu an erişilebilir mi? Örnek: harici disk takılı değilse false; hesap boş kütüphane gibi açılmaz.</summary>
     public static bool IsFolderAvailable(AccountEntry account) => Directory.Exists(account.Folder);
 
     /// <summary>Alanları doğrular ve anahtarları üretir. Diske bir şey yazmaz.</summary>
@@ -67,6 +72,7 @@ public sealed class AccountService(IAccountRegistry registry, IAccountVaults vau
         return created;
     }
 
+    /// <summary>Listedeki hesabı verilen sırla açar ve son açılan hesap olarak hatırlar.</summary>
     public async Task<AccountResult<IAccountSession>> OpenAsync(Guid accountId, Credential credential)
     {
         if (Accounts.FirstOrDefault(entry => entry.Id == accountId) is not { } account)
@@ -165,6 +171,7 @@ public sealed class AccountService(IAccountRegistry registry, IAccountVaults vau
             : AccountError.None;
     }
 
+    /// <summary>Ana şifreleme anahtarını yenilemeye hazırlar: iki parolayı sınar, yeni anahtarları bellekte üretir; diske yazmaz.</summary>
     public Task<AccountResult<IPendingAccount>> PrepareRenewalAsync(IAccountSession session, string password, string backupPassword) =>
         vaults.PrepareRenewalAsync(session, password, backupPassword);
 

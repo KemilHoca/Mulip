@@ -43,12 +43,16 @@ public interface IPlaybackEngine : IDisposable
     /// <summary>Sıradaki parçayı önceden hazırlar; geçiş tam zamanında ve boşluksuz yapılır. <c>null</c> vazgeçer.</summary>
     void Prepare(EngineTrack? next);
 
+    /// <summary>Sesi duraklatır; konum korunur.</summary>
     void Pause();
 
+    /// <summary>Duraklatılan sesi kaldığı yerden sürdürür.</summary>
     void Resume();
 
+    /// <summary>Çalmayı tamamen durdurur ve açık dosyaları bırakır.</summary>
     void Stop();
 
+    /// <summary>Çalan parçada verilen konuma atlar.</summary>
     void Seek(TimeSpan position);
 
     /// <param name="volume">0–100.</param>
@@ -57,7 +61,12 @@ public interface IPlaybackEngine : IDisposable
     /// <summary>Uyku zamanlayıcısının geçici kısması; 1 normal, 0 sessiz.</summary>
     void SetFade(double level);
 
+    /// <summary>Ekolayzer, crossfade ve ses dengeleme ayarlarını çalarken hemen uygular.</summary>
     void Apply(AudioSettings settings);
 
+    /// <summary>
+    /// Motorun bildirdiği sıradaki olayı (parça bitti, açılamadı vb.) alır; olay yoksa false döner.
+    /// Olaylar ses iş parçacığında oluşur, uygulama bunları kendi zamanında bu yöntemle toplar.
+    /// </summary>
     bool TryTakeEvent(out EngineEvent engineEvent);
 }

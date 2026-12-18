@@ -5,12 +5,14 @@ namespace Mulip.Application.Library;
 /// <content>Sanatçı, albüm, çalma listesi, tür, favori ve özel sıra.</content>
 public sealed partial class LibraryService
 {
+    /// <summary>Yeni sanatçı profili oluşturur. Aynı adlı başka sanatçı olabilir; kayıtlar kimlikle (UUID) ayrılır.</summary>
     public Task<LibraryResult> AddArtistAsync(ArtistDraft draft) => ChangeAsync(LibraryOperation.AddArtist, (library, now) =>
     {
         var artist = new Artist { Id = Guid.NewGuid(), Name = "", LastModifiedAt = now };
         return EditArtist(library with { Artists = [.. library.Artists, artist] }, artist.Id, draft, now);
     });
 
+    /// <summary>Sanatçı profilinin bilgilerini değiştirir; Unknown Artist değiştirilemez.</summary>
     public Task<LibraryResult> UpdateArtistAsync(Guid artistId, ArtistDraft draft) =>
         ChangeAsync(LibraryOperation.EditArtist, (library, now) => EditArtist(library, artistId, draft, now));
 
@@ -74,6 +76,7 @@ public sealed partial class LibraryService
                 ? Done(SetPhoto(library, artistId, imageId, now), imageId)
                 : Failed(LibraryError.NotFound));
 
+    /// <summary>Sanatçı görselini profilden kaldırır ve Çöp Kutusu'na gönderir.</summary>
     public Task<LibraryResult> RemoveArtistImageAsync(Guid imageId) => ChangeAsync(LibraryOperation.EditImages, (library, now) =>
     {
         if (library.ArtistImages.FirstOrDefault(image => image.Id == imageId) is not { } image)
@@ -89,6 +92,7 @@ public sealed partial class LibraryService
         return Done(library.Artists.Any(artist => artist.PhotoId == imageId) ? SetPhoto(library, image.ArtistId, null, now) : library, imageId);
     });
 
+    /// <summary>Sanatçı görsellerinin sırasını verilen kimlik sırasına göre kaydeder.</summary>
     public Task<LibraryResult> ArrangeArtistImagesAsync(Guid artistId, IReadOnlyList<Guid> imageIds) =>
         ChangeAsync(LibraryOperation.Reorder, (library, now) => Done(library with
         {
@@ -96,6 +100,7 @@ public sealed partial class LibraryService
                 (image, order) => image with { Order = order, LastModifiedAt = now }, imageIds),
         }));
 
+    /// <summary>Yeni albüm oluşturur; şarkı verilirse bunlar sırayla albüme eklenir.</summary>
     public Task<LibraryResult> AddAlbumAsync(CollectionDraft draft, IReadOnlyList<Guid>? songIds = null) =>
         ChangeAsync(LibraryOperation.AddAlbum, (library, now) =>
         {
@@ -104,9 +109,11 @@ public sealed partial class LibraryService
             return (data is null || songIds is null ? data : AlbumOrder.Add(data, album.Id, Existing(library, songIds), now), result);
         });
 
+    /// <summary>Albümün adını ve diğer bilgilerini değiştirir.</summary>
     public Task<LibraryResult> UpdateAlbumAsync(Guid albumId, CollectionDraft draft) =>
         ChangeAsync(LibraryOperation.EditAlbum, (library, now) => EditAlbum(library, albumId, draft, now));
 
+    /// <summary>Şarkıları albümün sonuna ekler. Şarkı başka albümdeyse oradan çıkar; bir şarkı tek albümde durur.</summary>
     public Task<LibraryResult> AddToAlbumAsync(Guid albumId, IReadOnlyList<Guid> songIds) =>
         ChangeAsync(LibraryOperation.AlbumTracks, (library, now) => library.Albums.Any(album => album.Id == albumId)
             ? Done(AlbumOrder.Add(library, albumId, Existing(library, songIds), now), albumId, songIds.Count)
@@ -117,11 +124,13 @@ public sealed partial class LibraryService
         ChangeAsync(LibraryOperation.AlbumTracks, (library, now) =>
             Done(AlbumOrder.Remove(library, songIds.ToHashSet(), now), count: songIds.Count));
 
+    /// <summary>Albümdeki şarkıların sırasını ve disk numaralarını kaydeder; parça numaraları buna göre yeniden verilir.</summary>
     public Task<LibraryResult> ArrangeAlbumAsync(Guid albumId, IReadOnlyList<(Guid SongId, int Disc)> order) =>
         ChangeAsync(LibraryOperation.Reorder, (library, now) => order.Any(item => item.Disc < 1)
             ? Failed(LibraryError.InvalidFields)
             : Done(AlbumOrder.Arrange(library, albumId, order, now), albumId));
 
+    /// <summary>Yeni çalma listesi oluşturur; şarkı verilirse bunlar listeye eklenir.</summary>
     public Task<LibraryResult> AddPlaylistAsync(CollectionDraft draft, IReadOnlyList<Guid>? songIds = null) =>
         ChangeAsync(LibraryOperation.AddPlaylist, (library, now) =>
         {
@@ -130,6 +139,7 @@ public sealed partial class LibraryService
             return (data is null || songIds is null ? data : AddTracks(data, playlist.Id, Existing(library, songIds), now).Library, result);
         });
 
+    /// <summary>Çalma listesinin adını ve açıklamasını değiştirir.</summary>
     public Task<LibraryResult> UpdatePlaylistAsync(Guid playlistId, CollectionDraft draft) =>
         ChangeAsync(LibraryOperation.EditPlaylist, (library, now) => EditPlaylist(library, playlistId, draft, now));
 
@@ -147,12 +157,14 @@ public sealed partial class LibraryService
             return (data, LibraryResult.Success with { Id = playlistId, Count = added, Skipped = existing.Count - added });
         });
 
+    /// <summary>Şarkıları listeden çıkarır; şarkıların kendisi silinmez.</summary>
     public Task<LibraryResult> RemoveFromPlaylistAsync(Guid playlistId, IReadOnlyList<Guid> songIds) =>
         ChangeAsync(LibraryOperation.PlaylistTracks, (library, _) => Done(library with
         {
             PlaylistTracks = [.. library.PlaylistTracks.Where(track => track.PlaylistId != playlistId || !songIds.Contains(track.SongId))],
         }, playlistId, songIds.Count));
 
+    /// <summary>Listedeki şarkıların sırasını verilen sıraya göre kaydeder (sürükle-bırak).</summary>
     public Task<LibraryResult> ArrangePlaylistAsync(Guid playlistId, IReadOnlyList<Guid> songIds) =>
         ChangeAsync(LibraryOperation.Reorder, (library, now) => Done(library with
         {
@@ -160,10 +172,12 @@ public sealed partial class LibraryService
                 (track, order) => track with { Order = order, LastModifiedAt = now }, songIds),
         }, playlistId));
 
+    /// <summary>Şarkı, albüm, sanatçı veya listeleri favorilere ekler ya da çıkarır.</summary>
     public Task<LibraryResult> SetFavoriteAsync(LibraryEntity target, IReadOnlyList<Guid> ids, bool isFavorite) =>
         ChangeAsync(LibraryOperation.Favorite, (library, now) =>
             Done(FavoriteMarks.Set(library, target, ids, isFavorite, now), count: ids.Count));
 
+    /// <summary>Favoriler sayfasındaki özel sırayı kaydeder.</summary>
     public Task<LibraryResult> ArrangeFavoritesAsync(LibraryEntity target, IReadOnlyList<Guid> ids) =>
         ChangeAsync(LibraryOperation.Reorder, (library, now) => Done(library with
         {

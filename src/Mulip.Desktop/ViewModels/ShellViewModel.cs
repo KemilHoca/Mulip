@@ -258,11 +258,14 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         _ => null,
     };
 
+    /// <summary>Pencere daraldığında sağ paneli gizler; böylece orta alan okunamayacak kadar daralmaz.</summary>
     public void OnWindowWidthChanged(double width) => HasRoomForSidePanel = width >= SidePanelMinWindowWidth;
 
+    /// <summary>Sağ paneli sürükleyerek genişletir veya daraltır; izin verilen en küçük ve en büyük genişlik aşılmaz.</summary>
     public void ResizeSidePanel(double change) => SidePanelWidth = Math.Clamp(
         SidePanelWidth + change, AppPreferences.MinSidePanelWidth, AppPreferences.MaxSidePanelWidth);
 
+    /// <summary>Sürükleme bitince panel genişliğini hesabın tercihlerine kaydeder.</summary>
     public Task SaveSidePanelWidthAsync() =>
         _preferences.UpdateAsync(current => current with { SidePanelWidth = SidePanelWidth });
 
@@ -327,7 +330,14 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
 
         OnPropertyChanged(nameof(SelectedNavigationItem));
         OnPropertyChanged(nameof(CurrentPage));
+        OnPropertyChanged(nameof(PageKey));
     }
+
+    /// <summary>
+    /// Açık sayfanın kimliği: sayfa türü ve açılan kayıt. Sanatçılar/Albümler/Listeler ve albüm/liste sayfaları aynı sayfa
+    /// nesnesini paylaştığı için geçiş animasyonu nesneye değil bu değere bağlıdır.
+    /// </summary>
+    public string PageKey => $"{_navigation.CurrentPage}/{_navigation.DetailId}";
 
     /// <summary>Ana ekrandaki "son açılan liste" düğmesi için.</summary>
     private void RememberPlaylist()

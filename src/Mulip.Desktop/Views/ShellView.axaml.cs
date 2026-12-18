@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
@@ -27,7 +28,17 @@ public sealed partial class ShellView : UserControl
 
         // Listeler Boşluk tuşunu kendileri yutar; orada da oynat/duraklat olması beklenir.
         AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Tunnel);
-        PageEntrance.Attach(PageHost);
+
+        // Sağ panelde sekme değişince içerik sayfa geçişindeki gibi belirir.
+        SidePanelTabs.SelectionChanged += (_, e) =>
+        {
+            if (e.Source == SidePanelTabs && e.RemovedItems.Count > 0
+                && SidePanelTabs.GetVisualDescendants().OfType<ContentPresenter>()
+                    .FirstOrDefault(presenter => presenter.Name == "PART_SelectedContentHost") is { } content)
+            {
+                PageEntrance.Play(content);
+            }
+        };
     }
 
     private ShellViewModel? ViewModel => DataContext as ShellViewModel;

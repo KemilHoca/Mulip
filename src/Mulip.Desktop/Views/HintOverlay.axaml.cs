@@ -61,6 +61,9 @@ public sealed partial class HintOverlay : UserControl
 
     private HintsViewModel? _hints;
     private IInputElement? _previousFocus;
+    private Control? _target;
+    private bool _isAttached;
+    private int _frame;
 
     public HintOverlay() => InitializeComponent();
 
@@ -71,13 +74,37 @@ public sealed partial class HintOverlay : UserControl
         _hints = DataContext as HintsViewModel;
         _hints?.PropertyChanged += OnHintChanged;
         LayoutUpdated += OnLayoutUpdated;
+        _isAttached = true;
+        TopLevel.GetTopLevel(this)?.RequestAnimationFrame(OnFrame);
         Dispatcher.UIThread.Post(() => NextHint.Focus(), DispatcherPriority.Loaded);
+    }
+
+    /// <summary>
+    /// Sayfa geçişinde hedef denetim süzülerek yerine gelir; bu, yerleşimi değiştirmediği için LayoutUpdated gelmez.
+    /// Çerçeve kaymasın diye balon açıkken her ekran karesinde yeniden yerleştirilir.
+    /// </summary>
+    private void OnFrame(TimeSpan time)
+    {
+        if (!_isAttached)
+        {
+            return;
+        }
+
+        // Hedefi bulunamayan balonda arama her karede değil, saniyede birkaç kez yapılır.
+        if (_target is not null || ++_frame % 15 == 0)
+        {
+            Place();
+        }
+
+        TopLevel.GetTopLevel(this)?.RequestAnimationFrame(OnFrame);
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
         LayoutUpdated -= OnLayoutUpdated;
+        _isAttached = false;
+        _target = null;
         _hints?.PropertyChanged -= OnHintChanged;
         _hints = null;
         _previousFocus?.Focus();
@@ -142,8 +169,14 @@ public sealed partial class HintOverlay : UserControl
 
     private Rect? FindTarget(string name)
     {
-        var control = this.FindAncestorOfType<ShellView>()?.GetVisualDescendants().OfType<Control>()
-            .FirstOrDefault(item => item.Name == name && item.IsEffectivelyVisible && item.Bounds.Width > 0);
+        // Bulunan denetim saklanır; her karede bütün ekranı yeniden aramak gereksiz yük olurdu.
+        if (_target is not { } control || control.Name != name || !control.IsEffectivelyVisible || control.Bounds.Width <= 0
+            || TopLevel.GetTopLevel(control) is null)
+        {
+            control = _target = this.FindAncestorOfType<ShellView>()?.GetVisualDescendants().OfType<Control>()
+                .FirstOrDefault(item => item.Name == name && item.IsEffectivelyVisible && item.Bounds.Width > 0);
+        }
+
         if (control?.TranslatePoint(default, this) is not { } corner)
         {
             return null;

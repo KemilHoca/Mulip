@@ -5,6 +5,10 @@ namespace Mulip.Application.Library;
 /// <summary>Şarkı alanlarını ve bağlarını değiştirir. Tek şarkı formu ile toplu düzenleme aynı kuralları kullanır.</summary>
 internal static class SongEditor
 {
+    /// <summary>
+    /// Toplu düzenleme: yalnız <paramref name="changes"/> içinde dolu olan alanları seçilen şarkılara uygular.
+    /// Yeni sanatçı adı yazılmışsa sanatçı profili de oluşturulur. Örnek: 5 şarkıda yalnız türü değiştirmek başlıkları bozmaz.
+    /// </summary>
     public static LibraryData Apply(LibraryData library, IReadOnlyList<Guid> songIds, SongChanges changes, DateTimeOffset now)
     {
         var ids = songIds.ToHashSet();
@@ -222,6 +226,7 @@ internal static class AlbumOrder
         };
     }
 
+    /// <summary>Şarkıları albümlerinden çıkarır ve kalan parça numaralarındaki boşlukları kapatır.</summary>
     public static LibraryData Remove(LibraryData library, IReadOnlySet<Guid> songIds, DateTimeOffset now)
     {
         var removed = library.AlbumTracks.Where(track => songIds.Contains(track.SongId)).ToList();
@@ -279,6 +284,7 @@ internal static class AlbumOrder
 
 internal static class FavoriteMarks
 {
+    /// <summary>Favori işaretlerini ekler veya kaldırır. Yeni favoriler sıranın sonuna eklenir.</summary>
     public static LibraryData Set(
         LibraryData library, LibraryEntity target, IReadOnlyList<Guid> ids, bool isFavorite, DateTimeOffset now)
     {
@@ -317,6 +323,7 @@ internal static class FavoriteMarks
 
 internal static class ImageTrash
 {
+    /// <summary>Çöp Kutusu'na giden görsel kaydını oluşturur; görselin kime ait olduğu geri yükleme için saklanır.</summary>
     public static TrashedImage Create(Guid artworkId, LibraryEntity owner, Guid ownerId, DateTimeOffset now) => new()
     {
         Id = Guid.NewGuid(),

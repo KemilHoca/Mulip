@@ -146,7 +146,8 @@
   <StreamGeometry x:Key="Icon.Sleep">M19.5,14 A7.5,7.5 0 1 1 10,4.5 A6,6 0 0 0 19.5,14 Z</StreamGeometry>
   <StreamGeometry x:Key="Icon.Expand">M4,9 L4,4 L9,4 M15,4 L20,4 L20,9 M20,15 L20,20 L15,20 M9,20 L4,20 L4,15</StreamGeometry>
   <StreamGeometry x:Key="Icon.Heart">M12,20 C5,15 3,11.5 3,8.5 A4.5,4.5 0 0 1 12,7 A4.5,4.5 0 0 1 21,8.5 C21,11.5 19,15 12,20 Z</StreamGeometry>
-  <StreamGeometry x:Key="Icon.Lyrics">M5,5 L19,5 M5,10 L15,10 M5,15 L17,15 M5,20 L11,20</StreamGeometry>
+  <!-- Şarkı sözleri: mikrofon (karar: 18.12.2026) -->
+  <StreamGeometry x:Key="Icon.Lyrics">M12,3 A3,3 0 0 1 15,6 L15,12 A3,3 0 0 1 9,12 L9,6 A3,3 0 0 1 12,3 Z M5.5,11 A6.5,6.5 0 0 0 18.5,11 M12,17.5 L12,21 M8.5,21 L15.5,21</StreamGeometry>
   <StreamGeometry x:Key="Icon.More">M5.5,12 L5.6,12 M12,12 L12.1,12 M18.5,12 L18.6,12</StreamGeometry>
   <StreamGeometry x:Key="Icon.Videos">M4,6 L15,6 L15,18 L4,18 Z M15,10.5 L20,7.5 L20,16.5 L15,13.5</StreamGeometry>
   <StreamGeometry x:Key="Icon.Pip">M4,5 L20,5 L20,19 L4,19 Z M12,12 L18,12 L18,17 L12,17 Z</StreamGeometry>

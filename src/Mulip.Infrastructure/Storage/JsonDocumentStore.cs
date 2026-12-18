@@ -10,6 +10,7 @@ public sealed class JsonDocumentStore(string folder) : IDocumentStore
 {
     private readonly SemaphoreSlim _lock = new(1, 1);
 
+    /// <summary>Adı verilen JSON belgesini okur. Dosya yoksa null döner; bozuksa veya daha yeni sürümle yazılmışsa hata fırlatır, böylece çağıran üzerine yazmaz.</summary>
     public async Task<T?> ReadAsync<T>(string name, CancellationToken cancellationToken = default)
         where T : class
     {
@@ -27,6 +28,7 @@ public sealed class JsonDocumentStore(string folder) : IDocumentStore
         }
     }
 
+    /// <summary>Belgeyi <see cref="AtomicFileWriter"/> ile güvenli yazar: kesinti olursa eski geçerli dosya yerinde kalır.</summary>
     public async Task SaveAsync<T>(string name, T value, CancellationToken cancellationToken = default)
         where T : class
     {
@@ -41,6 +43,7 @@ public sealed class JsonDocumentStore(string folder) : IDocumentStore
         }
     }
 
+    /// <summary>Bozuk belgeyi silmek yerine tarihli bir adla kenara ayırır; kullanıcı verisi kaybolmaz.</summary>
     public Task PreserveAsync(string name)
     {
         var path = PathOf(name);

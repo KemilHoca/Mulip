@@ -43,6 +43,7 @@ public interface IAccountSession : IWorkspace, IAsyncDisposable
     /// <summary>Sırrın bu hesabı açıp açmadığı; hesapta bir şey değiştirmez.</summary>
     Task<AccountError> VerifyAsync(Credential credential);
 
+    /// <summary>Hesap adını ve açıklamasını değiştirir; ad boş olamaz. Bilgiler hesap içinde şifreli saklanır.</summary>
     Task<AccountError> UpdateProfileAsync(string name, string description);
 
     /// <param name="photoId">Görsel deposuna kaydedilmiş fotoğraf; boşsa fotoğraf kaldırılır. Eski dosya silinir.</param>
@@ -54,8 +55,10 @@ public interface IAccountSession : IWorkspace, IAsyncDisposable
     /// <summary>Yeni anahtarı üretir ve dener; eski anahtar etkinleştirmeye kadar geçerli kalır.</summary>
     Task<AccountResult<IPendingRecoveryKey>> PrepareRecoveryKeyAsync(Credential proof);
 
+    /// <summary>Hazırlanan yeni kurtarma anahtarını geçerli yapar; bu andan sonra eski kurtarma anahtarı hesabı açamaz.</summary>
     Task<AccountError> ActivateRecoveryKeyAsync(IPendingRecoveryKey pending);
 
+    /// <summary>Güvenilen bir bilgisayarı iptal eder. O bilgisayar bir sonraki açılışta parola ister; kayıt geçmiş için listede kalır.</summary>
     Task<AccountError> RevokeDeviceAsync(Guid deviceId);
 
     /// <summary>
@@ -70,12 +73,14 @@ public interface IAccountVaults
     /// <summary>Klasördeki hesabın kimliğini parola istemeden okur.</summary>
     Task<(AccountError Error, Guid Id)> IdentifyAsync(string folder);
 
+    /// <summary>Yeni hesabın anahtarlarını bellekte üretir; kurtarma anahtarı kullanıcıya gösterilene kadar diske bir şey yazılmaz.</summary>
     Task<IPendingAccount> PrepareAsync(NewAccount account);
 
     /// <param name="progress">Yedekten kurulurken 0 ile 1 arası.</param>
     Task<AccountResult<IAccountSession>> CreateAsync(
         IPendingAccount pending, IProgress<double>? progress = null, CancellationToken cancellationToken = default);
 
+    /// <summary>Hesabı parola, yedekleme parolası veya kurtarma anahtarıyla açar. Sır yanlışsa hesap açılmaz ve hata döner.</summary>
     Task<AccountResult<IAccountSession>> OpenAsync(Guid id, string folder, Credential credential);
 
     /// <summary>Oturum belirtecini tüketir; geçerli değilse <c>null</c> döner ve parola gerekir.</summary>

@@ -38,10 +38,10 @@
                        IsVisible="{Binding Song.Profile, Converter={x:Static StringConverters.IsNotNullOrEmpty}, FallbackValue=False}" />
           </StackPanel>
         </Grid>
-        <Border x:Name="QueuePanel" Width="320" HorizontalAlignment="Left" Classes="card" IsVisible="{Binding IsFullScreenQueueOpen}">
+        <Border x:Name="QueuePanel" Width="320" HorizontalAlignment="Left" Classes="card" IsVisible="{Binding IsFullScreenQueueOpen}" views:PageEntrance.Key="{Binding IsFullScreenQueueOpen}">
           <views:QueueView />
         </Border>
-        <ContentControl x:Name="LyricsPanel" Width="460" HorizontalAlignment="Right" Content="{Binding FullScreenLyrics}" IsVisible="{Binding IsFullScreenLyricsOpen}"
+        <ContentControl x:Name="LyricsPanel" Width="460" HorizontalAlignment="Right" Content="{Binding FullScreenLyrics}" IsVisible="{Binding IsFullScreenLyricsOpen}" views:PageEntrance.Key="{Binding IsFullScreenLyricsOpen}"
                         HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
           <ContentControl.ContentTemplate>
             <DataTemplate DataType="vm:LyricsViewModel">
@@ -134,13 +134,14 @@
                 </Flyout>
               </Button.Flyout>
             </Button>
-            <Button x:Name="FullScreenLyrics" Classes="icon" Classes.active="{Binding IsFullScreenLyricsOpen}" Command="{Binding ToggleFullScreenLyricsCommand}"
-                    ToolTip.Tip="{DynamicResource Str.Panel_Lyrics}" AutomationProperties.Name="{DynamicResource Str.Panel_Lyrics}">
-              <Path Classes="icon" Data="{DynamicResource Icon.Lyrics}" />
-            </Button>
+            <!-- Düğmeler panellerin açıldığı tarafa uyar: sıra solda, sözler sağda. -->
             <Button x:Name="FullScreenQueue" Classes="icon" Classes.active="{Binding IsFullScreenQueueOpen}" Command="{Binding ToggleFullScreenQueueCommand}"
                     ToolTip.Tip="{DynamicResource Str.Player_QueueToggle}" AutomationProperties.Name="{DynamicResource Str.Player_QueueToggle}">
               <Path Classes="icon" Data="{DynamicResource Icon.Queue}" />
+            </Button>
+            <Button x:Name="FullScreenLyrics" Classes="icon" Classes.active="{Binding IsFullScreenLyricsOpen}" Command="{Binding ToggleFullScreenLyricsCommand}"
+                    ToolTip.Tip="{DynamicResource Str.Panel_Lyrics}" AutomationProperties.Name="{DynamicResource Str.Panel_Lyrics}">
+              <Path Classes="icon" Data="{DynamicResource Icon.Lyrics}" />
             </Button>
           </StackPanel>
         </Grid>

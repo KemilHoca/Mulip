@@ -5,8 +5,13 @@ namespace Mulip.Application.Library;
 /// <content>Çöp Kutusu: silme, geri yükleme ve kalıcı silme. Silmek hiçbir zaman ilgisiz kaydı kaldırmaz.</content>
 public sealed partial class LibraryService
 {
+    /// <summary>Tek şarkıyı Çöp Kutusu'na taşır; kısayol.</summary>
     public Task<LibraryResult> MoveToTrashAsync(Guid songId) => MoveToTrashAsync(LibraryEntity.Song, [songId]);
 
+    /// <summary>
+    /// Seçilen şarkıları, albümleri, sanatçıları veya listeleri Çöp Kutusu'na taşır; geri alınabilir.
+    /// Unknown Artist silinemez. Albüm veya sanatçı silinince şarkılar silinmez, yalnız bağları kopar (ör. albümün şarkıları Single olur).
+    /// </summary>
     public Task<LibraryResult> MoveToTrashAsync(LibraryEntity type, IReadOnlyList<Guid> ids) =>
         ChangeAsync(LibraryOperation.MoveToTrash, (library, now) =>
         {
@@ -26,6 +31,7 @@ public sealed partial class LibraryService
             return count == 0 ? Failed(LibraryError.NotFound) : Done(data, ids[0], count);
         });
 
+    /// <summary>Tek öğeyi Çöp Kutusu'ndan geri getirir; kısayol.</summary>
     public Task<LibraryResult> RestoreAsync(Guid id) => RestoreAsync([id]);
 
     /// <summary>
@@ -110,6 +116,7 @@ public sealed partial class LibraryService
         bool IsSelected(ITrashItem item) => selected.Contains(item.Id);
     });
 
+    /// <summary>Tek öğeyi Çöp Kutusu'ndan kalıcı siler; kısayol. Geri alınamaz.</summary>
     public Task<LibraryResult> DeletePermanentlyAsync(Guid id) => DeletePermanentlyAsync([id]);
 
     /// <summary>Geri alınamaz; dosyalar silindiği için önceki işlemler de artık geri alınamaz.</summary>
@@ -123,6 +130,7 @@ public sealed partial class LibraryService
             saved: _history.Clear, OperationKinds.DeletePermanently);
     }
 
+    /// <summary>Çöp Kutusu'ndaki her şeyi kalıcı siler. Geri alınamaz ve geri alma geçmişi temizlenir.</summary>
     public Task<LibraryResult> EmptyTrashAsync() => ChangeAsync(
         (library, _) => Done(WithoutTrash(library, _ => true), count: library.AllTrash().Count()),
         saved: _history.Clear, OperationKinds.EmptyTrash);

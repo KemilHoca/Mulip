@@ -20,14 +20,17 @@ internal sealed class EncryptedFileStore(
     private readonly Lock _lock = new();
     private bool _isClosed;
 
+    /// <summary>Hesabın kapak ve fotoğraf görselleri için şifreli depo.</summary>
     public static EncryptedFileStore ForArtwork(string folder, Guid accountId, MasterKey key) =>
         new(folder, ArtworkDirectory, ".jpg", ArtworkType, accountId, key);
 
+    /// <summary>Hesabın şarkı sözü dosyaları için şifreli depo.</summary>
     public static EncryptedFileStore ForLyrics(string folder, Guid accountId, MasterKey key) =>
         new(folder, LyricsDirectory, ".json", LyricsType, accountId, key);
 
     private string Folder => Path.Combine(folder, directoryName);
 
+    /// <summary>İçeriği hesabın anahtarıyla şifreleyip geçici dosyaya yazar, sonra yerine taşır. Diske hiçbir zaman şifresiz yazılmaz.</summary>
     public void Save(Guid id, byte[] content)
     {
         lock (_lock)
@@ -78,6 +81,7 @@ internal sealed class EncryptedFileStore(
 
     public long SizeOf(Guid id) => new FileInfo(PathOf(id)) is { Exists: true } file ? file.Length : 0;
 
+    /// <summary>Dosyayı okur ve yalnız bellekte çözer. Dosya değiştirilmişse veya başka hesaba aitse açılmaz.</summary>
     public Stream Open(Guid id) => Decrypt(id, File.ReadAllBytes(PathOf(id)));
 
     private MemoryStream Decrypt(Guid id, byte[] blob)
@@ -97,6 +101,7 @@ internal sealed class EncryptedFileStore(
         }
     }
 
+    /// <summary>Şifreli dosyayı siler; dosya zaten yoksa da başarılı sayılır. Silinemezse false döner.</summary>
     public bool Delete(Guid id)
     {
         try
@@ -114,6 +119,7 @@ internal sealed class EncryptedFileStore(
         }
     }
 
+    /// <summary>Depodaki dosyaların kimliklerini listeler; adı kimlik olmayan dosyalar yok sayılır.</summary>
     public IReadOnlyList<Guid> List() => Directory.Exists(Folder)
         ? [.. Directory.EnumerateFiles(Folder, $"*{_extension}")
             .Select(file => Guid.TryParseExact(Path.GetFileName(file)[..^_extension.Length], "D", out var id) ? id : Guid.Empty)

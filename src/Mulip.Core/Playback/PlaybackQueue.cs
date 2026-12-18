@@ -48,6 +48,7 @@ public sealed record PlaybackQueue
 
     public RepeatMode Repeat { get; init; }
 
+    /// <summary>Çalan (veya çalmak üzere seçili) öğe; sıra boşsa null.</summary>
     public QueueItem? Current() => Items.FirstOrDefault(item => item.Id == CurrentId);
 
     /// <summary>Diskten okunan kuyruk kendi içinde tutarlı mı?</summary>
@@ -89,6 +90,7 @@ public sealed record PlaybackQueue
             : Items[0];
     }
 
+    /// <summary>Önceki öğe. İlk şarkıdaysa ve "hepsini tekrarla" açıksa son şarkıya döner.</summary>
     public QueueItem? Previous()
     {
         var index = IndexOfCurrent();
@@ -97,13 +99,16 @@ public sealed record PlaybackQueue
             : null;
     }
 
+    /// <summary>Çalan öğeyi değiştirir; öğe sırada yoksa sıra aynen kalır.</summary>
     public PlaybackQueue MoveTo(Guid itemId) => Items.Any(item => item.Id == itemId) ? this with { CurrentId = itemId } : this;
 
     /// <summary>Çalan şarkıdan hemen sonraya ekler.</summary>
     public PlaybackQueue PlayNext(Guid songId) => Insert(songId, IndexOfCurrent() + 1);
 
+    /// <summary>Şarkıyı sıranın sonuna ekler; elle eklenmiş sayılır, Smart Mix yenilenince yerini korur.</summary>
     public PlaybackQueue Append(Guid songId) => Insert(songId, Items.Count);
 
+    /// <summary>Koşula uyan öğeleri çıkarır (ör. silinen veya dosyası kaybolan şarkılar).</summary>
     public PlaybackQueue RemoveWhere(Func<QueueItem, bool> shouldRemove)
     {
         var removed = Items.Concat(Held).Where(shouldRemove).Select(item => item.Id).ToHashSet();
@@ -125,6 +130,7 @@ public sealed record PlaybackQueue
         };
     }
 
+    /// <summary>Öğeyi verilen sıra numarasına taşır; geçersiz numarada sıra değişmez.</summary>
     public PlaybackQueue Move(Guid itemId, int targetIndex)
     {
         var items = Items.ToList();
@@ -192,6 +198,7 @@ public sealed record PlaybackQueue
         };
     }
 
+    /// <summary>Rastgele karıştırmayı açar veya kapatır. Kapanınca özgün sıra geri gelir; açılınca çalan şarkı başa alınır.</summary>
     public PlaybackQueue SetShuffle(bool isShuffled, Random random)
     {
         if (isShuffled == IsShuffled && !IsSmart)

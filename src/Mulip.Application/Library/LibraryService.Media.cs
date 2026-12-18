@@ -25,11 +25,13 @@ public sealed partial class LibraryService
             }, updated.Id);
         });
 
+    /// <summary>Şarkının söz sürümlerinden birini etkin yapar; oynatıcı ve söz görünümü bu sürümü gösterir.</summary>
     public Task<LibraryResult> SetActiveLyricsAsync(Guid id) => ChangeAsync(LibraryOperation.EditLyrics, (library, now) =>
         library.Lyrics.FirstOrDefault(lyrics => lyrics.Id == id) is { } chosen
             ? Done(library with { Lyrics = Activate(library.Lyrics, chosen, now) }, id)
             : Failed(LibraryError.NotFound));
 
+    /// <summary>Söz sürümünü Çöp Kutusu'na taşır. Silinen etkin sürümse, şarkının sıradaki sürümü etkin olur.</summary>
     public Task<LibraryResult> TrashLyricsAsync(Guid id) => ChangeAsync(LibraryOperation.MoveToTrash, (library, now) =>
     {
         if (library.Lyrics.FirstOrDefault(lyrics => lyrics.Id == id) is not { } removed)
@@ -46,6 +48,10 @@ public sealed partial class LibraryService
         }, id);
     });
 
+    /// <summary>
+    /// İçe aktarılmış video dosyasını kütüphaneye ekler ve verilen şarkılara bağlar. Başlık boşsa eklenmez.
+    /// Video dosyası bu çağrıdan önce yönetilen klasöre kopyalanmış olmalıdır; burada yalnız kayıt oluşur.
+    /// </summary>
     public Task<LibraryResult> AddVideoAsync(
         Guid id, string title, VideoInfo info, IReadOnlyList<Guid> songIds, Guid? posterId = null) =>
         ChangeAsync(LibraryOperation.AddVideo, (library, now) =>
@@ -109,6 +115,7 @@ public sealed partial class LibraryService
             ? Done(library with { SongVideos = [.. library.SongVideos.Where(relation => relation.Id != relationId)] }, relationId)
             : Failed(LibraryError.NotFound));
 
+    /// <summary>Video ile şarkı arasındaki bağın notunu değiştirir (ör. "canlı performans").</summary>
     public Task<LibraryResult> SetVideoNoteAsync(Guid relationId, string note) =>
         ChangeAsync(LibraryOperation.EditVideo, (library, now) => library.SongVideos.Any(relation => relation.Id == relationId)
             ? Done(library with
@@ -118,6 +125,7 @@ public sealed partial class LibraryService
             }, relationId)
             : Failed(LibraryError.NotFound));
 
+    /// <summary>Videoları şarkı bağlarıyla birlikte Çöp Kutusu'na taşır; geri yüklenince bağlar da geri gelir.</summary>
     public Task<LibraryResult> TrashVideosAsync(IReadOnlyList<Guid> ids) => ChangeAsync(LibraryOperation.MoveToTrash, (library, now) =>
     {
         var selected = ids.ToHashSet();
@@ -137,6 +145,7 @@ public sealed partial class LibraryService
             }, ids[0], trashed.Count);
     });
 
+    /// <summary>Şarkıya Canvas (sessiz kısa video) ekler. Bir şarkının en çok <see cref="SongCanvas.MaxPerSong"/> Canvas'ı olabilir.</summary>
     public Task<LibraryResult> AddCanvasAsync(Guid id, Guid songId, VideoInfo info) =>
         ChangeAsync(LibraryOperation.EditCanvas, (library, now) =>
         {
@@ -164,11 +173,13 @@ public sealed partial class LibraryService
             return Done(library with { Canvases = Activate([.. library.Canvases, canvas], canvas, now) }, id);
         });
 
+    /// <summary>Şarkının Canvas'larından birini tam ekranda gösterilecek olarak seçer.</summary>
     public Task<LibraryResult> SetActiveCanvasAsync(Guid id) => ChangeAsync(LibraryOperation.EditCanvas, (library, now) =>
         library.Canvases.FirstOrDefault(canvas => canvas.Id == id) is { } chosen
             ? Done(library with { Canvases = Activate(library.Canvases, chosen, now) }, id)
             : Failed(LibraryError.NotFound));
 
+    /// <summary>Canvas'ı Çöp Kutusu'na taşır. Silinen etkin Canvas'sa sıradaki etkin olur.</summary>
     public Task<LibraryResult> TrashCanvasAsync(Guid id) => ChangeAsync(LibraryOperation.MoveToTrash, (library, now) =>
     {
         if (library.Canvases.FirstOrDefault(canvas => canvas.Id == id) is not { } removed)

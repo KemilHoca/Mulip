@@ -306,6 +306,13 @@
   <Style Selector=":is(Panel).current TextBlock, :is(Panel).current Path">
     <Setter Property="TextElement.Foreground" Value="{DynamicResource Brush.AccentText}" />
   </Style>
+  <!-- Kapaktaki çal düğmeleri kendi renginde kalır; yoksa çalan şarkıda üçgen, vurgu renkli düğmenin içinde kayboluyordu. -->
+  <Style Selector=":is(Panel).current Button.tile-play Path">
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource Brush.OnAccent}" />
+  </Style>
+  <Style Selector=":is(Panel).current Button.row-play Path">
+    <Setter Property="TextElement.Foreground" Value="White" />
+  </Style>
   <Style Selector=":is(Panel).no-file">
     <Setter Property="Opacity" Value="0.6" />
   </Style>

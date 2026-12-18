@@ -110,7 +110,7 @@
       </Border>
 
       <!-- İçerik -->
-      <ContentControl x:Name="PageHost" Grid.Column="1" Margin="0,0,0,48" Content="{Binding CurrentPage}"
+      <ContentControl x:Name="PageHost" Grid.Column="1" Margin="0,0,0,48" Content="{Binding CurrentPage}" views:PageEntrance.Key="{Binding PageKey}"
                       HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
 
       <!-- Uygulama içi video, sayfanın yerini alır; sayfa değişince küçük pencereye geçer. -->

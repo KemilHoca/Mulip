@@ -119,6 +119,7 @@ public sealed class PlaybackService : IAsyncDisposable
     /// <summary>Çalan şarkıdan gerçekten dinlenen süre; duraklatma ve atlanan bölümler sayılmaz.</summary>
     public TimeSpan Listened => _token is null ? TimeSpan.Zero : _engine.Snapshot.Listened;
 
+    /// <summary>Şarkının çalınabilir bir müzik dosyası var mı? Dosyası olmayan kayıtlar sıraya alınmaz ve soluk görünür.</summary>
     public bool HasFile(Guid songId) => Playable().Contains(songId);
 
     /// <summary>Son oturumun kuyruğunu ve konumunu geri yükler; çalmaya başlamaz. Kütüphane önceden yüklenmiş olmalıdır.</summary>
@@ -174,6 +175,7 @@ public sealed class PlaybackService : IAsyncDisposable
         _ = SaveAsync();
     }
 
+    /// <summary>Sıradaki belirli öğeyi baştan çalar (ör. sıra listesinde çift tıklama).</summary>
     public void PlayItem(Guid itemId)
     {
         Queue = Queue.MoveTo(itemId);
@@ -181,6 +183,7 @@ public sealed class PlaybackService : IAsyncDisposable
         PlayCurrent(TimeSpan.Zero);
     }
 
+    /// <summary>Çalıyorsa duraklatır, duraklamışsa sürdürür (Boşluk tuşu).</summary>
     public void TogglePlay()
     {
         if (IsActive)
@@ -193,6 +196,7 @@ public sealed class PlaybackService : IAsyncDisposable
         }
     }
 
+    /// <summary>Duraklatır ve konumu kaydeder; uygulama kapanıp açılınca aynı yerden sürer.</summary>
     public void Pause()
     {
         if (IsActive)
@@ -203,6 +207,7 @@ public sealed class PlaybackService : IAsyncDisposable
         }
     }
 
+    /// <summary>Kaldığı yerden sürdürür. Uygulama yeni açıldıysa son oturumdaki konumdan çalmaya başlar.</summary>
     public void Resume()
     {
         if (IsActive || Queue.Current() is null)
@@ -222,6 +227,7 @@ public sealed class PlaybackService : IAsyncDisposable
         }
     }
 
+    /// <summary>Sıradaki şarkıya geçer. Tekrar kapalıysa ve sıra bittiyse bir şey yapmaz.</summary>
     public void Next()
     {
         if (Queue.Next(isAutomatic: false) is { } next)
@@ -230,6 +236,7 @@ public sealed class PlaybackService : IAsyncDisposable
         }
     }
 
+    /// <summary>Şarkı 3 saniyeden uzun çaldıysa başa sarar; değilse önceki şarkıya geçer (müzik çalarlardaki alışılmış davranış).</summary>
     public void Previous()
     {
         if (Position > RestartThreshold || Queue.Previous() is not { } previous)
@@ -242,6 +249,7 @@ public sealed class PlaybackService : IAsyncDisposable
         }
     }
 
+    /// <summary>Şarkıda verilen konuma atlar; konum 0 ile şarkı süresi arasına sınırlanır.</summary>
     public void Seek(TimeSpan position)
     {
         Observe();
@@ -259,6 +267,7 @@ public sealed class PlaybackService : IAsyncDisposable
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
+    /// <summary>Ses düzeyini 0–100 arasında ayarlar ve sessizi kapatır.</summary>
     public void SetVolume(int volume)
     {
         Volume = Math.Clamp(volume, 0, 100);
@@ -267,6 +276,7 @@ public sealed class PlaybackService : IAsyncDisposable
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
+    /// <summary>Sesi kapatır veya açar; ses düzeyi değişmez.</summary>
     public void ToggleMute()
     {
         IsMuted = !IsMuted;
@@ -282,6 +292,7 @@ public sealed class PlaybackService : IAsyncDisposable
         _ => ShuffleMode.Off,
     });
 
+    /// <summary>Karıştırmayı ayarlar: kapalı (özgün sıra), rastgele veya Smart Mix. Çalan şarkı yerinde kalır.</summary>
     public void SetShuffle(ShuffleMode mode) => ChangeQueue(mode == ShuffleMode.Smart && _mixer is not null
         ? Queue.SetSmart(_mixer.Order)
         : Queue.SetShuffle(mode != ShuffleMode.Off, _random));
@@ -312,6 +323,7 @@ public sealed class PlaybackService : IAsyncDisposable
         return true;
     }
 
+    /// <summary>Tekrar düğmesi: kapalı → hepsini tekrarla → bu şarkıyı tekrarla → kapalı.</summary>
     public void CycleRepeat() => ChangeQueue(Queue with
     {
         Repeat = Queue.Repeat switch
@@ -329,12 +341,16 @@ public sealed class PlaybackService : IAsyncDisposable
     /// <returns>Şarkının dosyası yoksa <c>false</c>.</returns>
     public bool Enqueue(Guid songId) => AddToQueue(songId, Queue.Append);
 
+    /// <summary>Sıradaki öğeyi yeni yerine taşır (sürükle-bırak veya Alt + ok).</summary>
     public void MoveInQueue(Guid itemId, int targetIndex) => ChangeQueue(Queue.Move(itemId, targetIndex));
 
+    /// <summary>Öğeyi sıradan çıkarır; çalan şarkı çıkarılırsa sonraki şarkı onun yerini alır.</summary>
     public void RemoveFromQueue(Guid itemId) => RemoveItems(item => item.Id == itemId);
 
+    /// <summary>Çalan şarkı dışında sıradaki her şeyi temizler; müzik kesilmez.</summary>
     public void ClearQueue() => ChangeQueue(Queue.Clear());
 
+    /// <summary>Uyku zamanlayıcısını kurar veya kaldırır (boş verilirse). Süre dolarken ses yavaşça kısılır.</summary>
     public void SetSleepTimer(SleepTimer? timer)
     {
         SleepTimer = timer;

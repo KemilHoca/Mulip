@@ -205,6 +205,10 @@ internal sealed class PlaybackEngine(IAudioOutput output, IAudioDecoderFactory d
         }
     }
 
+    /// <summary>
+    /// Ses kartı her yeni ses parçası istediğinde çağrılır: çalan, sıradaki ve kısılarak çıkan parçaları karıştırıp tampona yazar.
+    /// Bu yöntem ses iş parçacığında çalışır; burada dosya açılmaz ve bekleme yapılmaz, yoksa ses kesilir.
+    /// </summary>
     public void Render(Span<float> stereo)
     {
         stereo.Clear();

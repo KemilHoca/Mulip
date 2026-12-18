@@ -4,7 +4,10 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.VisualTree;
+using Avalonia.Animation;
 using Avalonia.Markup.Xaml.Styling;
+using Avalonia.Media;
+using Mulip.Core.Preferences;
 using Avalonia.Threading;
 using Mulip.Desktop.Services;
 using Mulip.Desktop.ViewModels;
@@ -137,6 +140,88 @@ public sealed class InteractionUiTests
 
         shell.ViewModel.Settings.ReduceMotion = false;
         await shell.WaitAsync(() => menus.Any());
+    }
+
+    /// <summary>Yardım balonunun çerçevesi, süzülerek gelen sayfada düğmenin son yerini izler (kayık çerçeve hatası).</summary>
+    [AvaloniaFact]
+    public async Task Hint_ring_follows_the_control_after_the_page_slides_in()
+    {
+        using var shell = await ShellFixture.OpenAsync(page: AppPage.Home, hints: true);
+        shell.Click("SkipHint");
+        shell.ViewModel.SelectedNavigationItem = shell.Page(AppPage.Library);
+        Dispatcher.UIThread.RunJobs();
+        var host = shell.Find<ContentControl>("PageHost");
+        for (var frame = 0; frame < 100 && (host.Opacity < 1 || frame < 10); frame++)
+        {
+            await Task.Delay(20, TestContext.Current.CancellationToken);
+            shell.Settle();
+        }
+
+        var hints = shell.ViewModel.Hints;
+        Assert.NotNull(hints.Shown);
+        var overlay = shell.Window.GetVisualDescendants().OfType<HintOverlay>().Single();
+        var ring = overlay.GetVisualDescendants().OfType<Spotlight>().Single().Target!.Value;
+        var target = shell.Window.GetVisualDescendants().OfType<Control>().First(control => control.Name == hints.Target && control.IsEffectivelyVisible);
+        var corner = target.TranslatePoint(default, overlay)!.Value;
+        Assert.Equal(corner.Y - 4, ring.Y, 1);
+        Assert.Equal(corner.X - 4, ring.X, 1);
+        shell.Capture("balon-cerceve");
+    }
+
+    /// <summary>Çalan şarkının kapağındaki çal düğmesinde üçgen, düğmenin zemininden ayrı renkte kalır (renk hatası).</summary>
+    [AvaloniaFact]
+    public async Task Play_button_on_the_current_song_keeps_its_own_colour()
+    {
+        using var shell = await ShellFixture.OpenAsync();
+        shell.Library.List.Actions.Play([.. shell.Library.Songs.Select(row => row.Id)], shell.Library.Songs[0].Id);
+        await shell.WaitAsync(() => shell.Player.HasSong);
+        foreach (var layout in (SongLayout[])[SongLayout.List, SongLayout.Grid])
+        {
+            shell.Library.SelectedLayout = shell.Library.Layouts.Single(choice => choice.Value == layout);
+            shell.Settle();
+            var row = shell.Find<ListBox>("SongList").ContainerFromIndex(0)!;
+            var button = row.GetVisualDescendants().OfType<Button>()
+                .First(item => item.Classes.Contains("tile-play") || item.Classes.Contains("row-play"));
+            var triangle = ((ISolidColorBrush)button.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>().Single().Fill!).Color;
+            var face = ((ISolidColorBrush)button.GetVisualDescendants().OfType<Avalonia.Controls.Presenters.ContentPresenter>().First().Background!).Color;
+            var ground = button.Classes.Contains("row-play") ? Colors.Black : face;
+            Assert.True(LyricsTone.Contrast(triangle, ground) >= 3, $"{layout}: {triangle} / {face}");
+        }
+
+        shell.Library.SelectedLayout = shell.Library.Layouts.Single(choice => choice.Value == SongLayout.List);
+    }
+
+    /// <summary>Tam ekranda sıra düğmesi solda, sözler düğmesi sağdadır; paneller aşağıdan süzülerek gelir.</summary>
+    [AvaloniaFact]
+    public async Task Full_screen_panels_rise_in_and_buttons_match_their_sides()
+    {
+        using var shell = await ShellFixture.OpenAsync();
+        shell.Library.List.Actions.Play([.. shell.Library.Songs.Select(row => row.Id)], shell.Library.Songs[0].Id);
+        await shell.WaitAsync(() => shell.Player.HasSong);
+        shell.Player.EnterFullScreenCommand.Execute(null);
+        shell.Settle();
+        var queueButton = shell.Find<Button>("FullScreenQueue");
+        var lyricsButton = shell.Find<Button>("FullScreenLyrics");
+        Assert.True(queueButton.TranslatePoint(default, shell.Window)!.Value.X < lyricsButton.TranslatePoint(default, shell.Window)!.Value.X);
+
+        foreach (var (button, panel) in ((string, string)[])[("FullScreenQueue", "QueuePanel"), ("FullScreenLyrics", "LyricsPanel")])
+        {
+            shell.Click(button);
+            var control = shell.Find<Control>(panel);
+            // Tıklama yardımcısı ekranı ilerlettiği için animasyonun ortası yakalanamaz; geçişin kurulduğu denetlenir.
+            Assert.NotNull(control.Transitions);
+            Assert.Contains(control.Transitions, transition => transition is TransformOperationsTransition);
+            Assert.Contains(control.Transitions, transition => transition is DoubleTransition { Property.Name: "Opacity" });
+            for (var frame = 0; frame < 100 && control.Opacity < 1; frame++)
+            {
+                await Task.Delay(20, TestContext.Current.CancellationToken);
+                shell.Settle();
+            }
+
+            Assert.Equal(1, control.Opacity);
+        }
+
+        shell.Capture("tam-ekran-paneller");
     }
 
     /// <summary>Satırın çizildiği yer: kaydırılmışsa asıl yerinden farklıdır.</summary>

@@ -15,6 +15,7 @@ public sealed class JsonLibraryRepository(MulipDataPaths paths) : ILibraryReposi
     /// <summary>Son okunan veya yazılan sağlam içerik; dışarıdan değişikliği fark etmek ve önceki sürümü saklamak için.</summary>
     private byte[]? _lastKnownContent;
 
+    /// <summary>Demo kütüphanesinin library.json dosyasını okur. Okunan içerik hatırlanır; kaydederken dosyanın dışarıdan değişip değişmediği buna bakılarak anlaşılır.</summary>
     public async Task<LibraryLoadResult> LoadAsync(CancellationToken cancellationToken = default)
     {
         _lastKnownContent = null;
@@ -40,6 +41,10 @@ public sealed class JsonLibraryRepository(MulipDataPaths paths) : ILibraryReposi
         }
     }
 
+    /// <summary>
+    /// Kütüphaneyi kaydeder. Dosya bu arada başka bir program tarafından değiştirildiyse üzerine yazmaz, hata verir.
+    /// Kaydetmeden önce mevcut dosya önceki sürüm olarak saklanır.
+    /// </summary>
     public async Task SaveAsync(LibraryData data, CancellationToken cancellationToken = default)
     {
         // Dosya dışarıdan silindiyse yeniden oluşturulur; dışarıdan değiştirildiyse üzerine yazılmaz.
@@ -64,6 +69,7 @@ public sealed class JsonLibraryRepository(MulipDataPaths paths) : ILibraryReposi
         await WriteAsync(data, cancellationToken).ConfigureAwait(false);
     }
 
+    /// <summary>Kurtarma için saklanan önceki geçerli sürümü okur; yoksa veya o da bozuksa null döner.</summary>
     public async Task<LibraryData?> LoadPreviousAsync(CancellationToken cancellationToken = default)
     {
         try
@@ -77,6 +83,7 @@ public sealed class JsonLibraryRepository(MulipDataPaths paths) : ILibraryReposi
         }
     }
 
+    /// <summary>Bozuk dosyanın tarihli kopyasını alır, sonra yeni veriyi yazar. Kopya alınamazsa bozuk dosyaya dokunulmaz.</summary>
     public async Task ReplaceCorruptAsync(LibraryData data, CancellationToken cancellationToken = default)
     {
         // Kopya alınamazsa hata oluşur ve bozuk dosyaya dokunulmaz.

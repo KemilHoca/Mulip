@@ -123,6 +123,12 @@ public sealed partial class LibraryService(
         State = LibraryState.NotLoaded;
     }
 
+    /// <summary>
+    /// Kütüphane dosyasını okur ve servisi kullanıma hazırlar.
+    /// Dosya bozuksa servis "bozuk" durumda açılır ve kurtarma için önceki geçerli sürüm de okunur; hiçbir şey sessizce silinmez.
+    /// Sanatçısı kaybolmuş şarkılar Unknown Artist'e bağlanır, saklama süresi dolan çöp kutusu öğeleri kalıcı silinir.
+    /// Örnek: açılışta bir kez çağrılır; dönen rapordaki sayılar kullanıcıya bildirim olarak gösterilir.
+    /// </summary>
     public async Task<LibraryOpenReport> LoadAsync(CancellationToken cancellationToken = default)
     {
         LibraryOpenReport report;
@@ -195,6 +201,7 @@ public sealed partial class LibraryService(
         return LibraryResult.Success;
     }
 
+    /// <summary>Bozuk dosya yerine, kurtarma için saklanan önceki geçerli sürümü kütüphane yapar. Önceki sürüm yoksa NotFound döner.</summary>
     public Task<LibraryResult> RestorePreviousVersionAsync() => PreviousVersion is { } previous
         ? ReplaceAllAsync(LibraryRepair.Apply(previous, clock.GetUtcNow()).Data)
         : Task.FromResult(new LibraryResult(LibraryError.NotFound));
@@ -202,6 +209,7 @@ public sealed partial class LibraryService(
     /// <summary>Son işlemi geri alır; arada içe aktarılan şarkılar gibi ilgisiz değişiklikler korunur.</summary>
     public Task<LibraryResult> UndoAsync() => StepAsync(isUndo: true);
 
+    /// <summary>Geri alınan son işlemi yeniden uygular; arada yapılan ilgisiz değişiklikler korunur.</summary>
     public Task<LibraryResult> RedoAsync() => StepAsync(isUndo: false);
 
     private Task<LibraryResult> StepAsync(bool isUndo) => ChangeAsync((library, now) =>

@@ -77,6 +77,7 @@ public sealed class SongActions(
         }
     }
 
+    /// <summary>Seçilen şarkıları çalan şarkının hemen arkasına ekler; ekrandaki sıraları korunur. Dosyası olmayanlar atlanır.</summary>
     public void PlayNext(IReadOnlyList<SongRow> songs)
     {
         // Sondan başlanır; ekrandaki sıra kuyrukta da korunur.
@@ -86,6 +87,7 @@ public sealed class SongActions(
         }
     }
 
+    /// <summary>Seçilen şarkıları sıranın sonuna ekler. Dosyası olmayanlar atlanır.</summary>
     public void Enqueue(IReadOnlyList<SongRow> songs)
     {
         if (songs.Where(song => song.CanPlay).Count(song => playback.Enqueue(song.Id)) is var count and > 0)
@@ -94,10 +96,15 @@ public sealed class SongActions(
         }
     }
 
+    /// <summary>Favorilere ekler veya çıkarır ve kısa bir bildirim gösterir.</summary>
     public Task SetFavoriteAsync(LibraryEntity target, IReadOnlyList<Guid> ids, bool isFavorite) => RunAsync(
         () => library.SetFavoriteAsync(target, ids, isFavorite),
         _ => localization[isFavorite ? "Message_FavoriteAdded" : "Message_FavoriteRemoved"]);
 
+    /// <summary>
+    /// Tek şarkı seçiliyse düzenleme formunu, birden çok şarkı seçiliyse toplu düzenleme penceresini açar.
+    /// Kaydedilince "Geri al" düğmeli bildirim gösterilir.
+    /// </summary>
     public async Task EditAsync(IReadOnlyList<Guid> ids)
     {
         if (ids.Count > 1)
@@ -124,6 +131,7 @@ public sealed class SongActions(
         }
     }
 
+    /// <summary>Onay sorduktan sonra seçilen şarkıları Çöp Kutusu'na taşır. Bildirimden geri alınabilir.</summary>
     public async Task TrashAsync(IReadOnlyList<SongRow> songs)
     {
         if (songs.Count == 0)
@@ -149,6 +157,7 @@ public sealed class SongActions(
         }
     }
 
+    /// <summary>Şarkıları seçilen listeye ekler; liste seçilmediyse yeni liste oluşturma penceresini açar. Listede zaten olanlar atlanır ve bildirilir.</summary>
     public async Task AddToPlaylistAsync(IReadOnlyList<Guid> ids, Guid? playlistId)
     {
         if (playlistId is { } id)
@@ -163,6 +172,7 @@ public sealed class SongActions(
         }
     }
 
+    /// <summary>Şarkıları seçilen albüme ekler; albüm seçilmediyse yeni albüm oluşturma penceresini açar.</summary>
     public async Task AddToAlbumAsync(IReadOnlyList<Guid> ids, Guid? albumId)
     {
         if (albumId is { } id)
@@ -176,9 +186,11 @@ public sealed class SongActions(
         }
     }
 
+    /// <summary>Şarkıları albümlerinden çıkarır; şarkılar kütüphanede kalır.</summary>
     public Task RemoveFromAlbumAsync(IReadOnlyList<Guid> ids) => RunAsync(
         () => library.RemoveFromAlbumAsync(ids), result => localization.Format("Message_RemovedFromCollection", result.Count));
 
+    /// <summary>Şarkıları listeden çıkarır; şarkılar kütüphanede kalır.</summary>
     public Task RemoveFromPlaylistAsync(Guid playlistId, IReadOnlyList<Guid> ids) => RunAsync(
         () => library.RemoveFromPlaylistAsync(playlistId, ids),
         result => localization.Format("Message_RemovedFromCollection", result.Count));
@@ -207,6 +219,7 @@ public sealed class SongActions(
         return newId;
     }
 
+    /// <summary>Şarkının birincil sanatçısının sayfasını açar.</summary>
     public void OpenArtist(Guid songId) =>
         navigation.OpenDetail(AppPage.Artist, LibraryIndex.Of(library.Current).PrimaryArtistOf(songId).Id);
 
@@ -218,8 +231,10 @@ public sealed class SongActions(
         }
     }
 
+    /// <summary>Kütüphane değişikliğini çalıştırır; başarılıysa geri alınabilir bildirim, değilse anlaşılır hata mesajı gösterir.</summary>
     public Task<bool> RunAsync(Func<Task<LibraryResult>> change, Func<LibraryResult, string> describe) => runner.RunAsync(change, describe);
 
+    /// <summary>Form kaydı için kütüphane değişikliğini çalıştırır; sonucu forma döner, form hatayı kendi alanlarında gösterir.</summary>
     public Task<LibraryResult> SaveAsync(Func<Task<LibraryResult>> change) => runner.SaveAsync(change);
 
     public void NotifyUpdated(string name) => notifications.ShowUndo(localization.Format("Message_Updated", name));
