@@ -24,9 +24,19 @@ public sealed partial class LyricsRow(LyricsLine line) : ObservableObject
     [ObservableProperty]
     public partial bool IsActive { get; set; }
 
-    /// <summary>Aktif satırın hemen öncesi veya sonrası; eşlenmemiş sözde bütün satırlar böyle görünür.</summary>
+    /// <summary>Çalan satırdan önce gelen, söylenmiş satır; gri yazılır (karar: 18.12.2026).</summary>
     [ObservableProperty]
-    public partial bool IsNear { get; set; }
+    public partial bool IsSung { get; set; }
+
+    /// <summary>Zamanı eşlenmemiş söz: etkin satır olmadığı için bütün satırlar aynı, açık renkte okunur.</summary>
+    [ObservableProperty]
+    public partial bool IsPlain { get; set; }
+
+    /// <summary>
+    /// Satırın görünürlüğü: aktif satıra uzaklaştıkça azalır (karar: 18.12.2026). Aktif ve komşu satırlar tamdır.
+    /// </summary>
+    [ObservableProperty]
+    public partial double Fade { get; set; } = 1;
 }
 
 /// <summary>Oynatıcıdaki şarkının sözleri; sağ panel ve tam ekran aynı durumu gösterir.</summary>
@@ -59,6 +69,7 @@ public sealed partial class LyricsViewModel : ObservableObject, IDisposable
         _library.Changed += OnChanged;
         _playback.Changed += OnChanged;
         _localization.LanguageChanged += OnChanged;
+        _preferences.Changed += OnPreferencesChanged;
         _timer = new DispatcherTimer(TimeSpan.FromMilliseconds(100), DispatcherPriority.Normal, (_, _) => Follow());
         _timer.Stop();
         Refresh();
@@ -92,9 +103,11 @@ public sealed partial class LyricsViewModel : ObservableObject, IDisposable
 
     public ArtworkSource? Artwork => SongId is { } id ? ArtworkSource.From(_workspace.Artwork, Index.Songs[id].ArtworkId) : null;
 
-    public IReadOnlyList<Choice<Guid>> Versions => SongId is { } id
-        ? [.. Index.LyricsOf(id).Select(version => new Choice<Guid>(version.Id, Describe(version)))]
-        : [];
+    /// <summary>
+    /// Sürüm kutusunun seçenekleri. Liste yalnız içeriği değişince yenilenir: oynatıcı her ilerlediğinde yeni liste
+    /// verilseydi kutu seçimi kaybeder, kullanıcının seçtiği sürüm uygulanmazdı (hata: 18.12.2026).
+    /// </summary>
+    public IReadOnlyList<Choice<Guid>> Versions { get; private set; } = [];
 
     public bool HasManyVersions => Versions.Count > 1;
 
@@ -124,7 +137,11 @@ public sealed partial class LyricsViewModel : ObservableObject, IDisposable
         _library.Changed -= OnChanged;
         _playback.Changed -= OnChanged;
         _localization.LanguageChanged -= OnChanged;
+        _preferences.Changed -= OnPreferencesChanged;
     }
+
+    /// <summary>"Hareketi azalt" değişince söz geçişleri hemen açılır veya kapanır.</summary>
+    private void OnPreferencesChanged(object? sender, EventArgs e) => OnPropertyChanged(nameof(ReducesMotion));
 
     /// <summary>Görünmeyen sözler için zaman izlenmez.</summary>
     public void Watch(bool isVisible)
@@ -148,7 +165,9 @@ public sealed partial class LyricsViewModel : ObservableObject, IDisposable
         for (var i = 0; i < Lines.Count; i++)
         {
             Lines[i].IsActive = i == active;
-            Lines[i].IsNear = !_text.IsSynced || IsNeighbour(i, active);
+            Lines[i].IsPlain = !_text.IsSynced;
+            Lines[i].IsSung = _text.IsSynced && i < active;
+            Lines[i].Fade = _text.IsSynced ? FadeAt(Distance(i, active)) : 1;
         }
 
         ActiveIndex = active;
@@ -184,24 +203,26 @@ public sealed partial class LyricsViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private Task ExportAsync() => Version is { } version ? _actions.ExportAsync(version) : Task.CompletedTask;
 
-    /// <summary>Boş satırlar atlanarak aktif satırın bir öncesi ve sonrası.</summary>
-    private bool IsNeighbour(int index, int active)
+    /// <summary>Aktif satırdan uzaklığa göre görünürlük; en uzak satırlar bile okunur kalır.</summary>
+    private static double FadeAt(int distance) => distance switch
     {
-        if (active < 0)
+        <= 1 => 1,
+        2 => 0.8,
+        3 => 0.62,
+        _ => 0.45,
+    };
+
+    /// <summary>Aktif satırla arasındaki dolu satır sayısı (satırın kendisi dahil); boş kıta satırları sayılmaz.</summary>
+    private int Distance(int index, int active)
+    {
+        var (from, to) = index > active ? (Math.Max(active, -1) + 1, index) : (index, active - 1);
+        var count = 0;
+        for (var i = from; i <= to; i++)
         {
-            return index == 0;
+            count += Lines[i].Text.Length > 0 ? 1 : 0;
         }
 
-        var step = Math.Sign(index - active);
-        for (var i = active + step; step != 0 && i >= 0 && i < Lines.Count; i += step)
-        {
-            if (Lines[i].Text.Length > 0)
-            {
-                return i == index;
-            }
-        }
-
-        return false;
+        return Math.Max(count, index == active ? 0 : 1);
     }
 
     private string Describe(LyricsVersion version) =>
@@ -221,6 +242,14 @@ public sealed partial class LyricsViewModel : ObservableObject, IDisposable
         }
 
         _isRefreshing = true;
+        IReadOnlyList<Choice<Guid>> versions = SongId is { } id
+            ? [.. Index.LyricsOf(id).Select(version => new Choice<Guid>(version.Id, Describe(version)))]
+            : [];
+        if (!versions.SequenceEqual(Versions))
+        {
+            Versions = versions;
+        }
+
         OnPropertyChanged(string.Empty);
         _isRefreshing = false;
     }

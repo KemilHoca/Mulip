@@ -4,6 +4,17 @@
              xmlns:views="using:Mulip.Desktop.Views"
              x:Class="Mulip.Desktop.Views.FullScreenPlayerView"
              x:DataType="vm:PlayerViewModel">
+  <UserControl.Styles>
+    <!-- Panel açılıp kapanınca kapak yumuşakça küçülür veya büyür; boşluğu kod hesaplar (FullScreenPlayerView.axaml.cs). -->
+    <Style Selector="Grid#Stage.moving">
+      <Setter Property="Transitions">
+        <Transitions>
+          <ThicknessTransition Property="Margin" Duration="0:0:0.25" Easing="CubicEaseOut" />
+        </Transitions>
+      </Setter>
+    </Style>
+  </UserControl.Styles>
+
   <Panel>
     <views:ArtworkBackground Cover="{DynamicResource Brush.Background}" Source="{Binding BackgroundArtwork}" ReducesMotion="{Binding ReducesMotion}" />
     <views:VideoSurface x:Name="CanvasBack" IsBackdrop="True" Cover="{DynamicResource Brush.Background}" Session="{Binding Canvas.BackSession}" />
@@ -13,8 +24,8 @@
         <Path Classes="icon" Data="{DynamicResource Icon.Close}" />
       </Button>
 
-      <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="24" Margin="0,8,0,20">
-        <Grid RowDefinitions="*,Auto" RowSpacing="20">
+      <Panel x:Name="StageArea" Grid.Row="1" Margin="0,8,0,20">
+        <Grid x:Name="Stage" RowDefinitions="*,Auto" RowSpacing="20" Classes.moving="{Binding !ReducesMotion}">
           <views:VideoSurface x:Name="CanvasFront" Radius="12" MaxHeight="720" HorizontalAlignment="Center" VerticalAlignment="Center" Session="{Binding Canvas.FrontSession}" />
           <Viewbox x:Name="FrontArtwork" Stretch="Uniform" MaxHeight="560" IsVisible="{Binding !Canvas.IsInFrontNow}">
             <views:ArtworkView Width="480" Height="480" DecodeWidth="1000" Source="{Binding Song.Artwork, FallbackValue={x:Null}}" />
@@ -27,10 +38,10 @@
                        IsVisible="{Binding Song.Profile, Converter={x:Static StringConverters.IsNotNullOrEmpty}, FallbackValue=False}" />
           </StackPanel>
         </Grid>
-        <Border Grid.Column="1" Width="320" Classes="card" IsVisible="{Binding IsFullScreenQueueOpen}">
+        <Border x:Name="QueuePanel" Width="320" HorizontalAlignment="Left" Classes="card" IsVisible="{Binding IsFullScreenQueueOpen}">
           <views:QueueView />
         </Border>
-        <ContentControl Grid.Column="1" Width="460" Content="{Binding FullScreenLyrics}" IsVisible="{Binding IsFullScreenLyricsOpen}"
+        <ContentControl x:Name="LyricsPanel" Width="460" HorizontalAlignment="Right" Content="{Binding FullScreenLyrics}" IsVisible="{Binding IsFullScreenLyricsOpen}"
                         HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
           <ContentControl.ContentTemplate>
             <DataTemplate DataType="vm:LyricsViewModel">
@@ -38,7 +49,7 @@
             </DataTemplate>
           </ContentControl.ContentTemplate>
         </ContentControl>
-      </Grid>
+      </Panel>
 
       <StackPanel Grid.Row="2" MaxWidth="760">
         <views:NotificationToast DataContext="{Binding Notifications}" HorizontalAlignment="Center" Margin="0,0,0,12" />

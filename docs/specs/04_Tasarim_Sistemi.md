@@ -86,13 +86,15 @@ Kapak, şarkı/sanatçı adı, favori, oynat/duraklat, önceki/sonraki, ilerleme
 
 Büyük, merkezî kapak veya Canvas; altında şarkı/sanatçı/albüm; alt alanda ilerleme ve kontroller bulunur. Kapaktan türetilen ortam arka planı yumuşak geçiş yapar; efekt kapatılabilir veya yoğunluğu ayarlanabilir. Birincil kontroller önceki, belirgin merkezî oynat/duraklat ve sonraki; karıştır/tekrar daha küçük; ses/kuyruk ikincil kontrollerdir. Ek bilgiler gerektiğinde açılır.
 
+**[KARAR — 18.12.2026]** Sözler paneli sağdan, sıra paneli soldan açılır; kapak ve altındaki yazılar ortada kalır. İçeriğin iki yanına panel genişliği kadar eşit boşluk bırakılır: geniş ekranda hiçbir şey kaymaz, dar ekranda kapak küçülür. Pencere çok darsa kapağa en az 280 piksel kalır ve panel içeriğin kenarını örter. Kapağın küçülüp büyümesi 0,25 sn sürer; "Hareketi azalt" açıkken anında olur.
+
 ### 10.3 Canvas sunumu
 
-Mod A: albüm kapağı önde, Canvas bulanık arka planda. Mod B: Canvas önde, kapak arka planda. Mod değişimi aynı Canvas oturumunu/kareyi korur. Canvas sessizdir ve müzik duraklatılsa da sürer. Tam ekrandan çıkınca durur; tekrar girince önceki oturum/kare konumundan sürer. Mini oynatıcı her zaman kapak gösterir.
+Mod A: albüm kapağı önde, Canvas arka planda. **[KARAR — 18.12.2026]** Arka plandaki Canvas artık bulanık değildir: tam çözünürlükte, oranı korunarak alanı doldurur ve üstüne yarı saydam (%50) tema rengi gelir; yazılar okunur kalır. Mod B: Canvas önde, kapak arka planda. Mod değişimi aynı Canvas oturumunu/kareyi korur. Canvas sessizdir ve müzik duraklatılsa da sürer. Tam ekrandan çıkınca durur; tekrar girince önceki oturum/kare konumundan sürer. Mini oynatıcı her zaman kapak gösterir.
 
 ## 11. Şarkı sözleri görünümü
 
-Kullanıcı tarafından onaylanmış hiyerarşi: aktif satır parlak beyaz ve büyük; önceki/sonraki satırlar daha küçük gri-beyaz; diğer satırlar siyah. Bu hiyerarşi iki temada da korunur; arka plan okunabilir kontrastı sağlamak için uyarlanır. Manuel kaydırma otomatik takibi durdurur; “Aktif Satıra Dön” takibi başlatır. Söz yoksa basit ekleme seçeneği ve açıklama gösterilir. Gelişmiş düzenleyici aynı okunabilir hiyerarşiyi ve görünür zaman damgası kontrollerini kullanır.
+**[KARAR — 18.12.2026, eski hiyerarşinin yerine]** Çalan satır beyaz, söylenmiş (önceki) satırlar gri, sıradaki satırlar siyahtır. Bütün satırlar aynı boydadır; çalan satır büyütülmez. Satırlar çalan satırdan uzaklaştıkça solar (2. satır %80, 3. satır %62, daha uzağı %45 görünürlük). Zamanı eşlenmemiş sözde çalan satır olmadığından bütün satırlar açık renkte, tam görünür kalır. Satır değişince renk ve görünürlük 0,3 sn'de yumuşakça değişir ve liste 0,4 sn'de kayar; "Hareketi azalt" açıkken geçişler yoktur. Bu hiyerarşi iki temada da korunur; arka plan okunabilir kontrastı sağlamak için uyarlanır. Manuel kaydırma otomatik takibi durdurur; “Aktif Satıra Dön” takibi başlatır. Söz yoksa basit ekleme seçeneği ve açıklama gösterilir. Gelişmiş düzenleyici aynı okunabilir hiyerarşiyi ve görünür zaman damgası kontrollerini kullanır.
 
 ## 12. Bağlam menüsü, sürükle-bırak ve toplu işlem geri bildirimi
 

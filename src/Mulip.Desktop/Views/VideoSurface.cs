@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using System.Numerics;
-using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
@@ -43,7 +42,10 @@ public sealed class VideoSurface : Control
         set => SetValue(SessionProperty, value);
     }
 
-    /// <summary>Bulanık arka plan: kare çok küçültülüp büyütülür ve alanı doldurur.</summary>
+    /// <summary>
+    /// Arka plan: kare tam çözünürlükte, oranı korunarak alanı doldurur; üstüne yarı saydam tema rengi gelir.
+    /// Eskiden kare 16 piksele küçültülüp bulanık gösteriliyordu; kullanıcı netlik istedi (karar: 18.12.2026).
+    /// </summary>
     public bool IsBackdrop
     {
         get => GetValue(IsBackdropProperty);
@@ -157,14 +159,13 @@ public sealed class VideoSurface : Control
         public static readonly object Wake = new();
         public static readonly object Stop = new();
 
-        private const int BackdropWidth = 16;
-        private const double CoverOpacity = 0.6;
+        /// <summary>Video görünür kalsın, üstündeki yazılar da okunsun.</summary>
+        private const double CoverOpacity = 0.5;
 
         /// <summary>Duraklatılmış videoda atlamadan sonra yeni kare en çok bu kadar beklenir.</summary>
         private static readonly TimeSpan FrameWait = TimeSpan.FromSeconds(5);
 
         private WriteableBitmap? _bitmap;
-        private byte[] _pixels = [];
         private Look _look = new(Brushes.Black, 0);
         private long _shown;
         private long _frameCount;
@@ -252,57 +253,12 @@ public sealed class VideoSurface : Control
 
         private bool Copy()
         {
-            if (!isBackdrop)
-            {
-                _bitmap ??= Create(session.Width, session.Height);
-                using var target = _bitmap.Lock();
-                unsafe
-                {
-                    var length = target.RowBytes * session.Height;
-                    return session.TryCopyFrame(new Span<byte>((void*)target.Address, length), target.RowBytes, ref _shown);
-                }
-            }
-
-            if (_pixels.Length == 0)
-            {
-                _pixels = new byte[session.Width * session.Height * 4];
-            }
-
-            if (!session.TryCopyFrame(_pixels, session.Width * 4, ref _shown))
-            {
-                return false;
-            }
-
-            Shrink();
-            return true;
-        }
-
-        /// <summary>Her küçük piksel, kendi bölgesinden alınan örneklerin ortalamasıdır.</summary>
-        private void Shrink()
-        {
-            const int Samples = 8;
-            var height = Math.Max(2, BackdropWidth * session.Height / session.Width);
-            _bitmap ??= Create(BackdropWidth, height);
+            _bitmap ??= Create(session.Width, session.Height);
             using var target = _bitmap.Lock();
-            for (var y = 0; y < height; y++)
+            unsafe
             {
-                for (var x = 0; x < BackdropWidth; x++)
-                {
-                    var (blue, green, red) = (0, 0, 0);
-                    for (var sample = 0; sample < Samples * Samples; sample++)
-                    {
-                        var column = ((x * Samples) + (sample % Samples)) * session.Width / (BackdropWidth * Samples);
-                        var row = ((y * Samples) + (sample / Samples)) * session.Height / (height * Samples);
-                        var offset = ((row * session.Width) + column) * 4;
-                        blue += _pixels[offset];
-                        green += _pixels[offset + 1];
-                        red += _pixels[offset + 2];
-                    }
-
-                    const int Count = Samples * Samples;
-                    var pixel = (0xFFu << 24) | ((uint)(red / Count) << 16) | ((uint)(green / Count) << 8) | (uint)(blue / Count);
-                    Marshal.WriteInt32(target.Address + (y * target.RowBytes) + (x * 4), unchecked((int)pixel));
-                }
+                var length = target.RowBytes * session.Height;
+                return session.TryCopyFrame(new Span<byte>((void*)target.Address, length), target.RowBytes, ref _shown);
             }
         }
 

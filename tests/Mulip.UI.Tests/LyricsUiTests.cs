@@ -49,11 +49,24 @@ public sealed class LyricsUiTests : IDisposable
         shell.Player.SeekCommand.Execute(5.0);
         shell.Player.Lyrics.Follow();
         Assert.Equal([false, true, false, false, false, false, false], shell.Player.Lyrics.Lines.Select(line => line.IsActive));
-        Assert.Equal([true, false, false, true, false, false, false], shell.Player.Lyrics.Lines.Select(line => line.IsNear));
+
+        // Çalan satır beyaz, söylenmiş satır gri, sıradakiler siyah; uzaklaştıkça solar (boş kıta satırı sayılmaz).
+        Assert.Equal([1, 1, 1, 1, 0.8, 0.62, 0.45], shell.Player.Lyrics.Lines.Select(line => line.Fade));
+        Assert.Equal([true, false, false, false, false, false, false], shell.Player.Lyrics.Lines.Select(line => line.IsSung));
+        Assert.All(shell.Player.Lyrics.Lines, line => Assert.False(line.IsPlain));
         shell.Capture("sozler-panel");
+        var view = shell.Window.GetVisualDescendants().OfType<LyricsView>().Single();
+        await Task.Delay(400, TestContext.Current.CancellationToken);
+        shell.VisibleTexts();
+        var colors = view.GetVisualDescendants().OfType<Button>().Where(button => button.Classes.Contains("lyric"))
+            .Select(button => ((ISolidColorBrush)button.GetVisualDescendants().OfType<TextBlock>().Single().Foreground!).Color).ToList();
+        Assert.Equal([Color.Parse("#C8CCD2"), Colors.White, Colors.Black, Colors.Black, Colors.Black, Colors.Black, Colors.Black], colors);
+
+        // Bütün satırlar aynı boydadır; çalan satır büyümez.
+        Assert.Single(view.GetVisualDescendants().OfType<Button>().Where(button => button.Classes.Contains("lyric"))
+            .Select(button => button.GetVisualDescendants().OfType<TextBlock>().Single().FontSize).Distinct());
 
         // Satıra tıklamak o ana gider; elle kaydırmak takibi bırakır, düğme geri getirir.
-        var view = shell.Window.GetVisualDescendants().OfType<LyricsView>().Single();
         shell.Click(view.GetVisualDescendants().OfType<Button>().First(button => button.Classes.Contains("lyric") && button.IsEnabled));
         Assert.Equal(2, shell.Player.PositionSeconds, 1);
         var center = view.TranslatePoint(new Point(80, 150), shell.Window)!.Value;
@@ -92,6 +105,19 @@ public sealed class LyricsUiTests : IDisposable
         Assert.Contains("Çeviri · İngilizce", shell.VisibleTexts());
         shell.Player.Lyrics.SelectedVersion = shell.Player.Lyrics.Versions[0];
         await shell.WaitAsync(() => shell.Player.Lyrics.Lines.Count == 2);
+
+        // Sürüm kutusundan art arda seçim her seferinde çalışır; arada oynatıcı ilerler (kullanıcının bildirdiği hata).
+        var box = shell.Find<ComboBox>("LyricsVersions");
+        foreach (var (index, lines) in new[] { (1, 1), (0, 2), (1, 1), (0, 2) })
+        {
+            shell.Player.Tick();
+            shell.VisibleTexts();
+            box.SelectedIndex = index;
+            await shell.WaitAsync(() => shell.Player.Lyrics.Lines.Count == lines);
+            shell.Player.Tick();
+            shell.VisibleTexts();
+            Assert.Equal(index, box.SelectedIndex);
+        }
 
         shell.Files.LyricsTarget = Path.Combine(_folder, "cikti.lrc");
         await shell.Player.Lyrics.ExportCommand.ExecuteAsync(null);
@@ -198,10 +224,43 @@ public sealed class LyricsUiTests : IDisposable
         var line = view.GetVisualDescendants().OfType<Button>().Single(button => button.Classes.Contains("active") && button.Classes.Contains("lyric"));
         var middle = line.TranslatePoint(new Point(0, line.Bounds.Height / 2), view)!.Value.Y;
         Assert.InRange(middle, view.Bounds.Height * 0.3, view.Bounds.Height * 0.7);
+        shell.Window.Width = 1600;
+        await AssertStageCenteredAsync("LyricsPanel");
         shell.Click("FullScreenQueue");
         Assert.False(shell.Player.IsFullScreenLyricsOpen);
         Assert.True(shell.Player.IsFullScreenQueueOpen);
         Assert.Equal(song, shell.Player.Song!.Id);
+        await AssertStageCenteredAsync("QueuePanel");
+        shell.Capture("tam-ekran-sira");
+
+        // Dar pencerede panel daralır; kapak yine panelin altına girmez.
+        shell.Click("FullScreenLyrics");
+        shell.Window.Width = 1240;
+        await AssertStageCenteredAsync("LyricsPanel");
+        Assert.InRange(shell.Find<Control>("LyricsPanel").Bounds.Width, 260, 459);
+
+        // Panel açılınca kapak ve yazılar ortada kalır, panelin altına girmez. Sözler sağda, sıra soldadır (karar: 18.12.2026).
+        async Task AssertStageCenteredAsync(string panelName)
+        {
+            shell.Settle();
+            await Task.Delay(400, TestContext.Current.CancellationToken);
+            shell.Settle();
+            var area = shell.Find<Panel>("StageArea");
+            var stage = shell.Find<Grid>("Stage");
+            var panel = shell.Find<Control>(panelName);
+            var left = stage.TranslatePoint(default, area)!.Value.X;
+            var right = left + stage.Bounds.Width;
+            Assert.Equal(area.Bounds.Width / 2, (left + right) / 2, 1);
+            var panelLeft = panel.TranslatePoint(default, area)!.Value.X;
+            if (panelName == "QueuePanel")
+            {
+                Assert.True(panelLeft < 1 && left >= panelLeft + panel.Bounds.Width - 0.5, $"{panelName}: {left}");
+            }
+            else
+            {
+                Assert.True(right <= panelLeft + 0.5, $"{panelName}: {right}");
+            }
+        }
     }
 
     [AvaloniaFact]

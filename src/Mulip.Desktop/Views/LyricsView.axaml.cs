@@ -118,7 +118,7 @@ public sealed partial class LyricsView : UserControl
         }
 
         Scroller.Transitions = isAnimated && !viewModel.ReducesMotion
-            ? [new VectorTransition { Property = ScrollViewer.OffsetProperty, Duration = TimeSpan.FromMilliseconds(250), Easing = new CubicEaseOut() }]
+            ? [new VectorTransition { Property = ScrollViewer.OffsetProperty, Duration = TimeSpan.FromMilliseconds(400), Easing = new CubicEaseInOut() }]
             : null;
         Scroller.Offset = new Vector(0, Math.Clamp(y, 0, Math.Max(0, Scroller.Extent.Height - Scroller.Viewport.Height)));
     }, DispatcherPriority.Background);

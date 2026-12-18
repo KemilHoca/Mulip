@@ -4,7 +4,11 @@
              x:Class="Mulip.Desktop.Views.LyricsView"
              x:DataType="vm:LyricsViewModel">
   <UserControl.Styles>
-    <!-- Renkler temadan bağımsızdır: zemin her zaman orta tondadır (Belge 04 §11). -->
+    <!--
+      Renkler temadan bağımsızdır: zemin her zaman orta tondadır (Belge 04 §11). Çalan satır beyaz, söylenmiş satırlar gri,
+      sıradakiler siyahtır; hepsi aynı boydadır ve çalan satırdan uzaklaştıkça solar (Fade). Zamanı eşlenmemiş sözde
+      çalan satır yoktur, bütün satırlar açık renktir.
+    -->
     <Style Selector="Button.lyric">
       <Setter Property="Padding" Value="4,5" />
       <Setter Property="HorizontalAlignment" Value="Stretch" />
@@ -23,26 +27,31 @@
       <Setter Property="FontSize" Value="{DynamicResource FontSize.Lyric}" />
       <Setter Property="Foreground" Value="Black" />
     </Style>
-    <Style Selector="Button.lyric.near TextBlock">
-      <Setter Property="FontSize" Value="{DynamicResource FontSize.LyricNear}" />
+    <Style Selector="Button.lyric.sung TextBlock">
+      <Setter Property="Foreground" Value="#C8CCD2" />
+    </Style>
+    <Style Selector="Button.lyric.plain TextBlock">
       <Setter Property="Foreground" Value="#F0F2F4" />
     </Style>
     <Style Selector="Button.lyric.active TextBlock">
-      <Setter Property="FontSize" Value="{DynamicResource FontSize.LyricActive}" />
       <Setter Property="Foreground" Value="White" />
     </Style>
     <Style Selector=":is(UserControl).large Button.lyric TextBlock">
       <Setter Property="FontSize" Value="{DynamicResource FontSize.LyricLarge}" />
     </Style>
-    <Style Selector=":is(UserControl).large Button.lyric.near TextBlock">
-      <Setter Property="FontSize" Value="{DynamicResource FontSize.LyricLargeNear}" />
-    </Style>
-    <Style Selector=":is(UserControl).large Button.lyric.active TextBlock">
-      <Setter Property="FontSize" Value="{DynamicResource FontSize.LyricLargeActive}" />
+
+    <!-- Satır değişince renk ve görünürlük yumuşakça değişir. Hareketi azalt açıkken geçiş yoktur. -->
+    <Style Selector="Grid.moving Button.lyric TextBlock">
+      <Setter Property="Transitions">
+        <Transitions>
+          <DoubleTransition Property="Opacity" Duration="0:0:0.3" />
+          <BrushTransition Property="Foreground" Duration="0:0:0.3" />
+        </Transitions>
+      </Setter>
     </Style>
   </UserControl.Styles>
 
-  <Grid RowDefinitions="Auto,*" RowSpacing="8">
+  <Grid RowDefinitions="Auto,*" RowSpacing="8" Classes.moving="{Binding !ReducesMotion}">
     <DockPanel IsVisible="{Binding HasLyrics}">
       <Button x:Name="LyricsMenu" DockPanel.Dock="Right" Classes="icon" ToolTip.Tip="{DynamicResource Str.Lyrics_Menu}" AutomationProperties.Name="{DynamicResource Str.Lyrics_Menu}">
         <Path Classes="icon" Data="{DynamicResource Icon.More}" />
@@ -77,9 +86,10 @@
             <ItemsControl x:Name="LineList" Margin="12,20,16,64" ItemsSource="{Binding Lines}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:LyricsRow">
-                  <Button Classes="lyric" Classes.active="{Binding IsActive}" Classes.near="{Binding IsNear}" IsEnabled="{Binding CanSeek}"
+                  <Button Classes="lyric" Classes.active="{Binding IsActive}" Classes.sung="{Binding IsSung}" Classes.plain="{Binding IsPlain}"
+                          IsEnabled="{Binding CanSeek}"
                           Command="{Binding $parent[ItemsControl].((vm:LyricsViewModel)DataContext).SeekCommand}" CommandParameter="{Binding}">
-                    <TextBlock Text="{Binding Text}" />
+                    <TextBlock Text="{Binding Text}" Opacity="{Binding Fade}" />
                   </Button>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>

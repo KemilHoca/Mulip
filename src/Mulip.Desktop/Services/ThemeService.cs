@@ -17,8 +17,7 @@ public sealed class ThemeService
     private static readonly string[] FontSizes =
     [
         "FontSize.Display", "FontSize.H1", "FontSize.H2", "FontSize.Subtitle", "FontSize.H3", "FontSize.Body", "FontSize.Caption",
-        "FontSize.Badge", "FontSize.Lyric", "FontSize.LyricNear", "FontSize.LyricActive", "FontSize.LyricLarge",
-        "FontSize.LyricLargeNear", "FontSize.LyricLargeActive",
+        "FontSize.Badge", "FontSize.Lyric", "FontSize.LyricLarge",
     ];
 
     private Overrides? _overrides;
