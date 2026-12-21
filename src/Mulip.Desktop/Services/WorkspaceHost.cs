@@ -94,7 +94,7 @@ public sealed class WorkspaceHost(
             Account.StorageLost += OnStorageLost;
             if (_lastPages.TryGetValue(Account.Id, out var page))
             {
-                scope.ServiceProvider.GetRequiredService<NavigationService>().NavigateTo(page);
+                scope.ServiceProvider.GetRequiredService<NavigationService>().StartAt(page);
             }
         }
 

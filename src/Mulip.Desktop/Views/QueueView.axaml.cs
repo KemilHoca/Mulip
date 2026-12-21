@@ -1,3 +1,7 @@
+using System.Collections.ObjectModel;
+using System.Collections.Specialized;
+using System.ComponentModel;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -9,12 +13,16 @@ namespace Mulip.Desktop.Views;
 /// <summary>Kuyruk listesinin çift tıklama ve sıralama hareketlerini ViewModel'e iletir.</summary>
 public sealed partial class QueueView : UserControl
 {
+    private readonly QueueRows _rows;
+    private PlayerViewModel? _watched;
+    private ObservableCollection<QueueRow>? _watchedQueue;
     private Guid? _draggedId;
     private int _dropIndex = -1;
 
     public QueueView()
     {
         InitializeComponent();
+        _rows = new QueueRows(QueueList);
 
         // Liste ok tuşlarını kendisi kullanır; kısayollar ondan önce yakalanır.
         QueueList.AddHandler(KeyDownEvent, OnListKeyDown, RoutingStrategies.Tunnel);
@@ -22,6 +30,61 @@ public sealed partial class QueueView : UserControl
     }
 
     private PlayerViewModel? ViewModel => DataContext as PlayerViewModel;
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        Watch(ViewModel);
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnDetachedFromVisualTree(e);
+        Watch(null);
+        _rows.Finish();
+    }
+
+    protected override void OnDataContextChanged(EventArgs e)
+    {
+        base.OnDataContextChanged(e);
+        if (this.IsAttachedToVisualTree())
+        {
+            Watch(ViewModel);
+        }
+    }
+
+    private void Watch(PlayerViewModel? viewModel)
+    {
+        _watched?.PropertyChanged -= OnPlayerChanged;
+        _watchedQueue?.CollectionChanged -= OnQueueChanged;
+        (_watched, _watchedQueue) = (viewModel, viewModel?.Queue);
+        _watched?.PropertyChanged += OnPlayerChanged;
+        _watchedQueue?.CollectionChanged += OnQueueChanged;
+        ShowRows(animates: false);
+    }
+
+    private void OnPlayerChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        // Bu değişiklik görünümü kaldırdıysa (ör. tam ekrandan çıkış) olay son kez gelir ama izlenen kalmamıştır.
+        if (_watched is { } viewModel && !ReferenceEquals(_watchedQueue, viewModel.Queue))
+        {
+            _watchedQueue?.CollectionChanged -= OnQueueChanged;
+            _watchedQueue = viewModel.Queue;
+            _watchedQueue.CollectionChanged += OnQueueChanged;
+            ShowRows(animates: true);
+        }
+    }
+
+    private void OnQueueChanged(object? sender, NotifyCollectionChangedEventArgs e) => ShowRows(animates: true);
+
+    /// <summary>Sürüklerken satırlar yerinde kalır; değişen sıra bırakınca gösterilir.</summary>
+    private void ShowRows(bool animates)
+    {
+        if (_draggedId is null && _watched is { } viewModel)
+        {
+            _rows.Show([.. viewModel.Queue], animates && IsEffectivelyVisible);
+        }
+    }
 
     private void OnDoubleTapped(object? sender, TappedEventArgs e)
     {
@@ -33,6 +96,7 @@ public sealed partial class QueueView : UserControl
 
     private void OnHandlePressed(object? sender, PointerPressedEventArgs e)
     {
+        _rows.Finish();
         _draggedId = ((sender as Control)?.DataContext as QueueRow)?.Id;
         _dropIndex = -1;
 
@@ -47,16 +111,19 @@ public sealed partial class QueueView : UserControl
     /// </summary>
     private void OnDragMoved(object? sender, PointerEventArgs e)
     {
-        if (_draggedId is null || ViewModel is not { } viewModel)
+        if (_draggedId is not { } id)
         {
             return;
         }
 
-        var from = IndexOf(viewModel, _draggedId);
+        var from = _rows.Shown.ToList().FindIndex(row => row.Id == id);
         var target = QueueList.GetVisualDescendants().OfType<ListBoxItem>().FirstOrDefault(item =>
             item.GetVisualParent() is { } panel && e.GetPosition(panel) is var position
             && position.Y >= item.Bounds.Top && position.Y < item.Bounds.Bottom);
-        var drop = target is null ? from : QueueList.IndexFromContainer(target);
+
+        // Çalan şarkı hep en başta kalır; önüne bırakılan satır onun hemen arkasına geçer.
+        var first = _rows.Shown is [{ IsCurrent: true }, ..] ? 1 : 0;
+        var drop = target is null ? from : Math.Max(first, QueueList.IndexFromContainer(target));
         if (drop >= 0 && drop != _dropIndex)
         {
             _dropIndex = drop;
@@ -72,12 +139,10 @@ public sealed partial class QueueView : UserControl
         }
 
         // Taşıma aynı anda yapıldığı için satırlar önce yerine döner, arada ekran çizilmez.
-        var drop = _dropIndex;
+        // Sürüklerken şarkı değişmiş olabilir; hedef, sıra numarasıyla değil üstüne bırakılan satırla bulunur.
+        var target = _dropIndex >= 0 && _dropIndex < _rows.Shown.Count ? _rows.Shown[_dropIndex].Id : (Guid?)null;
         EndDrag();
-        if (drop >= 0)
-        {
-            Move(viewModel, IndexOf(viewModel, id), drop);
-        }
+        Move(viewModel, IndexOf(viewModel, id), IndexOf(viewModel, target));
 
         e.Handled = true;
     }
@@ -89,6 +154,7 @@ public sealed partial class QueueView : UserControl
         _draggedId = null;
         _dropIndex = -1;
         RowShift.Clear(QueueList);
+        ShowRows(animates: true);
     }
 
     /// <summary>Enter çalar, Delete çıkarır, Alt + Yukarı/Aşağı sıralar.</summary>
@@ -109,10 +175,9 @@ public sealed partial class QueueView : UserControl
         }
         else if (e.KeyModifiers == KeyModifiers.Alt && e.Key is Key.Up or Key.Down)
         {
-            var index = QueueList.SelectedIndex;
+            var index = IndexOf(viewModel, row.Id);
             var target = Math.Clamp(index + (e.Key == Key.Up ? -1 : 1), 0, viewModel.Queue.Count - 1);
-            Move(viewModel, index, target);
-            QueueList.SelectedIndex = target;
+            QueueList.SelectedIndex = Move(viewModel, index, target);
         }
         else
         {
@@ -122,13 +187,8 @@ public sealed partial class QueueView : UserControl
         e.Handled = true;
     }
 
-    private static void Move(PlayerViewModel viewModel, int index, int target)
-    {
-        if (index >= 0 && target >= 0 && index != target)
-        {
-            viewModel.MoveQueueItem(index, target);
-        }
-    }
+    private static int Move(PlayerViewModel viewModel, int index, int target) =>
+        index >= 0 && target >= 0 && index != target ? viewModel.MoveQueueItem(index, target) : index;
 
     private static int IndexOf(PlayerViewModel viewModel, Guid? id) => viewModel.Queue.ToList().FindIndex(row => row.Id == id);
 }

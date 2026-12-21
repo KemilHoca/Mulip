@@ -46,6 +46,7 @@
   <data name="Song_Artist" xml:space="preserve"><value>Sanatçı</value></data>
   <data name="Song_Duration" xml:space="preserve"><value>Süre</value></data>
   <data name="Song_AddedAt" xml:space="preserve"><value>Eklenme</value></data>
+  <data name="Song_AddedToList" xml:space="preserve"><value>Eklendi</value></data>
   <data name="Song_ModifiedAt" xml:space="preserve"><value>Son değişiklik</value></data>
   <data name="Song_Id" xml:space="preserve"><value>Kayıt kimliği (UUID)</value></data>
   <data name="Form_EditTitle" xml:space="preserve"><value>Şarkıyı güncelle</value></data>
@@ -343,6 +344,10 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Panel_NowPlaying" xml:space="preserve"><value>Şimdi Çalıyor</value></data>
   <data name="Panel_Queue" xml:space="preserve"><value>Kuyruk</value></data>
   <data name="Panel_Empty" xml:space="preserve"><value>Henüz bir şarkı seçilmedi. Kütüphanede bir şarkıya çift tıklayın.</value></data>
+  <data name="Panel_PlayingFrom" xml:space="preserve"><value>Nereden çalınıyor</value></data>
+  <data name="Panel_OpenSource" xml:space="preserve"><value>Listeyi açar ve şarkının satırına gider</value></data>
+  <data name="Panel_AddedByHand" xml:space="preserve"><value>Kuyruğa elle eklendi</value></data>
+  <data name="Panel_SourcePlaying" xml:space="preserve"><value>Bu liste çalıyor; duraklatmak veya sürdürmek için basın</value></data>
   <data name="Player_Empty" xml:space="preserve"><value>Çalmak için bir şarkıya çift tıklayın</value></data>
   <data name="Player_Play" xml:space="preserve"><value>Oynat</value></data>
   <data name="Player_Pause" xml:space="preserve"><value>Duraklat</value></data>
@@ -362,6 +367,7 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Player_QueueRemove" xml:space="preserve"><value>Kuyruktan çıkar</value></data>
   <data name="Player_QueueReorder" xml:space="preserve"><value>Sürükleyerek sıralayın (Alt + Yukarı/Aşağı)</value></data>
   <data name="Player_QueueToggle" xml:space="preserve"><value>Kuyruğu göster veya gizle</value></data>
+  <data name="Player_QueueRepeats" xml:space="preserve"><value>Tekrar açık: çalınan {0} şarkı sıra bitince yeniden gelir.</value></data>
   <data name="Player_FullScreen" xml:space="preserve"><value>Tam ekran</value></data>
   <data name="Player_FullScreenExit" xml:space="preserve"><value>Tam ekrandan çık (Esc)</value></data>
   <data name="Player_Sleep" xml:space="preserve"><value>Uyku zamanlayıcısı</value></data>
@@ -404,6 +410,8 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Settings_CrossfadeSeconds" xml:space="preserve"><value>{0} saniye</value></data>
   <data name="Settings_Normalization" xml:space="preserve"><value>Ses düzeyi eşitleme</value></data>
   <data name="Settings_NormalizationHint" xml:space="preserve"><value>Şarkılar arasındaki ses farkını azaltır. Müzik dosyası değişmez.</value></data>
+  <data name="Settings_Stereo" xml:space="preserve"><value>Stereo ses</value></data>
+  <data name="Settings_StereoHint" xml:space="preserve"><value>Kapatınca sol ve sağ kanal birleşir (mono). Tek kulaklıkla dinlerken hiçbir ses kaybolmaz. Yalnız müzikte geçerlidir.</value></data>
   <data name="Normalization_Off" xml:space="preserve"><value>Kapalı</value></data>
   <data name="Normalization_Track" xml:space="preserve"><value>Her şarkı eşit</value></data>
   <data name="Normalization_Album" xml:space="preserve"><value>Albüm içi farkları koru</value></data>
@@ -423,6 +431,8 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Nav_Album" xml:space="preserve"><value>Albüm</value></data>
   <data name="Nav_Playlist" xml:space="preserve"><value>Çalma listesi</value></data>
   <data name="Nav_Back" xml:space="preserve"><value>Geri</value></data>
+  <data name="Nav_BackHint" xml:space="preserve"><value>Önceki sayfa</value></data>
+  <data name="Nav_ForwardHint" xml:space="preserve"><value>Sonraki sayfa</value></data>
   <data name="Error_NameRequired" xml:space="preserve"><value>Bir ad yazın.</value></data>
   <data name="Error_InvalidDate" xml:space="preserve"><value>Tarihi 2019, 2019-05 veya 2019-05-03 biçiminde yazın.</value></data>
   <data name="Error_GenreExists" xml:space="preserve"><value>Bu adda bir tür zaten var.</value></data>
@@ -767,6 +777,15 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Time_Seconds" xml:space="preserve"><value>{0} sn</value></data>
   <data name="Time_Minutes" xml:space="preserve"><value>{0} dk</value></data>
   <data name="Time_Hours" xml:space="preserve"><value>{0} sa</value></data>
+  <data name="Time_AgoNow" xml:space="preserve"><value>Az önce</value></data>
+  <data name="Time_AgoSecond" xml:space="preserve"><value>{0} saniye önce</value></data>
+  <data name="Time_AgoSeconds" xml:space="preserve"><value>{0} saniye önce</value></data>
+  <data name="Time_AgoMinute" xml:space="preserve"><value>{0} dakika önce</value></data>
+  <data name="Time_AgoMinutes" xml:space="preserve"><value>{0} dakika önce</value></data>
+  <data name="Time_AgoHour" xml:space="preserve"><value>{0} saat önce</value></data>
+  <data name="Time_AgoHours" xml:space="preserve"><value>{0} saat önce</value></data>
+  <data name="Time_AgoDay" xml:space="preserve"><value>{0} gün önce</value></data>
+  <data name="Time_AgoDays" xml:space="preserve"><value>{0} gün önce</value></data>
   <data name="Time_HoursMinutes" xml:space="preserve"><value>{0} sa {1} dk</value></data>
   <data name="Search_Hint" xml:space="preserve"><value>Şarkı, sanatçı, albüm, liste veya söz</value></data>
   <data name="Search_Clear" xml:space="preserve"><value>Aramayı temizle</value></data>
@@ -940,6 +959,9 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Mix_ResetDone" xml:space="preserve"><value>Tür ilişkileri ve keşif payı varsayılana döndü</value></data>
   <data name="Mix_Rebuild" xml:space="preserve"><value>Yeniden oluştur</value></data>
   <data name="Mix_RebuildHint" xml:space="preserve"><value>Çalan şarkı, öncesi ve elle ekledikleriniz yerinde kalır; gerisi yeniden seçilir.</value></data>
+  <data name="Player_Reshuffle" xml:space="preserve"><value>Yeniden karıştır</value></data>
+  <data name="Player_ReshuffleHint" xml:space="preserve"><value>Çalan şarkı, öncesi ve elle ekledikleriniz yerinde kalır; sıradakiler yeniden karıştırılır.</value></data>
+  <data name="Player_QueueRandom" xml:space="preserve"><value>Rastgele sıra</value></data>
   <data name="Mix_ReasonLovedGenre" xml:space="preserve"><value>Çok dinlediğiniz tür: {0}</value></data>
   <data name="Mix_ReasonLovedArtist" xml:space="preserve"><value>Dinlediğiniz sanatçı: {0}</value></data>
   <data name="Mix_ReasonFavorite" xml:space="preserve"><value>Favorilerinizden</value></data>

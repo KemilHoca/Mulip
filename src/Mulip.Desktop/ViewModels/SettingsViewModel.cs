@@ -245,6 +245,13 @@ public sealed partial class SettingsViewModel : PageViewModel, IDisposable
         }
     }
 
+    /// <summary>Kapalıyken sol ve sağ kanal birleşir (mono).</summary>
+    public bool IsStereo
+    {
+        get => !Audio.IsMono;
+        set => ChangeAudio(audio => audio with { IsMono = !value });
+    }
+
     public bool UsesArtworkBackground
     {
         get => _preferences.Current.UsesArtworkBackground;
@@ -293,7 +300,7 @@ public sealed partial class SettingsViewModel : PageViewModel, IDisposable
             [
                 nameof(HasEqualizerProfile), nameof(CanNameEqualizer), nameof(Preset), nameof(IsCustomEqualizer),
                 nameof(Bass), nameof(BassText), nameof(Mid), nameof(MidText),
-                nameof(Treble), nameof(TrebleText), nameof(Crossfade), nameof(CrossfadeText), nameof(Normalization),
+                nameof(Treble), nameof(TrebleText), nameof(Crossfade), nameof(CrossfadeText), nameof(Normalization), nameof(IsStereo),
             ])
         {
             OnPropertyChanged(name);

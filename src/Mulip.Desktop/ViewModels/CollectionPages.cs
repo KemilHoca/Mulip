@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using Mulip.Application.Library;
 using Mulip.Application.Workspaces;
 using Mulip.Core.Library;
+using Mulip.Core.Playback;
 using Mulip.Desktop.Services;
 
 namespace Mulip.Desktop.ViewModels;
@@ -12,11 +13,22 @@ public sealed record CollectionCard(LibraryEntity Kind, Guid Id, string Title, s
 {
     public ArtworkSource? Artwork { get; init; }
 
+    /// <summary>Alt yazı; albüm kartında sanatçı adları kendi sayfasını açar.</summary>
+    public LinkedText SubtitleLinks { get; init; } = LinkedText.Plain(Subtitle);
+
     public bool IsFavorite { get; init; }
 
     public int SongCount { get; init; }
 
     public bool IsArtist => Kind == LibraryEntity.Artist;
+
+    /// <summary>Kart çalınınca kuyruğun kaynağı; kuyruk bu karttan çalıyorsa kartta hoparlör görünür.</summary>
+    public QueueSource PlaySource => new(Kind switch
+    {
+        LibraryEntity.Artist => QueueSourceKind.Artist,
+        LibraryEntity.Album => QueueSourceKind.Album,
+        _ => QueueSourceKind.Playlist,
+    }, Id);
 
     /// <summary>Bilinmeyen Sanatçı düzenlenemez ve silinemez.</summary>
     public bool IsProtected => Id == Artist.Unknown.Id;
@@ -130,11 +142,13 @@ public sealed partial class CollectionActions(
     public CollectionCard ToCard(Album album)
     {
         var count = Index.TracksOfAlbum(album.Id).Count();
-        var artists = string.Join(", ", Index.ArtistsOfAlbum(album.Id).Select(localization.NameOf));
-        var year = Index.ReleaseDateOfAlbum(album.Id)?.Year.ToString();
-        return Card(LibraryEntity.Album, album.Id, album.Title,
-            string.Join(" · ", new[] { artists, year, localization.Format("Library_Count", count) }.Where(text => !string.IsNullOrEmpty(text))),
-            album.ArtworkId, count);
+        var subtitle = LinkedText.Join(" · ",
+        [
+            LinkedText.Join(", ", Index.ArtistsOfAlbum(album.Id).Select(localization.LinkTo)),
+            LinkedText.Plain(Index.ReleaseDateOfAlbum(album.Id)?.Year.ToString() ?? ""),
+            LinkedText.Plain(localization.Format("Library_Count", count)),
+        ]);
+        return Card(LibraryEntity.Album, album.Id, album.Title, subtitle.Text, album.ArtworkId, count) with { SubtitleLinks = subtitle };
     }
 
     public CollectionCard ToCard(Playlist playlist)
@@ -155,8 +169,7 @@ public sealed partial class CollectionActions(
     private void Open(CollectionCard card) => navigation.OpenDetail(PageOf(card.Kind), card.Id);
 
     [RelayCommand]
-    private void Play(CollectionCard card) =>
-        songs.PlayAll(SongsOf(card.Kind, card.Id), isShuffled: false, card.Kind == LibraryEntity.Playlist ? card.Id : null);
+    private void Play(CollectionCard card) => songs.PlayAll(SongsOf(card.Kind, card.Id), isShuffled: false, card.PlaySource);
 
     public bool CanExport => songs.Exports.IsAvailable;
 
@@ -463,6 +476,7 @@ public sealed partial class FavoritesViewModel : LibraryPageViewModel
             var rows = ids.Select(id => details.ToRow(LibraryQueries.FindSong(Library.Current, id)!));
             List.Context = new SongListContext
             {
+                Source = new(QueueSourceKind.Favorites),
                 Arrange = CanArrange ? songs => Library.ArrangeFavoritesAsync(LibraryEntity.Song, [.. songs.Select(song => song.Id)]) : null,
             };
             List.Show(_sort == CollectionSort.Name ? rows.OrderBy(row => row.Title, StringComparer.CurrentCultureIgnoreCase) : rows);
@@ -482,5 +496,5 @@ public sealed partial class FavoritesViewModel : LibraryPageViewModel
     partial void OnTabChanged(int value) => Refresh();
 
     [RelayCommand]
-    private void PlayAll() => Songs.PlayAll([.. List.Songs.Select(song => song.Id)], isShuffled: false);
+    private void PlayAll() => Songs.PlayAll([.. List.Songs.Select(song => song.Id)], isShuffled: false, List.Context.Source);
 }

@@ -35,6 +35,19 @@ Bu dosya, son Windows kurulum paketinden (`Mulip-0.12.0-windows-x64-kurulum.exe`
 - Aynı ok, şarkı, sanatçı ve video düzenleme formlarındaki kutulara da eklendi.
 - Bir video dosyası seçilirse yalnız sesi şarkı olarak eklenir. Video dosyası değişmez. Klasör seçilince içindeki videolar atlanır.
 
+## Yeni özellik: Gezinme ve kuyruk
+
+- Her sayfanın sol üstünde önceki ve sonraki sayfa düğmeleri (‹ ›) var. Farenin yan tuşları ve **Alt + Sol/Sağ** da aynı işi yapar. Albüm ve sanatçı sayfalarındaki ayrı geri düğmesi kalktı. Düğmeler zeminsizdir; Ana Ekran'ın renkleri arkalarına kadar uzanır.
+- Şarkı listelerinin başlığındaki sütun aralarında ince çizgi var. Çizgiyi sürükleyince iki yanındaki sütunlardan biri genişler, öteki daralır; çift tıklayınca sütunlar eski hâline döner. Ayar bütün listelerde geçerli ve saklanır.
+- Sol alttaki geri al ve yinele düğmeleri, sayfa okuyla karışmasın diye kıvrık ok simgesi aldı.
+- Listelerde, kartlarda, geçmişte ve oynatıcıda sanatçı veya albüm adına tıklayınca o sayfa açılır.
+- Sağ panelde şarkının nereden çalındığı yazar (örneğin Favoriler veya bir liste). Tıklayınca o liste, şarkının satırında açılır.
+- Çalan şarkı kuyruğun en üstünde durur. Çalınan şarkı sola kayarak listeden çıkar, önceki şarkıya dönünce geri gelir.
+- Karıştırma açıkken kuyrukta **Yeniden karıştır**, Smart Mix açıkken **Yeniden oluştur** düğmesi bulunur.
+- Çalan şarkının kapağında oynat üçgeni yerine hareketli hoparlör durur. Üstüne basınca şarkı duraklar, yeniden basınca sürer. Çalan liste, albüm veya sanatçının kartında ve sayfasının kapağında da aynı hoparlör var.
+- Çalma listesinde her şarkının listeye ne zaman eklendiği görünür: bir haftaya kadar "10 saniye önce", "3 gün önce" gibi, daha eskiyse tarih. Albümü olmayan şarkının Albüm sütununda kendi adı yazar.
+- **Ayarlar > Oynatıcı** bölümüne **Stereo ses** kutusu eklendi. Kapatınca sol ve sağ kanal birleşir; tek kulaklıkla dinleyenler içindir.
+
 ## Değişen davranış
 
 - Uygulama açılınca her zaman hesap listesi gelir. Şifresiz hesapların yanında açık kilit simgesi ve **Şifresiz** etiketi bulunur.
@@ -58,7 +71,7 @@ Bu dosya, son Windows kurulum paketinden (`Mulip-0.12.0-windows-x64-kurulum.exe`
 ## Testler ve belgeler
 
 - Şifresiz hesaplar için otomatik testler eklendi: hesap açma, parola, güvenlik sorusu, yedek, birleştirme ve yarıda kesilme.
-- Yumuşak geçiş, istatistik tıklamaları, Boşluk tuşu, tür adları, tam ekran yerleşimi, listeden seçme ve dokuz video biçiminden ses alma için testler eklendi.
+- Yumuşak geçiş, istatistik tıklamaları, Boşluk tuşu, tür adları, tam ekran yerleşimi, listeden seçme, dokuz video biçiminden ses alma, geri/ileri gezinme, kuyruk hareketleri ve mono ses için testler eklendi.
 - Bazen gereksiz yere başarısız olan bir sürükleme testi düzeltildi.
 - Kodda gezinmek için iki dizin eklendi: [Fonksiyon Dizini](docs/Fonksiyon_Dizini.md) ve [Arayüz Dizini](docs/Arayuz_Dizini.md).
 - Ürün, mimari ve güvenlik belgeleri şifresiz hesaplara göre güncellendi.

@@ -8,6 +8,7 @@ using Mulip.Application.Playback;
 using Mulip.Application.Preferences;
 using Mulip.Application.Workspaces;
 using Mulip.Core.Library;
+using Mulip.Core.Playback;
 using Mulip.Core.Preferences;
 using Mulip.Desktop.Services;
 
@@ -27,6 +28,8 @@ public sealed class HomeShelves(
 
     /// <summary>"Tümünü Gör" sayfasının adresi; bölümün kimliği yoktur, numarasından üretilir.</summary>
     public static Guid IdOf(HomeSection section) => new((int)section, 0, 0, new byte[8]);
+
+    public static QueueSource SourceOf(HomeSection section) => new(QueueSourceKind.Shelf, IdOf(section));
 
     public static HomeSection SectionOf(Guid id) => (HomeSection)BitConverter.ToInt32(id.ToByteArray(), 0);
 
@@ -137,7 +140,7 @@ public sealed partial class HomeViewModel : LibraryPageViewModel
         Actions = actions;
         _all = Enum.GetValues<HomeSection>().Where(HomeShelves.IsShelf).ToDictionary(section => section, section => new HomeShelf(section, this)
         {
-            List = HomeShelves.HasSongs(section) ? new SongListViewModel(songs, localization) { IsShelf = true } : null,
+            List = HomeShelves.HasSongs(section) ? new SongListViewModel(songs, localization) { IsShelf = true, Context = new() { Source = HomeShelves.SourceOf(section) } } : null,
         });
         _history.Changed += OnDataChanged;
         _mix.Changed += OnDataChanged;
@@ -250,7 +253,7 @@ public sealed partial class HomeViewModel : LibraryPageViewModel
         {
             case QuickAction.RandomSong when playable.Count > 0:
                 var song = playable[Random.Shared.Next(playable.Count)];
-                _songs.Play([song], song);
+                _songs.Play([song], song, new(QueueSourceKind.Library));
                 break;
             case QuickAction.Continue when _playback.Queue.Current() is not null:
                 if (!_playback.IsActive)
@@ -260,13 +263,13 @@ public sealed partial class HomeViewModel : LibraryPageViewModel
 
                 break;
             case QuickAction.Continue:
-                _songs.PlayAll([.. _insights.RecentSongs().Take(MixViewModel.MixLength)], isShuffled: false);
+                _songs.PlayAll([.. _insights.RecentSongs().Take(MixViewModel.MixLength)], isShuffled: false, HomeShelves.SourceOf(HomeSection.RecentlyPlayed));
                 break;
             case QuickAction.PlayFavorites:
-                _songs.PlayAll([.. _shelves.SongsOf(HomeSection.FavoriteSongs, int.MaxValue).Select(row => row.Id)], isShuffled: false);
+                _songs.PlayAll([.. _shelves.SongsOf(HomeSection.FavoriteSongs, int.MaxValue).Select(row => row.Id)], isShuffled: false, new(QueueSourceKind.Favorites));
                 break;
             case QuickAction.Shuffle:
-                _songs.PlayAll(playable, isShuffled: true);
+                _songs.PlayAll(playable, isShuffled: true, new(QueueSourceKind.Library));
                 break;
             case QuickAction.SmartMix when !_playback.StartMix(playable, MixViewModel.MixLength):
                 _notifications.ShowWarning(Localization["Mix_NothingToPlay"]);
@@ -364,15 +367,13 @@ public sealed partial class ShelfPageViewModel : LibraryPageViewModel
     protected override void Update()
     {
         var hasSongs = HomeShelves.HasSongs(Section);
+        List.Context = new SongListContext { Source = HomeShelves.SourceOf(Section) };
         List.Show(hasSongs ? _shelves.SongsOf(Section, MaxItems) : []);
         Cards = hasSongs ? [] : _shelves.CardsOf(Section, MaxItems);
     }
 
     [RelayCommand]
-    private void Back() => _navigation.GoBack();
-
-    [RelayCommand]
-    private void PlayAll() => _songs.PlayAll([.. List.Songs.Select(song => song.Id)], isShuffled: false);
+    private void PlayAll() => _songs.PlayAll([.. List.Songs.Select(song => song.Id)], isShuffled: false, List.Context.Source);
 
     private void OnHistoryChanged(object? sender, EventArgs e) => RefreshIfActive();
 }

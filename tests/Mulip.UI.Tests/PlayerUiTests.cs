@@ -32,13 +32,13 @@ public sealed class PlayerUiTests
         Assert.True(shell.Player.IsPlaying);
         Assert.Equal("İlk Işık", shell.Find<TextBlock>("PlayerTitle").Text);
         Assert.Contains("0:05", shell.VisibleTexts());
-        Assert.Equal(["Gece Yolu", "Gece Yolu", "İlk Işık", "Şehrin Şarkısı"], shell.Player.Queue.Select(row => row.Title));
+        Assert.Equal(["İlk Işık", "Şehrin Şarkısı"], shell.Player.Queue.Select(row => row.Title));
         await shell.WaitAsync(() => Artworks(shell).Count(view => view.HasImage) >= 6);
         shell.Capture("oynatici-calan");
 
         shell.Click("QueueToggle");
         shell.Capture("oynatici-kuyruk");
-        Assert.Contains("4 şarkı", shell.VisibleTexts());
+        Assert.Contains("2 şarkı", shell.VisibleTexts());
 
         // Sayfa değişimi çalmayı kesmez.
         shell.ViewModel.SelectedNavigationItem = shell.Page(AppPage.Settings);
@@ -172,12 +172,19 @@ public sealed class PlayerUiTests
         var list = shell.Find<ListBox>("QueueList");
         Point Handle(int index) => list.ContainerFromIndex(index)!.TranslatePoint(new(12, 20), shell.Window)!.Value;
 
-        var moved = shell.Player.Queue[0].Id;
+        // Çalan şarkı en başta sabittir; sıradakiler taşınır.
+        var playing = shell.Player.Queue[0].Id;
         shell.Window.MouseDown(Handle(0), MouseButton.Left);
-        shell.Window.MouseMove(Handle(1));
-        shell.VisibleTexts();
-        var places = Enumerable.Range(0, 3).Select(index => list.ContainerFromIndex(index)!.Bounds.Top).ToList();
         shell.Window.MouseMove(Handle(2));
+        shell.Window.MouseUp(Handle(2), MouseButton.Left);
+        Assert.Equal(playing, shell.Player.Queue[0].Id);
+
+        var moved = shell.Player.Queue[1].Id;
+        shell.Window.MouseDown(Handle(1), MouseButton.Left);
+        shell.Window.MouseMove(Handle(2));
+        shell.VisibleTexts();
+        var places = Enumerable.Range(0, 4).Select(index => list.ContainerFromIndex(index)!.Bounds.Top).ToList();
+        shell.Window.MouseMove(Handle(3));
         shell.VisibleTexts();
 
         // Arka plandaki albüm ses ölçümü sürükleme sırasında kaydedilse de satırlar yerinde kalır.
@@ -185,24 +192,30 @@ public sealed class PlayerUiTests
         shell.VisibleTexts();
 
         // Sürüklerken sıra değişmez; aradaki satırlar yumuşakça bir sıra yukarı kayar, sürüklenen yarı saydam hedefte görünür.
-        Assert.Equal(moved, shell.Player.Queue[0].Id);
-        await InteractionUiTests.SettleAsync(shell, list, (0, places[2]), (1, places[0]), (2, places[1]));
-        Assert.Equal(places[2], InteractionUiTests.DrawnTop(list, 0), 1);
-        Assert.Equal(places[0], InteractionUiTests.DrawnTop(list, 1), 1);
+        Assert.Equal(moved, shell.Player.Queue[1].Id);
+        await InteractionUiTests.SettleAsync(shell, list, (1, places[3]), (2, places[1]), (3, places[2]));
+        Assert.Equal(places[3], InteractionUiTests.DrawnTop(list, 1), 1);
         Assert.Equal(places[1], InteractionUiTests.DrawnTop(list, 2), 1);
-        Assert.Contains(RowShift.DraggedClass, list.ContainerFromIndex(0)!.Classes);
+        Assert.Equal(places[2], InteractionUiTests.DrawnTop(list, 3), 1);
+        Assert.Contains(RowShift.DraggedClass, list.ContainerFromIndex(1)!.Classes);
         shell.Capture("kuyruk-surukleme");
 
-        shell.Window.MouseUp(Handle(2), MouseButton.Left);
-        Assert.Equal(moved, shell.Player.Queue[2].Id);
-        Assert.All(Enumerable.Range(0, 3), index => Assert.Null(list.ContainerFromIndex(index)!.RenderTransform));
+        shell.Window.MouseUp(Handle(3), MouseButton.Left);
+        Assert.Equal(moved, shell.Player.Queue[3].Id);
+        Assert.All(Enumerable.Range(0, 4), index => Assert.Null(list.ContainerFromIndex(index)!.RenderTransform));
         Assert.Equal(1, shell.Engine.PlayCount);
 
-        var row = list.ContainerFromIndex(0)!;
+        // Başa bırakılan satır çalan şarkının hemen arkasına geçer.
+        shell.Window.MouseDown(Handle(3), MouseButton.Left);
+        shell.Window.MouseMove(Handle(0));
+        shell.Window.MouseUp(Handle(0), MouseButton.Left);
+        Assert.Equal([playing, moved], shell.Player.Queue.Take(2).Select(item => item.Id));
+
+        var row = list.ContainerFromIndex(1)!;
         shell.Click(row.GetVisualDescendants().OfType<Button>().Single());
         Assert.Equal(3, shell.Player.Queue.Count);
         shell.Click("ClearQueue");
-        Assert.Equal(moved, Assert.Single(shell.Player.Queue).Id);
+        Assert.Equal(playing, Assert.Single(shell.Player.Queue).Id);
         Assert.True(shell.Player.IsPlaying);
     }
 

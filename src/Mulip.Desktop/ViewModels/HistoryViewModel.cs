@@ -16,7 +16,7 @@ public sealed record HistoryDay(string Title);
 /// <param name="Listened">Gerçek dinleme süresi.</param>
 /// <param name="CanPlay">Şarkı hâlâ kütüphanede ve dosyası var.</param>
 public sealed record HistoryRow(
-    Guid Id, Guid SongId, string Title, string Artist, string Album, string Time, string Listened, bool IsCounted, bool CanPlay, ArtworkSource? Artwork);
+    Guid Id, Guid SongId, string Title, LinkedText Artist, LinkedText Album, string Time, string Listened, bool IsCounted, bool CanPlay, ArtworkSource? Artwork);
 
 public enum HistoryRange
 {
@@ -175,7 +175,8 @@ public sealed partial class HistoryViewModel : LibraryPageViewModel
 
             var song = Index.Songs.GetValueOrDefault(item.SongId);
             items.Add(new HistoryRow(
-                item.Id, item.SongId, item.Song.Title, NameOf(item.Song.Artist), item.Song.Album?.Name ?? "",
+                item.Id, item.SongId, item.Song.Title, LinkedText.Of(NameOf(item.Song.Artist), new(AppPage.Artist, item.Song.Artist.Id)),
+                item.Song.Album is { } album ? LinkedText.Of(album.Name, new(AppPage.Album, album.Id)) : LinkedText.Plain(item.Song.Title),
                 TimeZoneInfo.ConvertTime(item.StartedAt, zone).ToString("t", culture), Localization.Clock(item.Listened), item.IsCounted(),
                 song is not null && _playback.HasFile(item.SongId), ArtworkSource.From(_workspace.Artwork, song?.ArtworkId)));
         }
@@ -186,9 +187,6 @@ public sealed partial class HistoryViewModel : LibraryPageViewModel
     }
 
     partial void OnSearchTextChanged(string? value) => Change(true, () => { });
-
-    [RelayCommand]
-    private void Back() => _navigation.GoBack();
 
     [RelayCommand]
     private void ShowMore()
@@ -210,7 +208,7 @@ public sealed partial class HistoryViewModel : LibraryPageViewModel
     {
         if (row.CanPlay)
         {
-            _playback.PlayFrom([row.SongId], row.SongId);
+            _playback.PlayFrom([row.SongId], row.SongId, new(Core.Playback.QueueSourceKind.History));
         }
     }
 

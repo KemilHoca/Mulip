@@ -95,12 +95,43 @@ public sealed partial class PlayerViewModel : ObservableObject, IDisposable
 
     public bool HasSong => Song is not null;
 
+    /// <summary>
+    /// Çalan şarkı en başta, ardından sıradakiler. Çalınan ve atlanan şarkılar burada görünmez ama kuyrukta durur; "önceki"
+    /// ile geri gelirler (özellik turu 2, 7. madde).
+    /// </summary>
     [ObservableProperty]
     public partial ObservableCollection<QueueRow> Queue { get; private set; } = [];
+
+    /// <summary>"Hepsini tekrarla" açıkken, bu turda çalınıp listeden çıkan şarkıların yeniden geleceği söylenir.</summary>
+    public string? QueueRepeatText => _playback.Queue.Repeat == RepeatMode.All && PlayedCount > 0
+        ? _localization.Format("Player_QueueRepeats", PlayedCount)
+        : null;
+
+    /// <summary>Kuyrukta çalan şarkıdan önce duranlar.</summary>
+    private int PlayedCount => Math.Max(0, _playback.Queue.Items.ToList().FindIndex(item => item.Id == _playback.Queue.CurrentId));
 
     public bool HasQueue => Queue.Count > 0;
 
     public string QueueCountText => _localization.Format("Player_QueueCount", Queue.Count);
+
+    /// <summary>Çalan şarkının geldiği yerin adı (özellik turu 2, 6. madde); bilinmiyorsa veya silindiyse boştur.</summary>
+    public string? SourceName => _playback.Queue is not { Source: { } source } queue || queue.Current()?.IsAdded == true
+        ? null
+        : source.NameIn(LibraryIndex.Of(_library.Current), _localization);
+
+    public bool HasSource => HasSong && SourceName is not null;
+
+    /// <summary>Kuyruğun kurulduğu liste; o listenin kartında hoparlör görünür.</summary>
+    public QueueSource? PlayingSource => _playback.Queue.Source;
+
+    /// <summary>Şarkı bir listeden gelmedi, kuyruğa elle eklendi.</summary>
+    public bool IsAddedByHand => _playback.Queue.Current()?.IsAdded == true;
+
+    /// <summary>Kaynağın sayfası açılmalı; sayfaları kabuk bilir.</summary>
+    public event EventHandler? SourceRequested;
+
+    [RelayCommand]
+    private void OpenSource() => SourceRequested?.Invoke(this, EventArgs.Empty);
 
     public bool IsPlaying => _playback.IsActive;
 
@@ -137,6 +168,9 @@ public sealed partial class PlayerViewModel : ObservableObject, IDisposable
     public bool IsShuffled => _playback.Queue.IsShuffled;
 
     public bool IsSmart => _playback.Queue.Mode == ShuffleMode.Smart;
+
+    /// <summary>Rastgele karıştırma açık; kuyrukta "Yeniden karıştır" görünür.</summary>
+    public bool IsRandom => _playback.Queue.Mode == ShuffleMode.Random;
 
     public string ShuffleText => _localization[$"Player_Shuffle{_playback.Queue.Mode}"];
 
@@ -245,6 +279,9 @@ public sealed partial class PlayerViewModel : ObservableObject, IDisposable
     private void RebuildMix() => _playback.RebuildMix();
 
     [RelayCommand]
+    private void Reshuffle() => _playback.Reshuffle();
+
+    [RelayCommand]
     private void CycleRepeat() => _playback.CycleRepeat();
 
     [RelayCommand]
@@ -272,12 +309,24 @@ public sealed partial class PlayerViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private void ClearQueue() => _playback.ClearQueue();
 
-    /// <summary>Satır önce ekranda yerinde kaydırılır; liste yeniden kurulsaydı sürüklenen satır elden kaçardı.</summary>
-    public void MoveQueueItem(int index, int targetIndex)
+    /// <summary>
+    /// Satır önce ekranda yerinde kaydırılır; liste yeniden kurulsaydı sürüklenen satır elden kaçardı. Çalan şarkı hep en
+    /// başta kalır: kendisi taşınmaz, önüne de şarkı konmaz.
+    /// </summary>
+    /// <returns>Satırın yeni yeri.</returns>
+    public int MoveQueueItem(int index, int targetIndex)
     {
         var row = Queue[index];
-        Queue.Move(index, targetIndex);
-        _playback.MoveInQueue(row.Id, targetIndex);
+        var target = Queue[0].IsCurrent ? Math.Max(1, targetIndex) : targetIndex;
+        if (row.IsCurrent || target == index)
+        {
+            return index;
+        }
+
+        var played = PlayedCount;
+        Queue.Move(index, target);
+        _playback.MoveInQueue(row.Id, played + target);
+        return target;
     }
 
     [RelayCommand]
@@ -371,12 +420,12 @@ public sealed partial class PlayerViewModel : ObservableObject, IDisposable
     {
         var queue = _playback.Queue;
         var reasons = IsSmart ? _mix.Reasons : null;
-        if (!ReferenceEquals(_shownQueue.Library, library) || !ReferenceEquals(_shownQueue.Reasons, reasons) || _shownQueue.Language != language || !Queue.Select(row => row.Id).SequenceEqual(queue.Items.Select(item => item.Id)))
+        if (!ReferenceEquals(_shownQueue.Library, library) || !ReferenceEquals(_shownQueue.Reasons, reasons) || _shownQueue.Language != language || !Queue.Select(row => row.Id).SequenceEqual(queue.Items.Skip(PlayedCount).Select(item => item.Id)))
         {
             _shownQueue = (library, language, reasons);
             var index = LibraryIndex.Of(library);
             var songs = LibraryQueries.FindSongs(library, new SongQuery()).ToDictionary(summary => summary.Song.Id);
-            List<QueueRow> rows = [.. queue.Items.Where(item => songs.ContainsKey(item.SongId)).Select(item => new QueueRow(
+            List<QueueRow> rows = [.. queue.Items.Skip(PlayedCount).Where(item => songs.ContainsKey(item.SongId)).Select(item => new QueueRow(
                 item.Id,
                 songs[item.SongId].Song.Title,
                 _localization.NameOf(songs[item.SongId].Artist),
@@ -386,7 +435,9 @@ public sealed partial class PlayerViewModel : ObservableObject, IDisposable
             // Arka plandaki kayıtlar (ör. albüm ses ölçümü) görünen bilgiyi değiştirmez; liste boşuna kurulursa süren sürükleme bozulur.
             if (!rows.Select(TextsOf).SequenceEqual(Queue.Select(TextsOf)))
             {
-                Queue = [.. rows];
+                // Bilgisi değişmeyen satır aynı nesne kalır; görünüm yalnız gidenleri ve gelenleri hareket ettirir.
+                var known = Queue.ToDictionary(row => row.Id);
+                Queue = [.. rows.Select(row => known.TryGetValue(row.Id, out var old) && TextsOf(old) == TextsOf(row) ? old : row)];
             }
         }
 

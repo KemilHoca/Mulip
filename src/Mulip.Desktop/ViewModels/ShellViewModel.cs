@@ -1,7 +1,10 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Mulip.Application.Library;
+using Mulip.Application.Playback;
 using Mulip.Application.Preferences;
+using Mulip.Core.Library;
+using Mulip.Core.Playback;
 using Mulip.Core.Preferences;
 using Mulip.Desktop.Services;
 
@@ -19,6 +22,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     private readonly WorkspaceHost _host;
     private readonly PlayingArtistViewModel _playingArtist;
     private readonly LibraryService _service;
+    private readonly PlaybackService _playback;
     private object? _undoStep;
     private bool _isNoticeDismissed;
 
@@ -48,8 +52,10 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         ShelfPageViewModel shelf,
         HelpViewModel help,
         HintsViewModel hints,
+        PlaybackService playback,
         WorkspaceHost host)
     {
+        _playback = playback;
         (Help, Hints) = (help, hints);
         _preferences = preferences;
         _navigation = navigation;
@@ -75,6 +81,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         Shelf = shelf;
         Video = video;
         Player.PropertyChanged += (_, _) => OnPropertyChanged(nameof(IsCovered));
+        Player.SourceRequested += OpenPlayingSource;
         Video.PropertyChanged += (_, _) => OnPropertyChanged(nameof(IsCovered));
         Notifications = notifications;
 
@@ -333,6 +340,8 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(SelectedNavigationItem));
         OnPropertyChanged(nameof(CurrentPage));
         OnPropertyChanged(nameof(PageKey));
+        GoBackCommand.NotifyCanExecuteChanged();
+        GoForwardCommand.NotifyCanExecuteChanged();
     }
 
     /// <summary>
@@ -347,6 +356,112 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         if (_navigation is { CurrentPage: AppPage.Playlist, DetailId: { } id } && _preferences.Current.Home.LastPlaylistId != id)
         {
             _ = _preferences.UpdateAsync(current => current with { Home = current.Home with { LastPlaylistId = id } });
+        }
+    }
+
+    /// <summary>
+    /// Geri veya ileri gider. Tam ekrandayken geri, tarayıcıdaki gibi önce tam ekrandan çıkar; ileri bir şey yapmaz.
+    /// </summary>
+    public void Go(bool isForward)
+    {
+        if (IsCovered)
+        {
+            if (!isForward)
+            {
+                LeaveFullScreen();
+            }
+        }
+        else if (isForward)
+        {
+            _navigation.GoForward();
+        }
+        else
+        {
+            _navigation.GoBack();
+        }
+    }
+
+    /// <summary>Sayfanın sol üstündeki ‹ düğmesi.</summary>
+    [RelayCommand(CanExecute = nameof(CanGoBack))]
+    private void GoBack() => Go(isForward: false);
+
+    /// <summary>Gezilen yol boşken de ayrıntı sayfasından üst sayfasına dönülebilir.</summary>
+    private bool CanGoBack() => _navigation.CanGoBack || NavigationService.ParentOf(_navigation.CurrentPage) != _navigation.CurrentPage;
+
+    /// <summary>Sayfanın sol üstündeki › düğmesi.</summary>
+    [RelayCommand(CanExecute = nameof(CanGoForward))]
+    private void GoForward() => Go(isForward: true);
+
+    private bool CanGoForward() => _navigation.CanGoForward;
+
+    /// <summary>Yazıdaki sanatçı veya albüm adına tıklandı (özellik turu 2, 12. madde).</summary>
+    public void OpenLink(TextLink link)
+    {
+        // Silinmiş kaydın adı dinleme geçmişinde kalır ama sayfası yoktur.
+        var index = LibraryIndex.Of(_service.Current);
+        if (link.Page == AppPage.Artist ? !index.Artists.ContainsKey(link.Id) : !index.Albums.ContainsKey(link.Id))
+        {
+            return;
+        }
+
+        LeaveFullScreen();
+        _navigation.OpenDetail(link.Page, link.Id);
+    }
+
+    /// <summary>
+    /// "Nereden çalınıyor" adına tıklandı: o listeyi açar ve çalan şarkının satırına gider (özellik turu 2, 6. madde).
+    /// </summary>
+    private void OpenPlayingSource(object? sender, EventArgs e)
+    {
+        if (_playback.Queue is not { Source: { } source } queue || queue.Current()?.SongId is not { } songId)
+        {
+            return;
+        }
+
+        LeaveFullScreen();
+        if (source.Id is { } id)
+        {
+            _navigation.OpenDetail(source.Page(), id);
+        }
+        else
+        {
+            _navigation.NavigateTo(source.Page());
+        }
+
+        switch (source.Kind)
+        {
+            case QueueSourceKind.Library:
+                Library.Reveal(songId);
+                break;
+            case QueueSourceKind.Favorites:
+                Favorites.Tab = (int)LibraryEntity.Song;
+                Favorites.List.Reveal(songId);
+                break;
+            case QueueSourceKind.Artist:
+                ArtistPage.Reveal(songId);
+                break;
+            case QueueSourceKind.Album or QueueSourceKind.Playlist:
+                CollectionPage.List.Reveal(songId);
+                break;
+            case QueueSourceKind.Search:
+                Search.List.Reveal(songId);
+                break;
+            case QueueSourceKind.Shelf:
+                Shelf.List.Reveal(songId);
+                break;
+        }
+    }
+
+    private void LeaveFullScreen()
+    {
+        if (Video.IsFullScreen)
+        {
+            Video.ToggleFullScreenCommand.Execute(null);
+        }
+
+        if (Player.IsFullScreen)
+        {
+            Player.LeaveFullScreenCommand.Execute(null);
         }
     }
 

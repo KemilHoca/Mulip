@@ -5,6 +5,7 @@ using Mulip.Application.Listening;
 using Mulip.Application.Preferences;
 using Mulip.Application.Workspaces;
 using Mulip.Core.Library;
+using Mulip.Core.Playback;
 using Mulip.Desktop.Services;
 
 namespace Mulip.Desktop.ViewModels;
@@ -20,7 +21,7 @@ public abstract partial class DetailPageViewModel : LibraryPageViewModel
         SongActions songs, CollectionActions actions, ListeningInsights insights, PreferencesService preferences)
         : base(library, localization)
     {
-        Statistics = new CollectionStatisticsViewModel(insights, library, preferences, localization, id => songs.PlayAll([id], isShuffled: false));
+        Statistics = new CollectionStatisticsViewModel(insights, library, preferences, localization, id => songs.PlayAll([id], isShuffled: false, List!.Context.Source));
         _songs = songs;
         _insights = insights;
         Workspace = workspace;
@@ -78,7 +79,7 @@ public abstract partial class DetailPageViewModel : LibraryPageViewModel
         Card = FindCard();
         if (Card is null)
         {
-            Navigation.GoBack();
+            Navigation.LeaveMissing();
             return;
         }
 
@@ -94,13 +95,14 @@ public abstract partial class DetailPageViewModel : LibraryPageViewModel
         new SongDetails(Library.Current, Workspace.Artwork, Localization).ToRow(LibraryQueries.FindSong(Library.Current, songId)!);
 
     [RelayCommand]
-    private void Back() => Navigation.GoBack();
+    private void PlayAll() => _songs.PlayAll([.. List.Songs.Select(song => song.Id)], isShuffled: false, List.Context.Source);
+
+    /// <summary>Kapaktaki hoparlör: bu sayfanın listesi çalarken duraklatır veya sürdürür.</summary>
+    [RelayCommand]
+    private void TogglePlayback() => _songs.Playback.TogglePlay();
 
     [RelayCommand]
-    private void PlayAll() => _songs.PlayAll([.. List.Songs.Select(song => song.Id)], isShuffled: false, List.Context.PlaylistId);
-
-    [RelayCommand]
-    private void ShuffleAll() => _songs.PlayAll([.. List.Songs.Select(song => song.Id)], isShuffled: true, List.Context.PlaylistId);
+    private void ShuffleAll() => _songs.PlayAll([.. List.Songs.Select(song => song.Id)], isShuffled: true, List.Context.Source);
 }
 
 /// <summary>Albüm veya çalma listesi sayfası.</summary>
@@ -118,7 +120,7 @@ public sealed partial class CollectionViewModel(
     public string Description { get; private set; } = "";
 
     /// <summary>Albümde sanatçılar, türler ve çıkış tarihi; hepsi şarkılardan hesaplanır.</summary>
-    public string Facts { get; private set; } = "";
+    public LinkedText Facts { get; private set; } = LinkedText.Plain("");
 
     public override string EmptyText => Localization[IsAlbum ? "Collection_EmptyAlbum" : "Collection_EmptyPlaylist"];
 
@@ -153,31 +155,31 @@ public sealed partial class CollectionViewModel(
         if (IsAlbum)
         {
             Description = Index.Albums[Id].Description;
-            Facts = Join(
-                string.Join(", ", Index.ArtistsOfAlbum(Id).Select(Localization.NameOf)),
-                Index.ReleaseDateOfAlbum(Id)?.ToString(),
-                string.Join(", ", Index.GenresOfAlbum(Id).Select(Localization.NameOf)),
-                ids.Count == 0 ? null : length);
-            List.Context = new SongListContext { AlbumId = Id, Arrange = ArrangeAlbumAsync };
+            Facts = LinkedText.Join(" · ",
+            [
+                LinkedText.Join(", ", Index.ArtistsOfAlbum(Id).Select(Localization.LinkTo)),
+                LinkedText.Plain(Index.ReleaseDateOfAlbum(Id)?.ToString() ?? ""),
+                LinkedText.Plain(string.Join(", ", Index.GenresOfAlbum(Id).Select(Localization.NameOf))),
+                LinkedText.Plain(ids.Count == 0 ? "" : length),
+            ]);
+            List.Context = new SongListContext { AlbumId = Id, Source = new(QueueSourceKind.Album, Id), Arrange = ArrangeAlbumAsync };
             var hasManyDiscs = Index.TracksOfAlbum(Id).Select(track => track.DiscNumber).Distinct().Count() > 1;
             List.Show(ids.Select(RowOf), hasManyDiscs ? song => Localization.Format("Album_Disc", song.Disc) : null);
         }
         else
         {
             Description = Index.Playlists[Id].Description;
-            Facts = ids.Count == 0 ? "" : length;
-            List.Context = new SongListContext { PlaylistId = Id, Arrange = _sort == SongSort.Custom ? ArrangePlaylistAsync : null };
+            Facts = LinkedText.Plain(ids.Count == 0 ? "" : length);
+            List.Context = new SongListContext { PlaylistId = Id, Source = new(QueueSourceKind.Playlist, Id), Arrange = _sort == SongSort.Custom ? ArrangePlaylistAsync : null };
             var added = Index.TracksOfPlaylist(Id).ToDictionary(track => track.SongId, track => track.AddedAt);
             List.Show((_sort switch
             {
                 SongSort.Custom => ids,
                 SongSort.Added => ids.OrderByDescending(id => added[id]),
                 _ => LibraryQueries.Sort(Index, ids.Select(id => Index.Songs[id]), _sort, isReversed: false).Select(song => song.Id),
-            }).Select(RowOf));
+            }).Select(id => RowOf(id) with { AddedAt = added[id].ToLocalTime().ToString("g"), AddedTime = added[id] }));
         }
     }
-
-    private static string Join(params string?[] parts) => string.Join(" · ", parts.Where(part => !string.IsNullOrEmpty(part)));
 
     private Task ArrangeAlbumAsync(IReadOnlyList<SongRow> rows) =>
         Library.ArrangeAlbumAsync(Id, [.. rows.Select(row => (row.Id, row.Disc))]);
@@ -246,8 +248,20 @@ public sealed partial class ArtistViewModel(
         OnPropertyChanged(string.Empty);
     }
 
+    /// <summary>Şarkının satırına gider; açık sekmede yoksa bütün şarkılara geçer.</summary>
+    public void Reveal(Guid songId)
+    {
+        if (List.Songs.All(song => song.Id != songId))
+        {
+            Tab = 0;
+        }
+
+        List.Reveal(songId);
+    }
+
     private void ShowSongs()
     {
+        List.Context = new SongListContext { Source = new(QueueSourceKind.Artist, Id) };
         ArtistRole? role = Tab switch { 1 => ArtistRole.Primary, 2 => ArtistRole.Guest, _ => null };
         List.Show(LibraryQueries.Sort(Index, Index.SongsOfArtist(Id, role), SongSort.Added, isReversed: false).Select(song => RowOf(song.Id)));
     }

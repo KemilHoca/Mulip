@@ -9,6 +9,7 @@ using Mulip.Application.Playback;
 using Mulip.Application.Preferences;
 using Mulip.Application.Workspaces;
 using Mulip.Core.Library;
+using Mulip.Core.Playback;
 using Mulip.Core.Preferences;
 using Mulip.Desktop.Services;
 
@@ -414,6 +415,17 @@ public sealed partial class LibraryViewModel : PageViewModel, IDisposable
         ApplySearch();
     }
 
+    /// <summary>Şarkının satırına gider; arama veya filtre onu gizliyorsa kaldırılır.</summary>
+    public void Reveal(Guid songId)
+    {
+        if (Songs.All(song => song.Id != songId))
+        {
+            ClearFilters();
+        }
+
+        List.Reveal(songId);
+    }
+
     [RelayCommand]
     private Task ResetOrderAsync() => _library.ArrangeAsync(LibraryEntity.Song, []);
 
@@ -538,7 +550,7 @@ public sealed partial class LibraryViewModel : PageViewModel, IDisposable
             var details = new SongDetails(library, _workspace.Artwork, _localization);
             var songs = LibraryQueries.FindSongs(library, _filters with { Title = _appliedSearch }, View.Sort, View.IsReversed, _insights.PlaysOf);
             List.View = View;
-            List.Context = new SongListContext { Arrange = IsCustomSort && !HasActiveFilter && !IsReversed ? ArrangeAsync : null };
+            List.Context = new SongListContext { Source = new(QueueSourceKind.Library), Arrange = IsCustomSort && !HasActiveFilter && !IsReversed ? ArrangeAsync : null };
             List.Show(songs.Select(details.ToRow), View.Grouping switch
             {
                 SongGrouping.Artist => song => song.Artist,

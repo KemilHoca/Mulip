@@ -29,6 +29,9 @@ Kütüphane sayfasındaki arama kutusu şarkı adına, sanatçıya ve albüme ba
 - Şarkıyı sağ tık menüsünden albüme veya listeye ekleyin.
 - Albüm, liste ve çalma sırasında şarkıları sürükleyerek sıralayın. Sürüklerken diğer şarkılar yer açar; şarkı bıraktığınız yere geçer.
 - Uzun bir sayfada farenin orta tuşuna basın: fareyi uzaklaştırdığınız yöne sayfa kendiliğinden kayar. Durdurmak için tıklayın veya Esc'ye basın.
+- Listelerde ve kartlarda sanatçı veya albüm adına tıklayınca o sayfa açılır.
+- Çalma listesinde her şarkının listeye ne zaman eklendiği yazar: bir haftaya kadar "10 saniye önce", "3 gün önce" gibi, daha eskiyse tarih. Albümü olmayan şarkının Albüm sütununda kendi adı görünür.
+- Liste başlığındaki sütun aralarındaki çizgiyi sürükleyin; yalnız çizginin iki yanındaki sütunlar değişir. Çizgiye çift tıklamak sütunları eski hâline döndürür.
 - Albüm, sanatçı veya liste silmek şarkıları silmez.
 ## Geri alma
 Mesajdaki Geri al düğmesi veya Ctrl+Z son işlemi geri alır. Son 20 işlem geri alınabilir.
@@ -36,9 +39,14 @@ Mesajdaki Geri al düğmesi veya Ctrl+Z son işlemi geri alır. Son 20 işlem ge
 # Müzik ve video
 ## Oynatıcı
 - Şarkıya çift tıklayınca kuyruk, gördüğünüz listenin sırasıyla kurulur.
+- Kuyrukta çalan şarkı en üsttedir. Çalınanlar listeden çıkar, Önceki düğmesiyle geri gelir.
+- Karıştırma açıkken kuyruğun üstündeki Yeniden karıştır sıradakileri yeniden karıştırır; Smart Mix'te aynı yerde Yeniden oluştur durur.
+- Çalan şarkının kapağında hareketli hoparlör durur. Üstüne basınca duraklar, yeniden basınca sürer. Çalan liste, albüm veya sanatçının kartında ve sayfasının kapağında da aynı hoparlör görünür.
+- Şimdi Çalıyor sekmesinde şarkının nereden çalındığı yazar. Üstüne tıklayınca o liste açılır.
 - Karıştırma düğmesi üç durumludur: kapalı, rastgele, Smart Mix.
 - Ay simgesi uyku zamanlayıcısıdır.
 - EQ, yumuşak geçiş ve ses düzeyi eşitleme Ayarlar > Oynatıcı bölümündedir.
+- Tek kulaklıkla dinliyorsanız aynı bölümde Stereo ses kutusunu kapatın; iki kanal birleşir.
 - Kendi EQ ayarınızı saklamak için Özel'i seçin, kaydırıcıları ayarlayın, bir ad yazıp profil olarak kaydedin.
 ## Şarkı sözleri
 1. Sağ panelde Şarkı Sözleri sekmesini açıp Şarkı Sözü Ekle deyin.
@@ -81,6 +89,7 @@ Uygulamayı normal kapatıp açınca sorulmaz. Bilgisayar yeniden başlarsa, uyg
 `Ctrl+Z` Son işlemi geri alır
 `Ctrl+Y` Geri alınanı yineler
 `Boşluk` Her yerde oynatır veya duraklatır; düğmelere `Enter` basar
+`Alt+← →` Önceki ve sonraki sayfaya gider; sayfanın sol üstündeki ‹ › düğmeleri ve farenin yan tuşları da aynı işi yapar
 `Esc` Tam ekrandan veya açık kutudan çıkar
 ## Listelerde
 `Enter` Seçili şarkıyı çalar, kartı açar

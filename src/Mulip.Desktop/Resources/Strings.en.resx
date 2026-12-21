@@ -46,6 +46,7 @@
   <data name="Song_Artist" xml:space="preserve"><value>Artist</value></data>
   <data name="Song_Duration" xml:space="preserve"><value>Duration</value></data>
   <data name="Song_AddedAt" xml:space="preserve"><value>Added</value></data>
+  <data name="Song_AddedToList" xml:space="preserve"><value>Added</value></data>
   <data name="Song_ModifiedAt" xml:space="preserve"><value>Last modified</value></data>
   <data name="Song_Id" xml:space="preserve"><value>Record ID (UUID)</value></data>
   <data name="Form_EditTitle" xml:space="preserve"><value>Edit song</value></data>
@@ -343,6 +344,10 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Panel_NowPlaying" xml:space="preserve"><value>Now Playing</value></data>
   <data name="Panel_Queue" xml:space="preserve"><value>Queue</value></data>
   <data name="Panel_Empty" xml:space="preserve"><value>No song selected yet. Double-click a song in your library.</value></data>
+  <data name="Panel_PlayingFrom" xml:space="preserve"><value>Playing from</value></data>
+  <data name="Panel_OpenSource" xml:space="preserve"><value>Opens the list at this song</value></data>
+  <data name="Panel_AddedByHand" xml:space="preserve"><value>Added to the queue by hand</value></data>
+  <data name="Panel_SourcePlaying" xml:space="preserve"><value>This list is playing; press to pause or continue</value></data>
   <data name="Player_Empty" xml:space="preserve"><value>Double-click a song to play</value></data>
   <data name="Player_Play" xml:space="preserve"><value>Play</value></data>
   <data name="Player_Pause" xml:space="preserve"><value>Pause</value></data>
@@ -362,6 +367,7 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Player_QueueRemove" xml:space="preserve"><value>Remove from queue</value></data>
   <data name="Player_QueueReorder" xml:space="preserve"><value>Drag to reorder (Alt + Up/Down)</value></data>
   <data name="Player_QueueToggle" xml:space="preserve"><value>Show or hide the queue</value></data>
+  <data name="Player_QueueRepeats" xml:space="preserve"><value>Repeat is on: {0} played songs come back when the queue ends.</value></data>
   <data name="Player_FullScreen" xml:space="preserve"><value>Full screen</value></data>
   <data name="Player_FullScreenExit" xml:space="preserve"><value>Exit full screen (Esc)</value></data>
   <data name="Player_Sleep" xml:space="preserve"><value>Sleep timer</value></data>
@@ -404,6 +410,8 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Settings_CrossfadeSeconds" xml:space="preserve"><value>{0} seconds</value></data>
   <data name="Settings_Normalization" xml:space="preserve"><value>Loudness normalization</value></data>
   <data name="Settings_NormalizationHint" xml:space="preserve"><value>Reduces loudness differences between songs. Music files are not changed.</value></data>
+  <data name="Settings_Stereo" xml:space="preserve"><value>Stereo sound</value></data>
+  <data name="Settings_StereoHint" xml:space="preserve"><value>When off, the left and right channels are combined (mono), so nothing is lost when you use one earphone. Applies to music only.</value></data>
   <data name="Normalization_Off" xml:space="preserve"><value>Off</value></data>
   <data name="Normalization_Track" xml:space="preserve"><value>Same for every song</value></data>
   <data name="Normalization_Album" xml:space="preserve"><value>Keep differences within albums</value></data>
@@ -423,6 +431,8 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Nav_Album" xml:space="preserve"><value>Album</value></data>
   <data name="Nav_Playlist" xml:space="preserve"><value>Playlist</value></data>
   <data name="Nav_Back" xml:space="preserve"><value>Back</value></data>
+  <data name="Nav_BackHint" xml:space="preserve"><value>Previous page</value></data>
+  <data name="Nav_ForwardHint" xml:space="preserve"><value>Next page</value></data>
   <data name="Error_NameRequired" xml:space="preserve"><value>Enter a name.</value></data>
   <data name="Error_InvalidDate" xml:space="preserve"><value>Enter the date as 2019, 2019-05 or 2019-05-03.</value></data>
   <data name="Error_GenreExists" xml:space="preserve"><value>A genre with this name already exists.</value></data>
@@ -767,6 +777,15 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Time_Seconds" xml:space="preserve"><value>{0} sec</value></data>
   <data name="Time_Minutes" xml:space="preserve"><value>{0} min</value></data>
   <data name="Time_Hours" xml:space="preserve"><value>{0} h</value></data>
+  <data name="Time_AgoNow" xml:space="preserve"><value>Just now</value></data>
+  <data name="Time_AgoSecond" xml:space="preserve"><value>{0} second ago</value></data>
+  <data name="Time_AgoSeconds" xml:space="preserve"><value>{0} seconds ago</value></data>
+  <data name="Time_AgoMinute" xml:space="preserve"><value>{0} minute ago</value></data>
+  <data name="Time_AgoMinutes" xml:space="preserve"><value>{0} minutes ago</value></data>
+  <data name="Time_AgoHour" xml:space="preserve"><value>{0} hour ago</value></data>
+  <data name="Time_AgoHours" xml:space="preserve"><value>{0} hours ago</value></data>
+  <data name="Time_AgoDay" xml:space="preserve"><value>{0} day ago</value></data>
+  <data name="Time_AgoDays" xml:space="preserve"><value>{0} days ago</value></data>
   <data name="Time_HoursMinutes" xml:space="preserve"><value>{0} h {1} min</value></data>
   <data name="Search_Hint" xml:space="preserve"><value>Song, artist, album, playlist or lyrics</value></data>
   <data name="Search_Clear" xml:space="preserve"><value>Clear search</value></data>
@@ -940,6 +959,9 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Mix_ResetDone" xml:space="preserve"><value>Genre relations and discovery share were reset</value></data>
   <data name="Mix_Rebuild" xml:space="preserve"><value>Rebuild</value></data>
   <data name="Mix_RebuildHint" xml:space="preserve"><value>The current song, earlier ones and songs you added stay; the rest are chosen again.</value></data>
+  <data name="Player_Reshuffle" xml:space="preserve"><value>Shuffle again</value></data>
+  <data name="Player_ReshuffleHint" xml:space="preserve"><value>The playing song, the ones before it and the songs you added stay in place; the rest is shuffled again.</value></data>
+  <data name="Player_QueueRandom" xml:space="preserve"><value>Random order</value></data>
   <data name="Mix_ReasonLovedGenre" xml:space="preserve"><value>A genre you play a lot: {0}</value></data>
   <data name="Mix_ReasonLovedArtist" xml:space="preserve"><value>An artist you listen to: {0}</value></data>
   <data name="Mix_ReasonFavorite" xml:space="preserve"><value>One of your favorites</value></data>

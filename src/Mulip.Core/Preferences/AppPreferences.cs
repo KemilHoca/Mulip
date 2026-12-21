@@ -108,6 +108,16 @@ public sealed record AppPreferences
     /// <summary>Son aramalar, en yenisi başta.</summary>
     public IReadOnlyList<string> RecentSearches { get; init => field = value ?? []; } = [];
 
+    /// <summary>
+    /// Şarkı listesi sütunlarının kullanıcının sürükleyerek verdiği genişlikleri (piksel); sırası parça no, ad, sanatçı, albüm,
+    /// tür, yayın tarihi, eklenme, favori, süredir. 0 kendiliğinden demektir; boş liste hepsinin kendiliğinden olmasıdır.
+    /// </summary>
+    public IReadOnlyList<double> SongColumnWidths
+    {
+        get;
+        init => field = value is { Count: 9 } && value.All(width => double.IsFinite(width) && width is >= 0 and <= 4000) ? value : [];
+    } = [];
+
     public StatisticsBoard Statistics { get; init => field = value ?? StatisticsBoard.Default; } = StatisticsBoard.Default;
 
     public HomeLayout Home { get; init => field = (value ?? HomeLayout.Default).WithNewSections(); } = HomeLayout.Default.WithNewSections();

@@ -307,6 +307,45 @@
     <Setter Property="TextElement.Foreground" Value="{DynamicResource Brush.AccentText}" />
   </Style>
   <!-- Kapaktaki çal düğmeleri kendi renginde kalır; yoksa çalan şarkıda üçgen, vurgu renkli düğmenin içinde kayboluyordu. -->
+  <!-- Çalan şarkının kapağında oynat üçgeni yerine hareketli hoparlör durur ve hep görünür. -->
+  <Style Selector=":is(Panel).song :is(Control).now-playing">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+  <Style Selector=":is(Panel).song.current :is(Control).now-playing">
+    <Setter Property="IsVisible" Value="True" />
+  </Style>
+  <Style Selector=":is(Panel).song.current Path.play">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+  <!-- Sayfanın sol üstündeki önceki/sonraki sayfa düğmeleri: zeminsiz; üzerine gelince öteki simge düğmeleri gibi hafifçe belirir. -->
+  <Style Selector="Button.page-nav">
+    <Setter Property="Width" Value="32" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="MinWidth" Value="32" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="Padding" Value="0" />
+  </Style>
+  <Style Selector="Button.page-nav /template/ ContentPresenter">
+    <Setter Property="CornerRadius" Value="16" />
+  </Style>
+
+  <!-- Kuyruk bu karttaki listeden çalıyor: düğme hep görünür, üçgen yerine hoparlör durur. -->
+  <Style Selector="Button.now Path.play">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+  <Style Selector="Button.tile-play.now">
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+  <!-- Sayfa kapağındaki rozet gizlenmez, saydam ve tıklanamaz durur: gizli düğmenin içi kurulmaz, hoparlör de kuyruğu izleyemezdi. -->
+  <Style Selector="Button.source-badge">
+    <Setter Property="IsHitTestVisible" Value="False" />
+  </Style>
+  <Style Selector="Button.source-badge.now">
+    <Setter Property="IsHitTestVisible" Value="True" />
+  </Style>
+  <Style Selector=":is(Panel).song.current Button.row-play, :is(Panel).song.current Button.tile-play">
+    <Setter Property="Opacity" Value="1" />
+  </Style>
   <Style Selector=":is(Panel).current Button.tile-play Path">
     <Setter Property="TextElement.Foreground" Value="{DynamicResource Brush.OnAccent}" />
   </Style>

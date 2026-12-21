@@ -42,7 +42,7 @@ public sealed partial class SearchViewModel : LibraryPageViewModel
         _navigation = navigation;
         Songs = songs;
         Actions = actions;
-        List = new SongListViewModel(songs, localization);
+        List = new SongListViewModel(songs, localization) { Context = new() { Source = new(Core.Playback.QueueSourceKind.Search) } };
         _lyrics.Changed += OnLyricsChanged;
     }
 
@@ -210,7 +210,7 @@ public sealed partial class SearchViewModel : LibraryPageViewModel
     private void OpenLyrics(LyricsResult result)
     {
         _ = RememberAsync();
-        Songs.Play([.. _results.Lyrics.Select(match => match.SongId)], result.Song.Id);
+        Songs.Play([.. _results.Lyrics.Select(match => match.SongId)], result.Song.Id, List.Context.Source);
     }
 
     private IEnumerable<T> Take<T>(SearchKind kind, IReadOnlyList<T> results) =>

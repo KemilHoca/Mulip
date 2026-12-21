@@ -6,15 +6,15 @@
              x:DataType="vm:ArtistViewModel">
   <Grid RowDefinitions="Auto,Auto,Auto,Auto,*" RowSpacing="12" Margin="{DynamicResource Padding.Page}">
       <DockPanel>
-        <Button x:Name="Back" Classes="icon" DockPanel.Dock="Left" VerticalAlignment="Top" Margin="-8,0,8,0" Command="{Binding BackCommand}"
-                ToolTip.Tip="{DynamicResource Str.Nav_Back}" AutomationProperties.Name="{DynamicResource Str.Nav_Back}">
-          <Path Classes="icon" Data="{DynamicResource Icon.Back}" />
-        </Button>
         <Panel DockPanel.Dock="Left" Width="148" Height="148">
           <views:ArtworkView IsRound="True" DecodeWidth="320" Source="{Binding Card.Artwork, FallbackValue={x:Null}}" />
           <Button x:Name="ChangePhoto" Classes="icon photo" HorizontalAlignment="Right" VerticalAlignment="Bottom" Command="{Binding ChangePhotoCommand}"
                   IsVisible="{Binding CanEdit}" ToolTip.Tip="{DynamicResource Str.Artist_ChangePhoto}" AutomationProperties.Name="{DynamicResource Str.Artist_ChangePhoto}">
             <Path Classes="icon" Data="{DynamicResource Icon.Image}" />
+          </Button>
+          <Button x:Name="SourcePlaying" Classes="tile-play source-badge" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="6" Focusable="False"
+                  Command="{Binding TogglePlaybackCommand}" ToolTip.Tip="{DynamicResource Str.Panel_SourcePlaying}" AutomationProperties.Name="{DynamicResource Str.Panel_SourcePlaying}">
+            <views:PlayingIndicator Width="22" Height="22" Source="{Binding Card.PlaySource, FallbackValue={x:Null}}" />
           </Button>
         </Panel>
         <StackPanel Margin="20,0,0,0" VerticalAlignment="Center" Spacing="6">

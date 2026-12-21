@@ -33,8 +33,8 @@
           <StackPanel x:Name="StageText" Grid.Row="1" Spacing="4" HorizontalAlignment="Center">
             <TextBlock Classes="h1" TextAlignment="Center" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"
                        Text="{Binding Song.Title, FallbackValue=''}" />
-            <TextBlock FontSize="{DynamicResource FontSize.H3}" TextAlignment="Center" TextWrapping="Wrap" Text="{Binding Song.AllArtists, FallbackValue=''}" />
-            <TextBlock TextAlignment="Center" TextWrapping="Wrap" Text="{Binding Song.Profile, FallbackValue=''}"
+            <views:LinkedTextBlock x:Name="FullScreenArtists" FontSize="{DynamicResource FontSize.H3}" TextAlignment="Center" TextWrapping="Wrap" Links="{Binding Song.ArtistLinks, FallbackValue={x:Null}}" />
+            <views:LinkedTextBlock TextAlignment="Center" TextWrapping="Wrap" Links="{Binding Song.ProfileLinks, FallbackValue={x:Null}}"
                        IsVisible="{Binding Song.Profile, Converter={x:Static StringConverters.IsNotNullOrEmpty}, FallbackValue=False}" />
           </StackPanel>
         </Grid>

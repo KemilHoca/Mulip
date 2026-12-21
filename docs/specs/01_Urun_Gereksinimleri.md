@@ -177,6 +177,10 @@ Albüm silindiğinde onay sonrası albüm profili Çöp Kutusu'na taşınır, ş
 
 Sınırsız liste: ad, açıklama, kapak, UUID, üyelikler, özel sıra. Aynı şarkı aynı listede bir kez; bir şarkı birden fazla listede olabilir. Yinelenen liste adı serbesttir. Özel sıra korunur; alfabetik/eklenme tarihi/sanatçı gibi sıralara geçilip özel sıraya dönülebilir. Her liste bağımsız sıraya sahiptir.
 
+**[ONAYLANDI — 21.12.2026]** Listede her şarkının o listeye ne zaman eklendiği görünür ("Eklendi" sütunu). Bir dakikaya kadar saniye, bir saate kadar dakika, bir güne kadar saat, bir haftaya kadar gün olarak ("10 saniye önce") yazar ve ekranda kendiliğinden ilerler; bir haftadan eskiyse eklendiği tarih yazar (22.12.2026). Bütün şarkı listelerinde, albümü olmayan şarkının Albüm sütununda kendi adı yazar.
+
+**[ONAYLANDI — 22.12.2026]** Şarkı listelerinin (kütüphane, çalma listesi, albüm, sanatçı…) başlığında sütun aralarında ince çizgi bulunur. Çizgi imleçle birlikte gider ve yalnız iki yanındaki sütunu değiştirir: biri genişlerken öteki o kadar daralır, öteki çizgiler yerinde kalır. Favori (kalp) ve süre sabittir; sürenin solunda çizgi yoktur, kalpler yerinden oynamaz. Şarkı adı 100, öteki sütunlar 48 pikselden dar olmaz. Çizgiye çift tıklamak bütün sütunları kendiliğinden genişliğe döndürür. Genişlikler bütün listelerde ortaktır ve tercihlerde saklanır; pencere daralınca orantılı küçülür.
+
 Liste silme listeyi Çöp Kutusu'na taşır; şarkılar kalır. Geri yükleme ad, açıklama, üyelikler, sıra, kapak ve favori durumunu mümkün olduğunca geri getirir. Liste istatistikleri o anki üyeliğe bağlıdır; eklenen şarkının mevcut dinleme geçmişi liste istatistiğine dahil olur, çıkarılan şarkının sonraki dinlemeleri listeye yazılmaz. Dinlenme sayısı ve süresi, en çok/son dinlenen şarkılar ile dönemsel dağılım hesaplanabilir.
 
 **[KARAR — 17.12.2026]** Sanatçı, albüm ve liste sayfasındaki "Dinleme istatistikleri" bölümü son 30 günü, 26 haftayı, 12 ayı veya bütün yılları gösterir. Çöp Kutusu sanatçıya göre sıralanınca tek sanatçısı olmayan öğeler (albüm, liste, video, görsel) sona kalır.
@@ -196,6 +200,15 @@ Favori şarkılar otomatik koleksiyonudur; favori sanatçı, albüm, liste kolek
 - Crossfade varsayılan kapalı, 1–12 saniye ayarlanabilir. Manuel geçiş uygulanır; dinleme süresi doğru hesaplanır.
 - **[KARAR — 21.12.2026]** Kendiliğinden geçiş, dosyanın değil sesin bittiği yere göre başlar: crossfade açıkken şarkının sonundaki sessizlik (en çok 8 saniye) atlanır ve dinleme süresine sayılmaz. Crossfade kapalıyken hiçbir şey atlanmaz.
 - **[ONAYLANDI — 21.12.2026]** Boşluk tuşu uygulamanın her yerinde yalnız oynatır/duraklatır; odaktaki düğmeye basmaz, düğmeler Enter ile çalışır. Yazı alanında boşluk yazar, içe aktarma listesinde satır seçer.
+- **[ONAYLANDI — 21.12.2026]** Kuyrukta çalan şarkı en üsttedir. Çalınan ve atlanan şarkı sola kayarak listeden çıkar, önceki şarkıya dönünce sağa kayarak geri gelir; kuyruğa ekleme de aynı harekettir. Şarkılar kuyruktan silinmez: "Hepsini tekrarla" açıkken yeniden geleceği yazar. Hareket azaltma açıksa liste doğrudan yenilenir.
+- **[KARAR — 21.12.2026]** Çalan şarkının satırı sürüklenmez ve önüne şarkı konmaz; üstüne bırakılan şarkı onun hemen arkasına geçer.
+- **[ONAYLANDI — 21.12.2026]** "Şimdi Çalıyor" panelinde kuyruğun nereden kurulduğu yazar (kütüphane, favoriler, sanatçı, albüm, liste vb.); tıklayınca o liste şarkının satırında açılır. Elle eklenen şarkıda "Kuyruğa elle eklendi" yazar. Kaynak kuyrukla birlikte saklanır.
+- **[ONAYLANDI — 21.12.2026]** Listelerde, kartlarda, geçmişte ve oynatıcıda sanatçı ve albüm adları kendi sayfasını açar; konuk sanatçılar ayrı ayrı tıklanır.
+- **[ONAYLANDI — 21.12.2026]** Geri/ileri tarayıcıdaki gibidir: menüden açılan sayfalar da yola girer. Farenin yan tuşları, Alt + Sol/Sağ (macOS'ta Cmd) ve klavyenin geri/ileri tuşları çalışır. Tam ekranda geri, önce tam ekrandan çıkar; açık kutu varken sayfa değişmez.
+- **[ONAYLANDI — 22.12.2026]** Karıştırma açıkken kuyrukta "Yeniden karıştır", Smart Mix açıkken "Yeniden oluştur" bulunur. Çalan şarkı, öncesi ve elle eklenen/taşınan şarkılar yerinde kalır.
+- **[ONAYLANDI — 22.12.2026]** Çalan şarkının kapağında oynat üçgeni yerine hoparlör durur; çalarken dalgaları açılıp kısılır, duraklatılınca ve hareket azaltma açıkken durgundur. Hoparlöre basmak duraklatır veya sürdürür; şarkıyı baştan başlatmaz. Kuyruk bir çalma listesinden, albümden veya sanatçıdan kurulduysa o kartın oynat düğmesinde ve o sayfanın kapağında da aynı hoparlör durur; kuyruğa elle eklenen şarkıya geçilince kaybolur.
+- **[ONAYLANDI — 22.12.2026]** Her sayfanın sol üstünde önceki/sonraki sayfa düğmeleri (‹ ›) vardır; ayrıntı sayfalarındaki ayrı geri düğmesi kaldırıldı. Düğmeler zeminsizdir, sayfa başlığıyla aynı hizada durur; sayfanın kendi zemini (ör. Ana Ekran renkleri) arkalarına kadar uzanır. Geri al/yinele düğmeleri sayfa okuna benzemesin diye kıvrık ok simgesi taşır.
+- **[ONAYLANDI — 21.12.2026]** Ses stereo çalar; "Stereo ses" ayarı kapatılınca sol ve sağ kanal birleşir (mono). Videoya uygulanmaz.
 - Oynatma hızı kontrolü yoktur.
 - Uyku zamanlayıcısı 15/30/45/60/özel dakika, mevcut şarkı bitiminde durdur veya saat seçeneği sunar. Son 5–10 saniyede ses kısılır; uygulama kapanmaz. Bilgisayar uyku/hibernation durumunda ses durur, uyanınca otomatik başlamaz.
 

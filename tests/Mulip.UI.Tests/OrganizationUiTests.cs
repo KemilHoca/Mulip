@@ -65,7 +65,7 @@ public sealed class OrganizationUiTests : IDisposable
         await shell.WaitAsync(() => page.Gallery.Count == 1);
         Assert.Contains(shell.Trash.Items, item => item is { Kind: TrashKind.Image, Detail: "Mavi Fener Topluluğu" });
 
-        shell.Click("Back");
+        shell.Click("PageBack");
         Assert.IsType<CollectionPageViewModel>(shell.ViewModel.CurrentPage);
     }
 

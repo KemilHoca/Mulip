@@ -273,7 +273,7 @@ public sealed partial class StatisticsViewModel : LibraryPageViewModel
                 _navigation.OpenDetail(AppPage.Album, id);
                 break;
             case StatisticsSubject.Songs:
-                _songs.Play([.. ranking.Select(item => item.Id).OfType<Guid>()], id);
+                _songs.Play([.. ranking.Select(item => item.Id).OfType<Guid>()], id, new(Core.Playback.QueueSourceKind.Statistics));
                 break;
             case StatisticsSubject.Genres:
                 _songPage.ShowGenre(id);

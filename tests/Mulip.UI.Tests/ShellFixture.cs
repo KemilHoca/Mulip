@@ -193,12 +193,20 @@ internal sealed class ShellFixture : IDisposable
 
     public void Click(Control control)
     {
+        // Satırın ve kartın ortasında tıklanabilir sanatçı adı durur; satır şarkının adından, kart resminden tıklanır.
+        var left = control switch
+        {
+            ListBoxItem { DataContext: SongRow } when control.Bounds.Width > control.Bounds.Height * 3 => 125,
+            ListBoxItem { DataContext: CollectionCard } => 25,
+            _ => control.Bounds.Width / 2,
+        };
+
         // Denetim, çizilen karede gerçekten o noktaya gelene kadar beklenir.
         Point? center = null;
         for (var attempt = 0; attempt < 100; attempt++)
         {
             Settle();
-            center = control.TranslatePoint(new(control.Bounds.Width / 2, control.Bounds.Height / 2), Window);
+            center = control.TranslatePoint(new(left, control.Bounds.Height / 2), Window);
             if (center is { } point && Window.InputHitTest(point) is Visual hit && (hit == control || control.IsVisualAncestorOf(hit)))
             {
                 break;

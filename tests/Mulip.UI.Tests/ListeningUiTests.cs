@@ -146,10 +146,12 @@ public sealed class ListeningUiTests
 
         // Şarkı kartı tablo görünümünde kaldı: satır da grafik gibi açılır.
         shell.Settle();
+        // Örnek geçmiş bugünün tarihine göre kurulur; sıralama günden güne değişir. Dosyası olan bir şarkı seçilir.
         var rows = shell.Window.GetVisualDescendants().OfType<Button>().Where(button => button.IsEffectivelyVisible && button.CommandParameter is ChartPoint).ToList();
-        rows[2].BringIntoView();
-        shell.Click(rows[2]);
-        Assert.Equal(((ChartPoint)rows[2].CommandParameter!).Id, shell.Player.Song?.Id);
+        var row = rows.Skip(1).First(button => shell.Library.Songs.Any(song => song.CanPlay && song.Id == ((ChartPoint)button.CommandParameter!).Id));
+        row.BringIntoView();
+        shell.Click(row);
+        Assert.Equal(((ChartPoint)row.CommandParameter!).Id, shell.Player.Song?.Id);
         page.Cards.Single(card => card.Panel.Subject == "Songs").ShowsTable = false;
         var song = Press("Songs", 0);
         Assert.Equal(song.Id, shell.Player.Song?.Id);
@@ -218,7 +220,7 @@ public sealed class ListeningUiTests
 
         var all = page.Items.OfType<HistoryRow>().Count();
         page.SelectedArtist = page.Artists.First(choice => choice.Label == "Sessiz Harita");
-        Assert.All(page.Items.OfType<HistoryRow>(), row => Assert.Equal("Sessiz Harita", row.Artist));
+        Assert.All(page.Items.OfType<HistoryRow>(), row => Assert.Equal("Sessiz Harita", row.Artist.Text));
         page.ClearFiltersCommand.Execute(null);
 
         var list = shell.Find<ListBox>("HistoryList");
@@ -339,7 +341,7 @@ public sealed class ListeningUiTests
         home.Shelves[0].ShowAllCommand.Execute(null);
         Assert.IsType<ShelfPageViewModel>(shell.ViewModel.CurrentPage);
         Assert.Contains("Son çalınanlar", shell.VisibleTexts());
-        shell.Click("ShelfBack");
+        shell.Click("PageBack");
         Assert.IsType<HomeViewModel>(shell.ViewModel.CurrentPage);
 
         shell.Click("CustomizeHome");

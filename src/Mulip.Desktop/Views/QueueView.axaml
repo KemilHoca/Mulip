@@ -4,7 +4,7 @@
              xmlns:views="using:Mulip.Desktop.Views"
              x:Class="Mulip.Desktop.Views.QueueView"
              x:DataType="vm:PlayerViewModel">
-  <Grid RowDefinitions="Auto,Auto,*" RowSpacing="8">
+  <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="8">
     <DockPanel IsVisible="{Binding HasQueue}">
       <Button x:Name="ClearQueue" DockPanel.Dock="Right" Classes="action quiet" Content="{DynamicResource Str.Player_QueueClear}"
               ToolTip.Tip="{DynamicResource Str.Player_QueueClearHint}" Command="{Binding ClearQueueCommand}" />
@@ -15,8 +15,13 @@
               Command="{Binding RebuildMixCommand}" />
       <TextBlock FontWeight="SemiBold" VerticalAlignment="Center" Text="{DynamicResource Str.Nav_Mix}" />
     </DockPanel>
+    <DockPanel Grid.Row="1" IsVisible="{Binding IsRandom}">
+      <Button x:Name="Reshuffle" DockPanel.Dock="Right" Classes="link" Content="{DynamicResource Str.Player_Reshuffle}" ToolTip.Tip="{DynamicResource Str.Player_ReshuffleHint}"
+              Command="{Binding ReshuffleCommand}" />
+      <TextBlock FontWeight="SemiBold" VerticalAlignment="Center" Text="{DynamicResource Str.Player_QueueRandom}" />
+    </DockPanel>
     <TextBlock Classes="muted" Text="{DynamicResource Str.Player_QueueEmpty}" IsVisible="{Binding !HasQueue}" />
-    <ListBox x:Name="QueueList" Grid.Row="2" Classes="rows" ItemsSource="{Binding Queue}" DoubleTapped="OnDoubleTapped"
+    <ListBox x:Name="QueueList" Grid.Row="2" Classes="rows" DoubleTapped="OnDoubleTapped"
              PointerMoved="OnDragMoved" PointerCaptureLost="OnDragEnded"
              IsVisible="{Binding HasQueue}" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
              AutomationProperties.Name="{DynamicResource Str.Panel_Queue}">
@@ -30,11 +35,12 @@
         <DataTemplate x:DataType="vm:QueueRow">
           <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" VerticalAlignment="Center" Background="Transparent">
             <Border Width="24" Height="40" Background="Transparent" Cursor="SizeNorthSouth"
-                    PointerPressed="OnHandlePressed"
+                    PointerPressed="OnHandlePressed" IsEnabled="{Binding !IsCurrent}"
                     ToolTip.Tip="{DynamicResource Str.Player_QueueReorder}">
               <Panel>
                 <Path Classes="icon" Width="14" Height="14" Stretch="Uniform" Data="{DynamicResource Icon.Grip}" IsVisible="{Binding !IsCurrent}" />
-                <Path Classes="icon" Width="14" Height="14" Stretch="Uniform" Data="{DynamicResource Icon.Volume}" IsVisible="{Binding IsCurrent}" />
+                <views:PlayingIndicator x:Name="QueuePlaying" Width="16" Height="16" IsVisible="{Binding IsCurrent}"
+                                        IsActive="{Binding $parent[ListBox].((vm:PlayerViewModel)DataContext).IsPlaying}" />
               </Panel>
             </Border>
             <StackPanel Grid.Column="1" Margin="0,5" VerticalAlignment="Center" Classes="song" Classes.current="{Binding IsCurrent}">
@@ -53,5 +59,7 @@
         </DataTemplate>
       </ListBox.ItemTemplate>
     </ListBox>
+    <TextBlock x:Name="QueueRepeats" Grid.Row="3" Classes="muted caption" Text="{Binding QueueRepeatText}"
+               IsVisible="{Binding QueueRepeatText, Converter={x:Static ObjectConverters.IsNotNull}}" />
   </Grid>
 </UserControl>

@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Mulip.Application.Library;
 using Mulip.Core.Library;
+using Mulip.Core.Playback;
 using Mulip.Core.Preferences;
 using Mulip.Desktop.Services;
 
@@ -17,6 +18,9 @@ public sealed record SongListContext
 
     public Guid? PlaylistId { get; init; }
 
+    /// <summary>Buradan çalınan şarkıda "nereden çalınıyor" olarak görünür.</summary>
+    public QueueSource? Source { get; init; }
+
     /// <summary>Sürükleyerek sıralama: yeni şarkı sırası ve diskler. Boşsa liste sıralanamaz.</summary>
     public Func<IReadOnlyList<SongRow>, Task>? Arrange { get; init; }
 }
@@ -30,13 +34,15 @@ public sealed partial class SongListViewModel : ObservableObject, IDisposable
     private readonly SongActions _actions;
     private readonly LocalizationService _localization;
     private HashSet<Guid> _selectedIds = [];
+    private Guid? _revealed;
 
     public SongListViewModel(SongActions actions, LocalizationService localization)
     {
         _actions = actions;
         _localization = localization;
         _actions.Playback.Changed += OnPlaybackChanged;
-        CurrentSongId = _actions.Playback.Queue.Current()?.SongId;
+        OnPlaybackChanged(null, EventArgs.Empty);
+        ColumnWidths = actions.ColumnWidths;
     }
 
     public SongActions Actions => _actions;
@@ -53,6 +59,9 @@ public sealed partial class SongListViewModel : ObservableObject, IDisposable
     /// <summary>Liste yenilenirken denetimler seçimi geçici olarak boşaltır; bu, kullanıcı seçimi sayılmaz.</summary>
     public bool IsRefreshing { get; private set; }
 
+    /// <summary>Şarkının satırı görünür alana kaydırılmalıdır; bkz. <see cref="TakeRevealed"/>.</summary>
+    public event EventHandler? RevealRequested;
+
     /// <summary>Görünüm, seçimi yeniden göstermelidir.</summary>
     public event EventHandler? SelectionInvalidated;
 
@@ -60,6 +69,12 @@ public sealed partial class SongListViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(IsGrid), nameof(IsCompact), nameof(ShowsArtwork), nameof(ShowsAlbum), nameof(ShowsGenres),
         nameof(ShowsReleaseDate), nameof(ShowsAddedAt))]
     public partial LibraryViewSettings View { get; set; } = LibraryViewSettings.Default;
+
+    /// <summary>Sütun genişlikleri; başlıktaki çizgiler sürüklenirken anında değişir, bırakınca kaydedilir.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<double> ColumnWidths { get; set; } = [];
+
+    public void SaveColumnWidths() => _actions.SaveColumnWidths(ColumnWidths);
 
     /// <summary>Ana ekran rafı: kartlar tek satırda.</summary>
     public bool IsShelf { get; init; }
@@ -78,11 +93,18 @@ public sealed partial class SongListViewModel : ObservableObject, IDisposable
 
     public bool ShowsReleaseDate => View.ShowsReleaseDate;
 
-    public bool ShowsAddedAt => View.ShowsAddedAt;
+    /// <summary>Çalma listesinde tarih her zaman görünür: şarkının listeye eklendiği gün (özellik turu 2).</summary>
+    public bool ShowsAddedAt => View.ShowsAddedAt || Context.PlaylistId is not null;
+
+    public string AddedAtText => _localization[Context.PlaylistId is null ? "Song_AddedAt" : "Song_AddedToList"];
 
     /// <summary>Oynatıcıdaki şarkı; listede işaretlenir.</summary>
     [ObservableProperty]
     public partial Guid? CurrentSongId { get; private set; }
+
+    /// <summary>Çalan şarkının kapağındaki hoparlör yalnız çalarken hareket eder.</summary>
+    [ObservableProperty]
+    public partial bool IsPlaying { get; private set; }
 
     public bool CanArrange => Context.Arrange is not null;
 
@@ -211,6 +233,25 @@ public sealed partial class SongListViewModel : ObservableObject, IDisposable
         SelectionInvalidated?.Invoke(this, EventArgs.Empty);
     }
 
+    /// <summary>Şarkıyı seçer ve satırını görünür alana getirir. Şarkı listede yoksa bir şey yapmaz.</summary>
+    public void Reveal(Guid songId)
+    {
+        if (Songs.Any(song => song.Id == songId))
+        {
+            Select(songId);
+            _revealed = songId;
+            RevealRequested?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    /// <summary>Gösterilmesi istenen satır; görünüm yeni açılıyorsa istek o hazır olana dek bekler. Bir kez verilir.</summary>
+    public SongRow? TakeRevealed()
+    {
+        var row = Songs.FirstOrDefault(song => song.Id == _revealed);
+        _revealed = null;
+        return row;
+    }
+
     /// <summary>Seçili şarkıyı (veya sürüklenen satırı) başka bir satırın yerine taşır.</summary>
     /// <summary>Şarkılar hedefin yerine, kendi aralarındaki sırayla geçer.</summary>
     public async Task MoveAsync(IReadOnlyCollection<Guid> songIds, Guid targetId)
@@ -239,7 +280,21 @@ public sealed partial class SongListViewModel : ObservableObject, IDisposable
     {
         if (row is not null)
         {
-            _actions.Play([.. Songs.Select(song => song.Id)], row.Id, Context.PlaylistId);
+            _actions.Play([.. Songs.Select(song => song.Id)], row.Id, Context.Source);
+        }
+    }
+
+    /// <summary>Kapaktaki düğme: çalan şarkıda duraklatır veya sürdürür, ötekilerde baştan çalar.</summary>
+    [RelayCommand]
+    private void PlayArtwork(SongRow? row)
+    {
+        if (row is not null && row.Id == CurrentSongId)
+        {
+            _actions.Playback.TogglePlay();
+        }
+        else
+        {
+            PlayRow(row);
         }
     }
 
@@ -291,5 +346,6 @@ public sealed partial class SongListViewModel : ObservableObject, IDisposable
 
     private IReadOnlyList<Guid> SelectedIds() => [.. Selected.Select(song => song.Id)];
 
-    private void OnPlaybackChanged(object? sender, EventArgs e) => CurrentSongId = _actions.Playback.Queue.Current()?.SongId;
+    private void OnPlaybackChanged(object? sender, EventArgs e) =>
+        (CurrentSongId, IsPlaying) = (_actions.Playback.Queue.Current()?.SongId, _actions.Playback.IsActive);
 }

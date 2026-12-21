@@ -87,7 +87,8 @@
   <x:Double x:Key="Space.M">12</x:Double>
   <x:Double x:Key="Space.L">24</x:Double>
   <!-- Alt boşluğu, mesajlara ayrılan şerit sağlar. -->
-  <Thickness x:Key="Padding.Page">32,28,32,0</Thickness>
+  <!-- Üst boşluk, sol üstteki önceki/sonraki sayfa düğmelerine yer bırakır. -->
+  <Thickness x:Key="Padding.Page">32,52,32,0</Thickness>
   <Thickness x:Key="Padding.Panel">20</Thickness>
 
   <!-- Köşe yuvarlama -->
@@ -157,12 +158,13 @@
   <StreamGeometry x:Key="Icon.Edit">M5,19 L5,15.5 L15.5,5 L19,8.5 L8.5,19 Z M13,7.5 L16.5,11</StreamGeometry>
   <StreamGeometry x:Key="Icon.Up">M6,15 L12,9 L18,15</StreamGeometry>
   <StreamGeometry x:Key="Icon.Down">M6,9 L12,15 L18,9</StreamGeometry>
-  <StreamGeometry x:Key="Icon.Back">M15,5 L8,12 L15,19</StreamGeometry>
+  <StreamGeometry x:Key="Icon.Back">M15.5,5 L8.5,12 L15.5,19</StreamGeometry>
+  <StreamGeometry x:Key="Icon.Forward">M8.5,5 L15.5,12 L8.5,19</StreamGeometry>
   <StreamGeometry x:Key="Icon.Image">M4,5 L20,5 L20,19 L4,19 Z M4,16 L9,11 L13,15 L16,12.5 L20,16 M14.5,8.8 L14.6,8.8</StreamGeometry>
   <StreamGeometry x:Key="Icon.Artists">M12,12 A4,4 0 1 0 12,4 A4,4 0 1 0 12,12 M4.5,20 A7.5,6 0 0 1 19.5,20</StreamGeometry>
   <StreamGeometry x:Key="Icon.Albums">M12,3.5 A8.5,8.5 0 1 0 12,20.5 A8.5,8.5 0 1 0 12,3.5 M12,9.5 A2.5,2.5 0 1 0 12,14.5 A2.5,2.5 0 1 0 12,9.5</StreamGeometry>
   <StreamGeometry x:Key="Icon.Playlists">M4,6 L20,6 M4,11 L14,11 M4,16 L11,16 M18,18 L18,10 L21,11 M18,18 A2,1.7 0 1 1 14,18 A2,1.7 0 1 1 18,18</StreamGeometry>
-  <StreamGeometry x:Key="Icon.Undo">M8,5 L4,9 L8,13 M4,9 L14,9 A5,5 0 0 1 14,19 L9,19</StreamGeometry>
-  <StreamGeometry x:Key="Icon.Redo">M16,5 L20,9 L16,13 M20,9 L10,9 A5,5 0 0 0 10,19 L15,19</StreamGeometry>
+  <StreamGeometry x:Key="Icon.Undo">M4,4 L4.5,9.5 L10,8.5 M4.5,9.5 A8,8 0 1 1 5.1,16</StreamGeometry>
+  <StreamGeometry x:Key="Icon.Redo">M20,4 L19.5,9.5 L14,8.5 M19.5,9.5 A8,8 0 1 0 18.9,16</StreamGeometry>
   <StreamGeometry x:Key="Icon.Favorites">M12,20 C5,15 3,11.5 3,8.5 A4.5,4.5 0 0 1 12,7 A4.5,4.5 0 0 1 21,8.5 C21,11.5 19,15 12,20 Z</StreamGeometry>
 </ResourceDictionary>

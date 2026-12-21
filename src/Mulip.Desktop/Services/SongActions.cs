@@ -39,17 +39,23 @@ public sealed class SongActions(
 
     public PlaybackService Playback => playback;
 
+    /// <summary>Şarkı listesi sütunlarının kaydedilmiş genişlikleri; bütün listeler aynısını kullanır.</summary>
+    public IReadOnlyList<double> ColumnWidths => preferences.Current.SongColumnWidths;
+
+    public void SaveColumnWidths(IReadOnlyList<double> widths) =>
+        _ = preferences.UpdateAsync(current => current with { SongColumnWidths = widths });
+
     /// <summary>Kuyruğu verilen sırayla kurar ve seçilen şarkıdan başlar.</summary>
-    /// <param name="playlistId">Şarkılar bir çalma listesinden çalınıyorsa o liste; "son dinlenen listeler" için.</param>
-    public void Play(IReadOnlyList<Guid> order, Guid start, Guid? playlistId = null)
+    /// <param name="source">Listenin geldiği yer; sağ panelde "nereden çalınıyor" olarak gösterilir.</param>
+    public void Play(IReadOnlyList<Guid> order, Guid start, QueueSource? source = null)
     {
-        playback.PlayFrom(order, start);
-        RememberPlaylist(playlistId);
+        playback.PlayFrom(order, start, source);
+        RememberPlaylist(source);
     }
 
     /// <summary>Koleksiyonu baştan çalar; dosyası olmayan şarkıları atlar.</summary>
-    /// <param name="playlistId">Çalınan koleksiyon bir çalma listesiyse o liste.</param>
-    public void PlayAll(IReadOnlyList<Guid> order, bool isShuffled, Guid? playlistId = null)
+    /// <param name="source">Çalınan koleksiyon; sağ panelde "nereden çalınıyor" olarak gösterilir.</param>
+    public void PlayAll(IReadOnlyList<Guid> order, bool isShuffled, QueueSource? source = null)
     {
         var playable = order.Where(playback.HasFile).ToList();
         if (playable.Count == 0)
@@ -64,14 +70,14 @@ public sealed class SongActions(
             playback.SetShuffle(mode);
         }
 
-        playback.PlayFrom(playable, isShuffled ? playable[Random.Shared.Next(playable.Count)] : playable[0]);
-        RememberPlaylist(playlistId);
+        playback.PlayFrom(playable, isShuffled ? playable[Random.Shared.Next(playable.Count)] : playable[0], source);
+        RememberPlaylist(source);
     }
 
     /// <summary>Ana ekrandaki "Son dinlenen çalma listeleri" bölümü için listeyi tercihlerin başına yazar.</summary>
-    private void RememberPlaylist(Guid? playlistId)
+    private void RememberPlaylist(QueueSource? source)
     {
-        if (playlistId is { } id && preferences.Current.Home.RecentPlaylists.FirstOrDefault() != id)
+        if (source is { Kind: QueueSourceKind.Playlist, Id: { } id } && preferences.Current.Home.RecentPlaylists.FirstOrDefault() != id)
         {
             _ = preferences.UpdateAsync(current => current with { Home = current.Home.WithPlayedPlaylist(id) });
         }

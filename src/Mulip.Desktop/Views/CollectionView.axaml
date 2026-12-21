@@ -6,15 +6,17 @@
              x:DataType="vm:CollectionViewModel">
   <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="12" Margin="{DynamicResource Padding.Page}">
       <DockPanel>
-        <Button x:Name="Back" Classes="icon" DockPanel.Dock="Left" VerticalAlignment="Top" Margin="-8,0,8,0" Command="{Binding BackCommand}"
-                ToolTip.Tip="{DynamicResource Str.Nav_Back}" AutomationProperties.Name="{DynamicResource Str.Nav_Back}">
-          <Path Classes="icon" Data="{DynamicResource Icon.Back}" />
-        </Button>
-        <views:ArtworkView DockPanel.Dock="Left" Width="148" Height="148" DecodeWidth="320" Source="{Binding Card.Artwork, FallbackValue={x:Null}}" />
+        <Panel DockPanel.Dock="Left" Width="148" Height="148">
+          <views:ArtworkView DecodeWidth="320" Source="{Binding Card.Artwork, FallbackValue={x:Null}}" />
+          <Button x:Name="SourcePlaying" Classes="tile-play source-badge" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="6" Focusable="False"
+                  Command="{Binding TogglePlaybackCommand}" ToolTip.Tip="{DynamicResource Str.Panel_SourcePlaying}" AutomationProperties.Name="{DynamicResource Str.Panel_SourcePlaying}">
+            <views:PlayingIndicator Width="22" Height="22" Source="{Binding Card.PlaySource, FallbackValue={x:Null}}" />
+          </Button>
+        </Panel>
         <StackPanel Margin="20,0,0,0" VerticalAlignment="Center" Spacing="6">
           <TextBlock Classes="muted caption" Text="{Binding KindText}" />
           <TextBlock x:Name="DetailTitle" Classes="h1" TextWrapping="Wrap" Text="{Binding Card.Title, FallbackValue=''}" />
-          <TextBlock Classes="muted" Text="{Binding Facts}" IsVisible="{Binding Facts, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          <views:LinkedTextBlock x:Name="CollectionFacts" Classes="muted" HorizontalAlignment="Left" Links="{Binding Facts}" IsVisible="{Binding Facts.Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
           <TextBlock x:Name="ListeningInfo" Classes="muted caption" Text="{Binding ListeningText}" IsVisible="{Binding ListeningText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
           <TextBlock TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" Text="{Binding Description}" ToolTip.Tip="{Binding Description}"
                      IsVisible="{Binding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />

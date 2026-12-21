@@ -29,6 +29,10 @@ internal sealed class PlaybackEngine(IAudioOutput output, IAudioDecoderFactory d
     private bool _changesEqualizer;
     private EqualizerGains _gains = EqualizerGains.Flat;
     private int _crossfadeFrames;
+    private bool _isMono;
+
+    /// <summary>0 stereo, 1 mono; ayar değişince tıkırtı olmasın diye aradaki değerlerden geçer.</summary>
+    private float _monoLevel;
     private float _volume = 1;
     private float _renderedVolume = 1;
     private double _fade = 1;
@@ -163,6 +167,7 @@ internal sealed class PlaybackEngine(IAudioOutput output, IAudioDecoderFactory d
         lock (_lock)
         {
             _crossfadeFrames = settings.CrossfadeSeconds * AudioFormatInfo.SampleRate;
+            _isMono = settings.IsMono;
             if (settings.ActiveGains() is var gains && gains != _gains)
             {
                 _gains = gains;
@@ -231,6 +236,7 @@ internal sealed class PlaybackEngine(IAudioOutput output, IAudioDecoderFactory d
 
             MixCurrent(stereo);
             MixLeaving(stereo);
+            ApplyMono(stereo);
             ApplyEqualizer(stereo);
             ApplyLevel(stereo);
             _limiter.Process(stereo);
@@ -417,6 +423,25 @@ internal sealed class PlaybackEngine(IAudioOutput output, IAudioDecoderFactory d
 
         _previousEqualizer = null;
         _changesEqualizer = false;
+    }
+
+    /// <summary>Mono seçiliyse iki kanala da ortalamalarını yazar.</summary>
+    private void ApplyMono(Span<float> stereo)
+    {
+        var target = _isMono ? 1f : 0f;
+        if (_monoLevel == target && !_isMono)
+        {
+            return;
+        }
+
+        const float Step = 1f / DeclickFrames;
+        for (var index = 0; index + 1 < stereo.Length; index += 2)
+        {
+            _monoLevel = target > _monoLevel ? Math.Min(target, _monoLevel + Step) : Math.Max(target, _monoLevel - Step);
+            var middle = (stereo[index] + stereo[index + 1]) / 2;
+            stereo[index] += (middle - stereo[index]) * _monoLevel;
+            stereo[index + 1] += (middle - stereo[index + 1]) * _monoLevel;
+        }
     }
 
     /// <summary>Ses düzeyini ve duraklatma kısmasını kare kare yumuşatır.</summary>

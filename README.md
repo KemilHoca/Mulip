@@ -17,7 +17,7 @@ Mulip (Music Library), kendi müzik koleksiyonunu bilgisayarında düzenlemek is
 - Alan yanında hata mesajları: zorunlu şarkı adı, geçerli süre (`3:45` veya `1:02:30`)
 - Türkçe karaktere duyarsız arama (`sarki` → `Şarkı`), sanatçı filtresi ve tek düğmeyle temizleme
 - Sanatçı, albüm, çalma listesi ve favori sayfaları; konuk sanatçı, 48 yerleşik tür ve özel türler
-- Çoklu seçim ve toplu düzenleme (önce etki ön izlemesi), birleşik filtreler, ızgara ve kompakt görünüm, gruplama, sürükleyerek sıralama
+- Çoklu seçim ve toplu düzenleme (önce etki ön izlemesi), birleşik filtreler, ızgara ve kompakt görünüm, gruplama, sürükleyerek sıralama, başlıktaki çizgiyi sürükleyerek sütun genişliği
 - Geri al ve yinele: son 20 işlem (Ctrl+Z, Ctrl+Y)
 - Vurgu rengi, arayüz ölçeği, yoğunluk, yazı boyutu ve yüksek kontrast
 - Bildirim düzeyleri, sesleri ve geçmişi; uygulama içi kılavuz, yardım balonları ve hata raporları
@@ -114,9 +114,10 @@ Karşılama ekranının altındaki **Demo'yu aç** bağlantısına tıklayın; p
 ## Müzik dinleme
 
 1. Kütüphanede bir şarkıya çift tıklayın, seçip **Enter**'a basın veya kapağının üzerindeki oynat düğmesini kullanın. Kuyruk, ekranda gördüğünüz listenin sırasıyla kurulur.
-2. Sağ tık menüsünden **Sıradaki çalsın** veya **Kuyruğa ekle** deyin. Alt çubuktaki kuyruk düğmesiyle listeyi açıp sürükleyerek sıralayın.
-3. **Boşluk** her yerde oynatır ve duraklatır (düğmelere **Enter** ile basılır), **Esc** tam ekrandan çıkar. Klavyenin medya tuşları da çalışır.
-4. Ay simgesi uyku zamanlayıcısıdır. EQ, yumuşak geçiş, ses düzeyi eşitleme ve tepsiye küçültme **Ayarlar > Oynatıcı** bölümündedir.
+2. Sağ tık menüsünden **Sıradaki çalsın** veya **Kuyruğa ekle** deyin. Alt çubuktaki kuyruk düğmesiyle listeyi açıp sürükleyerek sıralayın. Çalan şarkı en üstte durur ve kapağında hareketli hoparlör görünür (çalan liste, albüm veya sanatçının kartında da); çalınanlar listeden çıkar ve **Önceki** ile geri gelir. Karıştırma açıkken kuyruktaki **Yeniden karıştır** sıradakileri yeniden karıştırır.
+3. **Boşluk** her yerde oynatır ve duraklatır (düğmelere **Enter** ile basılır), **Esc** tam ekrandan çıkar. Klavyenin medya tuşları da çalışır. Sayfanın sol üstündeki **‹ ›** düğmeleri, farenin yan tuşları ve **Alt + Sol/Sağ** önceki ve sonraki sayfaya gider.
+4. Ay simgesi uyku zamanlayıcısıdır. EQ, yumuşak geçiş, ses düzeyi eşitleme ve tepsiye küçültme **Ayarlar > Oynatıcı** bölümündedir. Tek kulaklık için oradaki **Stereo ses** kutusunu kapatın.
+5. Sağ panelde şarkının nereden çalındığı yazar; tıklayınca o liste açılır. Sanatçı ve albüm adlarına da her yerden tıklanır.
 
 Soluk görünen kayıtların müzik dosyası yoktur. Uygulama açılınca son şarkı ve konum geri gelir, ama müzik kendiliğinden başlamaz.
 

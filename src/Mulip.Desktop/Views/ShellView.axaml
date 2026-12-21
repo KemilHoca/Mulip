@@ -109,19 +109,33 @@
         </DockPanel>
       </Border>
 
-      <!-- İçerik -->
-      <ContentControl x:Name="PageHost" Grid.Column="1" Margin="0,0,0,48" Content="{Binding CurrentPage}" views:PageEntrance.Key="{Binding PageKey}"
-                      HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+      <!-- İçerik. Sol üstteki önceki/sonraki sayfa düğmeleri sayfanın üstünde, sayfa başlığıyla aynı hizada durur; sayfanın zemini
+           (ör. Ana Ekran'ın renkleri) arkalarına kadar uzanır. -->
+      <Panel Grid.Column="1" Margin="0,0,0,48">
+          <ContentControl x:Name="PageHost" Content="{Binding CurrentPage}" views:PageEntrance.Key="{Binding PageKey}"
+                          HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
 
-      <!-- Uygulama içi video, sayfanın yerini alır; sayfa değişince küçük pencereye geçer. -->
-      <ContentControl x:Name="VideoHost" Grid.Column="1" Margin="0,0,0,48" Content="{Binding Video.Inline}" IsVisible="{Binding Video.Inline, Converter={x:Static ObjectConverters.IsNotNull}}"
-                      HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
-        <ContentControl.ContentTemplate>
-          <DataTemplate DataType="vm:VideoPlayerViewModel">
-            <views:VideoPlayerView />
-          </DataTemplate>
-        </ContentControl.ContentTemplate>
-      </ContentControl>
+          <!-- Uygulama içi video, sayfanın yerini alır; sayfa değişince küçük pencereye geçer. -->
+          <ContentControl x:Name="VideoHost" Content="{Binding Video.Inline}" IsVisible="{Binding Video.Inline, Converter={x:Static ObjectConverters.IsNotNull}}"
+                          HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+            <ContentControl.ContentTemplate>
+              <DataTemplate DataType="vm:VideoPlayerViewModel">
+                <views:VideoPlayerView />
+              </DataTemplate>
+            </ContentControl.ContentTemplate>
+          </ContentControl>
+        <StackPanel x:Name="PageNavigation" Orientation="Horizontal" Spacing="4" Margin="24,12,0,0"
+                    HorizontalAlignment="Left" VerticalAlignment="Top">
+          <Button x:Name="PageBack" Classes="icon page-nav" Command="{Binding GoBackCommand}" ToolTip.Tip="{DynamicResource Str.Nav_BackHint}"
+                  AutomationProperties.Name="{DynamicResource Str.Nav_BackHint}">
+            <Path Classes="icon page-nav" Data="{DynamicResource Icon.Back}" />
+          </Button>
+          <Button x:Name="PageForward" Classes="icon page-nav" Command="{Binding GoForwardCommand}" ToolTip.Tip="{DynamicResource Str.Nav_ForwardHint}"
+                  AutomationProperties.Name="{DynamicResource Str.Nav_ForwardHint}">
+            <Path Classes="icon page-nav" Data="{DynamicResource Icon.Forward}" />
+          </Button>
+        </StackPanel>
+      </Panel>
 
       <!-- İşlem sonucu mesajı. Sayfanın altında ona ayrılmış boşlukta durur; düğmeleri örtmez ve yerinden oynatmaz. -->
       <views:NotificationToast x:Name="Toast" Grid.Column="1" Margin="32,0,32,3" VerticalAlignment="Bottom"

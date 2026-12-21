@@ -145,12 +145,11 @@
             </StackPanel>
             <StackPanel x:Name="SongDetails" Spacing="4" IsVisible="{Binding HasOneSelected}">
               <TextBlock Classes="h3" TextWrapping="Wrap" Text="{Binding SelectedSong.Title, FallbackValue=''}" />
-              <TextBlock TextWrapping="Wrap">
-                <Run Text="{Binding SelectedSong.AllArtists, FallbackValue='', Mode=OneWay}" />
-                <Run Text=" · " />
-                <Run Text="{Binding SelectedSong.Duration, FallbackValue='', Mode=OneWay}" />
-              </TextBlock>
-              <TextBlock Classes="muted" Text="{Binding SelectedSong.Profile, FallbackValue=''}"
+              <WrapPanel>
+                <views:LinkedTextBlock x:Name="SelectedArtists" TextWrapping="Wrap" Links="{Binding SelectedSong.ArtistLinks, FallbackValue={x:Null}}" />
+                <TextBlock Text="{Binding SelectedSong.Duration, StringFormat=' · {0}', FallbackValue=''}" />
+              </WrapPanel>
+              <views:LinkedTextBlock Classes="muted" HorizontalAlignment="Left" Links="{Binding SelectedSong.ProfileLinks, FallbackValue={x:Null}}"
                          IsVisible="{Binding SelectedSong.Profile, Converter={x:Static StringConverters.IsNotNullOrEmpty}, FallbackValue=False}" />
               <TextBlock Classes="muted caption" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Text="{Binding SelectedSong.Technical, FallbackValue=''}"
                          ToolTip.Tip="{Binding SelectedSong.Technical, FallbackValue=''}" />

@@ -16,10 +16,6 @@
   </UserControl.Styles>
   <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12" Margin="{DynamicResource Padding.Page}">
     <views:HeaderPanel>
-      <Button x:Name="HistoryBack" Classes="icon" Margin="-8,0,8,0" Command="{Binding BackCommand}"
-              ToolTip.Tip="{DynamicResource Str.Nav_Back}" AutomationProperties.Name="{DynamicResource Str.Nav_Back}">
-        <Path Classes="icon" Data="{DynamicResource Icon.Back}" />
-      </Button>
       <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" IsVisible="{Binding !IsEmpty}">
         <Button x:Name="DeleteSelectedHistory" Classes="action danger" Content="{DynamicResource Str.History_DeleteSelected}" Command="{Binding DeleteSelectedCommand}" />
         <Button x:Name="DeleteAllHistory" Classes="action danger" Content="{DynamicResource Str.History_DeleteAll}" Command="{Binding DeleteAllCommand}" />
@@ -52,8 +48,8 @@
           <Grid ColumnDefinitions="Auto,3*,2*,2*,56,56" ColumnSpacing="12" Margin="0,0,14,0" Background="Transparent">
             <views:ArtworkView Width="{DynamicResource Density.RowArtwork}" Height="{DynamicResource Density.RowArtwork}" Margin="0,4" Source="{Binding Artwork}" />
             <TextBlock Grid.Column="1" VerticalAlignment="Center" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding Title}" />
-            <TextBlock Grid.Column="2" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{Binding Artist}" />
-            <TextBlock Grid.Column="3" VerticalAlignment="Center" Classes="muted" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Text="{Binding Album}" />
+            <views:LinkedTextBlock Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Left" TextTrimming="CharacterEllipsis" Links="{Binding Artist}" />
+            <views:LinkedTextBlock Grid.Column="3" VerticalAlignment="Center" HorizontalAlignment="Left" Classes="muted" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Links="{Binding Album}" />
             <TextBlock Grid.Column="4" VerticalAlignment="Center" Classes="muted" Text="{Binding Time}" />
             <TextBlock Grid.Column="5" VerticalAlignment="Center" TextAlignment="Right" Text="{Binding Listened}" IsVisible="{Binding IsCounted}" />
             <TextBlock Grid.Column="5" VerticalAlignment="Center" TextAlignment="Right" Classes="muted" FontStyle="Italic" Text="{Binding Listened, StringFormat='({0})'}"

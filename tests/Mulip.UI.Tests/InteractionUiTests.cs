@@ -22,6 +22,120 @@ namespace Mulip.UI.Tests;
 public sealed class InteractionUiTests
 {
     [AvaloniaFact]
+    public async Task Column_divider_follows_the_mouse_and_changes_only_its_two_neighbours()
+    {
+        using var shell = await ShellFixture.OpenAsync();
+        shell.Window.Width = 1700;
+        shell.Library.List.View = shell.Library.List.View with { ShowsAlbum = true, ShowsGenres = true, ShowsReleaseDate = true, ShowsAddedAt = true };
+        shell.Settle();
+        var header = shell.Find<SongColumnsPanel>("ColumnHeader");
+        double X(int column) => header.Dividers.Single(divider => divider.Column == column).X;
+        Point At(double x) => header.TranslatePoint(new(x, header.Bounds.Height / 2), shell.Window)!.Value;
+        void Drag(int column, double by)
+        {
+            var from = X(column);
+            shell.Window.MouseDown(At(from), MouseButton.Left);
+            shell.Window.MouseMove(At(from + (by / 2)));
+            shell.Settle();
+            shell.Window.MouseMove(At(from + by));
+            shell.Settle();
+            shell.Window.MouseUp(At(from + by), MouseButton.Left);
+            shell.Settle();
+        }
+
+        Assert.Equal([1, 2, 3, 4, 5], header.Dividers.Select(divider => divider.Column));
+        Assert.Null(header.DividerAt(X(3) + 20));
+
+        // "59 dakika önce" varsayılan genişlikte kesilmeden sığar.
+        var ago = shell.Window.GetVisualDescendants().OfType<RelativeTime>().First();
+        var longest = new TextBlock { Text = "59 dakika önce", FontFamily = ago.FontFamily, FontSize = ago.FontSize, FontWeight = ago.FontWeight };
+        longest.Measure(Size.Infinity);
+        Assert.True(longest.DesiredSize.Width <= header.ArrangedWidths[6], $"{longest.DesiredSize.Width} > {header.ArrangedWidths[6]}");
+
+        // Her çizgi: iki yöne de imleçle gider, yalnız iki komşusu değişir, öteki çizgiler, kalpler ve süre yerinde kalır.
+        var (heart, duration) = (header.Children[7].Bounds.X, header.Children[8].Bounds.X);
+        foreach (var column in new[] { 1, 2, 3, 4, 5 })
+        {
+            foreach (var by in new[] { -20.0, 15.0 })
+            {
+                var before = header.ArrangedWidths.ToArray();
+                var lines = header.Dividers.ToArray();
+                Drag(column, by);
+                var right = column + 1;
+                for (var index = 0; index < before.Length; index++)
+                {
+                    var expected = before[index] + (index == column ? by : index == right ? -by : 0);
+                    Assert.True(Math.Abs(expected - header.ArrangedWidths[index]) < 0.6, $"çizgi {column}, {by}: sütun {index} {expected} yerine {header.ArrangedWidths[index]}");
+                }
+
+                Assert.All(lines, line => Assert.Equal(line.X + (line.Column == column ? by : 0), X(line.Column), 0.6));
+                Assert.Equal(heart, header.Children[7].Bounds.X, 0.6);
+                Assert.Equal(duration, header.Children[8].Bounds.X, 0.6);
+                var row = shell.Window.GetVisualDescendants().OfType<SongColumnsPanel>().First(panel => panel.Classes.Contains("song"));
+                Assert.Equal(header.ArrangedWidths, row.ArrangedWidths);
+            }
+        }
+
+        shell.Capture("sutun-genisligi");
+        await shell.WaitAsync(() => shell.Library.List.Actions.ColumnWidths.SequenceEqual(shell.Library.List.ColumnWidths));
+
+        // Sınıra dayanınca durur: ad 100, öteki sütun 48 pikselden dar olmaz; hiçbir sütun kaybolmaz.
+        Drag(1, -2000);
+        Assert.Equal(100, header.ArrangedWidths[1], 0.6);
+        Drag(1, 2000);
+        Assert.Equal(48, header.ArrangedWidths[2], 0.6);
+        Assert.Equal(5, header.Dividers.Count);
+        Assert.Equal(heart, header.Children[7].Bounds.X, 0.6);
+
+        // Pencere daralınca verilen genişlikler küçülür, ad okunur kalır.
+        Drag(1, -2000);
+        shell.Window.Width = 1500;
+        shell.Settle();
+        Assert.InRange(header.ArrangedWidths[1], 99, 101);
+        Assert.Equal(5, header.Dividers.Count);
+
+        Assert.Equal(header.Bounds.Width, header.Children[8].Bounds.Right, 0.6);
+
+        // Önceden kaydedilmiş süre genişliği yok sayılır; kalpler kaymaz.
+        var fixedHeart = header.Children[7].Bounds.X;
+        shell.Library.List.ColumnWidths = [0, 0, 150, 150, 0, 0, 0, 0, 200];
+        shell.Settle();
+        Assert.Equal(fixedHeart, header.Children[7].Bounds.X, 0.6);
+
+        // Çift tıklama bütün sütunları kendiliğinden genişliğe döndürür.
+        var middle = At(X(3));
+        for (var press = 0; press < 2; press++)
+        {
+            shell.Window.MouseDown(middle, MouseButton.Left);
+            shell.Window.MouseUp(middle, MouseButton.Left);
+        }
+
+        shell.Settle();
+        Assert.Empty(shell.Library.List.ColumnWidths);
+        await shell.WaitAsync(() => shell.Library.List.Actions.ColumnWidths.Count == 0);
+    }
+
+    [AvaloniaFact]
+    public async Task Page_buttons_keep_their_arrow_in_the_middle()
+    {
+        using var shell = await ShellFixture.OpenAsync();
+        shell.ViewModel.SelectedNavigationItem = shell.Page(AppPage.Albums);
+        shell.VisibleTexts();
+        foreach (var name in new[] { "PageForward", "PageBack" })
+        {
+            var button = shell.Find<Button>(name);
+            var arrow = button.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>().Single();
+            var center = arrow.TranslatePoint(arrow.Data!.Bounds.Center, button)!.Value;
+            Assert.Equal(button.Bounds.Width / 2, center.X, 0.6);
+            Assert.Equal(button.Bounds.Height / 2, center.Y, 0.6);
+            shell.Window.MouseMove(button.TranslatePoint(new(16, 16), shell.Window)!.Value);
+        }
+
+        shell.Settle();
+        shell.Capture("geri-uzerinde");
+    }
+
+    [AvaloniaFact]
     public async Task Middle_click_scrolls_until_the_next_click()
     {
         using var shell = await ShellFixture.OpenAsync();
@@ -90,20 +204,28 @@ public sealed class InteractionUiTests
         shell.Click("QueueToggle");
         var list = shell.Find<ListBox>("QueueList");
         Point Handle(int index) => list.ContainerFromIndex(index)!.TranslatePoint(new(12, 20), shell.Window)!.Value;
-        var places = Enumerable.Range(0, 3).Select(index => list.ContainerFromIndex(index)!.Bounds.Top).ToList();
+        var places = Enumerable.Range(0, 4).Select(index => list.ContainerFromIndex(index)!.Bounds.Top).ToList();
 
-        shell.Window.MouseDown(Handle(2), MouseButton.Left);
+        // Çalan şarkının üstüne bırakmak, onun hemen arkasına koymaktır.
+        shell.Window.MouseDown(Handle(3), MouseButton.Left);
         shell.Window.MouseMove(Handle(0));
         shell.Settle();
 
         // Bekleme olmadan yerlerindedir: kayma anında olur.
-        Assert.Equal(places[0], DrawnTop(list, 2), 1);
-        Assert.Equal(places[1], DrawnTop(list, 0), 1);
+        Assert.Equal(places[0], DrawnTop(list, 0), 1);
+        Assert.Equal(places[1], DrawnTop(list, 3), 1);
         Assert.Equal(places[2], DrawnTop(list, 1), 1);
-        Assert.All(Enumerable.Range(0, 3), index => Assert.Null(list.ContainerFromIndex(index)!.Transitions));
-        var moved = shell.Player.Queue[2].Id;
+        Assert.Equal(places[3], DrawnTop(list, 2), 1);
+        Assert.All(Enumerable.Range(0, 4), index => Assert.Null(list.ContainerFromIndex(index)!.Transitions));
+        var moved = shell.Player.Queue[3].Id;
         shell.Window.MouseUp(Handle(0), MouseButton.Left);
-        Assert.Equal(moved, shell.Player.Queue[0].Id);
+        Assert.Equal(moved, shell.Player.Queue[1].Id);
+
+        // Sonraki şarkıya geçince de satır beklemeden kaybolur.
+        shell.Player.NextCommand.Execute(null);
+        shell.Settle();
+        Assert.Equal(moved, ((QueueRow)list.Items[0]!).Id);
+        Assert.Equal(3, list.ItemCount);
 
         shell.ViewModel.Settings.ReduceMotion = false;
         await shell.WaitAsync(() => !RowShift.IsMotionReduced(shell.Window));
@@ -118,10 +240,15 @@ public sealed class InteractionUiTests
             .Where(style => style.Source?.ToString().EndsWith("Motion.axaml", StringComparison.Ordinal) == true);
         Assert.Single(menus);
 
+        // Geçiş gerçek saatle ilerler; makine meşgulken bakana kadar bitebilir. Bu yüzden görülen en düşük saydamlık izlenir.
+        var lowest = 1.0;
+        host.PropertyChanged += (_, e) => lowest = e.Property == Visual.OpacityProperty ? Math.Min(lowest, host.Opacity) : lowest;
+
         // Yeni sayfa saydam başlar, 0,2 saniyede belirir.
         shell.ViewModel.SelectedNavigationItem = shell.Page(AppPage.Albums);
         Dispatcher.UIThread.RunJobs();
-        Assert.True(host.Opacity < 1, $"Geçiş başlamadı: {host.Opacity}");
+        Assert.True(lowest < 1, $"Geçiş başlamadı: {lowest}");
+        Assert.NotNull(host.Transitions);
         for (var frame = 0; frame < 100 && host.Opacity < 1; frame++)
         {
             await Task.Delay(20, TestContext.Current.CancellationToken);
@@ -133,9 +260,11 @@ public sealed class InteractionUiTests
         // Hareket azaltma: sayfa doğrudan görünür, menü animasyonu kalkar.
         shell.ViewModel.Settings.ReduceMotion = true;
         await shell.WaitAsync(() => RowShift.IsMotionReduced(shell.Window));
+        lowest = 1;
         shell.ViewModel.SelectedNavigationItem = shell.Page(AppPage.Library);
         Dispatcher.UIThread.RunJobs();
         Assert.Equal(1, host.Opacity);
+        Assert.Equal(1, lowest);
         Assert.Empty(menus);
 
         shell.ViewModel.Settings.ReduceMotion = false;

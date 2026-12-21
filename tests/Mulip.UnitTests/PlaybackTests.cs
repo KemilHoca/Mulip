@@ -55,6 +55,47 @@ public sealed class PlaybackTests
     }
 
     [Fact]
+    public void Reshuffle_keeps_the_playing_song_those_before_it_and_manual_ones()
+    {
+        var queue = Enumerable.Range(0, 20).Aggregate(PlaybackQueue.Empty, (current, _) => current.Append(Guid.NewGuid()));
+        queue = queue.SetShuffle(true, new Random(1));
+        queue = queue.MoveTo(queue.Items[3].Id);
+        queue = queue with { Items = [.. queue.Items.Select((item, index) => item with { IsManual = index == 10 })] };
+
+        var again = queue.Reshuffle(new Random(2));
+
+        Assert.Equal(queue.Items.Take(4), again.Items.Take(4));
+        Assert.Equal(queue.Items[10], again.Items[10]);
+        Assert.NotEqual(queue.Items.Skip(4), again.Items.Skip(4));
+        Assert.Equal(queue.Items.Select(item => item.Id).Order(), again.Items.Select(item => item.Id).Order());
+        Assert.Equal(queue.CurrentId, again.CurrentId);
+
+        // Karıştırma kapalıyken bir şey değişmez.
+        var off = queue.SetShuffle(false, new Random(1));
+        Assert.Same(off, off.Reshuffle(new Random(3)));
+    }
+
+    [Fact]
+    public async Task Queue_remembers_where_it_came_from()
+    {
+        await StartAsync();
+        var source = new QueueSource(QueueSourceKind.Playlist, Guid.NewGuid());
+
+        _player.PlayFrom(_songs, _songs[0], source);
+        _player.PlayNext(_songs[2]);
+        Assert.Equal(source, _player.Queue.Source);
+        Assert.False(_player.Queue.Current()!.IsAdded);
+        _player.Next();
+        Assert.True(_player.Queue.Current()!.IsAdded);
+
+        // Kuyruk boşalınca eski kaynak yeni eklenene kalmaz.
+        _player.ClearQueue();
+        _player.RemoveFromQueue(_player.Queue.CurrentId!.Value);
+        _player.Enqueue(_songs[1]);
+        Assert.Null(_player.Queue.Source);
+    }
+
+    [Fact]
     public async Task Songs_without_a_file_are_skipped_and_explained()
     {
         await StartAsync();

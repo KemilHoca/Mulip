@@ -18,6 +18,8 @@ public sealed class DragReorder
     private const double Threshold = 6;
     private const string TargetClass = "drop-target";
 
+    private static readonly AttachedProperty<DragReorder?> OwnerProperty = AvaloniaProperty.RegisterAttached<DragReorder, ListBox, DragReorder?>("Owner");
+
     private readonly ListBox _list;
     private readonly Func<bool> _isEnabled;
     private readonly Func<IReadOnlyList<object>, object, Task> _move;
@@ -49,7 +51,11 @@ public sealed class DragReorder
     /// <param name="describe">İmleci izleyen yazı.</param>
     public static void Attach(
         ListBox list, Func<bool> isEnabled, Func<IReadOnlyList<object>, object, Task> move, Func<IReadOnlyList<object>, string> describe) =>
-        _ = new DragReorder(list, isEnabled, move, describe);
+        list.SetValue(OwnerProperty, new DragReorder(list, isEnabled, move, describe));
+
+    /// <summary>Alt + ok, <paramref name="source"/> denetiminin bulunduğu listede seçili öğeyi taşır mı?</summary>
+    public static bool TakesArrows(Visual? source) =>
+        source?.FindAncestorOfType<ListBox>(includeSelf: true) is { SelectedItem: not null } list && list.GetValue(OwnerProperty)?._isEnabled() == true;
 
     private void OnPressed(object? sender, PointerPressedEventArgs e)
     {

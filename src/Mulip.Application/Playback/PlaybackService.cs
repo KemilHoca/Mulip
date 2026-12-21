@@ -148,7 +148,8 @@ public sealed class PlaybackService : IAsyncDisposable
     }
 
     /// <summary>Kuyruğu verilen listeyle değiştirir ve seçilen şarkıdan başlar. Dosyası olmayanlar atlanır.</summary>
-    public void PlayFrom(IReadOnlyList<Guid> songIds, Guid startSongId)
+    /// <param name="source">Listenin geldiği yer; "nereden çalınıyor" bilgisi olarak saklanır.</param>
+    public void PlayFrom(IReadOnlyList<Guid> songIds, Guid startSongId, QueueSource? source = null)
     {
         if (!HasFile(startSongId))
         {
@@ -164,7 +165,7 @@ public sealed class PlaybackService : IAsyncDisposable
         }
 
         var mode = Queue.Mode;
-        Queue = Queue.Start(songs, start, _random);
+        Queue = Queue.Start(songs, start, _random) with { Source = source };
         if (mode == ShuffleMode.Smart && _mixer is not null)
         {
             Queue = Queue.SetSmart(_mixer.Order);
@@ -306,6 +307,15 @@ public sealed class PlaybackService : IAsyncDisposable
         }
     }
 
+    /// <summary>Rastgele karıştırılmış kuyruğu yeniden karıştırır (çalan şarkı, öncesi ve elle eklenenler yerinde kalır).</summary>
+    public void Reshuffle()
+    {
+        if (Queue.Mode == ShuffleMode.Random)
+        {
+            ChangeQueue(Queue.Reshuffle(_random));
+        }
+    }
+
     /// <summary>Verilen şarkılardan yeni bir Smart Mix başlatır.</summary>
     /// <returns>Çalınabilecek şarkı yoksa <c>false</c>.</returns>
     public bool StartMix(IReadOnlyList<Guid> songIds, int limit)
@@ -316,7 +326,7 @@ public sealed class PlaybackService : IAsyncDisposable
             return false;
         }
 
-        Queue = Queue.Start(order, 0, _random) with { IsShuffled = true, IsSmart = true };
+        Queue = Queue.Start(order, 0, _random) with { IsShuffled = true, IsSmart = true, Source = new(QueueSourceKind.Mix) };
         _failuresInRow = 0;
         PlayCurrent(TimeSpan.Zero);
         _ = SaveAsync();
@@ -610,7 +620,7 @@ public sealed class PlaybackService : IAsyncDisposable
         var queue = add(songId);
         if (isFirst)
         {
-            queue = queue with { CurrentId = queue.Items[0].Id };
+            queue = queue with { CurrentId = queue.Items[0].Id, Source = null };
             Status = PlaybackStatus.Paused;
         }
 

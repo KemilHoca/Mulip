@@ -39,6 +39,10 @@ public sealed partial class ShellView : UserControl
                 PageEntrance.Play(content);
             }
         };
+
+        // Farenin yan tuşları altındaki düğme veya listeye ulaşmadan yakalanır; açık kutular kabuğun dışında olduğu için etkilenmez.
+        AddHandler(PointerPressedEvent, OnPreviewPointerPressed, RoutingStrategies.Tunnel);
+        AddHandler(LinkedTextBlock.OpenedEvent, (_, e) => ViewModel?.OpenLink(e.Link));
     }
 
     private ShellViewModel? ViewModel => DataContext as ShellViewModel;
@@ -51,6 +55,9 @@ public sealed partial class ShellView : UserControl
 
         // Boşluk, düğme veya listeye ulaşmadan pencerede yakalanır; açık kutularda da aynı işi yapar.
         _window?.AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Tunnel);
+
+        // Alt + ok da burada yakalanır: odak hiçbir denetimde değilken pencere Alt'lı tuşları kendisi tüketiyor.
+        _window?.AddHandler(KeyDownEvent, OnNavigationKey, RoutingStrategies.Tunnel);
         _window?.AddHandler(KeyUpEvent, OnPreviewKeyUp, RoutingStrategies.Tunnel);
         _player = ViewModel?.Player;
         _player?.PropertyChanged += OnPlayerChanged;
@@ -71,6 +78,7 @@ public sealed partial class ShellView : UserControl
         ShowFullScreen(false);
         _window?.KeyDown -= OnWindowKeyDown;
         _window?.RemoveHandler(KeyDownEvent, OnPreviewKeyDown);
+        _window?.RemoveHandler(KeyDownEvent, OnNavigationKey);
         _window?.RemoveHandler(KeyUpEvent, OnPreviewKeyUp);
         _isSpaceTaken = false;
         _window = null;
@@ -134,6 +142,38 @@ public sealed partial class ShellView : UserControl
 
         bool Matches(Func<PlatformHotkeyConfiguration, List<KeyGesture>> select) =>
             Shortcuts is { } keys && select(keys).Any(gesture => gesture.Matches(e));
+    }
+
+    /// <summary>Farenin geri ve ileri tuşları, tarayıcıdaki gibi (özellik turu 2, 21. madde).</summary>
+    private void OnPreviewPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        var button = e.GetCurrentPoint(this).Properties.PointerUpdateKind;
+        if (button is PointerUpdateKind.XButton1Pressed or PointerUpdateKind.XButton2Pressed)
+        {
+            ViewModel?.Go(isForward: button == PointerUpdateKind.XButton2Pressed);
+            e.Handled = true;
+        }
+    }
+
+    /// <summary>
+    /// Alt + Sol/Sağ (macOS'ta Cmd) ve klavyenin geri/ileri tuşları. Sıralanabilen listede Alt + ok satırı taşır; macOS'ta Cmd + ok
+    /// yazı alanının başına ve sonuna gider. Üstte bir kutu açıkken sayfa değişmez.
+    /// </summary>
+    private void OnNavigationKey(object? sender, KeyEventArgs e)
+    {
+        if (!IsEffectivelyEnabled || !(ReferenceEquals(e.Source, _window) || (e.Source is Visual source && this.IsVisualAncestorOf(source))))
+        {
+            return;
+        }
+
+        var modifier = OperatingSystem.IsMacOS() ? KeyModifiers.Meta : KeyModifiers.Alt;
+        var isArrow = e.Key is Key.Left or Key.Right && e.KeyModifiers == modifier
+            && !(OperatingSystem.IsMacOS() && e.Source is TextBox) && !DragReorder.TakesArrows(e.Source as Visual);
+        if (!e.Handled && (isArrow || e.Key is Key.BrowserBack or Key.BrowserForward))
+        {
+            ViewModel?.Go(isForward: e.Key is Key.Right or Key.BrowserForward);
+            e.Handled = true;
+        }
     }
 
     /// <summary>Windows ve Linux'ta Ctrl, macOS'ta Cmd ile çalışan kısayollar.</summary>

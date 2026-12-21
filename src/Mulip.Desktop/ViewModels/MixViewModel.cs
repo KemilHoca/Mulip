@@ -237,7 +237,7 @@ public sealed partial class MixViewModel : LibraryPageViewModel
     }
 
     [RelayCommand]
-    private void PlaySuggestion(SuggestionRow row) => _songs.Play([.. Suggestions.Select(item => item.Song.Id)], row.Song.Id);
+    private void PlaySuggestion(SuggestionRow row) => _songs.Play([.. Suggestions.Select(item => item.Song.Id)], row.Song.Id, new(Core.Playback.QueueSourceKind.Mix));
 
     [RelayCommand]
     private void EnqueueSuggestion(SuggestionRow row) => _songs.Enqueue([row.Song]);

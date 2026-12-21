@@ -21,6 +21,9 @@ public sealed record QueueItem(Guid Id, Guid SongId)
 {
     /// <summary>Kullanıcı elle ekledi veya taşıdı; Smart Mix yerini değiştirmez.</summary>
     public bool IsManual { get; init; }
+
+    /// <summary>"Sıradaki çalsın" veya "Kuyruğa ekle" ile geldi; kuyruğun kaynağından değildir.</summary>
+    public bool IsAdded { get; init; }
 }
 
 /// <summary>Çalma kuyruğu. Değişmezdir; her işlem yeni kuyruk döndürür ve çalan şarkıyı kesmez.</summary>
@@ -35,6 +38,9 @@ public sealed record PlaybackQueue
     public IReadOnlyList<Guid> OriginalOrder { get; init; } = [];
 
     public Guid? CurrentId { get; init; }
+
+    /// <summary>Kuyruğun kurulduğu yer; bilinmiyorsa (ör. tek tek eklenen şarkılarda) boştur.</summary>
+    public QueueSource? Source { get; init; }
 
     public bool IsShuffled { get; init; }
 
@@ -198,6 +204,21 @@ public sealed record PlaybackQueue
         };
     }
 
+    /// <summary>Rastgele sırayı yeniden karıştırır. Çalan şarkı, öncesi ve elle eklenen veya taşınanlar yerinde kalır.</summary>
+    public PlaybackQueue Reshuffle(Random random)
+    {
+        if (!IsShuffled || IsSmart)
+        {
+            return this;
+        }
+
+        var start = CurrentId is { } id ? Items.ToList().FindIndex(item => item.Id == id) + 1 : 0;
+        var free = Items.Skip(start).Where(item => !item.IsManual).ToArray();
+        random.Shuffle(free);
+        var next = 0;
+        return this with { Items = [.. Items.Take(start), .. Items.Skip(start).Select(item => item.IsManual ? item : free[next++])] };
+    }
+
     /// <summary>Rastgele karıştırmayı açar veya kapatır. Kapanınca özgün sıra geri gelir; açılınca çalan şarkı başa alınır.</summary>
     public PlaybackQueue SetShuffle(bool isShuffled, Random random)
     {
@@ -222,7 +243,7 @@ public sealed record PlaybackQueue
 
     private PlaybackQueue Insert(Guid songId, int index)
     {
-        var item = new QueueItem(Guid.NewGuid(), songId) { IsManual = true };
+        var item = new QueueItem(Guid.NewGuid(), songId) { IsManual = true, IsAdded = true };
         var original = OriginalOrder.ToList();
         var anchor = index > 0 && index < Items.Count ? original.IndexOf(Items[index - 1].Id) + 1 : original.Count;
         original.Insert(anchor, item.Id);

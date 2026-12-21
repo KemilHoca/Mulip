@@ -10,16 +10,25 @@ public sealed record SongRow(Guid Id, string Title, string Artist, string Durati
 {
     public required string AddedAt { get; init; }
 
+    /// <summary>Eklenme anı; bir haftaya kadar "10 saniye önce" gibi, sonra tarih olarak yazılır.</summary>
+    public DateTimeOffset AddedTime { get; init; }
+
     public required string ModifiedAt { get; init; }
 
     /// <summary>Birincil ve konuk sanatçılar birlikte.</summary>
-    public required string AllArtists { get; init; }
+    public string AllArtists => ArtistLinks.Text;
+
+    /// <summary>Sanatçılar; her ad kendi sayfasını açar.</summary>
+    public required LinkedText ArtistLinks { get; init; }
 
     public ArtworkSource? Artwork { get; init; }
 
     public string Album { get; init; } = "";
 
     public bool HasAlbum => Album.Length > 0;
+
+    /// <summary>Albüm sütunu: albümün adı; tek çıkan şarkıda (single) şarkının kendi adı.</summary>
+    public required LinkedText AlbumLinks { get; init; }
 
     /// <summary>Albümdeki disk ve parça numarası, ör. <c>1.03</c>.</summary>
     public string TrackNumber { get; init; } = "";
@@ -33,7 +42,9 @@ public sealed record SongRow(Guid Id, string Title, string Artist, string Durati
     public bool IsFavorite { get; init; }
 
     /// <summary>Albüm, yayın tarihi ve türler; hiçbiri yoksa boştur.</summary>
-    public string Profile { get; init; } = "";
+    public string Profile => ProfileLinks.Text;
+
+    public required LinkedText ProfileLinks { get; init; }
 
     /// <summary>Kaynak ve arşiv dosyasının teknik bilgisi; müzik dosyası yoksa bunu söyler.</summary>
     public string Technical { get; init; } = "";
@@ -68,16 +79,23 @@ internal sealed class SongDetails(LibraryData library, IFileStore artwork, Local
         return new SongRow(song.Id, song.Title, artist, song.Duration.ToString())
         {
             AddedAt = song.AddedAt.ToLocalTime().ToString("g"),
+            AddedTime = song.AddedAt,
             ModifiedAt = song.LastModifiedAt.ToLocalTime().ToString("g"),
-            AllArtists = string.Join(", ", _index.GuestsOf(song.Id).Select(localization.NameOf).Prepend(artist)),
+            ArtistLinks = LinkedText.Join(", ", _index.GuestsOf(song.Id).Prepend(summary.Artist).Select(localization.LinkTo)),
             Artwork = ArtworkSource.From(artwork, song.ArtworkId),
             Album = album?.Title ?? "",
+            AlbumLinks = album is null ? LinkedText.Plain(song.Title) : LinkedText.Of(album.Title, new(AppPage.Album, album.Id)),
             TrackNumber = track is null ? "" : $"{track.DiscNumber}.{track.TrackNumber:00}",
             Disc = track?.DiscNumber ?? 0,
             Genres = genres,
             ReleaseDate = date,
             IsFavorite = _index.FavoriteOf(LibraryEntity.Song, song.Id) is not null,
-            Profile = string.Join(" · ", new[] { place, date, genres }.Where(text => text.Length > 0)),
+            ProfileLinks = LinkedText.Join(" · ",
+            [
+                album is null ? LinkedText.Plain("") : LinkedText.Within(place, album.Title, new(AppPage.Album, album.Id)),
+                LinkedText.Plain(date),
+                LinkedText.Plain(genres),
+            ]),
             Technical = Technical(song.Id),
             CanPlay = _index.Media.ContainsKey(song.Id),
         };

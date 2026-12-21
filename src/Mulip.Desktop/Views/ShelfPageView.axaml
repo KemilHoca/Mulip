@@ -6,10 +6,6 @@
              x:DataType="vm:ShelfPageViewModel">
   <Grid RowDefinitions="Auto,*" RowSpacing="16" Margin="{DynamicResource Padding.Page}">
     <views:HeaderPanel>
-      <Button x:Name="ShelfBack" Classes="icon" Margin="-8,0,8,0" Command="{Binding BackCommand}"
-              ToolTip.Tip="{DynamicResource Str.Nav_Back}" AutomationProperties.Name="{DynamicResource Str.Nav_Back}">
-        <Path Classes="icon" Data="{DynamicResource Icon.Back}" />
-      </Button>
       <Button DockPanel.Dock="Right" Classes="action primary" Content="{DynamicResource Str.Collection_PlayAll}" Command="{Binding PlayAllCommand}" IsVisible="{Binding ShowsSongs}" />
       <TextBlock Classes="h1" VerticalAlignment="Center" Text="{Binding Title}" />
     </views:HeaderPanel>

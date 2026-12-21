@@ -8,6 +8,7 @@ using Avalonia.Data.Converters;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Mulip.Desktop.Services;
 using Mulip.Desktop.ViewModels;
@@ -43,9 +44,11 @@ public sealed partial class SongListView : UserControl
         if (_viewModel is not null)
         {
             _viewModel.SelectionInvalidated += OnSelectionInvalidated;
+            _viewModel.RevealRequested += OnRevealRequested;
             _viewModel.PropertyChanged += OnViewModelChanged;
             ApplyLayout();
             ApplySelection();
+            Reveal();
         }
     }
 
@@ -53,11 +56,13 @@ public sealed partial class SongListView : UserControl
     {
         base.OnAttachedToVisualTree(e);
         ApplySelection();
+        Reveal();
     }
 
     private void Detach()
     {
         _viewModel?.SelectionInvalidated -= OnSelectionInvalidated;
+        _viewModel?.RevealRequested -= OnRevealRequested;
         _viewModel?.PropertyChanged -= OnViewModelChanged;
         _viewModel = null;
     }
@@ -81,6 +86,26 @@ public sealed partial class SongListView : UserControl
     }
 
     private void OnSelectionInvalidated(object? sender, EventArgs e) => ApplySelection();
+
+    private void OnRevealRequested(object? sender, EventArgs e) => Reveal();
+
+    /// <summary>İstenen satıra kaydırır. Görünüm ekranda değilse istek açılınca yerine getirilir.</summary>
+    private void Reveal()
+    {
+        if (!this.IsAttachedToVisualTree())
+        {
+            return;
+        }
+
+        // Yeni açılan sayfada satırlar yerleştikten sonra kaydırılır.
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (this.IsAttachedToVisualTree() && _viewModel?.TakeRevealed() is { } row)
+            {
+                SongList.ScrollIntoView(row);
+            }
+        }, DispatcherPriority.Loaded);
+    }
 
     /// <summary>Liste yeniden kurulunca aynı şarkılar yeniden seçili gösterilir.</summary>
     private void ApplySelection()
@@ -112,6 +137,21 @@ public sealed partial class SongListView : UserControl
         }
     }
 
+    /// <summary>Başlıktaki çizgi sürüklenirken genişlik anında uygulanır, bırakınca bütün listeler için kaydedilir.</summary>
+    private void OnColumnWidthsChanged(object? sender, ColumnWidthsChangedEventArgs e)
+    {
+        if (_viewModel is null)
+        {
+            return;
+        }
+
+        _viewModel.ColumnWidths = e.Widths;
+        if (e.IsFinal)
+        {
+            _viewModel.SaveColumnWidths();
+        }
+    }
+
     private void OnSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
         if (!_isApplyingSelection && _viewModel is { IsRefreshing: false } viewModel)
@@ -120,8 +160,14 @@ public sealed partial class SongListView : UserControl
         }
     }
 
-    private void OnDoubleTapped(object? sender, TappedEventArgs e) =>
-        _viewModel?.PlayRowCommand.Execute((e.Source as Control)?.DataContext as SongRow);
+    /// <summary>Kapaktaki düğmeye art arda basmak çift tıklama sayılmaz; yoksa duraklatılan şarkı baştan başlardı.</summary>
+    private void OnDoubleTapped(object? sender, TappedEventArgs e)
+    {
+        if ((e.Source as Visual)?.FindAncestorOfType<Button>(includeSelf: true) is null)
+        {
+            _viewModel?.PlayRowCommand.Execute((e.Source as Control)?.DataContext as SongRow);
+        }
+    }
 
     /// <summary>Enter çalar, Delete siler.</summary>
     private void OnPreviewKeyDown(object? sender, KeyEventArgs e)

@@ -346,6 +346,8 @@
           <ComboBox x:Name="Normalization" MinWidth="220" ItemsSource="{Binding Normalizations}" SelectedItem="{Binding Normalization}"
                     DisplayMemberBinding="{Binding Label, DataType={x:Type vm:IChoice}}"
                     AutomationProperties.Name="{DynamicResource Str.Settings_Normalization}" />
+          <CheckBox x:Name="Stereo" Margin="0,8,0,0" Content="{DynamicResource Str.Settings_Stereo}" IsChecked="{Binding IsStereo}" />
+          <TextBlock Classes="muted" Text="{DynamicResource Str.Settings_StereoHint}" />
           <CheckBox x:Name="ArtworkBackground" Margin="0,8,0,0" Content="{DynamicResource Str.Settings_ArtworkBackground}"
                     IsChecked="{Binding UsesArtworkBackground}" />
           <CheckBox x:Name="CloseToTray" Content="{DynamicResource Str.Settings_CloseToTray}" IsChecked="{Binding ClosesToTray}" />

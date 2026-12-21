@@ -101,7 +101,19 @@ public sealed partial class CardGridView : UserControl
         e.Handled = true;
     }
 
-    private void OnCardPlayClick(object? sender, RoutedEventArgs e) => Actions?.PlayCommand.Execute((sender as Control)?.DataContext);
+    /// <summary>Kart çalıyorsa düğme duraklatır veya sürdürür; çalmıyorsa kartı baştan çalar.</summary>
+    private void OnCardPlayClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Button { Classes: var classes } && classes.Contains("now")
+            && (TopLevel.GetTopLevel(this)?.DataContext as MainViewModel)?.Screen is ShellViewModel shell)
+        {
+            shell.Player.TogglePlayCommand.Execute(null);
+        }
+        else
+        {
+            Actions?.PlayCommand.Execute((sender as Control)?.DataContext);
+        }
+    }
 
     private void OnOpenClick(object? sender, RoutedEventArgs e) => Actions?.OpenCommand.Execute(Selected);
 

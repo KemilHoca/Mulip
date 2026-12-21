@@ -87,5 +87,8 @@ public sealed record AudioSettings
 
     public NormalizationMode Normalization { get; init; } = NormalizationMode.Track;
 
+    /// <summary>Sol ve sağ kanal birleştirilir; iki hoparlörden aynı ses çıkar. Kapalıyken müzik stereo çalar.</summary>
+    public bool IsMono { get; init; }
+
     public EqualizerGains ActiveGains() => Preset == EqualizerPreset.Custom ? CustomGains : EqualizerGains.For(Preset);
 }

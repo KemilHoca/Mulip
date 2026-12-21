@@ -57,6 +57,28 @@ public sealed class AudioEngineTests : IDisposable
     }
 
     [Fact]
+    public void Mono_joins_both_channels_and_stereo_brings_them_back()
+    {
+        // Ses yalnız sol kanalda: stereo'da sağ kulaklık sessizdir.
+        _engine.Play(Track(seconds: 30, leftOnly: true), TimeSpan.Zero, startPaused: false);
+        var stereo = Render(0.5);
+        _engine.Apply(AudioSettings.Default with { IsMono = true });
+        var mono = Render(0.5);
+        _engine.Apply(AudioSettings.Default);
+        var back = Render(0.5);
+
+        Assert.Equal(0.5, Peak(stereo, 0.1, 0.5), 0.01);
+        Assert.Equal(0, Right(stereo).Max(Math.Abs));
+        Assert.Equal(0.25, Peak(mono, 0.1, 0.5), 0.01);
+        Assert.Equal(Left(mono, 0.1, 0.5), Right(mono).Skip(Rate / 10));
+        Assert.Equal(0.5, Peak(back, 0.1, 0.5), 0.01);
+        Assert.Equal(0, Right(back).Skip(Rate / 10).Max(Math.Abs));
+        Assert.All([stereo, mono, back], AssertNoClick);
+
+        static IEnumerable<float> Right(float[] sound) => sound.Where((_, index) => index % 2 == 1);
+    }
+
+    [Fact]
     public void Replay_gain_is_applied_per_track()
     {
         _engine.Play(Track(seconds: 5) with { Gain = 0.5 }, TimeSpan.Zero, startPaused: false);
@@ -415,9 +437,9 @@ public sealed class AudioEngineTests : IDisposable
     }
 
     private static EngineTrack Track(
-        double seconds, double frequency = 440, double amplitude = 0.5, int sampleRate = Rate, int channels = 2, double startSeconds = 0, double silentFrom = 3600)
+        double seconds, double frequency = 440, double amplitude = 0.5, int sampleRate = Rate, int channels = 2, double startSeconds = 0, double silentFrom = 3600, bool leftOnly = false)
     {
-        var specification = FormattableString.Invariant($"{seconds}|{frequency}|{amplitude}|{sampleRate}|{channels}|{startSeconds}|{silentFrom}");
+        var specification = FormattableString.Invariant($"{seconds}|{frequency}|{amplitude}|{sampleRate}|{channels}|{startSeconds}|{silentFrom}|{(leftOnly ? 1 : 0)}");
         return new EngineTrack(Guid.NewGuid(), () => new MemoryStream(System.Text.Encoding.UTF8.GetBytes(specification)), 1);
     }
 
@@ -519,10 +541,10 @@ public sealed class AudioEngineTests : IDisposable
         {
             var parts = new StreamReader(stream).ReadToEnd().Split('|')
                 .Select(part => double.Parse(part, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
-            return new Sine(parts[0], parts[1], parts[2], (int)parts[3], (int)parts[4], parts[5], parts[6]);
+            return new Sine(parts[0], parts[1], parts[2], (int)parts[3], (int)parts[4], parts[5], parts[6], parts[7] == 1);
         }
 
-        private sealed class Sine(double seconds, double frequency, double amplitude, int rate, int channels, double start, double silentFrom) : IAudioDecoder
+        private sealed class Sine(double seconds, double frequency, double amplitude, int rate, int channels, double start, double silentFrom, bool leftOnly) : IAudioDecoder
         {
             private long _frame;
 
@@ -539,6 +561,10 @@ public sealed class AudioEngineTests : IDisposable
                 {
                     var value = _frame + index >= silentFrom * rate ? 0 : amplitude * Math.Sin(2 * Math.PI * frequency * (((_frame + index) / (double)rate) + start));
                     interleaved.Slice(index * channels, channels).Fill((float)value);
+                    if (leftOnly)
+                    {
+                        interleaved[(index * channels) + 1] = 0;
+                    }
                 }
 
                 _frame += frames;
