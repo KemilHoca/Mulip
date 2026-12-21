@@ -51,6 +51,9 @@ public static class LibraryQueries
     private const int ShortSeconds = 3 * 60;
     private const int LongSeconds = 6 * 60;
 
+    private static readonly Dictionary<string, string> OtherGenreNames =
+        GenreCatalog.Synonyms.ToDictionary(pair => GenreKey(pair.OtherName), pair => pair.Name);
+
     /// <summary>
     /// Aramada önce adı tam eşleşen, sonra baştan eşleşen, sonra adında geçen şarkılar gelir; en sonda adı değil
     /// sanatçısı, konuk sanatçısı veya albümü eşleşen şarkılar. Bunların içinde ve arama yokken seçilen sıra geçerlidir.
@@ -137,6 +140,14 @@ public static class LibraryQueries
             ? null
             : genres.FirstOrDefault(genre => GenreKey(genre.Name) == searched || GenreKey(genre.EnglishName ?? "") == searched);
     }
+
+    /// <summary>
+    /// Müzik dosyasındaki tür adını kütüphanedeki türe bağlar. Aynı adlı tür yoksa yerleşik türlerin başka adlarına da bakılır:
+    /// <c>Hip-Hop/Rap</c> Hip Hop, <c>Soundtracks</c> Film Müziği olur. Kullanıcının elle yazdığı ad böyle değiştirilmez.
+    /// </summary>
+    public static Genre? MatchGenre(IReadOnlyCollection<Genre> genres, string name) =>
+        FindGenre(genres, name)
+        ?? (OtherGenreNames.TryGetValue(GenreKey(name), out var builtIn) ? FindGenre(genres, builtIn) : null);
 
     /// <summary>Çöpteki şarkının sanatçısı; profil artık yoksa Unknown Artist.</summary>
     public static Artist ArtistOf(LibraryData library, TrashedSong trashed)

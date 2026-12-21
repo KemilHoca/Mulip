@@ -21,6 +21,20 @@ internal static class MediaFixture
         Assert.SkipUnless(Encoder.Value, "Bu bilgisayarda H.264 kodlayıcısı yok.");
     }
 
+    /// <summary>
+    /// Test dosyasını üretecek kodlayıcı bu FFmpeg'de yoksa test atlanır. macOS paketimizde VP9 kodlayıcısı yoktur; uygulama VP9
+    /// videoyu yalnız okur, kodlamaz.
+    /// </summary>
+    public static void RequireEncoder(string name) =>
+        Assert.SkipUnless(EncoderNames.Value.Contains(name), $"Bu FFmpeg'de {name} kodlayıcısı yok.");
+
+    private static Lazy<IReadOnlySet<string>> EncoderNames { get; } = new(() =>
+    {
+        // Satır biçimi: " V....D libvpx-vp9   açıklama"
+        var lines = Execute(["-hide_banner", "-encoders"], readsOutput: true).Split('\n');
+        return lines.Select(line => line.Split(' ', StringSplitOptions.RemoveEmptyEntries)).Where(parts => parts.Length > 1).Select(parts => parts[1]).ToHashSet();
+    });
+
     private static Lazy<bool> Encoder { get; } = new(() => Task.Run(() => new VideoConverter(Runner).CanEncodeAsync()).GetAwaiter().GetResult());
 
     /// <param name="codec">FFmpeg kodlayıcısı; uzantıyla uyumlu olmalıdır.</param>
@@ -42,10 +56,15 @@ internal static class MediaFixture
         Assert.True(track.Save());
     }
 
-    public static void Run(params string[] arguments)
+    public static void Run(params string[] arguments) => Execute(["-nostdin", "-v", "error", "-y", .. arguments], readsOutput: false);
+
+    private static string Execute(string[] arguments, bool readsOutput)
     {
-        var start = new ProcessStartInfo(Location.PathOf("ffmpeg")) { RedirectStandardError = true, CreateNoWindow = true };
-        foreach (var argument in (string[])["-nostdin", "-v", "error", "-y", .. arguments])
+        var start = new ProcessStartInfo(Location.PathOf("ffmpeg"))
+        {
+            RedirectStandardOutput = readsOutput, RedirectStandardError = !readsOutput, CreateNoWindow = true,
+        };
+        foreach (var argument in arguments)
         {
             start.ArgumentList.Add(argument);
         }
@@ -56,8 +75,9 @@ internal static class MediaFixture
         }
 
         using var process = Process.Start(start)!;
-        var errors = process.StandardError.ReadToEnd();
+        var output = (readsOutput ? process.StandardOutput : process.StandardError).ReadToEnd();
         process.WaitForExit();
-        Assert.True(process.ExitCode == 0, errors);
+        Assert.True(process.ExitCode == 0, output);
+        return output;
     }
 }

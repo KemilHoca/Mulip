@@ -156,21 +156,13 @@ public sealed partial class WelcomeViewModel : ObservableObject
     }
 
     /// <summary>
-    /// Hesap kilitlenince veya demo'dan çıkılınca: son açılan şifreli hesabın parola ekranı, yoksa liste. Şifresiz hesap
-    /// kapatılınca liste gösterilir.
+    /// Hesap kilitlenince, kapatılınca veya demo'dan çıkılınca hesap listesi gösterilir (karar: 21.12.2026); kullanıcı başka bir
+    /// hesaba da geçmek isteyebilir.
     /// </summary>
     public void ShowStart()
     {
-        Message = null;
         IsOpening = false;
-        if (_accounts.Accounts.FirstOrDefault() is { LastOpenedAt: not null, IsEncrypted: true } last && AccountService.IsFolderAvailable(last))
-        {
-            ShowUnlock(last);
-        }
-        else
-        {
-            ShowHome();
-        }
+        ShowHome();
     }
 
     /// <summary>

@@ -49,12 +49,16 @@ public sealed class VideoImportTests : IDisposable
     [InlineData("a.3gp", "mpeg4", "aac")]
     public async Task Every_supported_container_becomes_mp4(string name, string video, string audio)
     {
+        MediaFixture.RequireEncoder(video);
+        MediaFixture.RequireEncoder(audio);
         var source = Create(name, "testsrc2=s=320x240:r=25:d=2", "-c:v", video, "-c:a", audio);
         var before = await File.ReadAllBytesAsync(source, Token);
         var info = await _converter.ConvertAsync(source, Target, cancellationToken: Token);
         Assert.Equal((320, 240, true), (info.Width, info.Height, info.HasAudio));
         Assert.Equal(25, info.FrameRate, 1);
-        Assert.Equal(2, info.Duration.TotalSeconds, 0.2);
+
+        // Kodlayıcılar sese en çok birkaç kare sessizlik ekler; macOS'un AAC kodlayıcısı FLV'de 0,22 saniye ekliyor.
+        Assert.Equal(2, info.Duration.TotalSeconds, 0.3);
         Assert.Equal(new FileInfo(Target).Length, info.SizeBytes);
         Assert.Equal(before, await File.ReadAllBytesAsync(source, Token));
     }

@@ -121,7 +121,7 @@ public sealed partial class LibraryService
 
         Guid GenreFor(string name)
         {
-            if (LibraryQueries.FindGenre(genres, name) is { } known)
+            if (LibraryQueries.MatchGenre(genres, name) is { } known)
             {
                 return known.Id;
             }

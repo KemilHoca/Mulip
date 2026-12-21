@@ -22,12 +22,12 @@ public sealed partial class ShellView : UserControl
     private Window? _window;
     private WindowState? _stateBeforeFullScreen;
 
+    /// <summary>Basılan Boşluk oynatmaya gitti; bırakılması da düğmeye ulaşmamalı.</summary>
+    private bool _isSpaceTaken;
+
     public ShellView()
     {
         InitializeComponent();
-
-        // Listeler Boşluk tuşunu kendileri yutar; orada da oynat/duraklat olması beklenir.
-        AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Tunnel);
 
         // Sağ panelde sekme değişince içerik sayfa geçişindeki gibi belirir.
         SidePanelTabs.SelectionChanged += (_, e) =>
@@ -48,6 +48,10 @@ public sealed partial class ShellView : UserControl
         base.OnAttachedToVisualTree(e);
         _window = TopLevel.GetTopLevel(this) as Window;
         _window?.KeyDown += OnWindowKeyDown;
+
+        // Boşluk, düğme veya listeye ulaşmadan pencerede yakalanır; açık kutularda da aynı işi yapar.
+        _window?.AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Tunnel);
+        _window?.AddHandler(KeyUpEvent, OnPreviewKeyUp, RoutingStrategies.Tunnel);
         _player = ViewModel?.Player;
         _player?.PropertyChanged += OnPlayerChanged;
         _video = ViewModel?.Video;
@@ -66,6 +70,9 @@ public sealed partial class ShellView : UserControl
         // Hesap kilitlenince karşılama ekranı tam ekranda kalmasın.
         ShowFullScreen(false);
         _window?.KeyDown -= OnWindowKeyDown;
+        _window?.RemoveHandler(KeyDownEvent, OnPreviewKeyDown);
+        _window?.RemoveHandler(KeyUpEvent, OnPreviewKeyUp);
+        _isSpaceTaken = false;
         _window = null;
     }
 
@@ -84,7 +91,7 @@ public sealed partial class ShellView : UserControl
         }
     }
 
-    /// <summary>Boşluk oynatır/duraklatır, Esc tam ekrandan çıkar. Yazı alanları ve düğmeler kendi tuşlarını önce kullanır.</summary>
+    /// <summary>Esc tam ekrandan çıkar; geri al, ara ve yardım kısayolları. Yazı alanları kendi tuşlarını önce kullanır.</summary>
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
@@ -124,10 +131,6 @@ public sealed partial class ShellView : UserControl
             main.OpenHelpCommand.Execute(null);
             e.Handled = true;
         }
-        else if (e.Key == Key.Space && e.Source is not (TextBox or Button))
-        {
-            TogglePlay(e);
-        }
 
         bool Matches(Func<PlatformHotkeyConfiguration, List<KeyGesture>> select) =>
             Shortcuts is { } keys && select(keys).Any(gesture => gesture.Matches(e));
@@ -136,29 +139,36 @@ public sealed partial class ShellView : UserControl
     /// <summary>Windows ve Linux'ta Ctrl, macOS'ta Cmd ile çalışan kısayollar.</summary>
     private static PlatformHotkeyConfiguration? Shortcuts => Avalonia.Application.Current?.PlatformSettings?.HotkeyConfiguration;
 
+    /// <summary>
+    /// Boşluk her yerde yalnız oynatır/duraklatır (özellik turu 2, 10. madde): odaktaki düğmeye basmaz, düğmeler Enter ile çalışır.
+    /// Yazı alanında boşluk yazılır; çoklu seçim yapılan içe aktarma listesinde satır seçer.
+    /// </summary>
     private void OnPreviewKeyDown(object? sender, KeyEventArgs e)
     {
-        if (e.Key == Key.Space && (e.Source as ListBoxItem)?.FindAncestorOfType<ListBox>() is { } list
-            && !list.Classes.Contains("space-selects"))
+        if (e.Key != Key.Space || e.KeyModifiers != KeyModifiers.None || e.Source is TextBox
+            || (e.Source as Visual)?.FindAncestorOfType<ListBox>()?.Classes.Contains("space-selects") == true)
         {
-            TogglePlay(e);
+            return;
         }
-    }
 
-    private void TogglePlay(KeyEventArgs e)
-    {
+        (_isSpaceTaken, e.Handled) = (true, true);
+
         // Açık video varken Boşluk onu yönetir.
         if (_video is { IsOpen: true, PictureInPicture: null } video)
         {
             video.TogglePlayCommand.Execute(null);
-            e.Handled = true;
-            return;
         }
-
-        if (_player?.TogglePlayCommand.CanExecute(null) == true)
+        else if (_player?.TogglePlayCommand.CanExecute(null) == true)
         {
             _player.TogglePlayCommand.Execute(null);
-            e.Handled = true;
+        }
+    }
+
+    private void OnPreviewKeyUp(object? sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Space && _isSpaceTaken)
+        {
+            (_isSpaceTaken, e.Handled) = (false, true);
         }
     }
 

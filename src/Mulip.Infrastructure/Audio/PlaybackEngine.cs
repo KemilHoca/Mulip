@@ -89,6 +89,7 @@ internal sealed class PlaybackEngine(IAudioOutput output, IAudioDecoderFactory d
 
             CancelNext();
             _next = next is null ? null : new Voice(next, TimeSpan.Zero, decoders);
+            MeasureEnd();
         }
     }
 
@@ -134,6 +135,7 @@ internal sealed class PlaybackEngine(IAudioOutput output, IAudioDecoderFactory d
             if (_current is { Voice.Track: var track })
             {
                 Replace(new Voice(track, position < TimeSpan.Zero ? TimeSpan.Zero : position, decoders), DeclickFrames);
+                MeasureEnd();
             }
         }
     }
@@ -199,7 +201,7 @@ internal sealed class PlaybackEngine(IAudioOutput output, IAudioDecoderFactory d
     {
         lock (_lock)
         {
-            return _current?.Voice.HasFrames(frames) != false
+            return _current?.Voice is not { IsMeasuring: true } && _current?.Voice.HasFrames(frames) != false
                 && _next?.HasFrames(frames) != false
                 && _leaving.TrueForAll(voice => voice.Voice.HasFrames(frames));
         }
@@ -259,10 +261,10 @@ internal sealed class PlaybackEngine(IAudioOutput output, IAudioDecoderFactory d
             var fade = CrossfadeLength(voice);
             if (fade > 0)
             {
-                var untilFade = voice.LengthFrames - voice.PositionFrames - fade;
+                var untilFade = voice.AudibleFrames - voice.PositionFrames - fade;
                 if (untilFade <= 0)
                 {
-                    StartNext(fade);
+                    StartNext(fade, stereo);
                     continue;
                 }
 
@@ -286,7 +288,7 @@ internal sealed class PlaybackEngine(IAudioOutput output, IAudioDecoderFactory d
 
             if (_next is { IsReady: true, HasFailed: false })
             {
-                StartNext(fade: 0);
+                StartNext(fade: 0, stereo);
                 continue;
             }
 
@@ -298,15 +300,28 @@ internal sealed class PlaybackEngine(IAudioOutput output, IAudioDecoderFactory d
 
     /// <summary>Geçiş süresi; sıradaki hazır değilse 0. Kısa parçalarda parçanın yarısını aşmaz.</summary>
     private long CrossfadeLength(Voice voice) => _next is { IsReady: true, HasFailed: false } next
-        ? Math.Min(_crossfadeFrames, Math.Min(voice.LengthFrames, next.LengthFrames) / 2)
+        ? Math.Min(_crossfadeFrames, Math.Min(voice.AudibleFrames, next.LengthFrames) / 2)
         : 0;
 
-    private void StartNext(long fade)
+    /// <summary>Yumuşak geçiş yapılacaksa çalan parçanın sonundaki sessizlik önceden ölçülür.</summary>
+    private void MeasureEnd()
+    {
+        if (_next is not null && _crossfadeFrames > 0)
+        {
+            _current?.Voice.MeasureEnd();
+        }
+    }
+
+    /// <param name="rest">Bloğun henüz yazılmamış kısmı; giden parça da tam bu noktadan sürer.</param>
+    private void StartNext(long fade, Span<float> rest)
     {
         var leaving = _current!;
+        var left = AudioFormatInfo.ToTime(leaving.Voice.PositionFrames);
         if (fade > 0)
         {
             leaving.FadeTo(0, fade);
+            leaving.MixInto(rest, _voiceBuffer);
+            leaving.IsMixed = true;
             _leaving.Add(leaving);
         }
         else
@@ -319,7 +334,7 @@ internal sealed class PlaybackEngine(IAudioOutput output, IAudioDecoderFactory d
         _current.FadeTo(1, fade);
         _next = null;
         _listened = 0;
-        _events.Enqueue(new(EngineEventKind.TrackStarted, _current.Voice.Track.Token));
+        _events.Enqueue(new(EngineEventKind.TrackStarted, _current.Voice.Track.Token) { PreviousEnd = left });
     }
 
     private void Replace(Voice voice, long fade)
@@ -351,6 +366,12 @@ internal sealed class PlaybackEngine(IAudioOutput output, IAudioDecoderFactory d
     {
         foreach (var voice in _leaving)
         {
+            if (voice.IsMixed)
+            {
+                voice.IsMixed = false;
+                continue;
+            }
+
             voice.MixInto(stereo, _voiceBuffer);
         }
 
@@ -501,6 +522,9 @@ internal sealed class PlaybackEngine(IAudioOutput output, IAudioDecoderFactory d
 
         /// <summary>İlk ses hazır olana kadar açılma eğrisi başlamaz.</summary>
         public bool IsWaiting { get; set; } = true;
+
+        /// <summary>Geçiş bu bloğun ortasında başladı ve parçanın payı yazıldı; aynı bloğa ikinci kez eklenmez.</summary>
+        public bool IsMixed { get; set; }
 
         public bool IsSilent => _level <= 0 && _target <= 0;
 

@@ -115,7 +115,7 @@ Karşılama ekranının altındaki **Demo'yu aç** bağlantısına tıklayın; p
 
 1. Kütüphanede bir şarkıya çift tıklayın, seçip **Enter**'a basın veya kapağının üzerindeki oynat düğmesini kullanın. Kuyruk, ekranda gördüğünüz listenin sırasıyla kurulur.
 2. Sağ tık menüsünden **Sıradaki çalsın** veya **Kuyruğa ekle** deyin. Alt çubuktaki kuyruk düğmesiyle listeyi açıp sürükleyerek sıralayın.
-3. **Boşluk** oynatır ve duraklatır, **Esc** tam ekrandan çıkar. Klavyenin medya tuşları da çalışır.
+3. **Boşluk** her yerde oynatır ve duraklatır (düğmelere **Enter** ile basılır), **Esc** tam ekrandan çıkar. Klavyenin medya tuşları da çalışır.
 4. Ay simgesi uyku zamanlayıcısıdır. EQ, yumuşak geçiş, ses düzeyi eşitleme ve tepsiye küçültme **Ayarlar > Oynatıcı** bölümündedir.
 
 Soluk görünen kayıtların müzik dosyası yoktur. Uygulama açılınca son şarkı ve konum geri gelir, ama müzik kendiliğinden başlamaz.

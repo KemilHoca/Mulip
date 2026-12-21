@@ -22,6 +22,9 @@ public sealed class VirtualizingTilePanel : VirtualizingPanel
     private static readonly AttachedProperty<object?> RecycleKeyProperty =
         AvaloniaProperty.RegisterAttached<VirtualizingTilePanel, Control, object?>("RecycleKey");
 
+    /// <summary>Tek satırda kartların altında yatay kaydırma çubuğuna ayrılan yer; çubuk kart yazısını örtmez.</summary>
+    private const double ScrollBarSpace = 16;
+
     private readonly SortedDictionary<int, Control> _realized = [];
     private readonly Dictionary<object, Stack<Control>> _recycled = [];
     private Rect _viewport;
@@ -69,7 +72,7 @@ public sealed class VirtualizingTilePanel : VirtualizingPanel
                 Realize(index).Measure(new Size(TileWidth, TileHeight));
             }
 
-            return new Size(Items.Count * TileWidth, Items.Count == 0 ? 0 : TileHeight);
+            return new Size(Items.Count * TileWidth, Items.Count == 0 ? 0 : TileHeight + ScrollBarSpace);
         }
 
         var width = double.IsFinite(availableSize.Width) ? availableSize.Width : Math.Max(TileWidth, _viewport.Width);

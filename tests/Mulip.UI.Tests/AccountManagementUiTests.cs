@@ -51,7 +51,9 @@ public sealed class AccountManagementUiTests : IDisposable
 
         // Taşınan hesap kilitlenip yeni yerinden parolayla açılır.
         shell.Click("LeaveWorkspace");
-        await shell.WaitAsync(() => shell.Welcome.Step is UnlockViewModel);
+        await shell.WaitAsync(() => shell.Host.Shell is null);
+        await shell.OpenOnlyAccountAsync();
+        Assert.IsType<UnlockViewModel>(shell.Welcome.Step);
         shell.Find<TextBox>("SecretBox").Text = Password;
         shell.Click("UnlockAccount");
         await shell.WaitForLibraryAsync();
@@ -91,7 +93,9 @@ public sealed class AccountManagementUiTests : IDisposable
         Assert.Equal("Ana şifreleme anahtarını yenileme", shell.ViewModel.Settings.Operations.Rows[0].Title);
 
         shell.Click("LeaveWorkspace");
-        await shell.WaitAsync(() => shell.Welcome.Step is UnlockViewModel);
+        await shell.WaitAsync(() => shell.Host.Shell is null);
+        await shell.OpenOnlyAccountAsync();
+        Assert.IsType<UnlockViewModel>(shell.Welcome.Step);
         shell.Find<Expander>("OtherWays").IsExpanded = true;
         shell.Settle();
         shell.Click(shell.Find<RadioButton>("UseRecoveryKey"));

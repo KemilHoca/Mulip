@@ -79,7 +79,7 @@ Not after closing and reopening the app normally. It is asked if the computer re
 `Ctrl+F` Opens the Search page
 `Ctrl+Z` Undoes the last action
 `Ctrl+Y` Redoes it
-`Space` Plays or pauses
+`Space` Plays or pauses everywhere; use `Enter` to press buttons
 `Esc` Leaves full screen or an open dialog
 ## In lists
 `Enter` Plays the selected song, opens a card

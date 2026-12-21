@@ -194,7 +194,6 @@ public sealed class BackupUiTests : IDisposable
         Assert.Single(shell.Service.Current.Songs);
         shell.Click("LeaveWorkspace");
         await shell.WaitAsync(() => shell.Host.Shell is null);
-        shell.Click("BackToAccounts");
         Assert.Equal(2, Assert.IsType<WelcomeHomeViewModel>(shell.Welcome.Step).Accounts.Count);
     }
 
@@ -206,7 +205,6 @@ public sealed class BackupUiTests : IDisposable
         await BackUpAsync(shell);
         shell.Click("LeaveWorkspace");
         await shell.WaitAsync(() => shell.Host.Shell is null);
-        shell.Click("BackToAccounts");
 
         await OpenOnWelcomeAsync(shell);
         Assert.True(shell.Find<RadioButton>("MergeChoice").IsChecked);

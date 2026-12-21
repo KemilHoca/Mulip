@@ -126,7 +126,7 @@
 
           <StackPanel x:Name="Appearance" Spacing="{DynamicResource Space.S}" Margin="0,12,0,0" DataContext="{Binding Appearance}" x:DataType="vm:AppearanceViewModel">
             <TextBlock Classes="label" Text="{DynamicResource Str.Settings_Accent}" />
-            <ListBox x:Name="AccentSwatches" Classes="swatches space-selects" HorizontalAlignment="Left" ItemsSource="{Binding Swatches}" SelectedItem="{Binding Swatch}"
+            <ListBox x:Name="AccentSwatches" Classes="swatches" HorizontalAlignment="Left" ItemsSource="{Binding Swatches}" SelectedItem="{Binding Swatch}"
                      AutomationProperties.Name="{DynamicResource Str.Settings_Accent}">
               <ListBox.Styles>
                 <Style Selector="ListBoxItem" x:DataType="vm:AccentSwatch">

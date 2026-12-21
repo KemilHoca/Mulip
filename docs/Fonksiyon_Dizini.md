@@ -5,14 +5,14 @@ Türkçe açıklaması olan önemli fonksiyonların listesi. Bu dosyayı VS Code
 > Bu dosya `tools/fonksiyon-dizini.ps1` ile otomatik oluşturulur; elle düzenlemeyin. Kod değişip bağlantılar birkaç satır kayarsa betiği yeniden çalıştırın:
 > `powershell -ExecutionPolicy Bypass -File tools/fonksiyon-dizini.ps1`
 
-Toplam **634** fonksiyon.
+Toplam **642** fonksiyon.
 
 ## İçindekiler
 
-- [Mulip.Desktop](#mulipdesktop) — Arayüz (ekranlar ve düğmelerin arkasındaki işler) (182)
-- [Mulip.Application](#mulipapplication) — Uygulama mantığı (kütüphane, oynatma, hesaplar, içe aktarma) (295)
-- [Mulip.Core](#mulipcore) — Çekirdek (temel kurallar ve veri yapıları) (27)
-- [Mulip.Infrastructure](#mulipinfrastructure) — Altyapı (dosyalar, şifreleme, ses ve video) (123)
+- [Mulip.Desktop](#mulipdesktop) — Arayüz (ekranlar ve düğmelerin arkasındaki işler) (186)
+- [Mulip.Application](#mulipapplication) — Uygulama mantığı (kütüphane, oynatma, hesaplar, içe aktarma) (296)
+- [Mulip.Core](#mulipcore) — Çekirdek (temel kurallar ve veri yapıları) (28)
+- [Mulip.Infrastructure](#mulipinfrastructure) — Altyapı (dosyalar, şifreleme, ses ve video) (125)
 - [Mulip.Platform](#mulipplatform) — İşletim sistemi (Windows, Linux ve macOS bağlantıları) (7)
 
 ## Mulip.Desktop
@@ -213,9 +213,10 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 
 - [**LoadAsync**](../src/Mulip.Desktop/ViewModels/LibraryViewModel.cs#L343) — Açılışta bir kez çağrılır: JSON dosyasını okur, gerekirse ilk demo verisini oluşturur.
 - [**Add**](../src/Mulip.Desktop/ViewModels/LibraryViewModel.cs#L398) — "Şarkı Ekle" İçe Aktar sayfasını açar. Elle, dosyasız kayıt oluşturma kaldırıldı (karar: 18.12.2026); şarkılar müzik dosyasıyla birlikte içe aktarılır.
-- [**StartEmptyAsync**](../src/Mulip.Desktop/ViewModels/LibraryViewModel.cs#L417) — Önceki sürüm de yoksa son çare. Okunamayan dosyaların kopyası saklanır.
-- [**ArrangeAsync**](../src/Mulip.Desktop/ViewModels/LibraryViewModel.cs#L493) — Özel sıra yalnız bütün şarkılar görünürken değiştirilebilir; filtreli listede "nereye" belirsiz kalırdı.
-- [**RemoveMissingFilters**](../src/Mulip.Desktop/ViewModels/LibraryViewModel.cs#L554) — Silinen sanatçı, albüm veya türün filtresi açık kalıp listeyi boş göstermesin.
+- [**ShowGenre**](../src/Mulip.Desktop/ViewModels/LibraryViewModel.cs#L410) — Başka sayfadan gelinince yalnız bu türün şarkılarını gösterir; önceki arama ve filtreler kalkar.
+- [**StartEmptyAsync**](../src/Mulip.Desktop/ViewModels/LibraryViewModel.cs#L425) — Önceki sürüm de yoksa son çare. Okunamayan dosyaların kopyası saklanır.
+- [**ArrangeAsync**](../src/Mulip.Desktop/ViewModels/LibraryViewModel.cs#L501) — Özel sıra yalnız bütün şarkılar görünürken değiştirilebilir; filtreli listede "nereye" belirsiz kalırdı.
+- [**RemoveMissingFilters**](../src/Mulip.Desktop/ViewModels/LibraryViewModel.cs#L562) — Silinen sanatçı, albüm veya türün filtresi açık kalıp listeyi boş göstermesin.
 
 ### [ViewModels/ListChanges.cs](../src/Mulip.Desktop/ViewModels/ListChanges.cs)
 
@@ -320,6 +321,10 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 - [**MoveAsync**](../src/Mulip.Desktop/ViewModels/SongListViewModel.cs#L216) — Seçili şarkıyı (veya sürüklenen satırı) başka bir satırın yerine taşır.
 - [**ExportAsync**](../src/Mulip.Desktop/ViewModels/SongListViewModel.cs#L272) — Müzik dosyası olan en az bir şarkı seçiliyse görünür; dosyası olmayanlar raporda belirtilir.
 
+### [ViewModels/StatisticsViewModel.cs](../src/Mulip.Desktop/ViewModels/StatisticsViewModel.cs)
+
+- [**Open**](../src/Mulip.Desktop/ViewModels/StatisticsViewModel.cs#L99) — Sıralamadaki öğeyi açar: sanatçı ve albüm sayfasını gösterir, şarkıyı çalar, türün şarkılarını listeler.
+
 ### [ViewModels/VideoPlayerViewModel.cs](../src/Mulip.Desktop/ViewModels/VideoPlayerViewModel.cs)
 
 - [**Handle**](../src/Mulip.Desktop/ViewModels/VideoPlayerViewModel.cs#L216) — Medya tuşları, video açıkken videoyu yönetir.
@@ -331,8 +336,8 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 
 - [**Update**](../src/Mulip.Desktop/ViewModels/WelcomeViewModel.cs#L137) — Tercih hemen uygulanır; dosyaya yazma arkadan sürer.
 - [**StartAsync**](../src/Mulip.Desktop/ViewModels/WelcomeViewModel.cs#L147) — Açılışta hesap listesi her zaman gösterilir (Belge 01 §3.1, Aşama 13): bilgisayarda birden çok hesap olabilir ve hangisinin açılacağını kullanıcı seçer. Uygulama normal kapatıldıysa seçilen şifreli hesap parola sorulmadan açılır.
-- [**ShowStart**](../src/Mulip.Desktop/ViewModels/WelcomeViewModel.cs#L162) — Hesap kilitlenince veya demo'dan çıkılınca: son açılan şifreli hesabın parola ekranı, yoksa liste. Şifresiz hesap kapatılınca liste gösterilir.
-- [**OpenAccountAsync**](../src/Mulip.Desktop/ViewModels/WelcomeViewModel.cs#L180) — Listeden seçilen hesabı açar. Şifreli hesap, uygulama normal kapatıldıysa parola sorulmadan açılır; değilse parola istenir. Parolasız şifresiz hesap doğrudan, parolalı olanı kilit ekranıyla açılır.
+- [**ShowStart**](../src/Mulip.Desktop/ViewModels/WelcomeViewModel.cs#L162) — Hesap kilitlenince, kapatılınca veya demo'dan çıkılınca hesap listesi gösterilir (karar: 21.12.2026); kullanıcı başka bir hesaba da geçmek isteyebilir.
+- [**OpenAccountAsync**](../src/Mulip.Desktop/ViewModels/WelcomeViewModel.cs#L172) — Listeden seçilen hesabı açar. Şifreli hesap, uygulama normal kapatıldıysa parola sorulmadan açılır; değilse parola istenir. Parolasız şifresiz hesap doğrudan, parolalı olanı kilit ekranıyla açılır.
 
 ### [Views/ArtworkView.cs](../src/Mulip.Desktop/Views/ArtworkView.cs)
 
@@ -346,10 +351,11 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 
 ### [Views/ChartView.cs](../src/Mulip.Desktop/Views/ChartView.cs)
 
-- [**OnWindowPressed**](../src/Mulip.Desktop/Views/ChartView.cs#L235) — Grafiğin dışına tıklanınca seçili nokta bırakılır; ayrıntı kutusu ekranda takılı kalmaz.
-- [**TickStep**](../src/Mulip.Desktop/Views/ChartView.cs#L262) — Temiz aralıklar: sayıda 1-2-5, sürede dakika ve saat katları.
-- [**Slices**](../src/Mulip.Desktop/Views/ChartView.cs#L423) — En büyük beş dilim; kalanlar nötr renkli "diğer" diliminde toplanır.
-- [**HitTest**](../src/Mulip.Desktop/Views/ChartView.cs#L518) — Hedef, işaretin kendisinden geniştir: bütün sütun aralığı veya satır.
+- [**OnWindowPressed**](../src/Mulip.Desktop/Views/ChartView.cs#L274) — Grafiğin dışına tıklanınca seçili nokta bırakılır; ayrıntı kutusu ekranda takılı kalmaz.
+- [**OpenableAt**](../src/Mulip.Desktop/Views/ChartView.cs#L304) — Açılabilecek nokta; boş alan, tarih noktası ve "Diğer" dilimi için boştur.
+- [**TickStep**](../src/Mulip.Desktop/Views/ChartView.cs#L313) — Temiz aralıklar: sayıda 1-2-5, sürede dakika ve saat katları.
+- [**Slices**](../src/Mulip.Desktop/Views/ChartView.cs#L474) — En büyük beş dilim; kalanlar nötr renkli "diğer" diliminde toplanır.
+- [**HitTest**](../src/Mulip.Desktop/Views/ChartView.cs#L569) — Hedef, işaretin kendisinden geniştir: bütün sütun aralığı veya satır.
 
 ### [Views/DragReorder.cs](../src/Mulip.Desktop/Views/DragReorder.cs)
 
@@ -357,7 +363,7 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 
 ### [Views/FullScreenPlayerView.axaml.cs](../src/Mulip.Desktop/Views/FullScreenPlayerView.axaml.cs)
 
-- [**PlaceStage**](../src/Mulip.Desktop/Views/FullScreenPlayerView.axaml.cs#L55) — İki yana, açık panellerin genişi kadar eşit boşluk verir: içerik ortada kalır, geniş ekranda hiçbir şey kaymaz. Dar ekranda önce kapak küçülür, sonra paneller daralır; kapak ve yazılar panellerin altında kalmaz.
+- [**PlaceStage**](../src/Mulip.Desktop/Views/FullScreenPlayerView.axaml.cs#L60) — İki yana, açık panellerin genişi kadar eşit boşluk verir: içerik ortada kalır, geniş ekranda hiçbir şey kaymaz. Dar ekranda önce paneller sınırlarına kadar daralır, ancak ondan sonra kapak küçülür (özellik turu 2, 1. madde); kapak ve yazılar panellerin altında kalmaz.
 
 ### [Views/GenreGraphView.cs](../src/Mulip.Desktop/Views/GenreGraphView.cs)
 
@@ -420,8 +426,9 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 
 ### [Views/ShellView.axaml.cs](../src/Mulip.Desktop/Views/ShellView.axaml.cs)
 
-- [**OnWindowKeyDown**](../src/Mulip.Desktop/Views/ShellView.axaml.cs#L79) — Hiçbir denetim seçili değilken tuşlar pencereye gider; kısayollar o zaman da çalışır.
-- [**OnKeyDown**](../src/Mulip.Desktop/Views/ShellView.axaml.cs#L88) — Boşluk oynatır/duraklatır, Esc tam ekrandan çıkar. Yazı alanları ve düğmeler kendi tuşlarını önce kullanır.
+- [**OnWindowKeyDown**](../src/Mulip.Desktop/Views/ShellView.axaml.cs#L86) — Hiçbir denetim seçili değilken tuşlar pencereye gider; kısayollar o zaman da çalışır.
+- [**OnKeyDown**](../src/Mulip.Desktop/Views/ShellView.axaml.cs#L95) — Esc tam ekrandan çıkar; geri al, ara ve yardım kısayolları. Yazı alanları kendi tuşlarını önce kullanır.
+- [**OnPreviewKeyDown**](../src/Mulip.Desktop/Views/ShellView.axaml.cs#L146) — Boşluk her yerde yalnız oynatır/duraklatır (özellik turu 2, 10. madde): odaktaki düğmeye basmaz, düğmeler Enter ile çalışır. Yazı alanında boşluk yazılır; çoklu seçim yapılan içe aktarma listesinde satır seçer.
 
 ### [Views/ShellWindow.axaml.cs](../src/Mulip.Desktop/Views/ShellWindow.axaml.cs)
 
@@ -660,14 +667,15 @@ _Uygulama mantığı (kütüphane, oynatma, hesaplar, içe aktarma)_
 
 ### [Library/LibraryQueries.cs](../src/Mulip.Application/Library/LibraryQueries.cs)
 
-- [**FindSongs**](../src/Mulip.Application/Library/LibraryQueries.cs#L59) — Aramada önce adı tam eşleşen, sonra baştan eşleşen, sonra adında geçen şarkılar gelir; en sonda adı değil sanatçısı, konuk sanatçısı veya albümü eşleşen şarkılar. Bunların içinde ve arama yokken seçilen sıra geçerlidir. Varsayılan, en yeni eklenen şarkının üstte olmasıdır.
-- [**Sort**](../src/Mulip.Application/Library/LibraryQueries.cs#L77) — Eşit kalan şarkılarda en yeni eklenen üsttedir.
-- [**ArtistsWithSongs**](../src/Mulip.Application/Library/LibraryQueries.cs#L109) — Birincil sanatçısı olduğu şarkı sayısıyla, ada göre sıralı.
-- [**FindArtistsByName**](../src/Mulip.Application/Library/LibraryQueries.cs#L121) — Boş ad ve "Unknown Artist" her zaman korumalı profili bulur.
-- [**FindGenre**](../src/Mulip.Application/Library/LibraryQueries.cs#L133) — Türü Türkçe veya İngilizce adıyla bulur; `hip-hop` ile `Hip Hop` aynıdır.
-- [**ArtistOf**](../src/Mulip.Application/Library/LibraryQueries.cs#L142) — Çöpteki şarkının sanatçısı; profil artık yoksa Unknown Artist.
-- [**NameContains**](../src/Mulip.Application/Library/LibraryQueries.cs#L149) — Adda aranan metin geçiyor mu? Boş arama her şeyle eşleşir.
-- [**SearchRank**](../src/Mulip.Application/Library/LibraryQueries.cs#L184) — Şarkı adındaki eşleşme 0–2; ad değil de sanatçı veya albüm eşleşiyorsa 3; hiçbiri değilse boş.
+- [**FindSongs**](../src/Mulip.Application/Library/LibraryQueries.cs#L62) — Aramada önce adı tam eşleşen, sonra baştan eşleşen, sonra adında geçen şarkılar gelir; en sonda adı değil sanatçısı, konuk sanatçısı veya albümü eşleşen şarkılar. Bunların içinde ve arama yokken seçilen sıra geçerlidir. Varsayılan, en yeni eklenen şarkının üstte olmasıdır.
+- [**Sort**](../src/Mulip.Application/Library/LibraryQueries.cs#L80) — Eşit kalan şarkılarda en yeni eklenen üsttedir.
+- [**ArtistsWithSongs**](../src/Mulip.Application/Library/LibraryQueries.cs#L112) — Birincil sanatçısı olduğu şarkı sayısıyla, ada göre sıralı.
+- [**FindArtistsByName**](../src/Mulip.Application/Library/LibraryQueries.cs#L124) — Boş ad ve "Unknown Artist" her zaman korumalı profili bulur.
+- [**FindGenre**](../src/Mulip.Application/Library/LibraryQueries.cs#L136) — Türü Türkçe veya İngilizce adıyla bulur; `hip-hop` ile `Hip Hop` aynıdır.
+- [**MatchGenre**](../src/Mulip.Application/Library/LibraryQueries.cs#L148) — Müzik dosyasındaki tür adını kütüphanedeki türe bağlar. Aynı adlı tür yoksa yerleşik türlerin başka adlarına da bakılır: `Hip-Hop/Rap` Hip Hop, `Soundtracks` Film Müziği olur. Kullanıcının elle yazdığı ad böyle değiştirilmez.
+- [**ArtistOf**](../src/Mulip.Application/Library/LibraryQueries.cs#L153) — Çöpteki şarkının sanatçısı; profil artık yoksa Unknown Artist.
+- [**NameContains**](../src/Mulip.Application/Library/LibraryQueries.cs#L160) — Adda aranan metin geçiyor mu? Boş arama her şeyle eşleşir.
+- [**SearchRank**](../src/Mulip.Application/Library/LibraryQueries.cs#L195) — Şarkı adındaki eşleşme 0–2; ad değil de sanatçı veya albüm eşleşiyorsa 3; hiçbiri değilse boş.
 
 ### [Library/LibraryRepair.cs](../src/Mulip.Application/Library/LibraryRepair.cs)
 
@@ -817,15 +825,15 @@ _Uygulama mantığı (kütüphane, oynatma, hesaplar, içe aktarma)_
 
 ### [Playback/IPlaybackEngine.cs](../src/Mulip.Application/Playback/IPlaybackEngine.cs)
 
-- [**Play**](../src/Mulip.Application/Playback/IPlaybackEngine.cs#L41) — Parçaya geçer; crossfade açıksa çalan parça kısılırken yenisi açılır.
-- [**Prepare**](../src/Mulip.Application/Playback/IPlaybackEngine.cs#L44) — Sıradaki parçayı önceden hazırlar; geçiş tam zamanında ve boşluksuz yapılır. `null` vazgeçer.
-- [**Pause**](../src/Mulip.Application/Playback/IPlaybackEngine.cs#L47) — Sesi duraklatır; konum korunur.
-- [**Resume**](../src/Mulip.Application/Playback/IPlaybackEngine.cs#L50) — Duraklatılan sesi kaldığı yerden sürdürür.
-- [**Stop**](../src/Mulip.Application/Playback/IPlaybackEngine.cs#L53) — Çalmayı tamamen durdurur ve açık dosyaları bırakır.
-- [**Seek**](../src/Mulip.Application/Playback/IPlaybackEngine.cs#L56) — Çalan parçada verilen konuma atlar.
-- [**SetFade**](../src/Mulip.Application/Playback/IPlaybackEngine.cs#L62) — Uyku zamanlayıcısının geçici kısması; 1 normal, 0 sessiz.
-- [**Apply**](../src/Mulip.Application/Playback/IPlaybackEngine.cs#L65) — Ekolayzer, crossfade ve ses dengeleme ayarlarını çalarken hemen uygular.
-- [**TryTakeEvent**](../src/Mulip.Application/Playback/IPlaybackEngine.cs#L71) — Motorun bildirdiği sıradaki olayı (parça bitti, açılamadı vb.) alır; olay yoksa false döner. Olaylar ses iş parçacığında oluşur, uygulama bunları kendi zamanında bu yöntemle toplar.
+- [**Play**](../src/Mulip.Application/Playback/IPlaybackEngine.cs#L45) — Parçaya geçer; crossfade açıksa çalan parça kısılırken yenisi açılır.
+- [**Prepare**](../src/Mulip.Application/Playback/IPlaybackEngine.cs#L48) — Sıradaki parçayı önceden hazırlar; geçiş tam zamanında ve boşluksuz yapılır. `null` vazgeçer.
+- [**Pause**](../src/Mulip.Application/Playback/IPlaybackEngine.cs#L51) — Sesi duraklatır; konum korunur.
+- [**Resume**](../src/Mulip.Application/Playback/IPlaybackEngine.cs#L54) — Duraklatılan sesi kaldığı yerden sürdürür.
+- [**Stop**](../src/Mulip.Application/Playback/IPlaybackEngine.cs#L57) — Çalmayı tamamen durdurur ve açık dosyaları bırakır.
+- [**Seek**](../src/Mulip.Application/Playback/IPlaybackEngine.cs#L60) — Çalan parçada verilen konuma atlar.
+- [**SetFade**](../src/Mulip.Application/Playback/IPlaybackEngine.cs#L66) — Uyku zamanlayıcısının geçici kısması; 1 normal, 0 sessiz.
+- [**Apply**](../src/Mulip.Application/Playback/IPlaybackEngine.cs#L69) — Ekolayzer, crossfade ve ses dengeleme ayarlarını çalarken hemen uygular.
+- [**TryTakeEvent**](../src/Mulip.Application/Playback/IPlaybackEngine.cs#L75) — Motorun bildirdiği sıradaki olayı (parça bitti, açılamadı vb.) alır; olay yoksa false döner. Olaylar ses iş parçacığında oluşur, uygulama bunları kendi zamanında bu yöntemle toplar.
 
 ### [Playback/PlaybackService.cs](../src/Mulip.Application/Playback/PlaybackService.cs)
 
@@ -920,6 +928,10 @@ _Uygulama mantığı (kütüphane, oynatma, hesaplar, içe aktarma)_
 ## Mulip.Core
 
 _Çekirdek (temel kurallar ve veri yapıları)_
+
+### [Library/GenreCatalog.cs](../src/Mulip.Core/Library/GenreCatalog.cs)
+
+- [**readonly**](../src/Mulip.Core/Library/GenreCatalog.cs#L62) — Müzik dosyalarında aynı tür için kullanılan başka adlar. Yalnız gerçekten aynı anlama gelenler yazılır; "Indie Pop" gibi daha dar bir tür kendi adıyla kalır.
 
 ### [Library/LibraryData.cs](../src/Mulip.Core/Library/LibraryData.cs)
 
@@ -1059,13 +1071,14 @@ _Altyapı (dosyalar, şifreleme, ses ve video)_
 
 ### [Audio/PlaybackEngine.cs](../src/Mulip.Infrastructure/Audio/PlaybackEngine.cs)
 
-- [**Render**](../src/Mulip.Infrastructure/Audio/PlaybackEngine.cs#L212) — Ses kartı her yeni ses parçası istediğinde çağrılır: çalan, sıradaki ve kısılarak çıkan parçaları karıştırıp tampona yazar. Bu yöntem ses iş parçacığında çalışır; burada dosya açılmaz ve bekleme yapılmaz, yoksa ses kesilir.
-- [**MixCurrent**](../src/Mulip.Infrastructure/Audio/PlaybackEngine.cs#L239) — Çalan parçayı yazar; bitiş veya geçiş anı bloğun ortasına gelirse tam o karede sıradakine geçer.
-- [**CrossfadeLength**](../src/Mulip.Infrastructure/Audio/PlaybackEngine.cs#L300) — Geçiş süresi; sıradaki hazır değilse 0. Kısa parçalarda parçanın yarısını aşmaz.
-- [**Leave**](../src/Mulip.Infrastructure/Audio/PlaybackEngine.cs#L333) — Çalan parçayı kısarak bırakır; duyulmuyorsa hemen kapatır.
-- [**ApplyEqualizer**](../src/Mulip.Infrastructure/Audio/PlaybackEngine.cs#L379) — EQ değişince eski ve yeni ayar bir blok boyunca karıştırılır; tıkırtı duyulmaz.
-- [**ApplyLevel**](../src/Mulip.Infrastructure/Audio/PlaybackEngine.cs#L402) — Ses düzeyini ve duraklatma kısmasını kare kare yumuşatır.
-- [**CheckOutput**](../src/Mulip.Infrastructure/Audio/PlaybackEngine.cs#L443) — Sessizlikte aygıtı serbest bırakır; çalarken aygıtın hâlâ var olduğunu denetler.
+- [**Render**](../src/Mulip.Infrastructure/Audio/PlaybackEngine.cs#L214) — Ses kartı her yeni ses parçası istediğinde çağrılır: çalan, sıradaki ve kısılarak çıkan parçaları karıştırıp tampona yazar. Bu yöntem ses iş parçacığında çalışır; burada dosya açılmaz ve bekleme yapılmaz, yoksa ses kesilir.
+- [**MixCurrent**](../src/Mulip.Infrastructure/Audio/PlaybackEngine.cs#L241) — Çalan parçayı yazar; bitiş veya geçiş anı bloğun ortasına gelirse tam o karede sıradakine geçer.
+- [**CrossfadeLength**](../src/Mulip.Infrastructure/Audio/PlaybackEngine.cs#L302) — Geçiş süresi; sıradaki hazır değilse 0. Kısa parçalarda parçanın yarısını aşmaz.
+- [**MeasureEnd**](../src/Mulip.Infrastructure/Audio/PlaybackEngine.cs#L307) — Yumuşak geçiş yapılacaksa çalan parçanın sonundaki sessizlik önceden ölçülür.
+- [**Leave**](../src/Mulip.Infrastructure/Audio/PlaybackEngine.cs#L348) — Çalan parçayı kısarak bırakır; duyulmuyorsa hemen kapatır.
+- [**ApplyEqualizer**](../src/Mulip.Infrastructure/Audio/PlaybackEngine.cs#L400) — EQ değişince eski ve yeni ayar bir blok boyunca karıştırılır; tıkırtı duyulmaz.
+- [**ApplyLevel**](../src/Mulip.Infrastructure/Audio/PlaybackEngine.cs#L423) — Ses düzeyini ve duraklatma kısmasını kare kare yumuşatır.
+- [**CheckOutput**](../src/Mulip.Infrastructure/Audio/PlaybackEngine.cs#L464) — Sessizlikte aygıtı serbest bırakır; çalarken aygıtın hâlâ var olduğunu denetler.
 
 ### [Audio/Resampler.cs](../src/Mulip.Infrastructure/Audio/Resampler.cs)
 
@@ -1077,7 +1090,8 @@ _Altyapı (dosyalar, şifreleme, ses ve video)_
 
 ### [Audio/Voice.cs](../src/Mulip.Infrastructure/Audio/Voice.cs)
 
-- [**HasFrames**](../src/Mulip.Infrastructure/Audio/Voice.cs#L53) — İstenen kare sayısı beklemeden verilebilir mi?
+- [**HasFrames**](../src/Mulip.Infrastructure/Audio/Voice.cs#L69) — İstenen kare sayısı beklemeden verilebilir mi?
+- [**MeasureEnd**](../src/Mulip.Infrastructure/Audio/Voice.cs#L89) — Parçanın sonundaki sessizliği ayrı iş parçacığında ölçer. Şarkıların çoğu bir iki saniyelik sessizlikle biter; yumuşak geçiş dosyanın değil sesin sonuna göre başlamazsa yalnız sessizlik kısılır ve yeni şarkı birden başlamış gibi duyulur.
 
 ### [Backup/AccountBackups.cs](../src/Mulip.Infrastructure/Backup/AccountBackups.cs)
 

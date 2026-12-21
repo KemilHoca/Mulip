@@ -406,6 +406,14 @@ public sealed partial class LibraryViewModel : PageViewModel, IDisposable
         ApplySearch();
     }
 
+    /// <summary>Başka sayfadan gelinince yalnız bu türün şarkılarını gösterir; önceki arama ve filtreler kalkar.</summary>
+    public void ShowGenre(Guid genreId)
+    {
+        (_filters, _addedDays) = (new() { GenreId = genreId }, 0);
+        SearchText = "";
+        ApplySearch();
+    }
+
     [RelayCommand]
     private Task ResetOrderAsync() => _library.ArrangeAsync(LibraryEntity.Song, []);
 

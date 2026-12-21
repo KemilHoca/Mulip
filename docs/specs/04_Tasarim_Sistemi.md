@@ -142,6 +142,10 @@ Bilgi/uyarı/hata bildirimleri engelleyici olmaz ve müziği kesmez. Kritik hata
 
 ## 18. Erişilebilirlik ve yerelleştirme
 
+**[ONAYLANDI — 21.12.2026]** İstatistik sıralamalarında tıklanan öğe açılır: sanatçı ve albüm kendi sayfasını, tür kütüphanedeki şarkılarını açar, şarkı çalmaya başlar (sıralamanın kalanıyla sürer). Tablo görünümündeki adlar ve klavyede Enter aynı işi yapar. Odak çerçevesi grafikte yalnız klavyeyle (Tab) gelince görünür, fareyle tıklayınca çıkmaz. Zaman grafiklerinde tıklama ayrıntıyı gösterir.
+
+**[ONAYLANDI — 21.12.2026]** Tam ekranda yer daralınca önce söz ve sıra panelleri sınırlarına (260 piksel) kadar daralır, ancak ondan sonra kapak küçülür. Ana ekran raflarında yatay kaydırma çubuğu kartların altındaki boşlukta durur.
+
 Klavye gezinme, görünür odak, ekran okuyucu etiketleri, yüksek kontrast, azaltılmış hareket, yeterli hedef boyutu ve renk dışında anlamsal durum göstergeleri sağlanır. Türkçe/İngilizce çalışma anında değiştirilebilir. Görünüm dosyalarında metinler sabit yazılmaz; yerleşim metin uzamasına uyum sağlar; tarih/saat/sayı yerel biçime uyar. Ülke ve tür adları yerelleştirilir. İngilizce karşılığı olmayan özel tür İngilizce arayüzde Türkçe gösterilir.
 
 ## 19. Tasarım değişkenleri ve tekrar kullanılabilir bileşenler

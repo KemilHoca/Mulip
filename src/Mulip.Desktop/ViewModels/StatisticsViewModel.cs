@@ -26,6 +26,12 @@ public sealed record ChartData(IReadOnlyList<ChartPoint> Points, bool IsTime, Fu
     public string OtherLabel { get; init; } = "";
 }
 
+/// <summary>Grafiğin tablo görünümündeki satırı.</summary>
+public sealed record StatisticsRow(ChartPoint Point, string Value)
+{
+    public bool CanOpen => Point.Id is not null;
+}
+
 /// <summary>Üstteki özet sayı.</summary>
 /// <param name="Change">Önceki döneme göre fark; karşılaştırma kapalıysa boş.</param>
 public sealed record StatisticsTile(string Label, string Value, string Change);
@@ -66,8 +72,8 @@ public sealed partial class StatisticsCardViewModel(StatisticsPanel panel, Stati
     [NotifyPropertyChangedFor(nameof(ShowsChart), nameof(ShowsRows))]
     public partial bool ShowsTable { get; set; }
 
-    public IReadOnlyList<KeyValuePair<string, string>> Rows =>
-        Data is { } data ? [.. data.Points.Where(point => point.Value > 0).Select(point => new KeyValuePair<string, string>(point.Detail, data.Format(point.Value)))] : [];
+    public IReadOnlyList<StatisticsRow> Rows =>
+        Data is { } data ? [.. data.Points.Where(point => point.Value > 0).Select(point => new StatisticsRow(point, data.Format(point.Value)))] : [];
 
     /// <summary>Zaman ve saat grafiği sıralıdır, çubuk ve halka olamaz; sıralama grafiği çizgi olamaz.</summary>
     public IReadOnlyList<Choice<ChartKind>> Charts => [.. KindsOf(Panel.Subject).Select(kind => new Choice<ChartKind>(kind, localization[$"Chart_{kind}"]))];
@@ -87,6 +93,10 @@ public sealed partial class StatisticsCardViewModel(StatisticsPanel panel, Stati
     public static IReadOnlyList<ChartKind> KindsOf(string subject) => subject is "OverTime" or "HourOfDay" or "Weekday"
         ? [ChartKind.Column, ChartKind.Line, ChartKind.Area]
         : [ChartKind.Bar, ChartKind.Donut, ChartKind.Column];
+
+    /// <summary>Sıralamadaki öğeyi açar: sanatçı ve albüm sayfasını gösterir, şarkıyı çalar, türün şarkılarını listeler.</summary>
+    [RelayCommand]
+    private void Open(ChartPoint point) => owner.Open(Panel.Subject, point, Data?.Points ?? []);
 
     [RelayCommand]
     private void ToggleTable() => ShowsTable = !ShowsTable;
@@ -113,12 +123,17 @@ public sealed partial class StatisticsViewModel : LibraryPageViewModel
     private readonly NavigationService _navigation;
     private readonly DialogService _dialogs;
     private readonly NotificationService _notifications;
+    private readonly SongActions _songs;
+    private readonly LibraryViewModel _songPage;
 
     public StatisticsViewModel(
         LibraryService library, LocalizationService localization, ListeningHistory history, ListeningInsights insights, GoalService goals,
-        PreferencesService preferences, NavigationService navigation, DialogService dialogs, NotificationService notifications)
+        PreferencesService preferences, NavigationService navigation, DialogService dialogs, NotificationService notifications,
+        SongActions songs, LibraryViewModel songPage)
         : base(library, localization)
     {
+        _songs = songs;
+        _songPage = songPage;
         _history = history;
         _insights = insights;
         _goals = goals;
@@ -239,6 +254,32 @@ public sealed partial class StatisticsViewModel : LibraryPageViewModel
         _goals.Changed -= OnDataChanged;
         _goals.Completed -= OnGoalCompleted;
         base.Dispose();
+    }
+
+    /// <param name="ranking">Şarkı sıralaması; tıklanan şarkı bitince sıradakiyle sürer.</param>
+    public void Open(string subject, ChartPoint point, IReadOnlyList<ChartPoint> ranking)
+    {
+        if (point.Id is not { } id)
+        {
+            return;
+        }
+
+        switch (Enum.Parse<StatisticsSubject>(subject))
+        {
+            case StatisticsSubject.Artists:
+                _navigation.OpenDetail(AppPage.Artist, id);
+                break;
+            case StatisticsSubject.Albums:
+                _navigation.OpenDetail(AppPage.Album, id);
+                break;
+            case StatisticsSubject.Songs:
+                _songs.Play([.. ranking.Select(item => item.Id).OfType<Guid>()], id);
+                break;
+            case StatisticsSubject.Genres:
+                _songPage.ShowGenre(id);
+                _navigation.NavigateTo(AppPage.Library);
+                break;
+        }
     }
 
     public Task ReplaceAsync(StatisticsPanel panel, StatisticsPanel changed) =>

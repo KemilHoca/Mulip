@@ -32,16 +32,25 @@ Bu dosya, son Windows kurulum paketinden (`Mulip-0.12.0-windows-x64-kurulum.exe`
 ## Değişen davranış
 
 - Uygulama açılınca her zaman hesap listesi gelir. Şifresiz hesapların yanında açık kilit simgesi ve **Şifresiz** etiketi bulunur.
+- Bir hesaptan çıkınca da parola ekranı yerine hesap listesi açılır.
+- İstatistiklerde sıralamadaki bir sanatçıya veya albüme tıklayınca sayfası açılır, şarkıya tıklayınca şarkı çalar, türe tıklayınca o türün şarkıları listelenir.
+- **Boşluk** tuşu uygulamanın her yerinde oynatır ve duraklatır; artık seçili düğmeye basmaz. Düğmelere **Enter** ile basılır.
+- İçe aktarılan müziklerdeki yaygın tür adları hazır türlere bağlanır. Örneğin "Hip-Hop/Rap" artık ayrı bir tür açmaz, **Hip Hop** olur.
 - Uygulama normal kapatıldıysa, listeden seçilen son şifreli hesap parola sorulmadan açılır.
 
 ## Düzeltilen hatalar
 
+- Yumuşak geçiş, şarkı kendiliğinden bitince duyulmuyordu. Şarkıların çoğu birkaç saniyelik sessizlikle bittiği için geçiş sessizliğin içinde kalıyordu. Artık geçiş sesin gerçekten bittiği yere göre başlar.
+- İstatistik grafiklerine tıklayınca çıkan yeşil çerçeve kaldırıldı.
+- Tam ekranda pencere daralınca artık önce sözler ve sıra paneli daralır, kapak en son küçülür.
+- Ana ekrandaki raflarda kaydırma çubuğu kartların yazısını örtmüyor.
 - Müzik veya video dönüştürme iptal edilince geride bazen geçici dosya kalabiliyordu. Windows dosyayı kısa süre kilitli tuttuğu için silme artık birkaç kez deneniyor.
-- macOS için FFmpeg derleme betiği düzeltildi (henüz Mac üzerinde denenmedi).
+- macOS için FFmpeg derleme betiği düzeltildi; GitHub'ın Mac bilgisayarında derleniyor (kullanıcı Mac'inde henüz denenmedi).
 
 ## Testler ve belgeler
 
 - Şifresiz hesaplar için otomatik testler eklendi: hesap açma, parola, güvenlik sorusu, yedek, birleştirme ve yarıda kesilme.
+- Yumuşak geçiş, istatistik tıklamaları, Boşluk tuşu, tür adları ve tam ekran yerleşimi için testler eklendi.
 - Bazen gereksiz yere başarısız olan bir sürükleme testi düzeltildi.
 - Kodda gezinmek için iki dizin eklendi: [Fonksiyon Dizini](docs/Fonksiyon_Dizini.md) ve [Arayüz Dizini](docs/Arayuz_Dizini.md).
 - Ürün, mimari ve güvenlik belgeleri şifresiz hesaplara göre güncellendi.

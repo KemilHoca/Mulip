@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Windows.Input;
 using Avalonia;
 using Avalonia.Automation.Peers;
 using Avalonia.Controls;
@@ -14,7 +15,8 @@ namespace Mulip.Desktop.Views;
 
 /// <summary>
 /// Çizgi, alan, sütun, yatay çubuk ve halka grafik. Nokta fareyle veya ok tuşlarıyla seçilir; ayrıntısı grafiğin
-/// üstünde gösterilir. Renkler açık ve koyu yüzeyde renk körlüğü denetiminden geçmiştir.
+/// üstünde gösterilir. Sanatçı, şarkı, albüm veya tür gösteren nokta tıklanınca ya da Enter ile açılır. Renkler açık ve koyu
+/// yüzeyde renk körlüğü denetiminden geçmiştir.
 /// </summary>
 public sealed class ChartView : Control
 {
@@ -37,11 +39,15 @@ public sealed class ChartView : Control
     /// <summary>Yazı boyutu ayarıyla değişir; eksenlere ayrılan yer de onunla büyür.</summary>
     public static readonly StyledProperty<double> TextSizeProperty = AvaloniaProperty.Register<ChartView, double>(nameof(TextSize), StandardTextSize);
 
+    /// <summary>Kimliği olan noktayı (sanatçı, şarkı, albüm, tür) açar; tarih ve saat noktalarında kullanılmaz.</summary>
+    public static readonly StyledProperty<ICommand?> OpenCommandProperty = AvaloniaProperty.Register<ChartView, ICommand?>(nameof(OpenCommand));
+
     private const double StandardTextSize = 12;
     private const double TopSpace = 10;
     private const double MaxBar = 24;
     private const int DonutSlices = 5;
 
+    private static readonly Cursor HandCursor = new(StandardCursorType.Hand);
     private static readonly Color[] LightSeries = [Color.Parse("#00A878"), Color.Parse("#F47230"), Color.Parse("#257DE0"), Color.Parse("#F2A600"), Color.Parse("#6A4CE2")];
     private static readonly Color[] DarkSeries = [Color.Parse("#00A878"), Color.Parse("#E76624"), Color.Parse("#338CED"), Color.Parse("#D28E05"), Color.Parse("#9887EF")];
 
@@ -49,6 +55,9 @@ public sealed class ChartView : Control
     private DateTime _animatedFrom;
     private double _growth = 1;
     private int _hovered = -1;
+
+    /// <summary>Basılan ve bırakılınca açılacak nokta.</summary>
+    private ChartPoint? _pressed;
 
     /// <summary>Tıklanarak seçimi kaldırılan nokta; fare ondan ayrılana kadar üzerine gelmek onu yeniden göstermez.</summary>
     private int _released = -1;
@@ -129,6 +138,12 @@ public sealed class ChartView : Control
         set => SetValue(SurfaceProperty, value);
     }
 
+    public ICommand? OpenCommand
+    {
+        get => GetValue(OpenCommandProperty);
+        set => SetValue(OpenCommandProperty, value);
+    }
+
     private IReadOnlyList<ChartPoint> Points => Data?.Points ?? [];
 
     private Color[] Series => ActualThemeVariant == Avalonia.Styling.ThemeVariant.Light ? LightSeries : DarkSeries;
@@ -157,7 +172,8 @@ public sealed class ChartView : Control
                 break;
         }
 
-        if (IsFocused)
+        // Çerçeve yalnız Tab ile gelindiğinde çizilir: klavye kullanan nerede olduğunu görür, fareyle tıklayan görmez.
+        if (Classes.Contains(":focus-visible"))
         {
             context.DrawRectangle(null, new Pen(new SolidColorBrush(Series[0]), 1), new RoundedRect(new Rect(Bounds.Size).Deflate(0.5), 6));
         }
@@ -191,20 +207,30 @@ public sealed class ChartView : Control
     protected override void OnPointerMoved(PointerEventArgs e)
     {
         base.OnPointerMoved(e);
-        SetHovered(HitTest(e.GetPosition(this)));
+        var index = HitTest(e.GetPosition(this));
+        SetHovered(index);
+        Cursor = OpenableAt(index) is null ? null : HandCursor;
     }
 
     protected override void OnPointerExited(PointerEventArgs e)
     {
         base.OnPointerExited(e);
         SetHovered(-1);
+        Cursor = null;
     }
 
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
-        Focus();
+        Focus(NavigationMethod.Pointer);
+        e.Handled = true;
         var index = HitTest(e.GetPosition(this));
+        _pressed = e.Properties.IsLeftButtonPressed ? OpenableAt(index) : null;
+        if (_pressed is not null)
+        {
+            return;
+        }
+
         if (index >= 0 && index == SelectedIndex)
         {
             // Aynı noktaya ikinci tıklama seçimi kaldırır; fare hâlâ üstünde olsa da ayrıntı kapanır.
@@ -214,7 +240,20 @@ public sealed class ChartView : Control
 
         SetCurrentValue(SelectedIndexProperty, index);
         InvalidateVisual();
-        e.Handled = true;
+    }
+
+    protected override void OnPointerReleased(PointerReleasedEventArgs e)
+    {
+        base.OnPointerReleased(e);
+
+        // Düğmedeki gibi: fare başka yere kaydırılıp bırakılırsa bir şey açılmaz.
+        var (pressed, position) = (_pressed, e.GetPosition(this));
+        _pressed = null;
+        if (pressed is not null && new Rect(Bounds.Size).Contains(position) && OpenableAt(HitTest(position)) == pressed)
+        {
+            OpenCommand!.Execute(pressed);
+            e.Handled = true;
+        }
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
@@ -249,11 +288,23 @@ public sealed class ChartView : Control
             SetCurrentValue(SelectedIndexProperty, Math.Clamp(SelectedIndex + (e.Key == forward ? 1 : -1), 0, Points.Count - 1));
             e.Handled = true;
         }
+        else if (e.Key == Key.Enter && OpenableAt(SelectedIndex) is { } point)
+        {
+            OpenCommand!.Execute(point);
+            e.Handled = true;
+        }
         else if (e.Key == Key.Escape && SelectedIndex >= 0)
         {
             SetCurrentValue(SelectedIndexProperty, -1);
             e.Handled = true;
         }
+    }
+
+    /// <summary>Açılabilecek nokta; boş alan, tarih noktası ve "Diğer" dilimi için boştur.</summary>
+    private ChartPoint? OpenableAt(int index)
+    {
+        var points = Kind == ChartKind.Donut ? Slices() : Points;
+        return index >= 0 && index < points.Count && points[index] is { Id: not null } point && OpenCommand?.CanExecute(point) == true ? point : null;
     }
 
     protected override AutomationPeer OnCreateAutomationPeer() => new ChartPeer(this);

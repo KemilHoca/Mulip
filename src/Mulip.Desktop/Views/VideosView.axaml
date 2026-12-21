@@ -41,7 +41,7 @@
       <Panel>
         <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource Str.Video_Empty}" IsVisible="{Binding IsEmpty}" />
         <TextBlock Classes="muted" Text="{DynamicResource Str.Library_NoResultsText}" IsVisible="{Binding HasNoResults}" />
-        <ListBox x:Name="VideoList" Classes="rows space-selects" ItemsSource="{Binding Videos}" DoubleTapped="OnDoubleTapped" KeyDown="OnListKeyDown"
+        <ListBox x:Name="VideoList" Classes="rows" ItemsSource="{Binding Videos}" DoubleTapped="OnDoubleTapped" KeyDown="OnListKeyDown"
                  ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="{DynamicResource Str.Nav_Videos}">
           <ListBox.Styles>
             <Style Selector="ListBoxItem" x:DataType="vm:VideoRow">

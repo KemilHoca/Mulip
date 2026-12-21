@@ -136,9 +136,31 @@ public sealed class PlayerUiTests
         shell.Window.KeyPressQwerty(PhysicalKey.Space, RawInputModifiers.None);
         Assert.False(shell.Player.IsPlaying);
 
+        shell.Window.KeyReleaseQwerty(PhysicalKey.Space, RawInputModifiers.None);
+
         shell.Find<TextBox>("SearchBox").Focus();
         shell.Window.KeyPressQwerty(PhysicalKey.Space, RawInputModifiers.None);
+        shell.Window.KeyReleaseQwerty(PhysicalKey.Space, RawInputModifiers.None);
         Assert.False(shell.Player.IsPlaying);
+
+        // Odak bir düğmedeyken de oynatır; düğmeye basmaz (özellik turu 2, 10. madde).
+        var fullScreen = shell.Find<Button>("EnterFullScreen");
+        Assert.True(fullScreen.Focus());
+        shell.Window.KeyPressQwerty(PhysicalKey.Space, RawInputModifiers.None);
+        shell.Window.KeyReleaseQwerty(PhysicalKey.Space, RawInputModifiers.None);
+        Assert.True(shell.Player.IsPlaying);
+        Assert.False(shell.Player.IsFullScreen);
+
+        // Açık bir kutunun düğmesi de Boşluk ile çalışmaz.
+        _ = shell.ViewModel.Statistics.OpenYearCommand.ExecuteAsync(null);
+        shell.Settle();
+        Assert.True(shell.Dialogs.IsOpen);
+        var cancel = shell.Window.GetVisualDescendants().OfType<Button>().First(button => button.IsCancel && button.IsEffectivelyVisible);
+        Assert.True(cancel.Focus());
+        shell.Window.KeyPressQwerty(PhysicalKey.Space, RawInputModifiers.None);
+        shell.Window.KeyReleaseQwerty(PhysicalKey.Space, RawInputModifiers.None);
+        Assert.False(shell.Player.IsPlaying);
+        Assert.True(shell.Dialogs.IsOpen);
     }
 
     [AvaloniaFact]

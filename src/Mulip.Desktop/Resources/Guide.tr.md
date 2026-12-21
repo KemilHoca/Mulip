@@ -79,7 +79,7 @@ Uygulamayı normal kapatıp açınca sorulmaz. Bilgisayar yeniden başlarsa, uyg
 `Ctrl+F` Arama sayfasını açar
 `Ctrl+Z` Son işlemi geri alır
 `Ctrl+Y` Geri alınanı yineler
-`Boşluk` Oynatır veya duraklatır
+`Boşluk` Her yerde oynatır veya duraklatır; düğmelere `Enter` basar
 `Esc` Tam ekrandan veya açık kutudan çıkar
 ## Listelerde
 `Enter` Seçili şarkıyı çalar, kartı açar

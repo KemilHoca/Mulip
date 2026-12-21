@@ -30,7 +30,7 @@
           <Viewbox x:Name="FrontArtwork" Stretch="Uniform" MaxHeight="560" IsVisible="{Binding !Canvas.IsInFrontNow}">
             <views:ArtworkView Width="480" Height="480" DecodeWidth="1000" Source="{Binding Song.Artwork, FallbackValue={x:Null}}" />
           </Viewbox>
-          <StackPanel Grid.Row="1" Spacing="4" HorizontalAlignment="Center">
+          <StackPanel x:Name="StageText" Grid.Row="1" Spacing="4" HorizontalAlignment="Center">
             <TextBlock Classes="h1" TextAlignment="Center" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"
                        Text="{Binding Song.Title, FallbackValue=''}" />
             <TextBlock FontSize="{DynamicResource FontSize.H3}" TextAlignment="Center" TextWrapping="Wrap" Text="{Binding Song.AllArtists, FallbackValue=''}" />

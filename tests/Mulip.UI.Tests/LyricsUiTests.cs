@@ -247,6 +247,21 @@ public sealed class LyricsUiTests : IDisposable
         await AssertStageCenteredAsync("LyricsPanel");
         Assert.InRange(shell.Find<Control>("LyricsPanel").Bounds.Width, 260, 459);
 
+        // Önce panel daralır, kapak boyunu korur; panel sınırına (260) gelmeden kapak küçülmez.
+        var artwork = shell.Find<Viewbox>("FrontArtwork");
+        var full = artwork.Bounds.Width;
+        foreach (var width in (int[])[1240, 1150, 1080, 1000, 900])
+        {
+            shell.Window.Width = width;
+            await AssertStageCenteredAsync("LyricsPanel");
+            Assert.True(
+                artwork.Bounds.Width >= full - 1 || shell.Find<Control>("LyricsPanel").Bounds.Width < 261,
+                $"{width}: kapak {artwork.Bounds.Width}, panel {shell.Find<Control>("LyricsPanel").Bounds.Width}");
+        }
+
+        Assert.True(artwork.Bounds.Width < full);
+        shell.Capture("tam-ekran-dar");
+
         void AssertActiveLineCentered()
         {
             var line = view.GetVisualDescendants().OfType<Button>().Single(button => button.Classes.Contains("active") && button.Classes.Contains("lyric"));

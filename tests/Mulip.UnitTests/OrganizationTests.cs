@@ -376,6 +376,31 @@ public sealed class OrganizationTests
         Assert.Equal(LibraryError.Protected, (await _library.DeleteGenreAsync(GenreCatalog.All[0].Id)).Error);
     }
 
+    /// <summary>Müzik dosyalarındaki yaygın başka adlar yerleşik türü bulur; kullanıcının kendi türü ve elle yazdığı ad değişmez.</summary>
+    [Theory]
+    [InlineData("Hip-Hop/Rap", "Hip Hop")]
+    [InlineData("alternative rock", "Alternatif")]
+    [InlineData("Enstrumental", "Enstrümantal")]
+    [InlineData("Soundtracks", "Film Müziği")]
+    [InlineData("Drum & Bass", "Drum and Bass")]
+    [InlineData("RnB", "R&B")]
+    [InlineData("jazz", "Caz")]
+    [InlineData("TÜRKÜ", "Türk Halk Müziği")]
+    [InlineData("Indie Pop", null)]
+    public void Genre_names_in_files_match_the_built_in_list(string name, string? expected)
+    {
+        Assert.Equal(expected, LibraryQueries.MatchGenre(GenreCatalog.All, name)?.Name);
+        var own = new Genre { Id = Guid.NewGuid(), Name = name, LastModifiedAt = _clock.Now };
+        if (LibraryQueries.FindGenre(GenreCatalog.All, name) is null)
+        {
+            Assert.Same(own, LibraryQueries.MatchGenre([.. GenreCatalog.All, own], name));
+        }
+    }
+
+    [Fact]
+    public void Every_other_genre_name_points_to_one_built_in_genre() => Assert.All(
+        GenreCatalog.Synonyms, pair => Assert.Equal(pair.Name, LibraryQueries.MatchGenre(GenreCatalog.All, pair.OtherName)?.Name));
+
     [Fact]
     public async Task Filters_combine_and_sorting_is_stable()
     {

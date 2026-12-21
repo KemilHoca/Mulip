@@ -12,6 +12,15 @@ internal sealed class Voice : IDisposable
     private const int ReadyFrames = AudioFormatInfo.SampleRate / 10;
     private const int BlockFrames = 2048;
 
+    /// <summary>Yumuşak geçiş için şarkının sonunda taranan bölüm.</summary>
+    private const int TailSeconds = 20;
+
+    /// <summary>Sondaki sessizliğin en çok bu kadarı atlanır; sıradaki parça 10 saniye önce hazırlandığı için daha uzunu yetişmez.</summary>
+    private const int MaxSilenceSeconds = 8;
+
+    /// <summary>Bölümün en yüksek yerinden bu kadar (35 dB) kısık olan son, yeni şarkının altında duyulmaz.</summary>
+    private const double SilenceRatio = 0.0178;
+
     private readonly float[] _ring = new float[CapacityFrames * 2];
     private readonly AutoResetEvent _hasRoom = new(false);
     private readonly IAudioDecoderFactory _decoders;
@@ -19,6 +28,8 @@ internal sealed class Voice : IDisposable
     private long _written;
     private long _consumed;
     private long _lengthFrames;
+    private long _audibleFrames = -1;
+    private volatile bool _isMeasuring;
     private volatile bool _isOpened;
     private volatile bool _isDecoded;
     private volatile bool _hasFailed;
@@ -45,6 +56,11 @@ internal sealed class Voice : IDisposable
 
     public long LengthFrames => Interlocked.Read(ref _lengthFrames);
 
+    /// <summary>Sesin gerçekten bittiği yer. <see cref="MeasureEnd"/> bitene kadar parçanın tam uzunluğudur.</summary>
+    public long AudibleFrames => Interlocked.Read(ref _audibleFrames) is >= 0 and var frames ? Math.Min(frames, LengthFrames) : LengthFrames;
+
+    public bool IsMeasuring => _isMeasuring;
+
     public long PositionFrames => _startFrame + Interlocked.Read(ref _consumed);
 
     private long Available => Interlocked.Read(ref _written) - Interlocked.Read(ref _consumed);
@@ -64,6 +80,84 @@ internal sealed class Voice : IDisposable
         Interlocked.Add(ref _consumed, frames);
         _hasRoom.Set();
         return frames;
+    }
+
+    /// <summary>
+    /// Parçanın sonundaki sessizliği ayrı iş parçacığında ölçer. Şarkıların çoğu bir iki saniyelik sessizlikle biter; yumuşak
+    /// geçiş dosyanın değil sesin sonuna göre başlamazsa yalnız sessizlik kısılır ve yeni şarkı birden başlamış gibi duyulur.
+    /// </summary>
+    public void MeasureEnd()
+    {
+        if (_isMeasuring || Interlocked.Read(ref _audibleFrames) >= 0)
+        {
+            return;
+        }
+
+        _isMeasuring = true;
+        new Thread(FindAudibleEnd) { IsBackground = true, Name = "Mulip parça sonu", Priority = ThreadPriority.BelowNormal }.Start();
+    }
+
+    private void FindAudibleEnd()
+    {
+        try
+        {
+            using var stream = Track.Open();
+            using var decoder = _decoders.Open(stream);
+            var (rate, channels, length) = (decoder.SampleRate, decoder.Channels, decoder.LengthFrames);
+            var start = Math.Max(0, length - ((long)TailSeconds * rate));
+            if (start > 0 && !decoder.Seek(start))
+            {
+                return;
+            }
+
+            // 50 ms'lik parçaların ortalama gücü; tek bir çıtırtı "ses var" sayılmaz.
+            var window = new float[Math.Max(1, rate / 20) * channels];
+            var levels = new List<double>();
+            while (!_isDisposed)
+            {
+                var read = 0;
+                while (read < window.Length && decoder.Read(window.AsSpan(read)) is > 0 and var frames)
+                {
+                    read += frames * channels;
+                }
+
+                if (read == 0)
+                {
+                    break;
+                }
+
+                var sum = 0.0;
+                foreach (var sample in window.AsSpan(0, read))
+                {
+                    sum += sample * sample;
+                }
+
+                levels.Add(Math.Sqrt(sum / read));
+                if (read < window.Length)
+                {
+                    break;
+                }
+            }
+
+            if (_isDisposed || levels.Count == 0)
+            {
+                return;
+            }
+
+            var limit = levels.Max() * SilenceRatio;
+            var last = levels.FindLastIndex(level => level > limit);
+            var end = last == levels.Count - 1 || last < 0 ? length : start + ((last + 1L) * (window.Length / channels));
+            end = Math.Max(end, length - ((long)MaxSilenceSeconds * rate));
+            Interlocked.Exchange(ref _audibleFrames, (long)((double)end * AudioFormatInfo.SampleRate / rate));
+        }
+        catch (Exception)
+        {
+            // Ölçülemezse geçiş dosyanın sonuna göre yapılır; parçanın kendisi bozuksa bunu çalan ses bildirir.
+        }
+        finally
+        {
+            _isMeasuring = false;
+        }
     }
 
     public void Dispose()

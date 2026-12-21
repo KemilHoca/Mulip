@@ -55,6 +55,54 @@ public static class GenreCatalog
         ("Dünya Müziği", "World Music"),
     ];
 
+    /// <summary>
+    /// Müzik dosyalarında aynı tür için kullanılan başka adlar. Yalnız gerçekten aynı anlama gelenler yazılır; "Indie Pop" gibi
+    /// daha dar bir tür kendi adıyla kalır.
+    /// </summary>
+    private static readonly (string Name, string[] Others)[] OtherNames =
+    [
+        ("Türk Halk Müziği", ["THM", "Halk Müziği", "Türkü", "Türküler", "Turkish Folk Music"]),
+        ("Türk Sanat Müziği", ["TSM", "Sanat Müziği", "Klasik Türk Müziği", "Turkish Art Music", "Turkish Classical Music", "Ottoman Classical"]),
+        ("Arabesk", ["Arabesk Müzik", "Turkish Arabesque"]),
+        ("Fantezi", ["Fantezi Müzik"]),
+        ("Özgün Müzik", ["Özgün"]),
+        ("Anadolu Rock", ["Anadolu Pop", "Anatolian Pop", "Turkish Psychedelic"]),
+        ("Türkçe Pop", ["Türk Pop", "Türk Pop Müziği", "Turkish Pop Music"]),
+        ("Türkçe Rap", ["Türk Rap", "Turkish Hip Hop", "Türkçe Hip Hop"]),
+        ("Oyun Havası", ["Oyun Havaları"]),
+        ("İlahi", ["İlahiler", "Hymns"]),
+        ("Pop", ["Pop Music", "Pop Müzik"]),
+        ("Rock", ["Rock Music", "Rock Müzik", "Rock and Roll", "Rock & Roll", "Rock'n'Roll"]),
+        ("Alternatif", ["Alternative Rock", "Alternatif Rock", "Alt Rock", "Alternatif Müzik"]),
+        ("Indie", ["Independent", "Bağımsız"]),
+        ("Metal", ["Heavy Metal", "Metal Music"]),
+        ("Punk", ["Punk Rock"]),
+        ("Progresif Rock", ["Prog Rock", "Progressive", "Progresif"]),
+        ("Caz", ["Jazz Music", "Caz Müziği"]),
+        ("Soul", ["Soul Music"]),
+        ("R&B", ["R and B", "R'n'B", "Rhythm and Blues", "Rhythm & Blues", "Contemporary R&B", "R&B/Soul"]),
+        ("Hip Hop", ["Hip Hop/Rap", "Rap/Hip Hop", "Rap and Hip Hop", "Hip Hop Music"]),
+        ("Rap", ["Rap Music", "Rap Müzik"]),
+        ("Reggae", ["Reggae Music"]),
+        ("Country", ["Country Music"]),
+        ("Folk", ["Folk Music", "Folk Müzik"]),
+        ("Latin", ["Latin Music", "Latin Müzik", "Latino"]),
+        ("Disko", ["Disco Music"]),
+        ("Elektronik", ["Electronica", "Electronic Music", "Elektronik Müzik", "Electronic Dance Music", "EDM", "Electro"]),
+        ("House", ["House Music"]),
+        ("Techno", ["Tekno"]),
+        ("Drum and Bass", ["Drum & Bass", "Drum'n'Bass", "D&B", "DnB"]),
+        ("Ambient", ["Ambiyans", "Ambient Music"]),
+        ("Lo-fi", ["Low Fidelity", "Lo-fi Hip Hop", "Lo-fi Beats", "Chillhop"]),
+        ("Synthwave", ["Synth Wave", "Retrowave"]),
+        ("Klasik", ["Classical Music", "Klasik Müzik", "Klasik Batı Müziği"]),
+        ("Film Müziği", ["Soundtracks", "OST", "Original Soundtrack", "Film Score", "Movie Soundtrack", "Film Müzikleri"]),
+        ("Oyun Müziği", ["Game", "Game Music", "Game Soundtrack", "Video Game Soundtrack", "Oyun Müzikleri"]),
+        ("Çocuk Şarkıları", ["Çocuk", "Çocuk Müziği", "Çocuk Şarkısı", "Children", "Children's", "Kids", "Kids Music"]),
+        ("Enstrümantal", ["Enstrümental", "Enstrumantal", "Instrumental Music", "Sözsüz"]),
+        ("Dünya Müziği", ["World", "Dünya", "Etnik", "Ethnic"]),
+    ];
+
     private static readonly HashSet<Guid> Ids = [.. Names.Select((_, index) => IdAt(index))];
 
     /// <summary>Listeye yalnız sondan ekleme yapılır; sıra değişirse kimlikler başka türe kayar.</summary>
@@ -68,6 +116,10 @@ public static class GenreCatalog
             LastModifiedAt = DateTimeOffset.UnixEpoch,
         }),
     ];
+
+    /// <summary>Yerleşik türlerin başka adları ve karşılık geldikleri tür.</summary>
+    public static IReadOnlyList<(string OtherName, string Name)> Synonyms { get; } =
+        [.. OtherNames.SelectMany(genre => genre.Others.Select(other => (other, genre.Name)))];
 
     public static bool Contains(Guid genreId) => Ids.Contains(genreId);
 

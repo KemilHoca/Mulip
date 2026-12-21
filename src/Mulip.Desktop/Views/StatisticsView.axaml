@@ -127,14 +127,18 @@
                     <TextBlock Classes="h3" FontSize="{DynamicResource FontSize.Body}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0" Text="{Binding Title}" />
                   </DockPanel>
                   <Panel MinHeight="220">
-                    <views:ChartView Data="{Binding Data}" Kind="{Binding Chart}" ReducesMotion="{Binding ReducesMotion}" VerticalAlignment="Top"
+                    <views:ChartView Data="{Binding Data}" Kind="{Binding Chart}" OpenCommand="{Binding OpenCommand}" ReducesMotion="{Binding ReducesMotion}" VerticalAlignment="Top"
                                      AutomationProperties.Name="{Binding Title}" IsVisible="{Binding ShowsChart}" />
                     <ItemsControl ItemsSource="{Binding Rows}" IsVisible="{Binding ShowsRows}">
                       <ItemsControl.ItemTemplate>
-                        <DataTemplate>
+                        <DataTemplate x:DataType="vm:StatisticsRow">
                           <DockPanel Margin="0,3">
                             <TextBlock DockPanel.Dock="Right" Text="{Binding Value}" />
-                            <TextBlock TextTrimming="CharacterEllipsis" Text="{Binding Key}" />
+                            <Button Classes="text" HorizontalAlignment="Left" IsVisible="{Binding CanOpen}" CommandParameter="{Binding Point}"
+                                    Command="{Binding $parent[ItemsControl].((vm:StatisticsCardViewModel)DataContext).OpenCommand}">
+                              <TextBlock TextTrimming="CharacterEllipsis" Text="{Binding Point.Detail}" />
+                            </Button>
+                            <TextBlock TextTrimming="CharacterEllipsis" Text="{Binding Point.Detail}" IsVisible="{Binding !CanOpen}" />
                           </DockPanel>
                         </DataTemplate>
                       </ItemsControl.ItemTemplate>

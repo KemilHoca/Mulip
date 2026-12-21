@@ -422,7 +422,7 @@ public sealed class PlaybackService : IAsyncDisposable
         switch (engineEvent.Kind)
         {
             case EngineEventKind.TrackStarted when _prepared is { } prepared && prepared.Token == engineEvent.Token:
-                FinishAttempt();
+                FinishAttempt(engineEvent.PreviousEnd);
                 _token = prepared.Token;
                 _prepared = null;
                 _failuresInRow = 0;
@@ -716,11 +716,11 @@ public sealed class PlaybackService : IAsyncDisposable
     /// Şarkı kendi sonuna ulaştı. Son okumadan sonra çalan kısım da duyulmuştur; yumuşak geçişte sıradakinin üstüne
     /// binen son saniyeler sayılmaz.
     /// </summary>
-    private void FinishAttempt()
+    private void FinishAttempt(TimeSpan? left = null)
     {
         if (_attempt is { } attempt)
         {
-            var end = attempt.Song.Duration - TimeSpan.FromSeconds(_appliedSettings.CrossfadeSeconds);
+            var end = left ?? attempt.Song.Duration - TimeSpan.FromSeconds(_appliedSettings.CrossfadeSeconds);
             var rest = end - attempt.Position;
             _attempt = rest > TimeSpan.Zero ? attempt with { Listened = attempt.Listened + rest, Position = end } : attempt;
         }

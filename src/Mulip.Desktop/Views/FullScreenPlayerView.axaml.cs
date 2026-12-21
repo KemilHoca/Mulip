@@ -20,6 +20,10 @@ public sealed partial class FullScreenPlayerView : UserControl
     /// <summary>Yer yetmezse panel bu genişliğe kadar daralır; daha dar pencerede kapağın kenarını örter.</summary>
     private const double MinPanelWidth = 260;
 
+    /// <summary>Kapağın en büyük boyu (görünüşteki sınırla aynı) ve altındaki yazıyla arası.</summary>
+    private const double MaxArtwork = 560;
+    private const double TextGap = 20;
+
     private const double LyricsWidth = 460;
     private const double QueueWidth = 320;
 
@@ -50,15 +54,17 @@ public sealed partial class FullScreenPlayerView : UserControl
 
     /// <summary>
     /// İki yana, açık panellerin genişi kadar eşit boşluk verir: içerik ortada kalır, geniş ekranda hiçbir şey kaymaz.
-    /// Dar ekranda önce kapak küçülür, sonra paneller daralır; kapak ve yazılar panellerin altında kalmaz.
+    /// Dar ekranda önce paneller sınırlarına kadar daralır, ancak ondan sonra kapak küçülür (özellik turu 2, 1. madde); kapak ve
+    /// yazılar panellerin altında kalmaz.
     /// </summary>
     private void PlaceStage()
     {
         var (lyrics, queue) = (_viewModel?.IsFullScreenLyricsOpen == true, _viewModel?.IsFullScreenQueueOpen == true);
 
-        // Kapağa en az MinStageWidth bıraktıktan sonra bir yana düşen yer; her panel en çok bu kadar geniş olur.
+        // Kapağın bu yükseklikte alabileceği en büyük boy. Paneller, ona yer bıraktıktan sonra bir yana kalan kadar geniş olur.
+        var artwork = Math.Clamp(StageArea.Bounds.Height - StageText.DesiredSize.Height - TextGap, MinStageWidth, MaxArtwork);
+        var room = Math.Max(MinPanelWidth, ((StageArea.Bounds.Width - artwork) / 2) - Gap);
         var half = Math.Max(0, (StageArea.Bounds.Width - MinStageWidth) / 2);
-        var room = Math.Max(MinPanelWidth, half - Gap);
         LyricsPanel.Width = Math.Min(LyricsWidth, room);
         QueuePanel.Width = Math.Min(QueueWidth, room);
 

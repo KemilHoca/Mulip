@@ -293,6 +293,76 @@ public sealed class AudioEngineTests : IDisposable
         }
     }
 
+    /// <summary>Şarkının sonundaki sessizlikte değil, sesin bittiği yerde kısılır; yeni şarkı sessizliğin ardından birden başlamaz.</summary>
+    [Fact]
+    public void Crossfade_starts_before_the_silent_end_of_the_song()
+    {
+        var (first, second) = (Track(6, sampleRate: 44100, silentFrom: 4), Track(4, 660));
+        _engine.Apply(AudioSettings.Default with { CrossfadeSeconds = 1 });
+        _engine.Play(first, TimeSpan.Zero, startPaused: false);
+        _engine.Prepare(second);
+        var sound = Render(5);
+
+        // Ses 4. saniyede bitiyor: geçiş 3–4 arasındadır ve ortasında ikisi de duyulur.
+        Assert.Equal(0.5, Level(sound, 440, 2.5, 2.9), 0.02);
+        Assert.InRange(Level(sound, 440, 3.45, 3.55), 0.3, 0.4);
+        Assert.InRange(Level(sound, 660, 3.45, 3.55), 0.3, 0.4);
+        Assert.Equal(0.5, Level(sound, 660, 4.2, 4.8), 0.02);
+        AssertNoClick(sound);
+
+        Assert.True(_engine.TryTakeEvent(out var started));
+        Assert.Equal((EngineEventKind.TrackStarted, second.Token), (started.Kind, started.Token));
+        Assert.Equal(3, started.PreviousEnd!.Value.TotalSeconds, 0.06);
+    }
+
+    /// <summary>Aynı ölçüm gerçek FLAC dosyasında: sonda tam sessizlik yerine çok kısık gürültü vardır.</summary>
+    [Fact]
+    public void Quiet_end_of_a_real_flac_is_found()
+    {
+        MediaFixture.RequireFfmpeg();
+        var folder = Directory.CreateTempSubdirectory("mulip-test-").FullName;
+        try
+        {
+            var file = Path.Combine(folder, "a.flac");
+            MediaFixture.Run("-f", "lavfi", "-i", "sine=f=440:r=44100:d=30", "-f", "lavfi", "-i", "anoisesrc=r=44100:d=33:a=0.001",
+                "-filter_complex", "[0]apad=whole_dur=33[a];[a][1]amix=normalize=0", "-ac", "2", "-c:a", "flac", file);
+            using var audio = new SoundFlowAudio();
+            using var voice = new Voice(new EngineTrack(Guid.NewGuid(), () => File.OpenRead(file), 1), TimeSpan.Zero, audio);
+            Assert.True(SpinWait.SpinUntil(() => voice.LengthFrames > 0, 5000));
+            voice.MeasureEnd();
+            Assert.True(SpinWait.SpinUntil(() => !voice.IsMeasuring, 10_000));
+            Assert.Equal(33, (double)voice.LengthFrames / Rate, 0.1);
+            Assert.Equal(30, (double)voice.AudibleFrames / Rate, 0.1);
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    /// <summary>Geçiş kapalıyken hiçbir şey atlanmaz: albümler boşluklarıyla, kesintisiz çalar.</summary>
+    [Fact]
+    public void Silent_end_is_kept_without_crossfade()
+    {
+        _engine.Play(Track(3, silentFrom: 1), TimeSpan.Zero, startPaused: false);
+        _engine.Prepare(Track(2, 660));
+        var sound = Render(4);
+        Assert.True(Peak(sound, 1.1, 2.9) < 0.001);
+        Assert.Equal(0.5, Level(sound, 660, 3.2, 3.8), 0.02);
+    }
+
+    /// <summary>Geçiş bir ses bloğunun ortasına denk gelince giden parça da tam o noktadan sürer.</summary>
+    [Fact]
+    public void Crossfade_starting_inside_a_block_does_not_click()
+    {
+        _engine.Apply(AudioSettings.Default with { CrossfadeSeconds = 1 });
+        _engine.Play(Track(3.0041), TimeSpan.Zero, startPaused: false);
+        _engine.Prepare(Track(3, 660));
+        var sound = Render(3.5);
+        AssertNoClick(sound);
+        Assert.InRange(Level(sound, 440, 2.45, 2.55), 0.3, 0.4);
+    }
+
     /// <summary>Şifreli biçim henüz uygulamaya bağlı değildir; burada oynatıcıyla birlikte çalıştığı denenir.</summary>
     [Fact]
     public void Encrypted_music_decodes_to_the_same_samples_and_damage_is_reported()
@@ -345,9 +415,9 @@ public sealed class AudioEngineTests : IDisposable
     }
 
     private static EngineTrack Track(
-        double seconds, double frequency = 440, double amplitude = 0.5, int sampleRate = Rate, int channels = 2, double startSeconds = 0)
+        double seconds, double frequency = 440, double amplitude = 0.5, int sampleRate = Rate, int channels = 2, double startSeconds = 0, double silentFrom = 3600)
     {
-        var specification = FormattableString.Invariant($"{seconds}|{frequency}|{amplitude}|{sampleRate}|{channels}|{startSeconds}");
+        var specification = FormattableString.Invariant($"{seconds}|{frequency}|{amplitude}|{sampleRate}|{channels}|{startSeconds}|{silentFrom}");
         return new EngineTrack(Guid.NewGuid(), () => new MemoryStream(System.Text.Encoding.UTF8.GetBytes(specification)), 1);
     }
 
@@ -449,10 +519,10 @@ public sealed class AudioEngineTests : IDisposable
         {
             var parts = new StreamReader(stream).ReadToEnd().Split('|')
                 .Select(part => double.Parse(part, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
-            return new Sine(parts[0], parts[1], parts[2], (int)parts[3], (int)parts[4], parts[5]);
+            return new Sine(parts[0], parts[1], parts[2], (int)parts[3], (int)parts[4], parts[5], parts[6]);
         }
 
-        private sealed class Sine(double seconds, double frequency, double amplitude, int rate, int channels, double start) : IAudioDecoder
+        private sealed class Sine(double seconds, double frequency, double amplitude, int rate, int channels, double start, double silentFrom) : IAudioDecoder
         {
             private long _frame;
 
@@ -467,7 +537,7 @@ public sealed class AudioEngineTests : IDisposable
                 var frames = (int)Math.Min(interleaved.Length / channels, LengthFrames - _frame);
                 for (var index = 0; index < frames; index++)
                 {
-                    var value = amplitude * Math.Sin(2 * Math.PI * frequency * (((_frame + index) / (double)rate) + start));
+                    var value = _frame + index >= silentFrom * rate ? 0 : amplitude * Math.Sin(2 * Math.PI * frequency * (((_frame + index) / (double)rate) + start));
                     interleaved.Slice(index * channels, channels).Fill((float)value);
                 }
 

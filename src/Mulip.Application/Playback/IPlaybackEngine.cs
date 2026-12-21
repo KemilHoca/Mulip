@@ -23,7 +23,11 @@ public enum EngineEventKind
     DeviceLost,
 }
 
-public sealed record EngineEvent(EngineEventKind Kind, Guid Token);
+public sealed record EngineEvent(EngineEventKind Kind, Guid Token)
+{
+    /// <summary>Sıradakine geçilirken önceki parçanın kaldığı yer; yumuşak geçişte parçanın sonundan öncedir.</summary>
+    public TimeSpan? PreviousEnd { get; init; }
+}
 
 /// <param name="Listened">Bu parçadan gerçekten duyulan süre; duraklatılan ve atlanan bölümler girmez.</param>
 /// <param name="IsLoading">Parça açılıyor; süresi henüz bilinmiyor.</param>

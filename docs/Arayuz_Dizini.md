@@ -8,7 +8,7 @@ Uygulamadaki düğme ve menülerin listesi: ekranda görünen adı, düğmenin t
 > Bu dosya `tools/arayuz-dizini.ps1` ile otomatik oluşturulur; elle düzenlemeyin. Kod değişip bağlantılar birkaç satır kayarsa betiği yeniden çalıştırın:
 > `powershell -ExecutionPolicy Bypass -File tools/arayuz-dizini.ps1`
 
-Toplam **336** düğme ve menü, **62** ekranda.
+Toplam **338** düğme ve menü, **62** ekranda.
 
 ## İçindekiler
 
@@ -127,12 +127,12 @@ Dosya: [Views/HomeSettingsView.axaml](../src/Mulip.Desktop/Views/HomeSettingsVie
 Dosya: [Views/LibraryView.axaml](../src/Mulip.Desktop/Views/LibraryView.axaml)
 
 - **"Şarkı Ekle"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/LibraryView.axaml#L21) · çalışan kod: [`Add`](../src/Mulip.Desktop/ViewModels/LibraryViewModel.cs#L398) — "Şarkı Ekle" İçe Aktar sayfasını açar. Elle, dosyasız kayıt oluşturma kaldırıldı (karar: 18.12.2026); şarkılar müzik dosyasıyla birlikte içe aktarılır.
-- **"Önceki görünüme dön"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/LibraryView.axaml#L36) · çalışan kod: [`RestorePreviousAsync`](../src/Mulip.Desktop/ViewModels/LibraryViewModel.cs#L435)
+- **"Önceki görünüme dön"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/LibraryView.axaml#L36) · çalışan kod: [`RestorePreviousAsync`](../src/Mulip.Desktop/ViewModels/LibraryViewModel.cs#L443)
 - **"Yeniden Dene"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/LibraryView.axaml#L39) · çalışan kod: [`LoadAsync`](../src/Mulip.Desktop/ViewModels/LibraryViewModel.cs#L343) — Açılışta bir kez çağrılır: JSON dosyasını okur, gerekirse ilk demo verisini oluşturur.
-- **"Demo Verilerini Sıfırla"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/LibraryView.axaml#L41) · çalışan kod: [`ResetDemoAsync`](../src/Mulip.Desktop/ViewModels/LibraryViewModel.cs#L413)
-- **"Boş Kütüphaneyle Başla"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/LibraryView.axaml#L44) · çalışan kod: [`StartEmptyAsync`](../src/Mulip.Desktop/ViewModels/LibraryViewModel.cs#L417) — Önceki sürüm de yoksa son çare. Okunamayan dosyaların kopyası saklanır.
+- **"Demo Verilerini Sıfırla"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/LibraryView.axaml#L41) · çalışan kod: [`ResetDemoAsync`](../src/Mulip.Desktop/ViewModels/LibraryViewModel.cs#L421)
+- **"Boş Kütüphaneyle Başla"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/LibraryView.axaml#L44) · çalışan kod: [`StartEmptyAsync`](../src/Mulip.Desktop/ViewModels/LibraryViewModel.cs#L425) — Önceki sürüm de yoksa son çare. Okunamayan dosyaların kopyası saklanır.
 - **"Filtreleri Temizle"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/LibraryView.axaml#L110) · çalışan kod: [`ClearFilters`](../src/Mulip.Desktop/ViewModels/LibraryViewModel.cs#L401)
-- **"Varsayılan sıraya dön"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/LibraryView.axaml#L117) · çalışan kod: [`ResetOrderAsync`](../src/Mulip.Desktop/ViewModels/LibraryViewModel.cs#L410)
+- **"Varsayılan sıraya dön"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/LibraryView.axaml#L117) · çalışan kod: [`ResetOrderAsync`](../src/Mulip.Desktop/ViewModels/LibraryViewModel.cs#L418)
 - **"Çal"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/LibraryView.axaml#L171) · çalışan kod: [`Play`](../src/Mulip.Desktop/ViewModels/SongListViewModel.cs#L235)
 - **"Güncelle"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/LibraryView.axaml#L174) · çalışan kod: [`EditAsync`](../src/Mulip.Desktop/ViewModels/SongListViewModel.cs#L253)
 - **"Sil"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/LibraryView.axaml#L177) · çalışan kod: [`TrashAsync`](../src/Mulip.Desktop/ViewModels/SongListViewModel.cs#L256)
@@ -313,18 +313,20 @@ Dosya: [Views/MixView.axaml](../src/Mulip.Desktop/Views/MixView.axaml)
 
 Dosya: [Views/StatisticsView.axaml](../src/Mulip.Desktop/Views/StatisticsView.axaml)
 
-- **"Dinleme geçmişi"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/StatisticsView.axaml#L22) · çalışan kod: [`OpenHistory`](../src/Mulip.Desktop/ViewModels/StatisticsViewModel.cs#L290)
-- **"Yıl özeti"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/StatisticsView.axaml#L23) · çalışan kod: [`OpenYearAsync`](../src/Mulip.Desktop/ViewModels/StatisticsViewModel.cs#L306)
-- **"Hedef ekle"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/StatisticsView.axaml#L66) · çalışan kod: [`AddGoalAsync`](../src/Mulip.Desktop/ViewModels/StatisticsViewModel.cs#L309)
-- **"Hedefi düzenle"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/StatisticsView.axaml#L78) · çalışan kod: [`EditGoalAsync`](../src/Mulip.Desktop/ViewModels/StatisticsViewModel.cs#L312)
-- **"Hedefi sil"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/StatisticsView.axaml#L83) · çalışan kod: [`RemoveGoalAsync`](../src/Mulip.Desktop/ViewModels/StatisticsViewModel.cs#L321)
-- **"Tamamlananları temizle"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/StatisticsView.axaml#L95) · çalışan kod: [`ClearCompletionsAsync`](../src/Mulip.Desktop/ViewModels/StatisticsViewModel.cs#L331)
-- **"Tablo olarak göster"** menü — [ekrandaki yeri](../src/Mulip.Desktop/Views/StatisticsView.axaml#L118) · çalışan kod: [`ToggleTable`](../src/Mulip.Desktop/ViewModels/StatisticsViewModel.cs#L92)
-- **"Yukarı taşı"** menü — [ekrandaki yeri](../src/Mulip.Desktop/Views/StatisticsView.axaml#L119) · çalışan kod: [`MoveAsync`](../src/Mulip.Desktop/ViewModels/StatisticsViewModel.cs#L95)
-- **"Aşağı taşı"** menü — [ekrandaki yeri](../src/Mulip.Desktop/Views/StatisticsView.axaml#L120) · çalışan kod: [`MoveAsync`](../src/Mulip.Desktop/ViewModels/StatisticsViewModel.cs#L95)
-- **"Grafiği kaldır"** menü — [ekrandaki yeri](../src/Mulip.Desktop/Views/StatisticsView.axaml#L121) · çalışan kod: [`RemoveAsync`](../src/Mulip.Desktop/ViewModels/StatisticsViewModel.cs#L98)
-- **"Grafik ekle"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/StatisticsView.axaml#L150) · çalışan kod: [`AddCardAsync`](../src/Mulip.Desktop/ViewModels/StatisticsViewModel.cs#L296)
-- **"Varsayılan düzen"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/StatisticsView.axaml#L151) · çalışan kod: [`ResetBoardAsync`](../src/Mulip.Desktop/ViewModels/StatisticsViewModel.cs#L293)
+- **"Dinleme geçmişi"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/StatisticsView.axaml#L22) · çalışan kod: [`OpenHistory`](../src/Mulip.Desktop/ViewModels/StatisticsViewModel.cs#L331)
+- **"Yıl özeti"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/StatisticsView.axaml#L23) · çalışan kod: [`OpenYearAsync`](../src/Mulip.Desktop/ViewModels/StatisticsViewModel.cs#L347)
+- **"Hedef ekle"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/StatisticsView.axaml#L66) · çalışan kod: [`AddGoalAsync`](../src/Mulip.Desktop/ViewModels/StatisticsViewModel.cs#L350)
+- **"Hedefi düzenle"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/StatisticsView.axaml#L78) · çalışan kod: [`EditGoalAsync`](../src/Mulip.Desktop/ViewModels/StatisticsViewModel.cs#L353)
+- **"Hedefi sil"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/StatisticsView.axaml#L83) · çalışan kod: [`RemoveGoalAsync`](../src/Mulip.Desktop/ViewModels/StatisticsViewModel.cs#L362)
+- **"Tamamlananları temizle"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/StatisticsView.axaml#L95) · çalışan kod: [`ClearCompletionsAsync`](../src/Mulip.Desktop/ViewModels/StatisticsViewModel.cs#L372)
+- **"Tablo olarak göster"** menü — [ekrandaki yeri](../src/Mulip.Desktop/Views/StatisticsView.axaml#L118) · çalışan kod: [`ToggleTable`](../src/Mulip.Desktop/ViewModels/StatisticsViewModel.cs#L102)
+- **"Yukarı taşı"** menü — [ekrandaki yeri](../src/Mulip.Desktop/Views/StatisticsView.axaml#L119) · çalışan kod: [`MoveAsync`](../src/Mulip.Desktop/ViewModels/StatisticsViewModel.cs#L105)
+- **"Aşağı taşı"** menü — [ekrandaki yeri](../src/Mulip.Desktop/Views/StatisticsView.axaml#L120) · çalışan kod: [`MoveAsync`](../src/Mulip.Desktop/ViewModels/StatisticsViewModel.cs#L105)
+- **"Grafiği kaldır"** menü — [ekrandaki yeri](../src/Mulip.Desktop/Views/StatisticsView.axaml#L121) · çalışan kod: [`RemoveAsync`](../src/Mulip.Desktop/ViewModels/StatisticsViewModel.cs#L108)
+- **OpenCommand _(yazısız)_** öğe — [ekrandaki yeri](../src/Mulip.Desktop/Views/StatisticsView.axaml#L130) · çalışan kod: [`Open`](../src/Mulip.Desktop/ViewModels/StatisticsViewModel.cs#L99) — Sıralamadaki öğeyi açar: sanatçı ve albüm sayfasını gösterir, şarkıyı çalar, türün şarkılarını listeler.
+- **$parent[ItemsControl].((vm:StatisticsCardViewModel)DataContext).OpenCommand _(yazısız)_** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/StatisticsView.axaml#L137) · çalışan kod: [`Open`](../src/Mulip.Desktop/ViewModels/StatisticsViewModel.cs#L99) — Sıralamadaki öğeyi açar: sanatçı ve albüm sayfasını gösterir, şarkıyı çalar, türün şarkılarını listeler.
+- **"Grafik ekle"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/StatisticsView.axaml#L154) · çalışan kod: [`AddCardAsync`](../src/Mulip.Desktop/ViewModels/StatisticsViewModel.cs#L337)
+- **"Varsayılan düzen"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/StatisticsView.axaml#L155) · çalışan kod: [`ResetBoardAsync`](../src/Mulip.Desktop/ViewModels/StatisticsViewModel.cs#L334)
 
 <a id="collectionstatisticsview"></a>
 
@@ -638,7 +640,7 @@ Dosya: [Views/LyricsEditorView.axaml](../src/Mulip.Desktop/Views/LyricsEditorVie
 Dosya: [Views/GoalFormView.axaml](../src/Mulip.Desktop/Views/GoalFormView.axaml)
 
 - **"Vazgeç"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/GoalFormView.axaml#L16) · çalışan kod: [`Cancel`](../src/Mulip.Desktop/ViewModels/DialogViewModel.cs#L23)
-- **"Kaydet"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/GoalFormView.axaml#L17) · çalışan kod: [`SaveAsync`](../src/Mulip.Desktop/ViewModels/StatisticsViewModel.cs#L498)
+- **"Kaydet"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/GoalFormView.axaml#L17) · çalışan kod: [`SaveAsync`](../src/Mulip.Desktop/ViewModels/StatisticsViewModel.cs#L539)
 
 <a id="statisticscardformview"></a>
 
@@ -647,7 +649,7 @@ Dosya: [Views/GoalFormView.axaml](../src/Mulip.Desktop/Views/GoalFormView.axaml)
 Dosya: [Views/StatisticsCardFormView.axaml](../src/Mulip.Desktop/Views/StatisticsCardFormView.axaml)
 
 - **"Vazgeç"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/StatisticsCardFormView.axaml#L18) · çalışan kod: [`Cancel`](../src/Mulip.Desktop/ViewModels/DialogViewModel.cs#L23)
-- **"Ekle"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/StatisticsCardFormView.axaml#L19) · çalışan kod: [`Add`](../src/Mulip.Desktop/ViewModels/StatisticsViewModel.cs#L461)
+- **"Ekle"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/StatisticsCardFormView.axaml#L19) · çalışan kod: [`Add`](../src/Mulip.Desktop/ViewModels/StatisticsViewModel.cs#L502)
 
 <a id="musicexportview"></a>
 
@@ -675,7 +677,7 @@ Dosya: [Views/ConfirmDialogView.axaml](../src/Mulip.Desktop/Views/ConfirmDialogV
 
 Dosya: [Views/WelcomeView.axaml](../src/Mulip.Desktop/Views/WelcomeView.axaml)
 
-- **"English"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/WelcomeView.axaml#L19) · çalışan kod: [`SwitchLanguageAsync`](../src/Mulip.Desktop/ViewModels/WelcomeViewModel.cs#L276)
+- **"English"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/WelcomeView.axaml#L19) · çalışan kod: [`SwitchLanguageAsync`](../src/Mulip.Desktop/ViewModels/WelcomeViewModel.cs#L268)
 - **"Aç"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/WelcomeView.axaml#L87) · çalışan kod: [`OpenAsync`](../src/Mulip.Desktop/ViewModels/WelcomeHomeViewModel.cs#L53)
 - **"Yerini Göster"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/WelcomeView.axaml#L90) · çalışan kod: [`LocateAsync`](../src/Mulip.Desktop/ViewModels/WelcomeHomeViewModel.cs#L84)
 - **"Listeden kaldır"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/WelcomeView.axaml#L93) · çalışan kod: [`RemoveAsync`](../src/Mulip.Desktop/ViewModels/WelcomeHomeViewModel.cs#L97)

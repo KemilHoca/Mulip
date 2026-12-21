@@ -57,8 +57,12 @@ public sealed class AccountUiTests : IDisposable
 
         shell.Click("LeaveWorkspace");
         await shell.WaitAsync(() => shell.Host.Shell is null);
-        Assert.IsType<UnlockViewModel>(shell.Welcome.Step);
+
+        // Hesaptan çıkınca parola ekranı değil hesap listesi gelir (karar: 21.12.2026).
+        Assert.IsType<WelcomeHomeViewModel>(shell.Welcome.Step);
         Assert.DoesNotContain("Gizli Şarkı", shell.VisibleTexts());
+        await shell.OpenOnlyAccountAsync();
+        Assert.IsType<UnlockViewModel>(shell.Welcome.Step);
         Assert.True(SecretBox(shell).IsFocused);
 
         await UnlockAsync(shell, "yanlış parola", expectSuccess: false);
@@ -167,6 +171,7 @@ public sealed class AccountUiTests : IDisposable
         var recoveryKey = await CreateAccountAsync(shell);
         shell.Click("LeaveWorkspace");
         await shell.WaitAsync(() => shell.Host.Shell is null);
+        await shell.OpenOnlyAccountAsync();
 
         var unlock = Assert.IsType<UnlockViewModel>(shell.Welcome.Step);
         unlock.Credential.UseCommand.Execute(CredentialKind.RecoveryKey);
@@ -189,6 +194,7 @@ public sealed class AccountUiTests : IDisposable
 
         shell.Click("LeaveWorkspace");
         await shell.WaitAsync(() => shell.Host.Shell is null);
+        await shell.OpenOnlyAccountAsync();
         await UnlockAsync(shell, Password, expectSuccess: false);
         await UnlockAsync(shell, "yepyeni parola");
         Assert.IsType<SettingsViewModel>(shell.ViewModel.CurrentPage);
@@ -274,7 +280,6 @@ public sealed class AccountUiTests : IDisposable
 
         shell.Click("LeaveWorkspace");
         await shell.WaitAsync(() => shell.Host.Shell is null);
-        shell.Click("BackToAccounts");
         shell.Capture("hesap-listesi");
         await shell.OpenDemoAsync();
 

@@ -74,6 +74,28 @@ public sealed class ListeningUiTests
         Assert.Equal(2, shell.ViewModel.Search.Artists.Count);
     }
 
+    /// <summary>Raftaki yatay kaydırma çubuğu kartların altındaki boşlukta durur, yazıyı örtmez (özellik turu 2, 16. madde).</summary>
+    [AvaloniaFact]
+    public async Task Shelf_scroll_bar_does_not_cover_the_cards()
+    {
+        using var shell = await ShellFixture.OpenAsync();
+        shell.Window.Width = 900;
+        shell.ViewModel.SelectedNavigationItem = shell.Page(AppPage.Home);
+        shell.Settle();
+        var bars = shell.Window.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.ScrollBar>()
+            .Where(bar => bar is { Orientation: Avalonia.Layout.Orientation.Horizontal, Name: "PART_HorizontalScrollBar" } && bar.IsEffectivelyVisible
+                && bar.FindAncestorOfType<ListBox>() is not null && bar.Maximum > 0).ToList();
+        Assert.NotEmpty(bars);
+        foreach (var bar in bars)
+        {
+            var list = bar.FindAncestorOfType<ListBox>()!;
+            var bottom = list.GetVisualDescendants().OfType<ListBoxItem>().Max(item => item.TranslatePoint(new Point(0, item.Bounds.Height), list)!.Value.Y);
+            Assert.True(bar.TranslatePoint(default, list)!.Value.Y >= bottom - 0.5, $"Çubuk {bar.TranslatePoint(default, list)!.Value.Y}, kart altı {bottom}");
+        }
+
+        shell.Capture("ana-ekran-raf");
+    }
+
     [AvaloniaFact]
     public async Task Statistics_show_the_sample_history_and_the_board_can_be_changed()
     {
@@ -116,6 +138,50 @@ public sealed class ListeningUiTests
 
         shell.Click("ResetBoard");
         Assert.Equal(6, page.Cards.Count);
+
+        // Sıralamadaki öğe tıklanınca açılır; grafiğin çevresinde çerçeve çıkmaz (özellik turu 2, 9. madde).
+        var artist = Press("Artists", 1);
+        Assert.Equal($"{AppPage.Artist}/{artist.Id}", shell.ViewModel.PageKey);
+        shell.ViewModel.SelectedNavigationItem = shell.Page(AppPage.Statistics);
+
+        // Şarkı kartı tablo görünümünde kaldı: satır da grafik gibi açılır.
+        shell.Settle();
+        var rows = shell.Window.GetVisualDescendants().OfType<Button>().Where(button => button.IsEffectivelyVisible && button.CommandParameter is ChartPoint).ToList();
+        rows[2].BringIntoView();
+        shell.Click(rows[2]);
+        Assert.Equal(((ChartPoint)rows[2].CommandParameter!).Id, shell.Player.Song?.Id);
+        page.Cards.Single(card => card.Panel.Subject == "Songs").ShowsTable = false;
+        var song = Press("Songs", 0);
+        Assert.Equal(song.Id, shell.Player.Song?.Id);
+        Assert.Same(page, shell.ViewModel.CurrentPage);
+        var genre = Press("Genres", 0);
+        Assert.Same(shell.Library, shell.ViewModel.CurrentPage);
+        Assert.Equal(genre.Id, shell.Library.SelectedGenre?.Value);
+        Assert.NotEmpty(shell.Library.Songs);
+        shell.ViewModel.SelectedNavigationItem = shell.Page(AppPage.Statistics);
+        shell.Settle();
+
+        ChartPoint Press(string subject, int row)
+        {
+            shell.Settle();
+            var target = shell.Window.GetVisualDescendants().OfType<ChartView>().Single(item =>
+                item.IsEffectivelyVisible && (item.DataContext as StatisticsCardViewModel)?.Panel.Subject == subject);
+            target.BringIntoView();
+            shell.Settle();
+            // Halkanın sağındaki adlar 28 piksel aralıklıdır; çubuklar yüksekliği eşit paylaşır.
+            var (count, height) = (target.Data!.Points.Count, target.Bounds.Height);
+            var y = target.Kind == ChartKind.Donut
+                ? ((height - (Math.Min(count, 6) * 28)) / 2) + ((row + 0.5) * 28)
+                : height / count * (row + 0.5);
+            var spot = target.TranslatePoint(new Point(target.Bounds.Width * 0.9, y), shell.Window)!.Value;
+            shell.Window.MouseMove(spot);
+            shell.Window.MouseDown(spot, MouseButton.Left);
+            Assert.DoesNotContain(":focus-visible", target.Classes);
+            var point = target.Data.Points[row];
+            shell.Window.MouseUp(spot, MouseButton.Left);
+            shell.Settle();
+            return point;
+        }
 
         shell.Click("OpenYear");
         Assert.IsType<YearSummaryViewModel>(shell.Dialogs.Current);

@@ -53,7 +53,7 @@
         <Button x:Name="NudgeForward" Classes="action" Content="+0,1" Command="{Binding NudgeCommand}" CommandParameter="+" ToolTip.Tip="{DynamicResource Str.Lyrics_Later}" AutomationProperties.Name="{DynamicResource Str.Lyrics_Later}" />
       </WrapPanel>
       <Border BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="{DynamicResource Radius.Control}">
-        <ListBox x:Name="LineEditor" Classes="rows space-selects" Height="250" ItemsSource="{Binding Rows}" SelectedIndex="{Binding SelectedIndex}"
+        <ListBox x:Name="LineEditor" Classes="rows" Height="250" ItemsSource="{Binding Rows}" SelectedIndex="{Binding SelectedIndex}"
                  ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="{DynamicResource Str.Lyrics_Times}" KeyDown="OnListKeyDown">
           <ListBox.Styles>
             <Style Selector="ListBoxItem" x:DataType="vm:LyricsEditorRow">

@@ -43,7 +43,7 @@
 - Parola konursa yalnız uygulamada hesabı açarken sorulur, dosyaları korumaz; ekran bunu yazar. Parola koyan bir güvenlik sorusu ve cevabı da girer. "Parolamı unuttum" soruyu gösterir; doğru cevaptan sonra yeni parola konur veya parola kaldırılır. Cevapta büyük/küçük harf ve baştaki/sondaki boşluk fark etmez.
 - Ayarlar'da parola konur, değiştirilir veya kaldırılır; güvenlik sorusu değiştirilir. Yedekleme parolası, kurtarma anahtarı, güvenilir cihazlar ve anahtar yenileme şifresiz hesapta yoktur. Taşıma ve silme şifreli hesapla aynıdır; "Bir daha kullanmayacağım" onayı hesap adıyla, parola varsa parolayla da verilir.
 - Şifreli ve şifresiz hesap birbirine dönüştürülmez, yedekleri birbirine birleştirilmez; ekran nedenini söyler.
-- Açılışta hesap listesi her zaman gösterilir. Şifresiz hesabın yanında açık kilit ve "Şifresiz" etiketi durur. Parolasız şifresiz hesap tıklanınca açılır. Şifreli hesap seçilince, uygulama normal kapatıldıysa parola sorulmadan açılır (Belge 03 §7).
+- Açılışta ve bir hesaptan çıkınca hesap listesi gösterilir (çıkış kısmı: 21.12.2026). Şifresiz hesabın yanında açık kilit ve "Şifresiz" etiketi durur. Parolasız şifresiz hesap tıklanınca açılır. Şifreli hesap seçilince, uygulama normal kapatıldıysa parola sorulmadan açılır (Belge 03 §7).
 
 ### 3.2 Şifresiz Demo hesabı — nihai ürün özelliği
 
@@ -189,6 +189,8 @@ Favori şarkılar otomatik koleksiyonudur; favori sanatçı, albüm, liste kolek
 - Uygulama ses seviyesi sistem sesinden bağımsızdır; kalıcıdır. Varsayılan EQ kapalı; Bass/Mid/Treble, Normal/Bass Boost/Rock/Pop/Classical/Vocal ve özel profiller bulunur.
 - **[KARAR — 17.12.2026]** Özel EQ ayarı bir adla profil olarak saklanır (en çok 50). Profil seçiliyken kaydırıcılar o profili değiştirir. Profil silinince duyulan denge aynı kalır.
 - Crossfade varsayılan kapalı, 1–12 saniye ayarlanabilir. Manuel geçiş uygulanır; dinleme süresi doğru hesaplanır.
+- **[KARAR — 21.12.2026]** Kendiliğinden geçiş, dosyanın değil sesin bittiği yere göre başlar: crossfade açıkken şarkının sonundaki sessizlik (en çok 8 saniye) atlanır ve dinleme süresine sayılmaz. Crossfade kapalıyken hiçbir şey atlanmaz.
+- **[ONAYLANDI — 21.12.2026]** Boşluk tuşu uygulamanın her yerinde yalnız oynatır/duraklatır; odaktaki düğmeye basmaz, düğmeler Enter ile çalışır. Yazı alanında boşluk yazar, içe aktarma listesinde satır seçer.
 - Oynatma hızı kontrolü yoktur.
 - Uyku zamanlayıcısı 15/30/45/60/özel dakika, mevcut şarkı bitiminde durdur veya saat seçeneği sunar. Son 5–10 saniyede ses kısılır; uygulama kapanmaz. Bilgisayar uyku/hibernation durumunda ses durur, uyanınca otomatik başlamaz.
 
@@ -305,6 +307,7 @@ Teknik hata logları parola, key, kurtarma anahtarı veya kullanıcı medya içe
 - **[AÇIK]** Smart Mix varsayılan tür/keşif ağırlığı; kullanıcı ayarlayabilir, sabit 80/20 şart değildir.
 - **[AÇIK]** Otomatik onarım için tümüyle kapatma kontrolü veya yalnız güvenli onarım modu; güvenli onarım varsayılan davranıştır, kullanıcıya sunulacak ayar detayı ürün tasarımında netleştirilir.
 - **[ONAYLANDI — 16.12.2026]** Yerleşik tür kataloğu 48 türdür; adları ve sabit kimlikleri `src/Mulip.Core/Library/GenreCatalog.cs` içindedir. Listeye yalnız sondan ekleme yapılır.
+  - **[KARAR — 21.12.2026]** İçe aktarılan dosyadaki tür adı, yerleşik türün yaygın başka adıysa ona bağlanır (Hip-Hop/Rap → Hip Hop, Soundtracks → Film Müziği). Aynı adlı özel tür varsa o kullanılır. Kütüphanedeki özel türler ve elle yazılan adlar değiştirilmez.
   - Yerel: Türk Halk Müziği, Türk Sanat Müziği, Arabesk, Fantezi, Özgün Müzik, Anadolu Rock, Türkçe Pop, Türkçe Rap, Oyun Havası, İlahi
   - Genel: Pop, Rock, Alternatif, Indie, Metal, Hard Rock, Punk, Grunge, Progresif Rock, Blues, Caz, Soul, Funk, R&B, Hip Hop, Rap, Trap, Reggae, Country, Folk, Latin, Disko
   - Elektronik: Elektronik, House, Techno, Trance, Dubstep, Drum and Bass, Ambient, Lo-fi, Synthwave
