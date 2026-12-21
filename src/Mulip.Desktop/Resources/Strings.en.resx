@@ -412,7 +412,7 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Tray_VolumeDown" xml:space="preserve"><value>Volume down</value></data>
   <data name="Settings_CloseToTray" xml:space="preserve"><value>Close button (X) minimizes Mulip to the system tray</value></data>
   <data name="Settings_CloseToTrayHint" xml:space="preserve"><value>Music keeps playing. To quit, right-click the tray icon and choose Exit.</value></data>
-  <data name="Playback_AccountNoFile" xml:space="preserve"><value>Adding music files to accounts is off until the encrypted music format is reviewed. You can try the player in the demo.</value></data>
+  <data name="Playback_AccountNoFile" xml:space="preserve"><value>Adding music files to encrypted accounts is off until the encrypted music format is reviewed. You can play your music in an unencrypted account or in the demo.</value></data>
   <data name="Nav_Artists" xml:space="preserve"><value>Artists</value></data>
   <data name="Nav_Albums" xml:space="preserve"><value>Albums</value></data>
   <data name="Nav_Playlists" xml:space="preserve"><value>Playlists</value></data>
@@ -1375,4 +1375,43 @@ Size: {1}
   <data name="Detail_StepWeek" xml:space="preserve"><value>Weekly (last 26 weeks)</value></data>
   <data name="Detail_StepMonth" xml:space="preserve"><value>Monthly (last 12 months)</value></data>
   <data name="Detail_StepYear" xml:space="preserve"><value>Yearly</value></data>
+  <data name="Account_QuestionRequired" xml:space="preserve"><value>Write a security question when you set a password.</value></data>
+  <data name="Account_AnswerRequired" xml:space="preserve"><value>Write the answer to the security question.</value></data>
+  <data name="Account_WrongAnswer" xml:space="preserve"><value>The answer is wrong. Try again.</value></data>
+  <data name="Backup_ErrorDifferentKind" xml:space="preserve"><value>An encrypted account and an unencrypted account's backup cannot be merged. You can restore this backup as a separate account.</value></data>
+  <data name="Shell_CloseAccount" xml:space="preserve"><value>Close account</value></data>
+  <data name="Create_Encrypt" xml:space="preserve"><value>Encrypt the account (recommended)</value></data>
+  <data name="Create_EncryptHint" xml:space="preserve"><value>Records are stored encrypted on disk; nobody can read them without the password.</value></data>
+  <data name="Create_PlainWarning" xml:space="preserve"><value>In an unencrypted account your files are not protected: anyone with access to the computer can read your music and records. In return, you can add and play your music and videos in the account. The account cannot be converted to an encrypted account later.</value></data>
+  <data name="Create_StagePlain" xml:space="preserve"><value>Password (optional)</value></data>
+  <data name="Plain_AccountIsPlain" xml:space="preserve"><value>This account is not encrypted</value></data>
+  <data name="Plain_AccountIsPlainText" xml:space="preserve"><value>Files are stored unencrypted on disk. The password is only asked when opening the account in Mulip; it does not protect the files.</value></data>
+  <data name="Plain_Password" xml:space="preserve"><value>Password</value></data>
+  <data name="Plain_PasswordNote" xml:space="preserve"><value>This password does not encrypt your files; it is only asked when opening the account in Mulip.</value></data>
+  <data name="Plain_UsePassword" xml:space="preserve"><value>Ask for a password when opening the account</value></data>
+  <data name="Plain_UsePasswordHint" xml:space="preserve"><value>If you forget the password, you can set a new one with the security question.</value></data>
+  <data name="Plain_Question" xml:space="preserve"><value>Security question</value></data>
+  <data name="Plain_QuestionHint" xml:space="preserve"><value>Write a question only you know the answer to. Example: Your first pet's name?</value></data>
+  <data name="Plain_QuestionIs" xml:space="preserve"><value>Security question: {0}</value></data>
+  <data name="Plain_Answer" xml:space="preserve"><value>Answer</value></data>
+  <data name="Plain_AnswerHint" xml:space="preserve"><value>Upper or lower case and spaces at the start or end do not matter.</value></data>
+  <data name="Plain_SetPassword" xml:space="preserve"><value>Set a password</value></data>
+  <data name="Plain_ChangePassword" xml:space="preserve"><value>Change password</value></data>
+  <data name="Plain_RemovePassword" xml:space="preserve"><value>Remove password</value></data>
+  <data name="Plain_RemovePasswordText" xml:space="preserve"><value>The password and security question are removed. After this, the account opens without a password when chosen from the list.</value></data>
+  <data name="Plain_CurrentPassword" xml:space="preserve"><value>Current password</value></data>
+  <data name="Plain_PasswordSet" xml:space="preserve"><value>Password set.</value></data>
+  <data name="Plain_PasswordRemoved" xml:space="preserve"><value>Password removed.</value></data>
+  <data name="Plain_PasswordReset" xml:space="preserve"><value>New password set.</value></data>
+  <data name="Plain_Forgot" xml:space="preserve"><value>I forgot my password</value></data>
+  <data name="Plain_ResetRemove" xml:space="preserve"><value>Do not set a new password; remove it</value></data>
+  <data name="Plain_ResetAction" xml:space="preserve"><value>Reset password</value></data>
+  <data name="Plain_Badge" xml:space="preserve"><value>Unencrypted</value></data>
+  <data name="Plain_BadgeHint" xml:space="preserve"><value>This account's files are stored unencrypted.</value></data>
+  <data name="Plain_BackupHint" xml:space="preserve"><value>The whole account, music and videos included, is saved to one .mylibrary-open file. This backup is unencrypted and has no password: anyone who finds the file can read it. Backups are not automatic.</value></data>
+  <data name="Plain_BackupFileNote" xml:space="preserve"><value>This is an unencrypted account's backup (.mylibrary-open); it has no password.</value></data>
+  <data name="Plain_MergeHint" xml:space="preserve"><value>The backup is merged into the unencrypted account on this computer. If the account has a password, type it.</value></data>
+  <data name="Plain_RestoreHint" xml:space="preserve"><value>The backup is set up as an unencrypted account. If you like, set a password to be asked when opening the account.</value></data>
+  <data name="Backup_PlainWarning" xml:space="preserve"><value>An unencrypted account's backup has no password: anyone who finds the file can read your music and records. Keep the backup somewhere you trust.</value></data>
+  <data name="Unlock_SecurityAnswer" xml:space="preserve"><value>Security question answer</value></data>
 </root>

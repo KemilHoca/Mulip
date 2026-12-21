@@ -251,6 +251,12 @@ Türkçe karakter folding (I/İ/ı/i ve diakritik normalize etme) kültüre duya
 - Silinecek klasörler `registry.json` içindeki `foldersToRemove` listesindedir. Yarıda kalan iş açılışta bu listeden tamamlanır. Taşınan hesabın yeni klasörü görülmeden eskisi silinmez.
 - `AccountFiles`, Mulip'in hesap klasörüne yazdığı bütün adları tanır. Yeni bir dosya türü eklenirse oraya da eklenmelidir; yoksa taşımada geride kalır. Bunu denetleyen test vardır.
 
+**[TEKNİK KARAR — 18.12.2026, Aşama 13] Şifresiz hesap.**
+- Şifreli hesabın kasası, başlığı, yedeği ve birleştirmesi değişmedi. Şifresiz hesap `Mulip.Infrastructure/PlainAccounts` içindedir ve Demo'nun dosya düzenini (`PlainFolderLayout`: tek `library.json`, `Music/`, `Videos/`, `Canvas/`, `Artwork/`, `Lyrics/`) kendi klasöründe kullanır; Demo da aynı düzeni `Demo` klasöründe kullanır.
+- Ortak hesap sözleşmesi `IAccount`'tur. Şifreli hesap `IAccountSession`, şifresiz hesap `IPlainAccount` olarak ondan türer. Taşıma, silme ve kayıt defteri iki türde aynı `AccountService` yolundan geçer; `AccountEntry.IsEncrypted` yoksa `true` sayılır.
+- Hesabın türü klasöründen anlaşılır: `header` varsa şifreli, `account.json` varsa şifresizdir.
+- Şifresiz yedek `.mylibrary-open`, `Mulip.Infrastructure/PlainAccounts/Backup` içindedir. Birleştirme kuralları yine `AccountMerge` saf kodudur; uygulaması hazırlık klasörü, anlık görüntü ve günlükle yapılır (Belge 03 §13).
+
 ## 15. Günlükleme, bildirimler ve geçmiş
 
 Local technical logs, no secrets/content. Notification history 7d. Operation history max 20 / 30d. Undo stack last 20 eligible actions. ListeningEvent source of truth for listening stats; historical snapshot preserved when song deleted. These are separate repositories and lifecycle policies.

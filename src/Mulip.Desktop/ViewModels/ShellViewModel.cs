@@ -99,6 +99,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         Settings.Account.ProfileChanged += (_, _) =>
         {
             OnPropertyChanged(nameof(WorkspaceName));
+            OnPropertyChanged(nameof(LeaveText));
             Home.RefreshProfile();
         };
         Library.PropertyChanged += (_, e) =>
@@ -128,7 +129,8 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
 
     public bool IsDemo => Settings.IsDemo;
 
-    public string LeaveText => _localization[IsDemo ? "Shell_LeaveDemo" : "Shell_Lock"];
+    /// <summary>Parolasız şifresiz hesapta kilitlenecek bir şey yoktur; düğme hesabı kapatır (Aşama 13).</summary>
+    public string LeaveText => _localization[IsDemo ? "Shell_LeaveDemo" : Settings.Account.HasNoPlainPassword ? "Shell_CloseAccount" : "Shell_Lock"];
 
     public IReadOnlyList<NavigationItemViewModel> NavigationItems { get; } =
     [

@@ -111,6 +111,12 @@
     <DataTemplate DataType="vm:ChangePasswordViewModel">
       <views:ChangePasswordView />
     </DataTemplate>
+    <DataTemplate DataType="vm:PlainPasswordViewModel">
+      <views:PlainPasswordView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:RemovePlainPasswordViewModel">
+      <views:RemovePlainPasswordView />
+    </DataTemplate>
     <DataTemplate DataType="vm:MusicExportViewModel">
       <views:MusicExportView />
     </DataTemplate>

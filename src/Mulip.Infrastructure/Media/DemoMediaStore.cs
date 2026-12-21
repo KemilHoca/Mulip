@@ -3,16 +3,21 @@ using Mulip.Infrastructure.Storage;
 
 namespace Mulip.Infrastructure.Media;
 
-/// <summary>Demo alanının şifresiz müzik klasörü.</summary>
-public sealed class DemoMediaStore(MulipDataPaths paths) : IMediaStore
+/// <summary>Şifresiz müzik klasörü: Demo ve şifresiz hesaplar.</summary>
+public sealed class DemoMediaStore(PlainFolderLayout folder) : IMediaStore
 {
-    private readonly ManagedFolder _music = new(paths.DemoMusicDirectory, ".flac");
-    private readonly WorkFolder _work = new(Path.Combine(paths.DemoImportDirectory, "work"));
+    public DemoMediaStore(MulipDataPaths paths)
+        : this(paths.Demo)
+    {
+    }
+
+    private readonly ManagedFolder _music = new(folder.MusicDirectory, ".flac");
+    private readonly WorkFolder _work = new(Path.Combine(folder.ImportDirectory, "work"));
 
     public IImportSessionStore Sessions { get; } =
-        new JsonImportSessionStore(Path.Combine(paths.DemoImportDirectory, "import-session.json"));
+        new JsonImportSessionStore(Path.Combine(folder.ImportDirectory, "import-session.json"));
 
-    public long AvailableBytes => new DriveInfo(Path.GetPathRoot(paths.DemoDirectory)!).AvailableFreeSpace;
+    public long AvailableBytes => new DriveInfo(Path.GetPathRoot(folder.Directory)!).AvailableFreeSpace;
 
     public string CreateWorkFile(string extension) => _work.Create(extension);
 

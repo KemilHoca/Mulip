@@ -9,7 +9,7 @@ namespace Mulip.Desktop.Services;
 public sealed class AccountFlow(
     WorkspaceHost host,
     AccountService accounts,
-    IAccountBackups backups,
+    BackupService backups,
     DialogService dialogs,
     NotificationService notifications,
     LocalizationService localization,
@@ -54,7 +54,8 @@ public sealed class AccountFlow(
 
     public async Task RenewKeyAsync()
     {
-        if (host.Account is not { } account)
+        // Şifresiz hesabın ana anahtarı yoktur.
+        if (host.Account is not IAccountSession account)
         {
             return;
         }
@@ -68,7 +69,7 @@ public sealed class AccountFlow(
         using var pending = dialog.Pending!;
         var change = await RunAsync(
             "Account_Renewing", OperationKinds.RenewMasterKey,
-            (session, progress, cancellation) => accounts.RenewKeyAsync(session, pending, progress, cancellation));
+            (session, progress, cancellation) => accounts.RenewKeyAsync((IAccountSession)session, pending, progress, cancellation));
         if (change.Error == AccountError.None)
         {
             ShowDone(localization["Account_Renewed"], change.OldFolder);
@@ -136,7 +137,7 @@ public sealed class AccountFlow(
 
     /// <summary>Vazgeçilen iş hesabı değiştirmez; işlem geçmişine yazılmaz.</summary>
     private async Task<AccountChange> RunAsync(
-        string titleKey, string kind, Func<IAccountSession, IProgress<double>, CancellationToken, Task<AccountChange>> run)
+        string titleKey, string kind, Func<IAccount, IProgress<double>, CancellationToken, Task<AccountChange>> run)
     {
         var operation = new AccountTransferViewModel(localization[titleKey], run, localization);
         await host.RunAndReplaceAsync(operation, async account =>

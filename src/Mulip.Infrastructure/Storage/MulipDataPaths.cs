@@ -18,34 +18,37 @@ public sealed class MulipDataPaths(string rootDirectory)
     /// <summary>Teknik hata günlüğü. Şifresizdir; kullanıcı içeriği taşımaz.</summary>
     public string LogsDirectory => Path.Combine(RootDirectory, "Logs");
 
-    public string DemoDirectory => Path.Combine(RootDirectory, "Demo");
+    public string DemoDirectory => Demo.Directory;
 
-    public string DemoSettingsFile => Path.Combine(DemoDirectory, "settings.json");
+    /// <summary>Demo alanının dosya düzeni; şifresiz hesaplarla aynıdır.</summary>
+    public PlainFolderLayout Demo => new(Path.Combine(RootDirectory, "Demo"));
 
-    public string DemoLibraryFile => Path.Combine(DemoDirectory, "library.json");
+    public string DemoSettingsFile => Demo.SettingsFile;
+
+    public string DemoLibraryFile => Demo.LibraryFile;
 
     /// <summary>Son kayıttan bir önceki sağlam kütüphane.</summary>
-    public string DemoPreviousLibraryFile => Path.Combine(DemoDirectory, "library.previous.json");
+    public string DemoPreviousLibraryFile => Demo.PreviousLibraryFile;
 
-    public string DemoPlaybackFile => Path.Combine(DemoDirectory, "playback.json");
+    public string DemoPlaybackFile => Demo.PlaybackFile;
 
-    public string DemoMusicDirectory => Path.Combine(DemoDirectory, "Music");
+    public string DemoMusicDirectory => Demo.MusicDirectory;
 
-    public string DemoArtworkDirectory => Path.Combine(DemoDirectory, "Artwork");
+    public string DemoArtworkDirectory => Demo.ArtworkDirectory;
 
-    public string DemoLyricsDirectory => Path.Combine(DemoDirectory, "Lyrics");
+    public string DemoLyricsDirectory => Demo.LyricsDirectory;
 
-    public string DemoVideoDirectory => Path.Combine(DemoDirectory, "Videos");
+    public string DemoVideoDirectory => Demo.VideoDirectory;
 
-    public string DemoCanvasDirectory => Path.Combine(DemoDirectory, "Canvas");
+    public string DemoCanvasDirectory => Demo.CanvasDirectory;
 
     /// <summary>Süren içe aktarmanın durumu ve geçici dosyaları.</summary>
-    public string DemoImportDirectory => Path.Combine(DemoDirectory, "Import");
+    public string DemoImportDirectory => Demo.ImportDirectory;
 
-    public string DemoIntegrityFile => Path.Combine(DemoDirectory, "integrity.json");
+    public string DemoIntegrityFile => Demo.IntegrityFile;
 
     /// <summary>Yeni kayıt biçimine geçmeden önceki kütüphanenin kalıcı kopyası.</summary>
-    public string DemoOldLibraryFile(int version) => Path.Combine(DemoDirectory, $"library.v{version}.json");
+    public string DemoOldLibraryFile(int version) => Demo.OldLibraryFile(version);
 
     /// <summary>Demo alanının kurulduğunu belirten işaret.</summary>
     public string DemoMarkerFile => Path.Combine(DemoDirectory, "demo.json");

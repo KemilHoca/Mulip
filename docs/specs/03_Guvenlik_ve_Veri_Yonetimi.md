@@ -7,6 +7,11 @@
 
 Gerçek kullanıcı hesapları disk üzerinde şifreli tutulur. Hesaplar birbirinden ayrılır; parola, kurtarma anahtarı, Master Key ve DEK düz metin olarak kalıcı yazılmaz. Bütünlük doğrulanamayan dosya sessizce onarılmaz veya silinmez.
 
+**[ONAYLANDI — 18.12.2026, Aşama 13]** İstisna: kullanıcı kurulumda "Hesabı şifrele" işaretini bilerek kaldırırsa hesap **şifresiz** olur (Belge 01 §3.1). Bu hesabın dosyaları diskte düz metindir ve bilgisayara erişen herkes okuyabilir; ekran bunu söyler.
+- Şifresiz hesabın isteğe bağlı parolası ve güvenlik sorusu cevabı da düz metin yazılmaz ve loglanmaz. İkisi de §4'teki Argon2id parametreleriyle mevcut anahtar zarfı (`KeyEnvelope`) ile saklanır: rastgele bir sınama değeri mühürlenir, doğrulama zarfı açabilmektir. Yeni kriptografi yoktur.
+- Bu parola yalnız uygulamanın kapısıdır, veriyi korumaz. Güvenlik sorusuyla sıfırlanabilmesi bu yüzden kabul edildi; yanlış cevap sınırı yoktur.
+- Şifresiz hesap şifreli hesabın klasörünü, anahtarlarını, cihaz kayıtlarını ve Demo'yu açamaz; şifreli hesap da şifresiz hesaba yazmaz. İki tür birbirine dönüştürülmez ve birleştirilmez.
+
 Yerel şifreleme; işletim sistemi veya kullanıcı hesabı ele geçirilmişse, uygulama açıkken süreç/bellek saldırganın kontrolündeyse, parola/kurtarma anahtarı ele geçirilmişse ya da kullanıcı dışa şifresiz dosya aktarmışsa mutlak koruma garantisi vermez. Tehdit modeli bu sınırları açıkça belirtir.
 
 ## 2. Hesap kimliği ve parolalar
@@ -142,6 +147,11 @@ Kapsayıcı sürümlüdür. Yeni yazılım eski yedeği kopya üzerinde okuyup t
 - Yedek için SecretStream kullanılmadı: hesabın dosyaları zaten şifrelidir, ikinci bir şifreleme katmanı eklenmez. JSON bu yüzden sıkıştırılmaz.
 - Yeni hesaba yalnız DEK'i yeniden sarmak yetmez; dosyaların içeriği de hesap UUID'sine bağlıdır. Dosyalar bellekte çözülüp yeni hesap için yeniden şifrelenir. Müzik ve video bağlandığında da aynı yol gerekecektir ve büyük kütüphanede süre alır.
 - Yedekte yalnız yedekleme parolası zarfı bulunur. Ayrıntılar ve inceleme listesi: `docs/security/Yedek_Bicimi.md`.
+
+**[TEKNİK KARAR — 18.12.2026, Aşama 13] Şifresiz hesap dosyaları ve `.mylibrary-open`.**
+- Şifresiz hesap klasörü: `account.json` (biçim, sürüm, kimlik, profil, parola ve cevap zarfları), `library.json` ve `library.previous.json`, `settings.json`, `playback.json`, geçmiş/hedef/Mix belgeleri, `Music/{UUID}.flac`, `Videos/`, `Canvas/`, `Artwork/`, `Lyrics/`, `Operations/`, `Recovery/`. Yazma yine geçici dosya + doğrulama + güvenli değiştirme ile yapılır.
+- `.mylibrary-open` sıkıştırmasız ZIP64'tür: `mulip-open-backup.json` (biçim, sürüm, hesap kimliği, ad, tarih), `files/NNNNNN` parçaları ve sonda `manifest.json` (göreli ad, boyut, SHA-256). Okuyucu her parçayı özetiyle karşılaştırır; biçim adı, sürümü veya özet tutmazsa yedek "bozuk" veya "daha yeni sürüm" sayılır. Parola ve cevap zarfları yedeğe girmez.
+- Birleştirme: yeni medya `Operations/merge-*` hazırlık klasörüne yazılıp doğrulanır → değişecek JSON'ların kopyası `Recovery/before-merge-*` içine alınır → `Operations/merge.json` günlüğüne "uygulandı" yazılır (geri dönülmez nokta) → dosyalar yerine konur → temizlik. Açılışta günlük "uygulandı" diyorsa iş tamamlanır, demiyorsa hazırlık silinir.
 
 ## 14. Birleştirme algoritması
 

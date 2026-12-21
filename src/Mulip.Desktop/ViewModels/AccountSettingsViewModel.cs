@@ -11,7 +11,7 @@ public sealed record DeviceRow(Guid Id, string Name, string Status, bool CanRevo
 /// <summary>Ayarlar sayfasının hesap bölümü. Demo'da hesap yoktur ve bölüm görünmez.</summary>
 public sealed partial class AccountSettingsViewModel : ObservableObject, IDisposable
 {
-    private readonly IAccountSession? _account;
+    private readonly IAccount? _account;
     private readonly AccountService _accounts;
     private readonly DialogService _dialogs;
     private readonly NotificationService _notifications;
@@ -45,6 +45,20 @@ public sealed partial class AccountSettingsViewModel : ObservableObject, IDispos
     public event EventHandler? ProfileChanged;
 
     public bool IsAvailable => _account is not null;
+
+    /// <summary>Şifreli hesap: parolalar, kurtarma anahtarı, cihazlar ve anahtar yenileme görünür.</summary>
+    public bool IsEncrypted => _account is IAccountSession;
+
+    /// <summary>Şifresiz hesap (Aşama 13): isteğe bağlı parola ve güvenlik sorusu.</summary>
+    public bool IsPlain => _account is IPlainAccount;
+
+    public bool HasPlainPassword => _account is IPlainAccount { HasPassword: true };
+
+    public bool HasNoPlainPassword => _account is IPlainAccount { HasPassword: false };
+
+    public string? SecurityQuestionText => (_account as IPlainAccount)?.SecurityQuestion is { } question
+        ? _localization.Format("Plain_QuestionIs", question)
+        : null;
 
     public string? AccountName => _account?.Profile.Name;
 
@@ -144,6 +158,32 @@ public sealed partial class AccountSettingsViewModel : ObservableObject, IDispos
     private Task DeleteAccountAsync() => _flow.DeleteAsync();
 
     [RelayCommand]
+    private async Task SetPlainPasswordAsync()
+    {
+        if (_account is not IPlainAccount plain)
+        {
+            return;
+        }
+
+        var hadPassword = plain.HasPassword;
+        if (await _dialogs.ShowAsync(new PlainPasswordViewModel(plain, _localization)))
+        {
+            OnPlainLockChanged();
+            _notifications.ShowInfo(_localization[hadPassword ? "Message_PasswordChanged" : "Plain_PasswordSet"]);
+        }
+    }
+
+    [RelayCommand]
+    private async Task RemovePlainPasswordAsync()
+    {
+        if (_account is IPlainAccount plain && await _dialogs.ShowAsync(new RemovePlainPasswordViewModel(plain, _localization)))
+        {
+            OnPlainLockChanged();
+            _notifications.ShowInfo(_localization["Plain_PasswordRemoved"]);
+        }
+    }
+
+    [RelayCommand]
     private Task ChangePasswordAsync() => ChangeAsync(CredentialKind.Password, "Message_PasswordChanged");
 
     [RelayCommand]
@@ -152,7 +192,7 @@ public sealed partial class AccountSettingsViewModel : ObservableObject, IDispos
     [RelayCommand]
     private async Task RenewRecoveryKeyAsync()
     {
-        if (await _dialogs.ShowAsync(new RenewRecoveryKeyViewModel(_account!, _localization, _files)))
+        if (_account is IAccountSession session && await _dialogs.ShowAsync(new RenewRecoveryKeyViewModel(session, _localization, _files)))
         {
             _notifications.ShowInfo(_localization["Message_RecoveryKeyRenewed"]);
         }
@@ -169,7 +209,7 @@ public sealed partial class AccountSettingsViewModel : ObservableObject, IDispos
             return;
         }
 
-        var error = await _account!.RevokeDeviceAsync(device.Id);
+        var error = await ((IAccountSession)_account!).RevokeDeviceAsync(device.Id);
         if (error == AccountError.None)
         {
             RefreshDevices();
@@ -183,7 +223,7 @@ public sealed partial class AccountSettingsViewModel : ObservableObject, IDispos
 
     private async Task ChangeAsync(CredentialKind slot, string successKey)
     {
-        if (await _dialogs.ShowAsync(new ChangePasswordViewModel(slot, _account!, _localization)))
+        if (_account is IAccountSession session && await _dialogs.ShowAsync(new ChangePasswordViewModel(slot, session, _localization)))
         {
             _notifications.ShowInfo(_localization[successKey]);
         }
@@ -191,12 +231,20 @@ public sealed partial class AccountSettingsViewModel : ObservableObject, IDispos
 
     private void OnLanguageChanged(object? sender, EventArgs e) => RefreshDevices();
 
+    private void OnPlainLockChanged()
+    {
+        OnPropertyChanged(nameof(HasPlainPassword));
+        OnPropertyChanged(nameof(HasNoPlainPassword));
+        OnPropertyChanged(nameof(SecurityQuestionText));
+        ProfileChanged?.Invoke(this, EventArgs.Empty);
+    }
+
     private void RefreshDevices() => Devices =
     [
-        .. (_account?.Devices ?? []).OrderBy(device => device.RevokedAt is not null).ThenByDescending(device => device.AddedAt)
+        .. ((_account as IAccountSession)?.Devices ?? []).OrderBy(device => device.RevokedAt is not null).ThenByDescending(device => device.AddedAt)
             .Select(device => new DeviceRow(
                 device.Id,
-                device.Id == _account!.CurrentDeviceId ? _localization.Format("Device_Current", device.Name) : device.Name,
+                device.Id == ((IAccountSession)_account!).CurrentDeviceId ? _localization.Format("Device_Current", device.Name) : device.Name,
                 device.RevokedAt is { } revoked
                     ? _localization.Format("Device_RevokedAt", revoked.ToLocalTime().ToString("g"))
                     : _localization.Format("Device_AddedAt", device.AddedAt.ToLocalTime().ToString("g")),

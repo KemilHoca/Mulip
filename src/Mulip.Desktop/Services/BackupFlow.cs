@@ -11,7 +11,7 @@ namespace Mulip.Desktop.Services;
 /// </summary>
 public sealed class BackupFlow(
     WorkspaceHost host,
-    IAccountBackups backups,
+    BackupService backups,
     DialogService dialogs,
     NotificationService notifications,
     LocalizationService localization,
@@ -19,7 +19,7 @@ public sealed class BackupFlow(
     TimeProvider clock)
 {
     /// <summary>Açık hesaptayken seçilen yedek ayrı hesap olarak kurulacak; karşılama ekranı buradan devam eder.</summary>
-    public event EventHandler<IOpenedBackup>? SeparateAccountRequested;
+    public event EventHandler<IBackupFile>? SeparateAccountRequested;
 
     public async Task BackUpAsync()
     {
@@ -88,7 +88,7 @@ public sealed class BackupFlow(
 
     /// <summary>Yedeği hesapla birleştirir ve kapatır.</summary>
     /// <param name="session">Karşılama ekranında kilidi açılan, ekranı henüz kurulmamış hesap; boşsa açık hesap.</param>
-    public async Task MergeAsync(IOpenedBackup backup, IAccountSession? session = null)
+    public async Task MergeAsync(IBackupFile backup, IAccount? session = null)
     {
         var run = new MergeRunViewModel(backups, backup, localization, files);
         await host.RunLockedAsync(run, async account =>
@@ -103,7 +103,7 @@ public sealed class BackupFlow(
     }
 
     /// <summary>Vazgeçilen iş hesabı değiştirmez; işlem sayılmaz.</summary>
-    private async Task LogAsync(IAccountSession account, string kind, BackupError error, int count)
+    private async Task LogAsync(IAccount account, string kind, BackupError error, int count)
     {
         if (error != BackupError.Cancelled)
         {

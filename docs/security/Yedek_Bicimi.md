@@ -77,3 +77,13 @@ Kasa kaydından önceki her kesinti eski hesabı, sonrakiler yeni hesabı bırak
 - [ ] `MergeTransaction.cs`: adım sırası ve artık temizliği
 - [ ] "Korumadıkları" bölümü ürün için kabul edilebilir
 - [ ] Gerçek elektrik kesintisi ve çıkarılabilir diskte deneme (testler o anki klasörün kopyasını açar)
+
+## Şifresiz hesabın yedeği (`.mylibrary-open`, Aşama 13)
+
+Şifresiz hesabın yedeği **şifresizdir ve parolası yoktur**; dosyayı eline geçiren herkes içindeki müziği ve kayıtları okuyabilir. Kullanıcı bunu kurulumda ve yedekten önce ekranda görür.
+
+- **Düzen:** sıkıştırmasız ZIP64. İlk parça `mulip-open-backup.json` (biçim `mulip-open-backup`, sürüm, hesap kimliği, hesap adı, tarih). Ardından `files/NNNNNN` parçaları. Son parça `manifest.json`: her dosyanın hesap klasörüne göreli adı, boyutu ve SHA-256 özeti.
+- **Ne korur:** kazara bozulma, yarım kalan dosya, eksik/fazla/yinelenen parça ve kesik yedek yakalanır; yedek o zaman "bozuk" sayılır ve hiçbir şey yazılmaz.
+- **Ne korumaz:** gizlilik ve kasıtlı değiştirme. Özetler yedeğin içinde durduğu için dosyayı değiştiren biri özetleri de değiştirebilir. Bu, şifresiz hesabın kendisiyle aynı sınırdır.
+- Parola ve güvenlik sorusu zarfları yedeğe girmez; aynı hesap kurulurken parola yeniden sorulur (isteğe bağlı).
+- Şifresiz yedek şifreli hesaba, şifreli yedek şifresiz hesaba birleştirilmez veya kurulmaz.

@@ -7,6 +7,9 @@ public enum CredentialKind
     Password,
     BackupPassword,
     RecoveryKey,
+
+    /// <summary>Şifresiz hesabın güvenlik sorusu cevabı; yalnız o hesabın parola kilidinde kullanılır.</summary>
+    SecurityAnswer,
 }
 
 /// <summary>Kullanıcının yazdığı sır. Saklanmaz ve loglanmaz; <c>ToString</c> sırrı göstermez.</summary>
@@ -45,6 +48,15 @@ public enum AccountError
 
     /// <summary>Onarılmamış bozuk dosya var; anahtar yenilenirse o dosya kurtarılamaz olur.</summary>
     NeedsRepair,
+
+    /// <summary>Şifresiz hesaba parola konurken güvenlik sorusu boş.</summary>
+    QuestionRequired,
+
+    /// <summary>Şifresiz hesaba parola konurken güvenlik sorusunun cevabı boş.</summary>
+    AnswerRequired,
+
+    /// <summary>Güvenlik sorusunun cevabı yanlış.</summary>
+    WrongAnswer,
 }
 
 public readonly record struct AccountResult<T>(AccountError Error, T? Value)
@@ -67,10 +79,14 @@ public sealed record AccountEntry
     public required string Folder { get; init; }
 
     public DateTimeOffset? LastOpenedAt { get; init; }
+
+    /// <summary>Aşama 13'te eklendi; eski kayıtlarda yoktur ve o hesaplar şifrelidir.</summary>
+    public bool IsEncrypted { get; init; } = true;
 }
 
 /// <summary>Artık kullanılmayan ama dosyaları henüz silinmemiş klasör. Silme yarıda kalırsa açılışta tamamlanır.</summary>
-public sealed record FolderToRemove(Guid AccountId, string Folder);
+/// <param name="IsEncrypted">Aşama 13'te eklendi; eski kayıtlarda yoktur ve o klasörler şifreli hesabındır.</param>
+public sealed record FolderToRemove(Guid AccountId, string Folder, bool IsEncrypted = true);
 
 public sealed record AccountList(IReadOnlyList<AccountEntry> Accounts, IReadOnlyList<FolderToRemove> FoldersToRemove);
 
@@ -83,8 +99,8 @@ public sealed record NewFolder(string Path, string Draft);
 public sealed record FolderRemoval(bool IsComplete, IReadOnlyList<string> OtherFiles);
 
 /// <summary>Klasörü veya anahtarı değişen hesap.</summary>
-/// <param name="Session">Bundan sonra kullanılacak oturum. Hata olduysa eski oturumdur ve açıktır.</param>
-public sealed record AccountChange(AccountError Error, IAccountSession Session, FolderRemoval? OldFolder = null);
+/// <param name="Session">Bundan sonra kullanılacak hesap. Hata olduysa eski hesaptır ve açıktır.</param>
+public sealed record AccountChange(AccountError Error, IAccount Session, FolderRemoval? OldFolder = null);
 
 public sealed record AccountProfile
 {
@@ -92,7 +108,7 @@ public sealed record AccountProfile
 
     public string Description { get; init; } = "";
 
-    /// <summary>Hesabın şifreli görsel deposundaki fotoğraf.</summary>
+    /// <summary>Hesabın görsel deposundaki fotoğraf (şifreli hesapta şifreli).</summary>
     public Guid? PhotoId { get; init; }
 
     public required DateTimeOffset CreatedAt { get; init; }

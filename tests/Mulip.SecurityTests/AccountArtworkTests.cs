@@ -11,6 +11,7 @@ using Mulip.Core.Library;
 using Mulip.Core.Listening;
 using Mulip.Core.Lyrics;
 using Mulip.Infrastructure.Accounts;
+using Mulip.Infrastructure.PlainAccounts;
 using Mulip.Infrastructure.Media;
 using Mulip.Infrastructure.Storage;
 using Mulip.Tests.Shared;
@@ -282,7 +283,7 @@ public sealed class AccountArtworkTests : IDisposable
     {
         var paths = new MulipDataPaths(Path.Combine(_root, "veri"));
         var vaults = new AccountVaults(_keys, new FakeBootIdentity(), _clock);
-        var accounts = new AccountService(new JsonAccountRegistry(paths, vaults), vaults, _clock);
+        var accounts = new AccountService(new JsonAccountRegistry(paths, vaults), vaults, new PlainAccounts(_clock), _clock);
         await accounts.LoadAsync();
         return accounts;
     }

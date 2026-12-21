@@ -84,7 +84,7 @@
                             <Border Classes="card" Margin="0,0,0,8" Padding="16,12">
                               <DockPanel>
                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                                  <Button Classes="action primary" Content="{DynamicResource Str.Welcome_Open}"
+                                  <Button x:Name="OpenAccount" Classes="action primary" Content="{DynamicResource Str.Welcome_Open}"
                                           IsVisible="{Binding IsAvailable}" CommandParameter="{Binding}"
                                           Command="{Binding $parent[ItemsControl].((vm:WelcomeHomeViewModel)DataContext).OpenCommand}" />
                                   <Button Classes="action" Content="{DynamicResource Str.Welcome_Locate}"
@@ -98,7 +98,17 @@
                                   </Button>
                                 </StackPanel>
                                 <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
-                                  <TextBlock FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding Name}" />
+                                  <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <TextBlock FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding Name}" />
+                                    <!-- Şifresiz hesap: açık kilit ve etiket (Aşama 13). -->
+                                    <StackPanel x:Name="PlainBadge" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center"
+                                                IsVisible="{Binding IsPlain}" ToolTip.Tip="{DynamicResource Str.Plain_BadgeHint}"
+                                                AutomationProperties.Name="{DynamicResource Str.Plain_Badge}">
+                                      <Path Classes="icon" Width="14" Height="14" Data="{DynamicResource Icon.LockOpen}"
+                                            Stroke="{DynamicResource Brush.Warning}" />
+                                      <TextBlock Classes="caption" Foreground="{DynamicResource Brush.Warning}" Text="{DynamicResource Str.Plain_Badge}" />
+                                    </StackPanel>
+                                  </StackPanel>
                                   <TextBlock Classes="muted caption" Text="{Binding Status}" />
                                 </StackPanel>
                               </DockPanel>
@@ -118,6 +128,51 @@
                     <Button x:Name="OpenDemo" Classes="action quiet" HorizontalAlignment="Center"
                             Content="{DynamicResource Str.Welcome_Demo}" Command="{Binding OpenDemoCommand}" />
                   </StackPanel>
+                </DataTemplate>
+
+                <!-- Parolalı şifresiz hesabı aç; parola unutulursa güvenlik sorusu (Aşama 13) -->
+                <DataTemplate DataType="vm:PlainUnlockViewModel">
+                  <Border Classes="card">
+                    <StackPanel Spacing="16">
+                      <TextBlock Classes="h1" TextTrimming="CharacterEllipsis" Text="{Binding Name}" />
+                      <StackPanel Spacing="4" IsVisible="{Binding IsPasswordStage}">
+                        <TextBlock Classes="label" Text="{DynamicResource Str.Plain_Password}" />
+                        <TextBox x:Name="PlainUnlockPassword" Classes="initial-focus" PasswordChar="●" Text="{Binding Password}"
+                                 AutomationProperties.Name="{DynamicResource Str.Plain_Password}" />
+                        <TextBlock Classes="error" Text="{Binding PasswordError}" AutomationProperties.LiveSetting="Assertive"
+                                   IsVisible="{Binding PasswordError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        <Button x:Name="ForgotPlainPassword" Classes="link" HorizontalAlignment="Left"
+                                Content="{DynamicResource Str.Plain_Forgot}" Command="{Binding ForgotCommand}" />
+                      </StackPanel>
+                      <StackPanel Spacing="12" IsVisible="{Binding IsForgotStage}">
+                        <StackPanel Spacing="4">
+                          <TextBlock Classes="label" Text="{DynamicResource Str.Plain_Question}" />
+                          <TextBlock x:Name="PlainQuestionText" TextWrapping="Wrap" FontWeight="SemiBold" Text="{Binding Question}" />
+                        </StackPanel>
+                        <StackPanel Spacing="4">
+                          <TextBlock Classes="label" Text="{DynamicResource Str.Plain_Answer}" />
+                          <TextBox x:Name="PlainResetAnswer" PasswordChar="●" Text="{Binding Answer}"
+                                   AutomationProperties.Name="{DynamicResource Str.Plain_Answer}" />
+                          <TextBlock Classes="error" Text="{Binding AnswerError}" AutomationProperties.LiveSetting="Assertive"
+                                     IsVisible="{Binding AnswerError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        </StackPanel>
+                        <CheckBox x:Name="PlainResetRemoves" IsChecked="{Binding RemovesPassword}" Content="{DynamicResource Str.Plain_ResetRemove}" />
+                        <views:NewPasswordView x:Name="PlainResetPassword" DataContext="{Binding NewPassword}"
+                                               IsVisible="{Binding $parent[StackPanel].((vm:PlainUnlockViewModel)DataContext).SetsNewPassword}"
+                                               Label="{DynamicResource Str.Change_New}" Hint="{DynamicResource Str.Account_PasswordTooShort}" />
+                      </StackPanel>
+                      <DockPanel>
+                        <Button x:Name="BackFromPlainUnlock" DockPanel.Dock="Left" Classes="action"
+                                Content="{DynamicResource Str.Welcome_Back}" Command="{Binding BackCommand}" />
+                        <Button x:Name="UnlockPlainAccount" DockPanel.Dock="Right" Classes="action primary" IsDefault="True"
+                                IsVisible="{Binding IsPasswordStage}" Content="{DynamicResource Str.Unlock_Open}" Command="{Binding OpenCommand}" />
+                        <Button x:Name="ResetPlainPassword" DockPanel.Dock="Right" Classes="action primary"
+                                IsVisible="{Binding IsForgotStage}" Content="{DynamicResource Str.Plain_ResetAction}" Command="{Binding ResetCommand}" />
+                        <TextBlock Classes="muted" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   Text="{DynamicResource Str.Unlock_Opening}" IsVisible="{Binding IsBusy}" />
+                      </DockPanel>
+                    </StackPanel>
+                  </Border>
                 </DataTemplate>
 
                 <!-- Hesabı aç -->
@@ -147,7 +202,7 @@
                           <TextBlock x:Name="CreateStageText" DockPanel.Dock="Right" Classes="muted caption" VerticalAlignment="Center" Text="{Binding StageText}" />
                           <TextBlock Classes="muted caption" VerticalAlignment="Center" Text="{DynamicResource Str.Create_Title}" />
                         </DockPanel>
-                        <ProgressBar x:Name="CreateProgress" Classes="stages" Minimum="0" Maximum="4"
+                        <ProgressBar x:Name="CreateProgress" Classes="stages" Minimum="0" Maximum="{Binding StageCount}"
                                      Value="{Binding StageNumber, Mode=OneWay}" AutomationProperties.Name="{Binding StageText}" />
                       </StackPanel>
 
@@ -161,6 +216,25 @@
                                    AutomationProperties.Name="{DynamicResource Str.Create_Name}" />
                           <TextBlock Classes="error" Text="{Binding NameError}"
                                      IsVisible="{Binding NameError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                          <!-- Belge 01 §3.1, Aşama 13: varsayılan işaretli; kaldırılınca uyarı görünür. -->
+                          <CheckBox x:Name="EncryptAccount" Margin="0,12,0,0" IsChecked="{Binding Encrypt}">
+                            <StackPanel>
+                              <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{DynamicResource Str.Create_Encrypt}" />
+                              <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource Str.Create_EncryptHint}" />
+                            </StackPanel>
+                          </CheckBox>
+                          <Border x:Name="PlainWarning" Classes="card" Margin="0,4,0,0" BorderThickness="1" BorderBrush="{DynamicResource Brush.Warning}"
+                                  IsVisible="{Binding IsPlain}">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                              <Path Classes="icon" VerticalAlignment="Top" Data="{DynamicResource Icon.LockOpen}" Stroke="{DynamicResource Brush.Warning}" />
+                              <TextBlock TextWrapping="Wrap" MaxWidth="380" AutomationProperties.LiveSetting="Polite"
+                                         Text="{DynamicResource Str.Create_PlainWarning}" />
+                            </StackPanel>
+                          </Border>
+                        </StackPanel>
+                        <StackPanel Spacing="8" IsVisible="{Binding IsPlainLockStage}">
+                          <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource Str.Plain_PasswordNote}" />
+                          <views:PlainLockView x:Name="CreatePlainLock" DataContext="{Binding PlainLock}" />
                         </StackPanel>
                         <views:NewPasswordView x:Name="MainPassword" DataContext="{Binding Password}" IsVisible="{Binding $parent[StackPanel].((vm:CreateAccountViewModel)DataContext).IsPasswordStage}"
                                                Label="{DynamicResource Str.Unlock_Password}"
@@ -221,9 +295,17 @@
                       </StackPanel>
 
                       <StackPanel Spacing="16" IsVisible="{Binding Source.IsOpened}">
-                        <StackPanel Spacing="8" IsVisible="{Binding IsMerge}">
+                        <StackPanel Spacing="8" IsVisible="{Binding IsEncryptedMerge}">
                           <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource Str.Restore_MergeHint}" />
                           <views:CredentialView DataContext="{Binding Credential}" />
+                        </StackPanel>
+                        <StackPanel Spacing="4" IsVisible="{Binding IsPlainMerge}">
+                          <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource Str.Plain_MergeHint}" />
+                          <TextBlock Classes="label" Text="{DynamicResource Str.Plain_Password}" />
+                          <TextBox x:Name="PlainMergePassword" PasswordChar="●" Text="{Binding PlainPassword}"
+                                   AutomationProperties.Name="{DynamicResource Str.Plain_Password}" />
+                          <TextBlock Classes="error" Text="{Binding PlainPasswordError}" AutomationProperties.LiveSetting="Assertive"
+                                     IsVisible="{Binding PlainPasswordError, Converter={x:Static ObjectConverters.IsNotNull}}" />
                         </StackPanel>
                         <StackPanel Spacing="16" IsVisible="{Binding !IsMerge}">
                           <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource Str.Restore_SameHint}" IsVisible="{Binding IsSameAccount}" />
@@ -232,11 +314,17 @@
                             <TextBox x:Name="RestoreName" Text="{Binding Name}" AutomationProperties.Name="{DynamicResource Str.Create_Name}" />
                             <TextBlock Classes="error" Text="{Binding NameError}" IsVisible="{Binding NameError, Converter={x:Static ObjectConverters.IsNotNull}}" />
                           </StackPanel>
-                          <views:NewPasswordView x:Name="RestorePassword" DataContext="{Binding Password}"
-                                                 Label="{DynamicResource Str.Restore_NewPassword}" Hint="{DynamicResource Str.Create_PasswordHint}" />
-                          <views:NewPasswordView x:Name="RestoreBackupPassword" DataContext="{Binding BackupPassword}"
-                                                 IsVisible="{Binding $parent[StackPanel].((vm:RestoreViewModel)DataContext).IsNewAccount}"
-                                                 Label="{DynamicResource Str.Unlock_BackupPassword}" Hint="{DynamicResource Str.Create_BackupHint}" />
+                          <StackPanel Spacing="16" IsVisible="{Binding IsEncryptedBackup}">
+                            <views:NewPasswordView x:Name="RestorePassword" DataContext="{Binding Password}"
+                                                   Label="{DynamicResource Str.Restore_NewPassword}" Hint="{DynamicResource Str.Create_PasswordHint}" />
+                            <views:NewPasswordView x:Name="RestoreBackupPassword" DataContext="{Binding BackupPassword}"
+                                                   IsVisible="{Binding $parent[StackPanel].((vm:RestoreViewModel)DataContext).IsNewAccount}"
+                                                   Label="{DynamicResource Str.Unlock_BackupPassword}" Hint="{DynamicResource Str.Create_BackupHint}" />
+                          </StackPanel>
+                          <StackPanel Spacing="8" IsVisible="{Binding IsPlainBackup}">
+                            <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource Str.Plain_RestoreHint}" />
+                            <views:PlainLockView x:Name="RestorePlainLock" DataContext="{Binding PlainLock}" />
+                          </StackPanel>
                           <StackPanel Spacing="4">
                             <TextBlock Classes="label" Text="{DynamicResource Str.Create_Location}" />
                             <TextBlock Classes="muted" Text="{Binding Location}" />
@@ -249,7 +337,11 @@
                         <Button x:Name="LeaveRestore" DockPanel.Dock="Left" Classes="action" Content="{DynamicResource Str.Welcome_Back}" Command="{Binding BackCommand}" />
                         <Button x:Name="ContinueRestore" DockPanel.Dock="Right" Classes="action primary" HorizontalAlignment="Right"
                                 IsVisible="{Binding Source.IsOpened}" Content="{DynamicResource Str.Create_Continue}" Command="{Binding ContinueCommand}" />
+                        <Button x:Name="CancelPlainRestore" DockPanel.Dock="Right" Classes="action" HorizontalAlignment="Right" Margin="0,0,8,0"
+                                IsVisible="{Binding IsRestoring}" Content="{DynamicResource Str.Common_Cancel}" Command="{Binding CancelRestoreCommand}" />
                       </DockPanel>
+                      <ProgressBar Maximum="1" Value="{Binding Progress, Mode=OneWay}" IsVisible="{Binding IsRestoring}"
+                                   AutomationProperties.Name="{DynamicResource Str.Restore_Running}" />
                     </StackPanel>
                   </Border>
                 </DataTemplate>

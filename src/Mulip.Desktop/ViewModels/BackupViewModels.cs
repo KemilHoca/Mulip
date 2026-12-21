@@ -7,15 +7,15 @@ using Mulip.Desktop.Services;
 
 namespace Mulip.Desktop.ViewModels;
 
-/// <summary>Yedeklemeden önceki kutu: boyut, yedekleme parolası ve dosyanın yeri.</summary>
+/// <summary>Yedeklemeden önceki kutu: boyut, yedekleme parolası (yalnız şifreli hesapta) ve dosyanın yeri.</summary>
 public sealed partial class BackupDialogViewModel : DialogViewModel
 {
-    private readonly IAccountSession _account;
-    private readonly IAccountBackups _backups;
+    private readonly IAccount _account;
+    private readonly BackupService _backups;
     private readonly LocalizationService _localization;
     private readonly IFilePicker _files;
 
-    public BackupDialogViewModel(IAccountSession account, IAccountBackups backups, LocalizationService localization, IFilePicker files)
+    public BackupDialogViewModel(IAccount account, BackupService backups, LocalizationService localization, IFilePicker files)
         : base(localization["Backup_Title"])
     {
         (_account, _backups, _localization, _files) = (account, backups, localization, files);
@@ -31,6 +31,11 @@ public sealed partial class BackupDialogViewModel : DialogViewModel
 
     [ObservableProperty]
     public partial string? Password { get; set; } = "";
+
+    /// <summary>Şifresiz hesabın yedeği parolasızdır; parola kutusu yerine uyarı görünür.</summary>
+    public bool IsEncrypted => _account.IsEncrypted;
+
+    public bool IsPlain => !IsEncrypted;
 
     [ObservableProperty]
     public partial string? Error { get; private set; }
@@ -55,13 +60,15 @@ public sealed partial class BackupDialogViewModel : DialogViewModel
         (IsBusy, Error) = (true, null);
         try
         {
-            if (await _account.VerifyAsync(new Credential(CredentialKind.BackupPassword, Password ?? "")) != AccountError.None)
+            if (_account is IAccountSession session
+                && await session.VerifyAsync(new Credential(CredentialKind.BackupPassword, Password ?? "")) != AccountError.None)
             {
                 Error = _localization["Account_WrongCredential"];
                 return;
             }
 
-            if (await _files.PickTargetAsync(_localization["Backup_Title"], ExportNames.Clean(_account.Profile.Name), "mylibrary") is not { } path)
+            var extension = BackupService.ExtensionOf(_account);
+            if (await _files.PickTargetAsync(_localization["Backup_Title"], ExportNames.Clean(_account.Profile.Name), extension) is not { } path)
             {
                 return;
             }
@@ -85,33 +92,41 @@ public sealed partial class BackupDialogViewModel : DialogViewModel
 }
 
 /// <summary>Yedeği yazar ve doğrular.</summary>
-public sealed class BackupRunViewModel(IAccountBackups backups, string path, string password, LocalizationService localization)
+public sealed class BackupRunViewModel(BackupService backups, string path, string password, LocalizationService localization)
     : LockedOperationViewModel(localization)
 {
     public BackupResult Result { get; private set; } = new(BackupError.Cancelled);
 
     public string Hint => Localization["Backup_RunningHint"];
 
-    public override async Task RunAsync(IAccountSession account)
+    public override async Task RunAsync(IAccount account)
     {
         Title = Localization["Backup_Running"];
         Result = await Track(backups.CreateAsync(account, path, password, ReportProgress(), Cancellation));
     }
 }
 
-/// <summary>Yedek dosyasını ve parolasını sorar, dosyayı baştan sona denetler. Karşılama ekranı ve Ayarlar ortak kullanır.</summary>
-public sealed partial class OpenBackupViewModel(IAccountBackups backups, LocalizationService localization, IFilePicker files) : ObservableObject, IDisposable
+/// <summary>
+/// Yedek dosyasını ve (şifreli yedekte) parolasını sorar, dosyayı baştan sona denetler. Karşılama ekranı ve Ayarlar ortak
+/// kullanır. İki uzantı da seçilebilir: <c>.mylibrary</c> ve <c>.mylibrary-open</c>.
+/// </summary>
+public sealed partial class OpenBackupViewModel(BackupService backups, LocalizationService localization, IFilePicker files) : ObservableObject, IDisposable
 {
     private CancellationTokenSource? _cancellation;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(FileName), nameof(HasFile))]
+    [NotifyPropertyChangedFor(nameof(FileName), nameof(HasFile), nameof(NeedsPassword), nameof(IsPlainFile))]
     [NotifyCanExecuteChangedFor(nameof(OpenCommand))]
     public partial string? Path { get; private set; }
 
     public string? FileName => System.IO.Path.GetFileName(Path);
 
     public bool HasFile => Path is not null;
+
+    /// <summary>Şifresiz yedeğin parolası yoktur.</summary>
+    public bool IsPlainFile => Path is { } path && BackupService.IsPlainFile(path);
+
+    public bool NeedsPassword => HasFile && !IsPlainFile;
 
     [ObservableProperty]
     public partial string? Password { get; set; } = "";
@@ -136,7 +151,7 @@ public sealed partial class OpenBackupViewModel(IAccountBackups backups, Localiz
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsOpened), nameof(Description))]
-    public partial IOpenedBackup? Backup { get; private set; }
+    public partial IBackupFile? Backup { get; private set; }
 
     public bool IsOpened => Backup is not null;
 
@@ -182,14 +197,14 @@ public sealed partial class OpenBackupViewModel(IAccountBackups backups, Localiz
     }
 
     /// <summary>Başka bir ekranda açılmış yedeği devralır.</summary>
-    public void Use(IOpenedBackup backup)
+    public void Use(IBackupFile backup)
     {
         Close();
         Backup = backup;
     }
 
     /// <summary>Yedeğin sahipliğini bırakır; kapatmak artık çağırana aittir.</summary>
-    public IOpenedBackup Take()
+    public IBackupFile Take()
     {
         var backup = Backup!;
         Backup = null;
@@ -213,11 +228,12 @@ public sealed partial class OpenBackupViewModel(IAccountBackups backups, Localiz
 public sealed partial class RestoreDialogViewModel : DialogViewModel, IDisposable
 {
     private readonly Guid _accountId;
+    private readonly bool _isEncrypted;
 
-    public RestoreDialogViewModel(IAccountSession account, IAccountBackups backups, LocalizationService localization, IFilePicker files)
+    public RestoreDialogViewModel(IAccount account, BackupService backups, LocalizationService localization, IFilePicker files)
         : base(localization["Restore_Title"])
     {
-        _accountId = account.Id;
+        (_accountId, _isEncrypted) = (account.Id, account.IsEncrypted);
         Source = new OpenBackupViewModel(backups, localization, files);
         Source.PropertyChanged += (_, e) =>
         {
@@ -227,6 +243,7 @@ public sealed partial class RestoreDialogViewModel : DialogViewModel, IDisposabl
                 IsMerge = Source.IsOpened ? IsSameAccount : IsMerge;
                 OnPropertyChanged(nameof(IsSameAccount));
                 OnPropertyChanged(nameof(IsOtherAccount));
+                OnPropertyChanged(nameof(IsOtherKind));
                 ContinueCommand.NotifyCanExecuteChanged();
             }
         };
@@ -234,9 +251,13 @@ public sealed partial class RestoreDialogViewModel : DialogViewModel, IDisposabl
 
     public OpenBackupViewModel Source { get; }
 
-    public bool IsSameAccount => Source.Backup?.AccountId == _accountId;
+    /// <summary>Birleştirilebilir: aynı hesabın ve aynı türün yedeği.</summary>
+    public bool IsSameAccount => Source.Backup is { } backup && backup.AccountId == _accountId && backup.IsEncrypted == _isEncrypted;
 
-    public bool IsOtherAccount => Source.IsOpened && !IsSameAccount;
+    public bool IsOtherAccount => Source.IsOpened && !IsSameAccount && !IsOtherKind;
+
+    /// <summary>Şifreli hesaba şifresiz yedek (veya tersi): birleştirilemez, yalnız ayrı hesap kurulur.</summary>
+    public bool IsOtherKind => Source.Backup is { } backup && backup.IsEncrypted != _isEncrypted;
 
     /// <summary>Açık hesapla birleştir; değilse karşılama ekranında ayrı hesap kurulur.</summary>
     [ObservableProperty]

@@ -7,6 +7,7 @@ using Mulip.Application.Storage;
 using Mulip.Core.Library;
 using Mulip.Core.Preferences;
 using Mulip.Infrastructure.Accounts;
+using Mulip.Infrastructure.PlainAccounts;
 using Mulip.Infrastructure.Demo;
 using Mulip.Infrastructure.Security;
 using Mulip.Infrastructure.Storage;
@@ -214,13 +215,13 @@ public sealed class AccountTests : IDisposable
             return Task.CompletedTask;
         });
 
-        await using (var resumed = await (await StartAsync()).TryResumeAsync())
+        await using (var resumed = await ResumeOnlyAccountAsync())
         {
             Assert.Equal("Ada", resumed!.Profile.Name);
         }
 
         // Belirteç tüketildi: uygulama bu kez çöktüyse sonraki açılışta parola gerekir.
-        Assert.Null(await (await StartAsync()).TryResumeAsync());
+        Assert.Null(await ResumeOnlyAccountAsync());
     }
 
     [Theory]
@@ -235,7 +236,7 @@ public sealed class AccountTests : IDisposable
         });
         _boot.Current = bootId;
 
-        Assert.Null(await (await StartAsync()).TryResumeAsync());
+        Assert.Null(await ResumeOnlyAccountAsync());
         Assert.DoesNotContain("session", _keys.Secrets.Keys);
     }
 
@@ -249,7 +250,7 @@ public sealed class AccountTests : IDisposable
 
         await accounts.LockAsync(session);
 
-        Assert.Null(await (await StartAsync()).TryResumeAsync());
+        Assert.Null(await ResumeOnlyAccountAsync());
         await Assert.ThrowsAsync<IOException>(() => session.Preferences.SaveAsync(AppPreferences.Default));
     }
 
@@ -273,7 +274,7 @@ public sealed class AccountTests : IDisposable
         }
 
         _keys.Secrets["session"] = ticket;
-        Assert.Null(await (await StartAsync()).TryResumeAsync());
+        Assert.Null(await ResumeOnlyAccountAsync());
 
         await using var reopened = await OpenAsync(accounts, id, new(CredentialKind.Password, Password));
         Assert.NotEqual(first, reopened.CurrentDeviceId);
@@ -623,10 +624,17 @@ public sealed class AccountTests : IDisposable
         : "yanlış parola";
 
     /// <summary>Uygulamanın baştan açılmasına karşılık gelir.</summary>
+    /// <summary>Yeniden başlat ve listedeki tek hesabı belirteçle açmayı dene; açılışta liste her zaman gösterilir (Aşama 13).</summary>
+    private async Task<IAccountSession?> ResumeOnlyAccountAsync()
+    {
+        var accounts = await StartAsync();
+        return await accounts.TryResumeAsync(Assert.Single(accounts.Accounts).Id);
+    }
+
     private async Task<AccountService> StartAsync()
     {
         var vaults = new AccountVaults(_keys, _boot, _clock);
-        var accounts = new AccountService(new JsonAccountRegistry(_paths, vaults), vaults, _clock);
+        var accounts = new AccountService(new JsonAccountRegistry(_paths, vaults), vaults, new PlainAccounts(_clock), _clock);
         await accounts.LoadAsync();
         return accounts;
     }

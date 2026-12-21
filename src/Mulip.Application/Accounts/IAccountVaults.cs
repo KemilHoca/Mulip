@@ -23,8 +23,8 @@ public interface IPendingRecoveryKey
     string RecoveryKey { get; }
 }
 
-/// <summary>Kilidi açılmış gerçek hesap. Kapatılınca anahtar bellekten silinir.</summary>
-public interface IAccountSession : IWorkspace, IAsyncDisposable
+/// <summary>Açık gerçek hesap, şifreli veya şifresiz. Kapatılınca bırakılır; şifreli hesapta anahtar bellekten silinir.</summary>
+public interface IAccount : IWorkspace, IAsyncDisposable
 {
     Guid Id { get; }
 
@@ -32,22 +32,35 @@ public interface IAccountSession : IWorkspace, IAsyncDisposable
 
     AccountProfile Profile { get; }
 
+    /// <summary>Şifreli hesap mı? Şifresiz hesabın dosyaları diskte düz metindir (Belge 01 §3.1).</summary>
+    bool IsEncrypted { get; }
+
+    /// <summary>Hesap klasörü kayboldu (ör. harici disk çıkarıldı). Herhangi bir iş parçacığından gelebilir.</summary>
+    event EventHandler? StorageLost;
+
+    /// <summary>Hesap adını ve açıklamasını değiştirir; ad boş olamaz.</summary>
+    Task<AccountError> UpdateProfileAsync(string name, string description);
+
+    /// <param name="photoId">Görsel deposuna kaydedilmiş fotoğraf; boşsa fotoğraf kaldırılır. Eski dosya silinir.</param>
+    Task<AccountError> SetPhotoAsync(Guid? photoId);
+
+    /// <summary>
+    /// Normal kapanışta çağrılır. Şifreli hesap bir sonraki açılış için tek kullanımlık belirteç bırakır; şifresiz hesapta
+    /// bir şey yapılmaz.
+    /// </summary>
+    bool RememberForNextStart();
+}
+
+/// <summary>Kilidi açılmış şifreli hesap. Kapatılınca anahtar bellekten silinir.</summary>
+public interface IAccountSession : IAccount
+{
     IReadOnlyList<TrustedDevice> Devices { get; }
 
     /// <summary>Bu bilgisayarın hesaptaki kaydı; güvenli depo yoksa <c>null</c>.</summary>
     Guid? CurrentDeviceId { get; }
 
-    /// <summary>Hesap klasörü kayboldu (ör. harici disk çıkarıldı). Herhangi bir iş parçacığından gelebilir.</summary>
-    event EventHandler? StorageLost;
-
     /// <summary>Sırrın bu hesabı açıp açmadığı; hesapta bir şey değiştirmez.</summary>
     Task<AccountError> VerifyAsync(Credential credential);
-
-    /// <summary>Hesap adını ve açıklamasını değiştirir; ad boş olamaz. Bilgiler hesap içinde şifreli saklanır.</summary>
-    Task<AccountError> UpdateProfileAsync(string name, string description);
-
-    /// <param name="photoId">Görsel deposuna kaydedilmiş fotoğraf; boşsa fotoğraf kaldırılır. Eski dosya silinir.</param>
-    Task<AccountError> SetPhotoAsync(Guid? photoId);
 
     /// <param name="slot"><see cref="CredentialKind.Password"/> veya <see cref="CredentialKind.BackupPassword"/>.</param>
     Task<AccountError> ChangePasswordAsync(CredentialKind slot, Credential proof, string newPassword);
@@ -60,12 +73,6 @@ public interface IAccountSession : IWorkspace, IAsyncDisposable
 
     /// <summary>Güvenilen bir bilgisayarı iptal eder. O bilgisayar bir sonraki açılışta parola ister; kayıt geçmiş için listede kalır.</summary>
     Task<AccountError> RevokeDeviceAsync(Guid deviceId);
-
-    /// <summary>
-    /// Normal kapanışta çağrılır: bir sonraki açılış için tek kullanımlık, bilgisayarın bu açılışına
-    /// bağlı oturum belirteci bırakır.
-    /// </summary>
-    bool RememberForNextStart();
 }
 
 public interface IAccountVaults

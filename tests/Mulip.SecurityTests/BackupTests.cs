@@ -13,6 +13,7 @@ using Mulip.Core.Library;
 using Mulip.Core.Listening;
 using Mulip.Core.Preferences;
 using Mulip.Infrastructure.Accounts;
+using Mulip.Infrastructure.PlainAccounts;
 using Mulip.Infrastructure.Backup;
 using Mulip.Infrastructure.Diagnostics;
 using Mulip.Infrastructure.Storage;
@@ -759,7 +760,7 @@ public sealed class BackupTests : IDisposable
         {
             Paths = new MulipDataPaths(Path.Combine(root, name));
             var vaults = new AccountVaults(new FakeSecureKeyStore(), new FakeBootIdentity(), clock);
-            Accounts = new AccountService(new JsonAccountRegistry(Paths, vaults), vaults, clock);
+            Accounts = new AccountService(new JsonAccountRegistry(Paths, vaults), vaults, new PlainAccounts(clock), clock);
         }
 
         public MulipDataPaths Paths { get; }

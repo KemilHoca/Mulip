@@ -26,9 +26,9 @@ public abstract partial class AccountRunViewModel(LocalizationService localizati
     public bool IsWorking => !IsConfirming;
 
     /// <returns>Bundan sonra açılacak oturum; hesap silindiyse <c>null</c>.</returns>
-    public abstract Task<IAccountSession?> ExecuteAsync(IAccountSession account);
+    public abstract Task<IAccount?> ExecuteAsync(IAccount account);
 
-    public override Task RunAsync(IAccountSession account) => ExecuteAsync(account);
+    public override Task RunAsync(IAccount account) => ExecuteAsync(account);
 
     protected Task<bool> AskAsync()
     {
@@ -45,12 +45,12 @@ public abstract partial class AccountRunViewModel(LocalizationService localizati
 
 /// <summary>Taşıma veya anahtar yenileme.</summary>
 public sealed class AccountTransferViewModel(
-    string title, Func<IAccountSession, IProgress<double>, CancellationToken, Task<AccountChange>> run, LocalizationService localization)
+    string title, Func<IAccount, IProgress<double>, CancellationToken, Task<AccountChange>> run, LocalizationService localization)
     : AccountRunViewModel(localization)
 {
     public AccountChange? Change { get; private set; }
 
-    public override async Task<IAccountSession?> ExecuteAsync(IAccountSession account)
+    public override async Task<IAccount?> ExecuteAsync(IAccount account)
     {
         (Title, Hint) = (title, Localization["Account_TransferHint"]);
         var (progress, cancellation) = (ReportProgress(), Cancellation);
@@ -64,7 +64,7 @@ public sealed class AccountTransferViewModel(
 /// <summary>Hesabı siler; istenirse önce yedek alır, denetler ve son kez sorar.</summary>
 /// <param name="backupPath">Boşsa yedeksiz silinir; onay önceki kutuda alınmıştır.</param>
 public sealed class AccountDeletionViewModel(
-    AccountService accounts, IAccountBackups backups, string? backupPath, string backupPassword, LocalizationService localization)
+    AccountService accounts, BackupService backups, string? backupPath, string backupPassword, LocalizationService localization)
     : AccountRunViewModel(localization)
 {
     public BackupResult? Backup { get; private set; }
@@ -78,7 +78,7 @@ public sealed class AccountDeletionViewModel(
 
     public bool IsDeleted { get; private set; }
 
-    public override async Task<IAccountSession?> ExecuteAsync(IAccountSession account)
+    public override async Task<IAccount?> ExecuteAsync(IAccount account)
     {
         if (backupPath is not null)
         {

@@ -51,12 +51,12 @@ public sealed class WorkspaceHost(
     private readonly Dictionary<Guid, AppPage> _lastPages = [];
     private AsyncServiceScope? _scope;
     private PreferencesService? _preferences;
-    private IAccountSession? _locked;
+    private IAccount? _locked;
     private bool _isShuttingDown;
 
     public ShellViewModel? Shell { get; private set; }
 
-    public IAccountSession? Account { get; private set; }
+    public IAccount? Account { get; private set; }
 
     /// <summary>Hesap kilitliyken süren iş (yedekleme, birleştirme); yoksa <c>null</c>.</summary>
     public LockedOperationViewModel? Operation { get; private set; }
@@ -88,7 +88,7 @@ public sealed class WorkspaceHost(
         notifications.Use(scope.ServiceProvider.GetRequiredService<NotificationLog>(), _preferences);
         var wasFullScreen = await window.OpenAsync(workspace.Documents);
 
-        Account = workspace as IAccountSession;
+        Account = workspace as IAccount;
         if (Account is not null)
         {
             Account.StorageLost += OnStorageLost;
@@ -141,7 +141,7 @@ public sealed class WorkspaceHost(
     /// kaldığı için parola yeniden sorulmaz.
     /// </summary>
     /// <param name="session">Kilidi açılmış ama ekranı kurulmamış hesap; boşsa açık hesap.</param>
-    public Task RunLockedAsync(LockedOperationViewModel operation, Func<IAccountSession, Task> run, IAccountSession? session = null) =>
+    public Task RunLockedAsync(LockedOperationViewModel operation, Func<IAccount, Task> run, IAccount? session = null) =>
         RunAndReplaceAsync(
             operation,
             async account =>
@@ -154,7 +154,7 @@ public sealed class WorkspaceHost(
     /// <summary><see cref="RunLockedAsync"/> gibidir; iş, hesabın oturumunu değiştirebilir veya hesabı silebilir.</summary>
     /// <param name="run">Açılacak oturumu verir; hesap silindiyse <c>null</c> ve karşılama ekranına dönülür.</param>
     public async Task RunAndReplaceAsync(
-        LockedOperationViewModel operation, Func<IAccountSession, Task<IAccountSession?>> run, IAccountSession? session = null)
+        LockedOperationViewModel operation, Func<IAccount, Task<IAccount?>> run, IAccount? session = null)
     {
         if ((session ?? Account) is not { } account || Operation is not null)
         {
@@ -169,7 +169,7 @@ public sealed class WorkspaceHost(
 
         await CloseScopeAsync();
         var isLost = false;
-        IAccountSession? result = account;
+        IAccount? result = account;
         account.StorageLost += OnLost;
         (Operation, _locked) = (operation, account);
         Changed?.Invoke(this, EventArgs.Empty);

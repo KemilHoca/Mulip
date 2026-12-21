@@ -8,7 +8,7 @@ using Mulip.Application.Videos;
 
 namespace Mulip.Application.Workspaces;
 
-/// <summary>Açık olan veri alanı: şifresiz demo veya kilidi açılmış gerçek hesap. Aynı anda yalnız biri açıktır.</summary>
+/// <summary>Açık olan veri alanı: şifresiz demo, şifresiz hesap veya kilidi açılmış şifreli hesap. Aynı anda yalnız biri açıktır.</summary>
 public interface IWorkspace
 {
     bool IsDemo { get; }
@@ -17,16 +17,16 @@ public interface IWorkspace
 
     IPreferencesStore Preferences { get; }
 
-    /// <summary>Müzik dosyaları. Gerçek hesaplarda şifreli medya biçimi gelene kadar <c>null</c>.</summary>
+    /// <summary>Müzik dosyaları. Şifreli hesaplarda şifreli medya biçimi gelene kadar <c>null</c>.</summary>
     IMediaStore? Media { get; }
 
-    /// <summary>Kapak ve fotoğraflar; hesaplarda şifrelidir.</summary>
+    /// <summary>Kapak ve fotoğraflar; şifreli hesaplarda şifrelidir.</summary>
     IFileStore Artwork { get; }
 
-    /// <summary>Söz metinleri; hesaplarda şifrelidir.</summary>
+    /// <summary>Söz metinleri; şifreli hesaplarda şifrelidir.</summary>
     IFileStore Lyrics { get; }
 
-    /// <summary>Video ve Canvas dosyaları. Gerçek hesaplarda şifreli medya biçimi gelene kadar <c>null</c>.</summary>
+    /// <summary>Video ve Canvas dosyaları. Şifreli hesaplarda şifreli medya biçimi gelene kadar <c>null</c>.</summary>
     IVideoStore? Videos { get; }
 
     /// <summary>Son kuyruk, konum ve ses düzeyi.</summary>

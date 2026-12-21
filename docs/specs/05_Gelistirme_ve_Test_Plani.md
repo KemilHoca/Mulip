@@ -121,6 +121,12 @@ Akademik çekirdek, nihai ürünün atılacak bir demosu değil; aynı mimari ve
 - GitHub sürümleri manuel yayımlanır; otomatik güncelleme yoktur.
   - **Yazıldı (Bölüm 3, 17.12.2026):** platform servisleri, erişilebilirlik ve taşma testleri, performans ölçümü, lisans metinleri, paketler ve GitHub iş akışları. Windows ve Ubuntu (WSL) paketleri denendi. **Açık kalanlar:** macOS'un tamamı, gerçek Linux bilgisayarda uyku, tepsi ve video ekleme, ekran okuyucuyla kullanım, GitHub iş akışlarının ilk çalışması. Ayrıntı: `docs/Yayin_Kontrol_Listesi.md`.
 
+### Aşama 13 — Şifresiz hesaplar
+
+- Belge 01 §3.1 ve §17'deki 18.12.2026 kararları: sihirbazda "Hesabı şifrele", isteğe bağlı parola ve güvenlik sorusu, açılışta hesap listesi, şifresiz hesapta müzik/video ve dışa aktarma, `.mylibrary-open` yedeği, birleştirme ve geri yükleme.
+- Şifreli hesabın kodu değişmez; şifreli hesapların hiç düz metin dosya yazmadığı güvenlik testleri sürer.
+- Kabul kapısı: şifresiz hesapta içe aktarma ve oynatma; yedeğin kurcalanınca "bozuk" sayılması; birleştirmenin her adımında kesintide eski veya yeni hesabın bütün kalması; şifreli ↔ şifresiz birleştirmenin reddedilmesi; Demo ve şifreli hesap izolasyonu.
+
 ## 3. Üniversite değerlendirme ölçütleriyle eşleştirme
 
 - **CRUD — 20 puan:** ekle/listele/ayrıntı/seçili kaydı güncelle/seçili kaydı sil. Kanıt: CRUD ekranı ve testler. Ekleme, 18.12.2026'dan beri "Şarkı Ekle" → İçe Aktar ile yapılır (elle, dosyasız kayıt kaldırıldı; Belge 01 §6). Kod yolu: `LibraryViewModel.Add` → İçe Aktar sayfası → `ImportService` → `LibraryService`.

@@ -230,6 +230,9 @@ public sealed class AccountUiTests : IDisposable
 
         using (var resumed = await StartAsync())
         {
+            // Liste gösterilir; seçilen hesap parola sorulmadan açılır.
+            Assert.Null(resumed.Host.Shell);
+            await resumed.OpenOnlyAccountAsync();
             await resumed.WaitForLibraryAsync();
             Assert.Contains("Kalıcı", resumed.VisibleTexts());
 
@@ -238,6 +241,7 @@ public sealed class AccountUiTests : IDisposable
 
         using var afterCrash = await StartAsync();
         Assert.Null(afterCrash.Host.Shell);
+        await afterCrash.OpenOnlyAccountAsync();
         Assert.IsType<UnlockViewModel>(afterCrash.Welcome.Step);
     }
 
@@ -344,6 +348,7 @@ public sealed class AccountUiTests : IDisposable
         }
 
         using var reopened = await StartAsync();
+        await reopened.OpenOnlyAccountAsync();
         await UnlockAsync(reopened, Password);
         Assert.Contains("Kütüphane dosyası okunamadı", reopened.VisibleTexts());
         Assert.Contains("Boş Kütüphaneyle Başla", reopened.VisibleTexts());

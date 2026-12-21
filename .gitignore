@@ -16,3 +16,6 @@ tools/ffmpeg/bin-macos/
 
 # Paketleme araçları (tools/package/Get-Tools.ps1); oluşan paketler artifacts/ içindedir
 tools/package/bin/
+
+# Tanıtım sunumu yalnız bu bilgisayarda kalır
+docs/sunum/

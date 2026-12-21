@@ -124,8 +124,8 @@ public interface IFileStore
 }
 
 /// <summary>
-/// Çalışma alanının yönettiği müzik dosyaları. Gerçek hesaplarda, şifreli medya biçimi incelenene kadar yoktur;
-/// böylece şifresiz müzik yazılamaz.
+/// Çalışma alanının yönettiği müzik dosyaları: Demo ve şifresiz hesaplarda vardır. Şifreli hesaplarda, şifreli medya
+/// biçimi incelenene kadar yoktur; böylece şifreli hesaba şifresiz müzik yazılamaz.
 /// </summary>
 public interface IMediaStore
 {

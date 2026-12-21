@@ -1,0 +1,209 @@
+using Avalonia.Controls;
+using Avalonia.Headless.XUnit;
+using Avalonia.VisualTree;
+using Mulip.Application.Accounts;
+using Mulip.Desktop.Services;
+using Mulip.Desktop.ViewModels;
+using Mulip.Desktop.Views;
+using Mulip.Tests.Shared;
+
+namespace Mulip.UI.Tests;
+
+/// <summary>Şifresiz hesabın ekranları (Belge 01 §3.1, Aşama 13): sihirbaz, liste, kilit ekranı ve Ayarlar.</summary>
+public sealed class PlainAccountUiTests : IDisposable
+{
+    private const string Password = "uygulama parolası";
+
+    private readonly string _root = Directory.CreateTempSubdirectory("mulip-test-").FullName;
+    private readonly FakeSecureKeyStore _keys = new();
+
+    public void Dispose() => ShellFixture.DeleteFolder(_root);
+
+    [AvaloniaFact]
+    public async Task Unchecking_encryption_warns_and_creates_an_open_account_without_a_recovery_key()
+    {
+        using var shell = await StartAsync();
+        shell.Click("CreateAccount");
+        shell.Find<TextBox>("AccountNameBox").Text = "Ada";
+        var create = Assert.IsType<CreateAccountViewModel>(shell.Welcome.Step);
+        Assert.True(create.Encrypt);
+        Assert.False(shell.Find<Border>("PlainWarning").IsEffectivelyVisible);
+        Assert.Equal("Adım 1 / 4", create.StageText);
+
+        shell.Find<CheckBox>("EncryptAccount").IsChecked = false;
+        Assert.True(shell.Find<Border>("PlainWarning").IsEffectivelyVisible);
+        Assert.Contains(shell.VisibleTexts(), text => text.StartsWith("Şifresiz hesapta dosyalarınız korunmaz", StringComparison.Ordinal));
+        Assert.Equal("Adım 1 / 3", create.StageText);
+        shell.Capture("sifresiz-uyari");
+
+        shell.Click("ContinueCreate");
+        Assert.True(create.IsPlainLockStage);
+        Assert.Contains("Parola (isteğe bağlı)", shell.VisibleTexts());
+        shell.Click("ContinueCreate");
+        Assert.True(create.IsFinalStage);
+        shell.Click("ContinueCreate");
+        await shell.WaitForLibraryAsync();
+
+        // Kurtarma anahtarı ekranı yoktur; hesap doğrudan açılır ve müzik eklenebilir.
+        var account = Assert.IsAssignableFrom<IPlainAccount>(shell.Host.Account);
+        Assert.False(account.HasPassword);
+        Assert.NotNull(account.Media);
+        Assert.Equal("Hesabı kapat", shell.ViewModel.LeaveText);
+
+        shell.Click("LeaveWorkspace");
+        await shell.WaitAsync(() => shell.Host.Shell is null);
+        Assert.IsType<WelcomeHomeViewModel>(shell.Welcome.Step);
+        Assert.True(shell.Find<StackPanel>("PlainBadge").IsEffectivelyVisible);
+        Assert.Contains("Şifresiz", shell.VisibleTexts());
+        shell.Capture("sifresiz-liste");
+
+        // Parolasız şifresiz hesap listeden doğrudan açılır.
+        await shell.OpenOnlyAccountAsync();
+        await shell.WaitForLibraryAsync();
+        Assert.Equal("Ada", shell.Host.Account!.Profile.Name);
+    }
+
+    [AvaloniaFact]
+    public async Task Password_is_asked_and_forgotten_password_is_reset_with_the_answer()
+    {
+        using (var shell = await StartAsync())
+        {
+            await CreatePlainAsync(shell, withPassword: true);
+            Assert.Equal("Hesabı kilitle", shell.ViewModel.LeaveText);
+            shell.ExitNormally();
+        }
+
+        using var reopened = await StartAsync();
+        await reopened.OpenOnlyAccountAsync();
+        var unlock = Assert.IsType<PlainUnlockViewModel>(reopened.Welcome.Step);
+        reopened.Find<TextBox>("PlainUnlockPassword").Text = "yanlış parola";
+        reopened.Click("UnlockPlainAccount");
+        await reopened.WaitAsync(() => unlock.PasswordError is not null);
+        Assert.Null(reopened.Host.Shell);
+
+        reopened.Click("ForgotPlainPassword");
+        Assert.Contains("İlk okulum?", reopened.VisibleTexts());
+        reopened.Find<TextBox>("PlainResetAnswer").Text = "yanlış";
+        foreach (var box in PasswordBoxes(reopened))
+        {
+            box.Text = "yeni parola 12";
+        }
+
+        reopened.Click("ResetPlainPassword");
+        await reopened.WaitAsync(() => unlock.AnswerError is not null);
+        Assert.Contains("Cevap yanlış. Yeniden deneyin.", reopened.VisibleTexts());
+        reopened.Capture("sifresiz-unuttum");
+
+        reopened.Find<TextBox>("PlainResetAnswer").Text = " ışıklı kent ";
+        reopened.Click("ResetPlainPassword");
+        await reopened.WaitForLibraryAsync();
+        Assert.Equal(AccountError.None, await ((IPlainAccount)reopened.Host.Account!).VerifyAsync("yeni parola 12"));
+    }
+
+    [AvaloniaFact]
+    public async Task Settings_show_plain_sections_and_hide_encrypted_ones()
+    {
+        using var shell = await StartAsync();
+        await CreatePlainAsync(shell, withPassword: false);
+        shell.ViewModel.SelectedNavigationItem = shell.Page(AppPage.Settings);
+        shell.VisibleTexts();
+
+        var settings = shell.ViewModel.Settings.Account;
+        Assert.True(settings.IsPlain);
+        Assert.False(settings.IsEncrypted);
+        Assert.True(shell.Find<Border>("PlainSecuritySettings").IsVisible);
+        Assert.False(shell.Find<Button>("ChangeBackupPassword").IsEffectivelyVisible);
+        Assert.False(shell.Find<Button>("RenewRecoveryKey").IsEffectivelyVisible);
+        Assert.False(shell.Find<Button>("RenewMasterKey").IsEffectivelyVisible);
+        Assert.Contains("Bu hesap şifresiz", shell.VisibleTexts());
+
+        // Parola koy: soru ve cevap zorunludur.
+        settings.SetPlainPasswordCommand.Execute(null);
+        var dialog = Assert.IsType<PlainPasswordViewModel>(shell.Dialogs.Current);
+        (dialog.Lock.Password.Password, dialog.Lock.Password.Repeated) = (Password, Password);
+        shell.Click("ApplyPlainPassword");
+        Assert.NotNull(dialog.Lock.QuestionError);
+        (dialog.Lock.Question, dialog.Lock.Answer) = ("Soru?", "cevap");
+        shell.Click("ApplyPlainPassword");
+        await shell.WaitAsync(() => shell.Dialogs.Current is null);
+        Assert.True(settings.HasPlainPassword);
+        Assert.Equal("Hesabı kilitle", shell.ViewModel.LeaveText);
+
+        // Yedek kutusunda parola yerine uyarı görünür.
+        settings.BackUpCommand.Execute(null);
+        var backup = Assert.IsType<BackupDialogViewModel>(shell.Dialogs.Current);
+        Assert.True(backup.IsPlain);
+        Assert.Contains(shell.VisibleTexts(), text => text.StartsWith("Şifresiz hesabın yedeği parolasızdır", StringComparison.Ordinal));
+        Assert.True(shell.Find<Border>("PlainBackupWarning").IsEffectivelyVisible);
+        Assert.False(shell.Find<TextBox>("BackupSecret").IsEffectivelyVisible);
+        shell.Capture("sifresiz-yedek");
+        backup.CancelCommand.Execute(null);
+    }
+
+    [AvaloniaFact]
+    public async Task Encrypted_backup_is_not_offered_for_merging_into_a_plain_account()
+    {
+        using var shell = await StartAsync();
+        await CreatePlainAsync(shell, withPassword: false);
+        var account = shell.Host.Account!;
+        var dialog = new RestoreDialogViewModel(account, shell.Get<BackupService>(), shell.Get<LocalizationService>(), shell.Files);
+
+        dialog.Source.Use(new FakeBackup(account.Id, IsEncrypted: true));
+
+        Assert.True(dialog.IsOtherKind);
+        Assert.False(dialog.IsSameAccount);
+        Assert.False(dialog.IsMerge);
+        Assert.Equal(
+            Mulip.Application.Backup.BackupError.DifferentKind,
+            (await shell.Get<BackupService>().PrepareMergeAsync(account, dialog.Source.Backup!, TestContext.Current.CancellationToken)).Error);
+
+        // Vazgeçilen kutu yedeği kapatır.
+        dialog.CancelCommand.Execute(null);
+        dialog.Dispose();
+    }
+
+    private static async Task CreatePlainAsync(ShellFixture shell, bool withPassword)
+    {
+        shell.Click("CreateAccount");
+        shell.Find<TextBox>("AccountNameBox").Text = "Ada";
+        shell.Find<CheckBox>("EncryptAccount").IsChecked = false;
+        shell.Click("ContinueCreate");
+        if (withPassword)
+        {
+            shell.Find<CheckBox>("PlainUsesPassword").IsChecked = true;
+            foreach (var box in PasswordBoxes(shell))
+            {
+                box.Text = Password;
+            }
+
+            shell.Find<TextBox>("PlainQuestion").Text = "İlk okulum?";
+            shell.Find<TextBox>("PlainAnswer").Text = "Işıklı Kent";
+        }
+
+        shell.Click("ContinueCreate");
+        shell.Click("ContinueCreate");
+        await shell.WaitForLibraryAsync();
+    }
+
+    private static TextBox[] PasswordBoxes(ShellFixture shell)
+    {
+        shell.VisibleTexts();
+        return [.. shell.Window.GetVisualDescendants().OfType<NewPasswordView>().Where(view => view.IsEffectivelyVisible)
+            .SelectMany(view => view.GetVisualDescendants().OfType<TextBox>())];
+    }
+
+    private Task<ShellFixture> StartAsync() => ShellFixture.StartAsync(root: _root, keys: _keys);
+
+    private sealed record FakeBackup(Guid AccountId, bool IsEncrypted) : Mulip.Application.Backup.IBackupFile
+    {
+        public string AccountName => "Ada";
+
+        public DateTimeOffset CreatedAt => DateTimeOffset.UtcNow;
+
+        public long Size => 1;
+
+        public void Dispose()
+        {
+        }
+    }
+}

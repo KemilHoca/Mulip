@@ -1,0 +1,35 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mulip.Desktop.ViewModels"
+             xmlns:views="using:Mulip.Desktop.Views"
+             x:Class="Mulip.Desktop.Views.PlainLockView"
+             x:DataType="vm:PlainLockViewModel">
+  <StackPanel Spacing="12">
+    <CheckBox x:Name="PlainUsesPassword" IsVisible="{Binding IsOptional}" IsChecked="{Binding UsesPassword}">
+      <StackPanel>
+        <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{DynamicResource Str.Plain_UsePassword}" />
+        <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource Str.Plain_UsePasswordHint}" />
+      </StackPanel>
+    </CheckBox>
+    <StackPanel Spacing="12" IsVisible="{Binding ShowsFields}">
+      <views:NewPasswordView DataContext="{Binding Password}" Label="{DynamicResource Str.Plain_Password}"
+                             Hint="{DynamicResource Str.Account_PasswordTooShort}" />
+      <StackPanel Spacing="4">
+        <TextBlock Classes="label" Text="{DynamicResource Str.Plain_Question}" />
+        <TextBlock Classes="muted caption" TextWrapping="Wrap" Text="{DynamicResource Str.Plain_QuestionHint}" />
+        <TextBox x:Name="PlainQuestion" Text="{Binding Question}" MaxLength="200"
+                 AutomationProperties.Name="{DynamicResource Str.Plain_Question}" />
+        <TextBlock Classes="error" Text="{Binding QuestionError}" AutomationProperties.LiveSetting="Assertive"
+                   IsVisible="{Binding QuestionError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      </StackPanel>
+      <StackPanel Spacing="4">
+        <TextBlock Classes="label" Text="{DynamicResource Str.Plain_Answer}" />
+        <TextBlock Classes="muted caption" TextWrapping="Wrap" Text="{DynamicResource Str.Plain_AnswerHint}" />
+        <TextBox x:Name="PlainAnswer" PasswordChar="●" Text="{Binding Answer}" MaxLength="200"
+                 AutomationProperties.Name="{DynamicResource Str.Plain_Answer}" />
+        <TextBlock Classes="error" Text="{Binding AnswerError}" AutomationProperties.LiveSetting="Assertive"
+                   IsVisible="{Binding AnswerError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      </StackPanel>
+    </StackPanel>
+  </StackPanel>
+</UserControl>

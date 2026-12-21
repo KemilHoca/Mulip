@@ -6,8 +6,13 @@ using Mulip.Infrastructure.Storage;
 namespace Mulip.Infrastructure.Library;
 
 /// <summary>Kütüphaneyi tek JSON dosyasında tutar; böylece birden çok kaydı değiştiren işlem bölünmeden yazılır.</summary>
-public sealed class JsonLibraryRepository(MulipDataPaths paths) : ILibraryRepository
+public sealed class JsonLibraryRepository(PlainFolderLayout folder) : ILibraryRepository
 {
+    public JsonLibraryRepository(MulipDataPaths paths)
+        : this(paths.Demo)
+    {
+    }
+
     /// <summary>2: müzik dosyası, albüm, tür (Aşama 6). 3: çalma listesi, favori, sanatçı profili, özel sıra (Aşama 8).
     /// 4: söz, video, Canvas (Aşama 9).</summary>
     private const int CurrentSchemaVersion = 4;
@@ -15,13 +20,13 @@ public sealed class JsonLibraryRepository(MulipDataPaths paths) : ILibraryReposi
     /// <summary>Son okunan veya yazılan sağlam içerik; dışarıdan değişikliği fark etmek ve önceki sürümü saklamak için.</summary>
     private byte[]? _lastKnownContent;
 
-    /// <summary>Demo kütüphanesinin library.json dosyasını okur. Okunan içerik hatırlanır; kaydederken dosyanın dışarıdan değişip değişmediği buna bakılarak anlaşılır.</summary>
+    /// <summary>Kütüphanenin library.json dosyasını okur. Okunan içerik hatırlanır; kaydederken dosyanın dışarıdan değişip değişmediği buna bakılarak anlaşılır.</summary>
     public async Task<LibraryLoadResult> LoadAsync(CancellationToken cancellationToken = default)
     {
         _lastKnownContent = null;
         try
         {
-            var content = await ReadIfExistsAsync(paths.DemoLibraryFile, cancellationToken).ConfigureAwait(false);
+            var content = await ReadIfExistsAsync(folder.LibraryFile, cancellationToken).ConfigureAwait(false);
             if (content is null)
             {
                 return new(LibraryLoadStatus.NotFound, LibraryData.Empty);
@@ -48,7 +53,7 @@ public sealed class JsonLibraryRepository(MulipDataPaths paths) : ILibraryReposi
     public async Task SaveAsync(LibraryData data, CancellationToken cancellationToken = default)
     {
         // Dosya dışarıdan silindiyse yeniden oluşturulur; dışarıdan değiştirildiyse üzerine yazılmaz.
-        var onDisk = await ReadIfExistsAsync(paths.DemoLibraryFile, cancellationToken).ConfigureAwait(false);
+        var onDisk = await ReadIfExistsAsync(folder.LibraryFile, cancellationToken).ConfigureAwait(false);
         if (onDisk is not null && (_lastKnownContent is null || !onDisk.AsSpan().SequenceEqual(_lastKnownContent)))
         {
             throw new LibraryChangedOutsideException();
@@ -56,11 +61,11 @@ public sealed class JsonLibraryRepository(MulipDataPaths paths) : ILibraryReposi
 
         if (_lastKnownContent is not null)
         {
-            await AtomicFileWriter.WriteAsync(paths.DemoPreviousLibraryFile, _lastKnownContent, cancellationToken)
+            await AtomicFileWriter.WriteAsync(folder.PreviousLibraryFile, _lastKnownContent, cancellationToken)
                 .ConfigureAwait(false);
 
             // Eski sürüm dosya açılırken değiştirilmez; ilk kayıttan önce kalıcı bir kopyası ayrılır.
-            if (VersionOf(_lastKnownContent) is { } version and < CurrentSchemaVersion && paths.DemoOldLibraryFile(version) is var copy && !File.Exists(copy))
+            if (VersionOf(_lastKnownContent) is { } version and < CurrentSchemaVersion && folder.OldLibraryFile(version) is var copy && !File.Exists(copy))
             {
                 await AtomicFileWriter.WriteAsync(copy, _lastKnownContent, cancellationToken).ConfigureAwait(false);
             }
@@ -74,7 +79,7 @@ public sealed class JsonLibraryRepository(MulipDataPaths paths) : ILibraryReposi
     {
         try
         {
-            var content = await ReadIfExistsAsync(paths.DemoPreviousLibraryFile, cancellationToken).ConfigureAwait(false);
+            var content = await ReadIfExistsAsync(folder.PreviousLibraryFile, cancellationToken).ConfigureAwait(false);
             return content is not null && Parse(content) is { Status: LibraryLoadStatus.Loaded } result ? result.Data : null;
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
@@ -87,10 +92,10 @@ public sealed class JsonLibraryRepository(MulipDataPaths paths) : ILibraryReposi
     public async Task ReplaceCorruptAsync(LibraryData data, CancellationToken cancellationToken = default)
     {
         // Kopya alınamazsa hata oluşur ve bozuk dosyaya dokunulmaz.
-        if (File.Exists(paths.DemoLibraryFile))
+        if (File.Exists(folder.LibraryFile))
         {
             var copyName = $"library.corrupt-{DateTime.UtcNow:yyyyMMdd'T'HHmmssfff'Z'}.json";
-            File.Copy(paths.DemoLibraryFile, Path.Combine(paths.DemoDirectory, copyName));
+            File.Copy(folder.LibraryFile, Path.Combine(folder.Directory, copyName));
         }
 
         await WriteAsync(data, cancellationToken).ConfigureAwait(false);
@@ -141,7 +146,7 @@ public sealed class JsonLibraryRepository(MulipDataPaths paths) : ILibraryReposi
     private async Task WriteAsync(LibraryData data, CancellationToken cancellationToken)
     {
         var content = JsonSerializer.SerializeToUtf8Bytes(LibraryDocument.From(data), MulipJson.Options);
-        await AtomicFileWriter.WriteAsync(paths.DemoLibraryFile, content, cancellationToken).ConfigureAwait(false);
+        await AtomicFileWriter.WriteAsync(folder.LibraryFile, content, cancellationToken).ConfigureAwait(false);
         _lastKnownContent = content;
     }
 

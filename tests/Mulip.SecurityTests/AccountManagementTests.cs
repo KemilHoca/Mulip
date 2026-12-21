@@ -8,6 +8,7 @@ using Mulip.Application.Notifications;
 using Mulip.Application.Storage;
 using Mulip.Core.Library;
 using Mulip.Infrastructure.Accounts;
+using Mulip.Infrastructure.PlainAccounts;
 using Mulip.Infrastructure.Backup;
 using Mulip.Infrastructure.Security;
 using Mulip.Infrastructure.Storage;
@@ -59,15 +60,15 @@ public sealed class AccountManagementTests : IDisposable
         Assert.Equal(["Artwork"], Directory.GetDirectories(old).Select(Path.GetFileName));
         await using (moved.Session)
         {
-            await AssertContentAsync(moved.Session);
-            Assert.NotNull(moved.Session.CurrentDeviceId);
+            await AssertContentAsync((IAccountSession)moved.Session);
+            Assert.NotNull(((IAccountSession)moved.Session).CurrentDeviceId);
             Assert.True(moved.Session.RememberForNextStart());
         }
 
         // Parola sorulmadan devam etmek ve parolayla açmak yeni yerde de çalışır.
         var restarted = await _computer.RestartAsync();
         Assert.Equal(moved.Session.Folder, Assert.Single(restarted.Accounts).Folder);
-        await using (var resumed = await restarted.TryResumeAsync())
+        await using (var resumed = await restarted.TryResumeAsync(moved.Session.Id))
         {
             Assert.NotNull(resumed);
         }
@@ -249,7 +250,7 @@ public sealed class AccountManagementTests : IDisposable
 
         Assert.Equal(AccountError.WrongCredential, (await _computer.Accounts.OpenAsync(session.Id, new(CredentialKind.RecoveryKey, oldRecoveryKey))).Error);
         _computer.Keys.Secrets["session"] = oldTicket;
-        Assert.Null(await _computer.Accounts.TryResumeAsync());
+        Assert.Null(await _computer.Accounts.TryResumeAsync(session.Id));
 
         // Eski başlık (eski parola zarflarıyla) yeni klasöre konsa da hesabı açmaz.
         foreach (var path in new[] { "header", Path.Combine("Recovery", "header") })
@@ -277,7 +278,7 @@ public sealed class AccountManagementTests : IDisposable
         {
             var (change, _) = await RenewAsync(session);
             Assert.Equal(AccountError.None, change.Error);
-            session = change.Session;
+            session = (IAccountSession)change.Session;
         }
 
         await using var renewed = session;
@@ -365,7 +366,7 @@ public sealed class AccountManagementTests : IDisposable
 
         var restarted = await _computer.RestartAsync();
         Assert.Equal(second.Id, Assert.Single(restarted.Accounts).Id);
-        Assert.Null(await restarted.TryResumeAsync());
+        Assert.Null(await restarted.TryResumeAsync(second.Id));
         Assert.Equal(AccountError.NotAnAccount, (await restarted.AddFolderAsync(first.Folder)).Error);
     }
 
@@ -661,7 +662,7 @@ public sealed class AccountManagementTests : IDisposable
         {
             var vaults = new AccountVaults(Keys, new FakeBootIdentity(), _clock);
             var registry = new ObservedRegistry(new JsonAccountRegistry(Paths, vaults));
-            return (vaults, registry, new AccountService(registry, vaults, _clock));
+            return (vaults, registry, new AccountService(registry, vaults, new PlainAccounts(_clock), _clock));
         }
     }
 

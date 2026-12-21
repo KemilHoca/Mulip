@@ -71,7 +71,7 @@ Akademik çekirdeği nihai mimariden koparan veya sonradan çöpe atılacak bir 
 - Kriptografik protokolü kendin icat etme. Şifreli medya için rastgele erişim/seek, prototip ve güvenlik incelemesi olmadan üretim kodu yazma.
 - Paket, codec, lisans ve platform uyumluluğunu güncel resmî kaynaklardan doğrula; doğrulanmayan uyumluluk iddiasında bulunma.
 - Parola, kurtarma anahtarı, Master Key, DEK, özel anahtar veya çözülmüş medya içeriğini loglama.
-- Gerçek hesaplar için plaintext medya kalıcı depolama oluşturma.
+- Şifreli hesaplar için plaintext medya kalıcı depolama oluşturma. Şifresiz hesap kullanıcının kurulumda bilerek seçtiği ayrı bir hesap türüdür (Belge 01 §3.1, 18.12.2026); şifreli hesabın kod yollarına karışmaz, birbirine dönüştürülmez ve birleştirilmez.
 - Dosya yazmada temp + flush/doğrulama + güvenli replace ve kurtarma mantığını uygula. Çok dosyalı işlemleri journal/işlem durumu ile koru.
 - Harici disk yoksa hesabı boş kütüphane olarak açma; yazmayı güvenli durdur ve yeniden bağlama iste.
 - Yedekleme/geri yükleme/merge başarısız olursa önceki geçerli hesabı koru.

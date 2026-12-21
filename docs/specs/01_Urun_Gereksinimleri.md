@@ -37,6 +37,14 @@
 - Hesap klasöründeki yabancı dosyalar silinmez ve taşınmaz; kullanıcıya adlarıyla bildirilir.
 - Anahtar yenilenince parolalar aynı kalır, kurtarma anahtarı değişir. Eski yedekler açılmaya ve hesapla birleşmeye devam eder.
 
+**[ONAYLANDI — 18.12.2026, Aşama 13] Şifresiz hesap.**
+- Yeni hesap formunun ilk adımında "Hesabı şifrele" kutusu vardır ve varsayılan işaretlidir. İşaret kaldırılırsa ekran dosyaların korunmadığını söyler. Şifresiz yol: ad → parola (isteğe bağlı) → görünüm ve konum; kurtarma anahtarı ve yedekleme parolası yoktur.
+- Şifresiz hesapta müzik, video, görsel, söz ve kayıtlar diskte şifresiz durur; içe aktarma, oynatma ve dışa aktarma tam çalışır.
+- Parola konursa yalnız uygulamada hesabı açarken sorulur, dosyaları korumaz; ekran bunu yazar. Parola koyan bir güvenlik sorusu ve cevabı da girer. "Parolamı unuttum" soruyu gösterir; doğru cevaptan sonra yeni parola konur veya parola kaldırılır. Cevapta büyük/küçük harf ve baştaki/sondaki boşluk fark etmez.
+- Ayarlar'da parola konur, değiştirilir veya kaldırılır; güvenlik sorusu değiştirilir. Yedekleme parolası, kurtarma anahtarı, güvenilir cihazlar ve anahtar yenileme şifresiz hesapta yoktur. Taşıma ve silme şifreli hesapla aynıdır; "Bir daha kullanmayacağım" onayı hesap adıyla, parola varsa parolayla da verilir.
+- Şifreli ve şifresiz hesap birbirine dönüştürülmez, yedekleri birbirine birleştirilmez; ekran nedenini söyler.
+- Açılışta hesap listesi her zaman gösterilir. Şifresiz hesabın yanında açık kilit ve "Şifresiz" etiketi durur. Parolasız şifresiz hesap tıklanınca açılır. Şifreli hesap seçilince, uygulama normal kapatıldıysa parola sorulmadan açılır (Belge 03 §7).
+
 ### 3.2 Şifresiz Demo hesabı — nihai ürün özelliği
 
 **[ONAYLANDI]** Demo hesabı geçici test aracı değildir; nihai ürünün parçasıdır ve öğretmene ürün sunumunda kullanılacaktır.
@@ -254,6 +262,7 @@ Eksik metadata alanı boş kalır; dışa aktarma sürer. İptal edilirse final 
 - "Dışa aktar" şarkı, albüm, liste ve sanatçı menülerindedir. MP3 320, M4A 256, WMA 192 kbit/s, OGG kalite 9; FLAC yeniden kodlanmadan kopyalanır.
 - Şarkı kapağı yoksa albüm kapağı, birden çok söz varsa etkin olan yazılır. Hangi bilginin yazılamadığı, dosya yeniden okunarak bulunur. Kişisel notlar hiçbir biçimde yazılmaz ve raporda belirtilir.
 - Hiçbir şarkı aktarılamazsa dosya oluşturulmaz. Oluşan dosyaların şifresiz olduğu ekranda yazar. Gerçek hesaplarda müzik bulunmadığı için bu özellik şimdilik yalnız demo'da kullanılır.
+- **[ONAYLANDI — 18.12.2026, Aşama 13]** Şifresiz hesaplarda müzik bulunduğu için dışa aktarma orada da çalışır. Şifreli hesaplarda şifreli müzik gelene kadar yoktur.
 
 ## 17. Yedekleme ve birleştirme
 
@@ -271,6 +280,12 @@ Merge öncesi mevcut hesap snapshot'ı alınır; staging alanında doğrulama ya
 - Yalnız aynı hesabın yedeği birleştirilir. Başka hesabın yedeği ayrı hesap olur.
 - Birleştirmeden önce ön izleme gösterilir. Yedekte kalıcı silinmiş kayıtlar adlarıyla listelenir ve onaylanırsa burada da silinir. Silindikten sonra değiştirilmiş kayıt silinmez, bildirilir.
 - İşlem geçmişi (son 20 işlem, 30 gün) Ayarlar'dadır; demo'da da çalışır.
+
+**[ONAYLANDI — 18.12.2026, Aşama 13] Şifresiz hesabın yedeği.**
+- Uzantısı `.mylibrary-open`, varsayılan adı `account_name.mylibrary-open`. Parolası yoktur; dosyayı alan herkesin onu açabileceği yedekten önce ekranda yazar.
+- Müzik, video, Canvas, görsel, söz ve bütün kayıtları içerir; medya yeniden sıkıştırılmaz. Her dosyanın SHA-256 özeti yedektedir; değişen veya eksik dosya yedeği "bozuk" yapar.
+- Geri yükleme ve birleştirme kuralları yukarıdakilerle aynıdır. Aynı hesap kurulurken parola isteğe bağlı yeniden sorulur.
+- Şifresiz yedek yalnız şifresiz hesaba, şifreli yedek yalnız şifreli hesaba birleştirilir veya kurulur.
 
 ## 18. Yardım, loglar ve hata raporları
 

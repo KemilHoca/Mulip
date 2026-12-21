@@ -7,11 +7,17 @@
     <TextBlock Classes="h3" Text="{Binding Title}" />
     <TextBlock TextWrapping="Wrap" Text="{DynamicResource Str.Backup_DialogText}" />
     <TextBlock x:Name="BackupSize" Text="{Binding SizeText}" />
+    <!-- Şifresiz hesabın yedeği parolasızdır; parola kutusu yerine uyarı görünür (Belge 01 §17, Aşama 13). -->
+    <Border x:Name="PlainBackupWarning" Classes="card" BorderThickness="1" BorderBrush="{DynamicResource Brush.Warning}" IsVisible="{Binding IsPlain}">
+      <TextBlock TextWrapping="Wrap" MaxWidth="420" Text="{DynamicResource Str.Backup_PlainWarning}" />
+    </Border>
     <StackPanel Spacing="4">
-      <TextBlock Classes="label" Text="{DynamicResource Str.Unlock_BackupPassword}" />
-      <TextBlock Classes="muted caption" Text="{DynamicResource Str.Backup_PasswordHint}" />
-      <TextBox x:Name="BackupSecret" Classes="initial-focus" PasswordChar="●" Text="{Binding Password}"
-               AutomationProperties.Name="{DynamicResource Str.Unlock_BackupPassword}" />
+      <StackPanel Spacing="4" IsVisible="{Binding IsEncrypted}">
+        <TextBlock Classes="label" Text="{DynamicResource Str.Unlock_BackupPassword}" />
+        <TextBlock Classes="muted caption" Text="{DynamicResource Str.Backup_PasswordHint}" />
+        <TextBox x:Name="BackupSecret" Classes="initial-focus" PasswordChar="●" Text="{Binding Password}"
+                 AutomationProperties.Name="{DynamicResource Str.Unlock_BackupPassword}" />
+      </StackPanel>
       <TextBlock Classes="error" Text="{Binding Error}" AutomationProperties.LiveSetting="Assertive"
                  IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
     </StackPanel>

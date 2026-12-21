@@ -23,6 +23,8 @@ using Mulip.Application.Workspaces;
 using Mulip.Desktop.Services;
 using Mulip.Desktop.ViewModels;
 using Mulip.Infrastructure.Accounts;
+using Mulip.Infrastructure.PlainAccounts;
+using Mulip.Infrastructure.PlainAccounts.Backup;
 using Mulip.Infrastructure.Audio;
 using Mulip.Infrastructure.Backup;
 using Mulip.Infrastructure.Demo;
@@ -54,6 +56,9 @@ public static class ServiceRegistration
         services.AddSingleton<IAccountRegistry, JsonAccountRegistry>();
         services.AddSingleton<AccountService>();
         services.AddSingleton<IAccountBackups, AccountBackups>();
+        services.AddSingleton<IPlainAccounts, PlainAccounts>();
+        services.AddSingleton<IPlainBackups, PlainBackups>();
+        services.AddSingleton<BackupService>();
         services.AddSingleton<BackupFlow>();
         services.AddSingleton<AccountFlow>();
         services.AddSingleton(_ => new WelcomePreferences(

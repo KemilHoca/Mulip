@@ -6,9 +6,12 @@ using Mulip.Desktop.Services;
 namespace Mulip.Desktop.ViewModels;
 
 /// <summary>Hesabı silme kutusu: önce yedek al veya yedeksiz sil.</summary>
-public sealed partial class DeleteAccountViewModel(IAccountSession account, LocalizationService localization)
+public sealed partial class DeleteAccountViewModel(IAccount account, LocalizationService localization)
     : DialogViewModel(localization["Settings_DeleteAccount"])
 {
+    /// <summary>Parolasız şifresiz hesapta yalnız hesabın adı yazdırılır.</summary>
+    public bool AsksPassword { get; } = account is not IPlainAccount { HasPassword: false };
+
     public string Intro { get; } = localization.Format("Account_DeleteIntro", account.Profile.Name, account.Folder);
 
     public string NameLabel { get; } = localization.Format("Account_DeleteTypeName", account.Profile.Name);
@@ -50,7 +53,12 @@ public sealed partial class DeleteAccountViewModel(IAccountSession account, Loca
 
         NameError = TypedName?.Trim() == account.Profile.Name.Trim() ? null : localization["Account_DeleteNameMismatch"];
         IsBusy = true;
-        var error = await account.VerifyAsync(new Credential(CredentialKind.Password, Password ?? ""));
+        var error = account switch
+        {
+            IAccountSession session => await session.VerifyAsync(new Credential(CredentialKind.Password, Password ?? "")),
+            IPlainAccount plain => await plain.VerifyAsync(Password),
+            _ => AccountError.WrongCredential,
+        };
         IsBusy = false;
         PasswordError = error == AccountError.None ? null : localization[$"Account_{error}"];
         if (NameError is null && PasswordError is null)

@@ -21,11 +21,13 @@
       </RadioButton>
     </StackPanel>
     <StackPanel Spacing="4" IsVisible="{Binding IsForever}">
-      <TextBlock Classes="label" Text="{DynamicResource Str.Unlock_Password}" />
-      <TextBox x:Name="DeletePassword" PasswordChar="●" Text="{Binding Password}" AutomationProperties.Name="{DynamicResource Str.Unlock_Password}" />
-      <TextBlock Classes="error" Text="{Binding PasswordError}" AutomationProperties.LiveSetting="Assertive"
-                 IsVisible="{Binding PasswordError, Converter={x:Static ObjectConverters.IsNotNull}}" />
-      <TextBlock Classes="label" Margin="0,8,0,0" TextWrapping="Wrap" Text="{Binding NameLabel}" />
+      <StackPanel Spacing="4" Margin="0,0,0,8" IsVisible="{Binding AsksPassword}">
+        <TextBlock Classes="label" Text="{DynamicResource Str.Unlock_Password}" />
+        <TextBox x:Name="DeletePassword" PasswordChar="●" Text="{Binding Password}" AutomationProperties.Name="{DynamicResource Str.Unlock_Password}" />
+        <TextBlock Classes="error" Text="{Binding PasswordError}" AutomationProperties.LiveSetting="Assertive"
+                   IsVisible="{Binding PasswordError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      </StackPanel>
+      <TextBlock Classes="label" TextWrapping="Wrap" Text="{Binding NameLabel}" />
       <TextBox x:Name="DeleteName" Text="{Binding TypedName}" AutomationProperties.Name="{Binding NameLabel}" />
       <TextBlock Classes="error" Text="{Binding NameError}" AutomationProperties.LiveSetting="Assertive"
                  IsVisible="{Binding NameError, Converter={x:Static ObjectConverters.IsNotNull}}" />

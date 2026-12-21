@@ -75,6 +75,8 @@ internal sealed class AccountSession : IAccountSession, IWorkspaceInspector
 
     public bool IsDemo => false;
 
+    public bool IsEncrypted => true;
+
     public string Folder { get; }
 
     public AccountProfile Profile { get; private set; }

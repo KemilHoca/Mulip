@@ -18,34 +18,8 @@ internal static partial class AccountFiles
 
     /// <returns>Klasöre göreli yollar; Mulip'in yazdıkları ve ötekiler.</returns>
     /// <exception cref="IOException">Klasör okunamadı.</exception>
-    public static (IReadOnlyList<string> Own, IReadOnlyList<string> Other) List(string folder)
-    {
-        var (own, other) = (new List<string>(), new List<string>());
-        Visit(folder);
-        return (own, other);
-
-        void Visit(string directory)
-        {
-            foreach (var file in Directory.EnumerateFiles(directory))
-            {
-                var path = Path.GetRelativePath(folder, file);
-                (OwnFile().IsMatch(path.Replace('\\', '/')) ? own : other).Add(path);
-            }
-
-            foreach (var child in Directory.EnumerateDirectories(directory))
-            {
-                // Başka yere giden bağlantının içine girilmez; oradaki dosyalar hesabın değildir.
-                if (new DirectoryInfo(child).LinkTarget is null)
-                {
-                    Visit(child);
-                }
-                else
-                {
-                    other.Add(Path.GetRelativePath(folder, child));
-                }
-            }
-        }
-    }
+    public static (IReadOnlyList<string> Own, IReadOnlyList<string> Other) List(string folder) =>
+        AccountFilesWalker.List(folder, path => OwnFile().IsMatch(path.Replace('\\', '/')));
 
     /// <summary>
     /// Önce anahtar zarflarını (başlığı) siler: bu andan sonra yarım kalsa bile geri kalan dosyaları kimse açamaz.
@@ -82,7 +56,7 @@ internal static partial class AccountFiles
                 stepReached?.Invoke("removed");
             }
 
-            RemoveEmptyDirectories(folder);
+            AccountFilesWalker.RemoveEmptyDirectories(folder);
             return new FolderRemoval(isComplete, other);
         }
         catch (NewerFormatException)
@@ -93,19 +67,6 @@ internal static partial class AccountFiles
         {
             Errors.Report("account-remove", exception);
             return new FolderRemoval(false, []);
-        }
-    }
-
-    private static void RemoveEmptyDirectories(string directory)
-    {
-        foreach (var child in Directory.EnumerateDirectories(directory).Where(child => new DirectoryInfo(child).LinkTarget is null).ToList())
-        {
-            RemoveEmptyDirectories(child);
-        }
-
-        if (!Directory.EnumerateFileSystemEntries(directory).Any())
-        {
-            Directory.Delete(directory);
         }
     }
 

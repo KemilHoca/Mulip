@@ -28,6 +28,9 @@ public enum BackupError
     /// <summary>Yedek, yedeklenen hesabın klasörüne yazılamaz.</summary>
     InsideAccount,
     StorageFailed,
+
+    /// <summary>Şifreli hesap ile şifresiz hesabın yedeği birbirine karıştırılmaz (Belge 01 §3.1, Aşama 13).</summary>
+    DifferentKind,
 }
 
 /// <param name="Size">Oluşan veya tahmin edilen boyut (bayt).</param>
@@ -44,8 +47,8 @@ public sealed record BackupSpace(long Needed, long? Available)
     public bool IsEnough => Available is null || Available >= Needed;
 }
 
-/// <summary>Parolası doğrulanmış ve baştan sona denetlenmiş yedek. Kapatılınca anahtar bellekten silinir.</summary>
-public interface IOpenedBackup : IDisposable
+/// <summary>Açılmış ve baştan sona denetlenmiş yedek; şifreli veya şifresiz.</summary>
+public interface IBackupFile : IDisposable
 {
     Guid AccountId { get; }
 
@@ -54,6 +57,15 @@ public interface IOpenedBackup : IDisposable
     DateTimeOffset CreatedAt { get; }
 
     long Size { get; }
+
+    /// <summary>Şifreli hesabın yedeği mi?</summary>
+    bool IsEncrypted { get; }
+}
+
+/// <summary>Parolası doğrulanmış ve baştan sona denetlenmiş şifreli yedek. Kapatılınca anahtar bellekten silinir.</summary>
+public interface IOpenedBackup : IBackupFile
+{
+    bool IBackupFile.IsEncrypted => true;
 }
 
 /// <summary>Hazır ama uygulanmamış birleştirme.</summary>

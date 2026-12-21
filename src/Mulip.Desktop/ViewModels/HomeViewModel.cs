@@ -107,7 +107,7 @@ public sealed partial class HomeViewModel : LibraryPageViewModel
     private readonly DialogService _dialogs;
     private readonly NotificationService _notifications;
     private readonly IWorkspace _workspace;
-    private readonly IAccountSession? _account;
+    private readonly IAccount? _account;
     private readonly SongActions _songs;
     private readonly TimeProvider _clock;
     /// <summary>Raflar sayfa boyunca aynı kalır, yalnız içerikleri yenilenir; yatay kaydırma kaybolmaz.</summary>

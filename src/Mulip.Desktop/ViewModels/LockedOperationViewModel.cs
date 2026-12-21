@@ -35,7 +35,7 @@ public abstract partial class LockedOperationViewModel(LocalizationService local
     private bool CanCancel => !IsCancelling;
 
     /// <summary>İş bitince döner; hesap bundan sonra yeniden açılır.</summary>
-    public abstract Task RunAsync(IAccountSession account);
+    public abstract Task RunAsync(IAccount account);
 
     [RelayCommand(CanExecute = nameof(CanCancel))]
     public void Cancel()

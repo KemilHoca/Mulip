@@ -5,13 +5,18 @@ using Mulip.Infrastructure.Storage;
 namespace Mulip.Infrastructure.Media;
 
 /// <summary>Demo alanının şifresiz video ve Canvas klasörleri. Geçici dosyaları müzik aktarımından ayrıdır.</summary>
-public sealed class DemoVideoStore(MulipDataPaths paths) : IVideoStore
+public sealed class DemoVideoStore(PlainFolderLayout folder) : IVideoStore
 {
-    private readonly ManagedFolder _videos = new(paths.DemoVideoDirectory, ".mp4");
-    private readonly ManagedFolder _canvases = new(paths.DemoCanvasDirectory, ".mp4");
-    private readonly WorkFolder _work = new(Path.Combine(paths.DemoImportDirectory, "video"));
+    public DemoVideoStore(MulipDataPaths paths)
+        : this(paths.Demo)
+    {
+    }
 
-    public long AvailableBytes => new DriveInfo(Path.GetPathRoot(paths.DemoDirectory)!).AvailableFreeSpace;
+    private readonly ManagedFolder _videos = new(folder.VideoDirectory, ".mp4");
+    private readonly ManagedFolder _canvases = new(folder.CanvasDirectory, ".mp4");
+    private readonly WorkFolder _work = new(Path.Combine(folder.ImportDirectory, "video"));
+
+    public long AvailableBytes => new DriveInfo(Path.GetPathRoot(folder.Directory)!).AvailableFreeSpace;
 
     public string CreateWorkFile() => _work.Create(".mp4");
 

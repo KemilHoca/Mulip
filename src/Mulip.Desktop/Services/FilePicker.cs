@@ -23,7 +23,7 @@ public interface IFilePicker
     /// <returns>Dışa aktarılacak dosyanın yolu (.lrc veya .txt); vazgeçildiyse <c>null</c>.</returns>
     Task<string?> PickLyricsTargetAsync(string title, string suggestedName, bool prefersLrc);
 
-    /// <returns>Seçilen <c>.mylibrary</c> dosyası; vazgeçildiyse <c>null</c>.</returns>
+    /// <returns>Seçilen <c>.mylibrary</c> veya <c>.mylibrary-open</c> dosyası; vazgeçildiyse <c>null</c>.</returns>
     Task<string?> PickBackupAsync(string title);
 
     /// <returns>Oluşturulacak dosyanın yolu; vazgeçildiyse <c>null</c>. Dosya henüz yazılmaz.</returns>
@@ -72,7 +72,10 @@ public sealed class FilePicker : IFilePicker
     }
 
     public async Task<string?> PickBackupAsync(string title) =>
-        (await PickAsync(title, allowsMany: false, new FilePickerFileType("Mulip (.mylibrary)") { Patterns = ["*.mylibrary"] })).FirstOrDefault();
+        (await PickAsync(title, allowsMany: false, new FilePickerFileType("Mulip (.mylibrary, .mylibrary-open)")
+        {
+            Patterns = ["*.mylibrary", "*.mylibrary-open"],
+        })).FirstOrDefault();
 
     public async Task<string?> PickTargetAsync(string title, string suggestedName, string extension)
     {
@@ -86,7 +89,7 @@ public sealed class FilePicker : IFilePicker
             Title = title,
             SuggestedFileName = suggestedName,
             DefaultExtension = extension,
-            FileTypeChoices = [new FilePickerFileType(extension == "mylibrary" ? "Mulip (.mylibrary)" : extension.ToUpperInvariant()) { Patterns = [$"*.{extension}"] }],
+            FileTypeChoices = [new FilePickerFileType(extension.StartsWith("mylibrary", StringComparison.Ordinal) ? $"Mulip (.{extension})" : extension.ToUpperInvariant()) { Patterns = [$"*.{extension}"] }],
         });
         return file?.TryGetLocalPath();
     }

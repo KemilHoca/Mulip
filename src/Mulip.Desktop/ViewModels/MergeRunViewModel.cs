@@ -19,7 +19,7 @@ public sealed record MergeRow(string Name, string Total, string Changes);
 
 /// <summary>Yedekle birleştirme: hesapla, göster, onay al, uygula ve raporu göster.</summary>
 public sealed partial class MergeRunViewModel(
-    IAccountBackups backups, IOpenedBackup backup, LocalizationService localization, IFilePicker files) : LockedOperationViewModel(localization)
+    BackupService backups, IBackupFile backup, LocalizationService localization, IFilePicker files) : LockedOperationViewModel(localization)
 {
     private const int VisibleNames = 50;
 
@@ -73,7 +73,7 @@ public sealed partial class MergeRunViewModel(
     [ObservableProperty]
     public partial string? SaveStatus { get; private set; }
 
-    public override async Task RunAsync(IAccountSession account)
+    public override async Task RunAsync(IAccount account)
     {
         using (backup)
         {

@@ -16,6 +16,8 @@
       </RadioButton>
     </StackPanel>
     <TextBlock TextWrapping="Wrap" Text="{DynamicResource Str.Restore_OtherAccount}" IsVisible="{Binding IsOtherAccount}" />
+    <!-- Şifreli ve şifresiz hesaplar birleştirilmez; yedek ayrı hesap olarak kurulabilir (Aşama 13). -->
+    <TextBlock x:Name="RestoreOtherKind" TextWrapping="Wrap" Text="{DynamicResource Str.Backup_ErrorDifferentKind}" IsVisible="{Binding IsOtherKind}" />
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{DynamicResource Space.S}">
       <Button x:Name="CancelRestore" Classes="action" IsCancel="True" Content="{DynamicResource Str.Common_Cancel}" Command="{Binding CancelCommand}" />
       <Button x:Name="ContinueRestore" Classes="action primary" Content="{DynamicResource Str.Create_Continue}" Command="{Binding ContinueCommand}" />

@@ -5,7 +5,11 @@ using Mulip.Desktop.Services;
 
 namespace Mulip.Desktop.ViewModels;
 
-public sealed record AccountRow(AccountEntry Entry, string Name, string Status, bool IsAvailable);
+/// <param name="IsPlain">Şifresiz hesap: listede açık kilit ve "Şifresiz" etiketi görünür (Aşama 13).</param>
+public sealed record AccountRow(AccountEntry Entry, string Name, string Status, bool IsAvailable)
+{
+    public bool IsPlain => !Entry.IsEncrypted;
+}
 
 public sealed partial class WelcomeHomeViewModel : WelcomeStepViewModel
 {
@@ -46,7 +50,7 @@ public sealed partial class WelcomeHomeViewModel : WelcomeStepViewModel
     ];
 
     [RelayCommand]
-    private void Open(AccountRow row) => _welcome.ShowUnlock(row.Entry);
+    private Task OpenAsync(AccountRow row) => _welcome.OpenAccountAsync(row.Entry);
 
     [RelayCommand]
     private void Create() => _welcome.ShowCreate();
@@ -68,7 +72,7 @@ public sealed partial class WelcomeHomeViewModel : WelcomeStepViewModel
         var (error, id) = await _accounts.AddFolderAsync(folder);
         if (error == AccountError.None)
         {
-            _welcome.ShowUnlock(_accounts.Accounts.Single(entry => entry.Id == id));
+            await _welcome.OpenAccountAsync(_accounts.Accounts.Single(entry => entry.Id == id));
         }
         else
         {

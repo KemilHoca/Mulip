@@ -22,7 +22,7 @@ public sealed partial class WelcomeViewModel : ObservableObject
     private readonly NotificationService _notifications;
     private readonly LocalizationService _localization;
     private readonly IFilePicker _files;
-    private readonly IAccountBackups _backups;
+    private readonly BackupService _backups;
     private readonly BackupFlow _flow;
 
     public WelcomeViewModel(
@@ -34,7 +34,7 @@ public sealed partial class WelcomeViewModel : ObservableObject
         NotificationService notifications,
         LocalizationService localization,
         IFilePicker files,
-        IAccountBackups backups,
+        BackupService backups,
         BackupFlow flow,
         AccountFlow accountFlow)
     {
@@ -126,7 +126,7 @@ public sealed partial class WelcomeViewModel : ObservableObject
 
     public void RefreshProgress() => Progress = Step switch
     {
-        CreateAccountViewModel create => (double)create.StageNumber / (CreateAccountViewModel.StageCount + 1),
+        CreateAccountViewModel create => (double)create.StageNumber / (create.StageCount + (create.IsPlain ? 0 : 1)),
         RecoveryKeyViewModel => 1,
         _ => 0,
     };
@@ -140,28 +140,30 @@ public sealed partial class WelcomeViewModel : ObservableObject
         _host.ApplyWelcomePreferences();
     }
 
+    /// <summary>
+    /// Açılışta hesap listesi her zaman gösterilir (Belge 01 §3.1, Aşama 13): bilgisayarda birden çok hesap olabilir ve
+    /// hangisinin açılacağını kullanıcı seçer. Uygulama normal kapatıldıysa seçilen şifreli hesap parola sorulmadan açılır.
+    /// </summary>
     public async Task StartAsync()
     {
         await _accounts.LoadAsync();
-        if (await _accounts.TryResumeAsync() is { } session)
-        {
-            await _host.OpenAsync(session);
-            return;
-        }
-
-        ShowStart();
+        IsOpening = false;
+        ShowHome();
         if (!_accounts.IsRegistryAvailable)
         {
             Message = _localization["Welcome_RegistryUnavailable"];
         }
     }
 
-    /// <summary>Son kullanılan hesap varsa doğrudan parolasını sorar, yoksa seçenekleri gösterir.</summary>
+    /// <summary>
+    /// Hesap kilitlenince veya demo'dan çıkılınca: son açılan şifreli hesabın parola ekranı, yoksa liste. Şifresiz hesap
+    /// kapatılınca liste gösterilir.
+    /// </summary>
     public void ShowStart()
     {
         Message = null;
         IsOpening = false;
-        if (_accounts.Accounts.FirstOrDefault() is { LastOpenedAt: not null } last && AccountService.IsFolderAvailable(last))
+        if (_accounts.Accounts.FirstOrDefault() is { LastOpenedAt: not null, IsEncrypted: true } last && AccountService.IsFolderAvailable(last))
         {
             ShowUnlock(last);
         }
@@ -169,6 +171,52 @@ public sealed partial class WelcomeViewModel : ObservableObject
         {
             ShowHome();
         }
+    }
+
+    /// <summary>
+    /// Listeden seçilen hesabı açar. Şifreli hesap, uygulama normal kapatıldıysa parola sorulmadan açılır; değilse parola
+    /// istenir. Parolasız şifresiz hesap doğrudan, parolalı olanı kilit ekranıyla açılır.
+    /// </summary>
+    public async Task OpenAccountAsync(AccountEntry account)
+    {
+        Message = null;
+        if (account.IsEncrypted)
+        {
+            IsOpening = true;
+            if (await _accounts.TryResumeAsync(account.Id) is { } session)
+            {
+                await EnterAsync(session);
+                return;
+            }
+
+            IsOpening = false;
+            ShowUnlock(account);
+            return;
+        }
+
+        var (error, card) = await _accounts.ReadPlainAsync(account.Id);
+        if (card is null)
+        {
+            Message = _localization[$"Account_{error}"];
+            return;
+        }
+
+        if (card.HasPassword)
+        {
+            Step = new PlainUnlockViewModel(this, _accounts, account, card, _localization);
+            return;
+        }
+
+        IsOpening = true;
+        var opened = await _accounts.OpenPlainAsync(account.Id, password: null);
+        if (opened.Value is { } plain)
+        {
+            await EnterAsync(plain);
+            return;
+        }
+
+        IsOpening = false;
+        Message = _localization[$"Account_{opened.Error}"];
     }
 
     public void ReportStorageLost()
@@ -212,7 +260,7 @@ public sealed partial class WelcomeViewModel : ObservableObject
 
     public void Return(WelcomeStepViewModel step) => Step = step;
 
-    public async Task EnterAsync(IAccountSession session, string? notice = null)
+    public async Task EnterAsync(IAccount session, string? notice = null)
     {
         await _host.OpenAsync(session);
         IsOpening = false;

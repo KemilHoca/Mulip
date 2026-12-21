@@ -9,10 +9,13 @@
       <TextBlock Margin="12,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{Binding FileName}" />
     </DockPanel>
     <StackPanel Spacing="4" IsVisible="{Binding !IsOpened}">
-      <TextBlock Classes="label" Text="{DynamicResource Str.Unlock_BackupPassword}" />
-      <TextBlock Classes="muted caption" Text="{DynamicResource Str.Restore_PasswordHint}" />
-      <TextBox x:Name="BackupSecret" PasswordChar="●" Text="{Binding Password}" IsEnabled="{Binding HasFile}"
-               AutomationProperties.Name="{DynamicResource Str.Unlock_BackupPassword}" />
+      <StackPanel Spacing="4" IsVisible="{Binding !IsPlainFile}">
+        <TextBlock Classes="label" Text="{DynamicResource Str.Unlock_BackupPassword}" />
+        <TextBlock Classes="muted caption" Text="{DynamicResource Str.Restore_PasswordHint}" />
+        <TextBox x:Name="BackupSecret" PasswordChar="●" Text="{Binding Password}" IsEnabled="{Binding HasFile}"
+                 AutomationProperties.Name="{DynamicResource Str.Unlock_BackupPassword}" />
+      </StackPanel>
+      <TextBlock Classes="muted" TextWrapping="Wrap" IsVisible="{Binding IsPlainFile}" Text="{DynamicResource Str.Plain_BackupFileNote}" />
       <TextBlock Classes="error" Text="{Binding Error}" AutomationProperties.LiveSetting="Assertive"
                  IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <Button x:Name="OpenBackup" Classes="action primary" Margin="0,8,0,0" Content="{DynamicResource Str.Restore_Check}" Command="{Binding OpenCommand}" />

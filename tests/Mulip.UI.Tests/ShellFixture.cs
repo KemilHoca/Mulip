@@ -57,6 +57,8 @@ internal sealed class ShellFixture : IDisposable
 
     public WorkspaceHost Host => _services.GetRequiredService<WorkspaceHost>();
 
+    public T Get<T>() where T : notnull => _services.GetRequiredService<T>();
+
     public DialogService Dialogs => Main.Dialogs;
 
     public LibraryService Service => Library.List.Actions.Library;
@@ -132,6 +134,17 @@ internal sealed class ShellFixture : IDisposable
     }
 
     public WelcomeViewModel Welcome => _services.GetRequiredService<WelcomeViewModel>();
+
+    /// <summary>
+    /// Açılışta liste her zaman görünür (Aşama 13); listedeki tek hesabın Aç düğmesine basar ve sonraki adımı (kilit ekranı veya
+    /// açılan hesap) bekler.
+    /// </summary>
+    public async Task OpenOnlyAccountAsync()
+    {
+        await WaitAsync(() => Welcome.Step is WelcomeHomeViewModel);
+        Click("OpenAccount");
+        await WaitAsync(() => Host.Shell is not null || Welcome.Step is not WelcomeHomeViewModel || Welcome.Message is not null);
+    }
 
     /// <param name="page">Uygulama ana ekranla açılır; testlerin çoğu kütüphanede başlar.</param>
     public async Task OpenDemoAsync(AppPage page = AppPage.Library)
@@ -223,7 +236,7 @@ internal sealed class ShellFixture : IDisposable
     /// <summary>Yeni hesap formunu adım adım sonuna dek ilerletir ve kurtarma anahtarı ekranını bekler.</summary>
     public async Task CompleteCreateFormAsync()
     {
-        for (var stage = 0; stage < CreateAccountViewModel.StageCount && Welcome.Step is CreateAccountViewModel { IsIdle: true }; stage++)
+        for (var stage = 0; stage < CreateAccountViewModel.EncryptedStageCount && Welcome.Step is CreateAccountViewModel { IsIdle: true }; stage++)
         {
             Click("ContinueCreate");
         }

@@ -231,10 +231,13 @@ public sealed class InteractionUiTests
         return container.Bounds.Top + (container.RenderTransform?.Value.M32 ?? 0);
     }
 
-    /// <summary>Kaymanın (0,18 sn) bitmesini, en çok 2 saniye bekler: satırlar <paramref name="places"/> yerlerine varmalı.</summary>
+    /// <summary>
+    /// Kaymanın (0,18 sn) bitmesini, en çok 2 saniye bekler: satırlar <paramref name="places"/> yerlerine varmalı. Eşik, testlerin
+    /// karşılaştırma hassasiyetiyle (0,05) aynıdır; son kareden önce durulursa test rastgele kalırdı.
+    /// </summary>
     internal static async Task SettleAsync(ShellFixture shell, ListBox list, params (int Index, double Top)[] places)
     {
-        for (var frame = 0; frame < 100 && places.Any(place => Math.Abs(DrawnTop(list, place.Index) - place.Top) > 0.5); frame++)
+        for (var frame = 0; frame < 100 && places.Any(place => Math.Abs(DrawnTop(list, place.Index) - place.Top) > 0.05); frame++)
         {
             await Task.Delay(20, TestContext.Current.CancellationToken);
             AvaloniaHeadlessPlatform.ForceRenderTimerTick();
