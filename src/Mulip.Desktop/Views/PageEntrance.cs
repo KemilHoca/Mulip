@@ -44,33 +44,70 @@ public static class PageEntrance
         }
     };
 
-    public static void Play(Control host)
+    /// <summary>Denetim aşağıdan hafifçe süzülerek belirir.</summary>
+    public static void Play(Control host) => Play(host, new Vector(0, Rise));
+
+    /// <summary>Denetim, <paramref name="from"/> kadar uzaktan yerine kayarak belirir.</summary>
+    public static void Play(Control host, Vector from)
     {
         host.Transitions = null;
         if (RowShift.IsMotionReduced(host))
         {
-            host.Opacity = 1;
-            host.RenderTransform = null;
+            Reset(host);
             return;
         }
 
         // Geçişler kapalıyken başlangıç yerine konur, açıldıktan sonra son yerine gider.
         host.Opacity = 0;
-        host.RenderTransform = Translate(Rise);
+        host.RenderTransform = Translate(from);
+        Return(host);
+    }
+
+    /// <summary>Bulunduğu yerden görünür hâline döner.</summary>
+    public static void Return(Control host)
+    {
+        AddTransitions(host);
+        host.Opacity = 1;
+        host.RenderTransform = Translate(default);
+    }
+
+    /// <summary>Girişin tersi: denetim solarak aşağı süzülür. Gizlemek çağırana kalır; bkz. <see cref="Presence"/>.</summary>
+    public static void Leave(Control host)
+    {
+        host.RenderTransform ??= Translate(default);
+        AddTransitions(host);
+        host.Opacity = 0;
+        host.RenderTransform = Translate(new Vector(0, Rise));
+    }
+
+    /// <summary>Hareketi bırakır; denetim yerinde ve görünür olur.</summary>
+    public static void Reset(Control host)
+    {
+        host.Transitions = null;
+        host.Opacity = 1;
+        host.RenderTransform = null;
+    }
+
+    /// <summary>Geçişler zaten kuruluysa dokunulmaz; değiştirilirse süren hareket yarıda kesilir.</summary>
+    private static void AddTransitions(Control host)
+    {
+        if (host.Transitions is [DoubleTransition, TransformOperationsTransition])
+        {
+            return;
+        }
+
         var easing = new CubicEaseOut();
         host.Transitions =
         [
             new DoubleTransition { Property = Visual.OpacityProperty, Duration = Duration, Easing = easing },
             new TransformOperationsTransition { Property = Visual.RenderTransformProperty, Duration = Duration, Easing = easing },
         ];
-        host.Opacity = 1;
-        host.RenderTransform = Translate(0);
     }
 
-    private static TransformOperations Translate(double y)
+    private static TransformOperations Translate(Vector offset)
     {
         var builder = TransformOperations.CreateBuilder(1);
-        builder.AppendTranslate(0, y);
+        builder.AppendTranslate(offset.X, offset.Y);
         return builder.Build();
     }
 }

@@ -329,6 +329,24 @@
     <Setter Property="CornerRadius" Value="16" />
   </Style>
 
+  <!-- Oynatıcıların favori kalbi: içi ortadan dışa doğru dolar, çıkarınca boşalır. -->
+  <Style Selector="Path.heart-fill">
+    <Setter Property="Opacity" Value="0" />
+    <Setter Property="RenderTransform" Value="scale(0.2)" />
+  </Style>
+  <Style Selector="Button.active Path.heart-fill">
+    <Setter Property="Opacity" Value="1" />
+    <Setter Property="RenderTransform" Value="scale(1)" />
+  </Style>
+  <Style Selector="Path.heart-fill.moving">
+    <Setter Property="Transitions">
+      <Transitions>
+        <DoubleTransition Property="Opacity" Duration="0:0:0.15" />
+        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.3" Easing="BackEaseOut" />
+      </Transitions>
+    </Setter>
+  </Style>
+
   <!-- Kuyruk bu karttaki listeden çalıyor: düğme hep görünür, üçgen yerine hoparlör durur. -->
   <Style Selector="Button.now Path.play">
     <Setter Property="IsVisible" Value="False" />

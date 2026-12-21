@@ -38,10 +38,10 @@
                        IsVisible="{Binding Song.Profile, Converter={x:Static StringConverters.IsNotNullOrEmpty}, FallbackValue=False}" />
           </StackPanel>
         </Grid>
-        <Border x:Name="QueuePanel" Width="320" HorizontalAlignment="Left" Classes="card" IsVisible="{Binding IsFullScreenQueueOpen}" views:PageEntrance.Key="{Binding IsFullScreenQueueOpen}">
+        <Border x:Name="QueuePanel" Width="320" HorizontalAlignment="Left" Classes="card" IsVisible="False" views:Presence.IsOpen="{Binding IsFullScreenQueueOpen}">
           <views:QueueView />
         </Border>
-        <ContentControl x:Name="LyricsPanel" Width="460" HorizontalAlignment="Right" Content="{Binding FullScreenLyrics}" IsVisible="{Binding IsFullScreenLyricsOpen}" views:PageEntrance.Key="{Binding IsFullScreenLyricsOpen}"
+        <ContentControl x:Name="LyricsPanel" Width="460" HorizontalAlignment="Right" IsVisible="False" views:Presence.Content="{Binding FullScreenLyrics}"
                         HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
           <ContentControl.ContentTemplate>
             <DataTemplate DataType="vm:LyricsViewModel">
@@ -101,10 +101,17 @@
             </Button>
             <Slider Width="88" VerticalAlignment="Center" Maximum="100" SmallChange="5" LargeChange="10"
                     Value="{Binding Volume, Mode=TwoWay}" AutomationProperties.Name="{DynamicResource Str.Player_Volume}" />
-            <Button x:Name="FullScreenFavorite" Classes="icon" Classes.active="{Binding Song.IsFavorite, FallbackValue=False}" Command="{Binding ToggleFavoriteCommand}"
-                ToolTip.Tip="{Binding FavoriteText}" AutomationProperties.Name="{Binding FavoriteText}">
-          <Path Classes="icon" Data="{DynamicResource Icon.Heart}" />
-        </Button>
+            <Panel>
+              <Button x:Name="FullScreenFavorite" Classes="icon" Classes.active="{Binding Song.IsFavorite, FallbackValue=False}" Command="{Binding ToggleFavoriteCommand}"
+                      ToolTip.Tip="{Binding FavoriteText}" AutomationProperties.Name="{Binding FavoriteText}">
+                <Panel>
+                  <Path Classes="icon" Data="{DynamicResource Icon.Heart}" />
+                  <Path x:Name="FavoriteFill" Classes="icon filled heart-fill" Classes.moving="{Binding !ReducesMotion}" Data="{DynamicResource Icon.Heart}" />
+                </Panel>
+              </Button>
+              <!-- Eklenince yukarı süzülen kalpler; düğmenin dışında durur ki kenarında kesilmesin. -->
+              <views:HeartBurst x:Name="FavoriteBurst" Song="{Binding Song}" Foreground="{DynamicResource Brush.AccentText}" />
+            </Panel>
             <Button x:Name="CanvasMenu" Classes="icon" Classes.active="{Binding Canvas.HasCanvas}" ToolTip.Tip="{DynamicResource Str.Canvas_Menu}" AutomationProperties.Name="{DynamicResource Str.Canvas_Menu}">
               <Path Classes="icon" Data="{DynamicResource Icon.Canvas}" />
               <Button.Flyout>

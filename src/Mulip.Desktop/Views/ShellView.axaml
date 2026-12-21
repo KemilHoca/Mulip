@@ -144,7 +144,7 @@
       <!-- Sağ panel -->
       <Grid x:Name="SidePanel" Grid.Column="2" Width="{Binding SidePanelWidth}"
             IsVisible="{Binding IsSidePanelVisible}">
-        <Border Padding="{DynamicResource Padding.Panel}" Background="{DynamicResource Brush.Surface}">
+        <Border Padding="{DynamicResource Padding.Panel}" Background="{DynamicResource Brush.Surface}" ClipToBounds="True">
           <TabControl x:Name="SidePanelTabs" Classes="panel" ItemsSource="{Binding Tabs}" SelectedItem="{Binding SelectedTab}">
             <TabControl.ItemTemplate>
               <DataTemplate x:DataType="vm:SidePanelTabItem">
@@ -186,7 +186,8 @@
     </ContentControl.ContentTemplate>
   </ContentControl>
 
-  <ContentControl x:Name="FullScreenHost" Content="{Binding Player.FullScreen}"
+  <!-- Çıkarken hemen kaybolmaz; solarak kapanır. -->
+  <ContentControl x:Name="FullScreenHost" IsVisible="False" views:Presence.OpensAtOnce="True" views:Presence.Content="{Binding Player.FullScreen}"
                   HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
     <ContentControl.ContentTemplate>
       <DataTemplate DataType="vm:PlayerViewModel">

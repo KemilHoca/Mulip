@@ -3,7 +3,9 @@
              xmlns:vm="using:Mulip.Desktop.ViewModels"
              xmlns:views="using:Mulip.Desktop.Views"
              x:Class="Mulip.Desktop.Views.PlayerBar"
-             x:DataType="vm:ShellViewModel">
+             x:DataType="vm:ShellViewModel"
+             ClipToBounds="False">
+  <!-- Kırpılmaz: favoriye ekleyince kalpler çubuğun dışına, yukarı süzülür. -->
   <views:PlayerBarPanel>
     <!-- Şarkı -->
     <Panel VerticalAlignment="Center">
@@ -18,10 +20,16 @@
             <TextBlock Classes="muted caption" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Text="{Binding Player.Song.AllArtists, FallbackValue=''}" />
           </Button>
         </StackPanel>
-        <Button Grid.Column="2" VerticalAlignment="Center" x:Name="PlayerFavorite" IsVisible="{Binding HasRoomForSidePanel}" Classes="icon" Classes.active="{Binding Player.Song.IsFavorite, FallbackValue=False}" Command="{Binding Player.ToggleFavoriteCommand}"
-                ToolTip.Tip="{Binding Player.FavoriteText}" AutomationProperties.Name="{Binding Player.FavoriteText}">
-          <Path Classes="icon" Data="{DynamicResource Icon.Heart}" />
-        </Button>
+        <Panel Grid.Column="2" VerticalAlignment="Center" IsVisible="{Binding HasRoomForSidePanel}">
+          <Button x:Name="PlayerFavorite" Classes="icon" Classes.active="{Binding Player.Song.IsFavorite, FallbackValue=False}" Command="{Binding Player.ToggleFavoriteCommand}"
+                  ToolTip.Tip="{Binding Player.FavoriteText}" AutomationProperties.Name="{Binding Player.FavoriteText}">
+            <Panel>
+              <Path Classes="icon" Data="{DynamicResource Icon.Heart}" />
+              <Path x:Name="PlayerFavoriteFill" Classes="icon filled heart-fill" Classes.moving="{Binding !Player.ReducesMotion}" Data="{DynamicResource Icon.Heart}" />
+            </Panel>
+          </Button>
+          <views:HeartBurst x:Name="PlayerFavoriteBurst" Song="{Binding Player.Song}" Foreground="{DynamicResource Brush.AccentText}" />
+        </Panel>
       </Grid>
     </Panel>
 

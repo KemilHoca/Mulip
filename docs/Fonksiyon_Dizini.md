@@ -5,11 +5,11 @@ Türkçe açıklaması olan önemli fonksiyonların listesi. Bu dosyayı VS Code
 > Bu dosya `tools/fonksiyon-dizini.ps1` ile otomatik oluşturulur; elle düzenlemeyin. Kod değişip bağlantılar birkaç satır kayarsa betiği yeniden çalıştırın:
 > `powershell -ExecutionPolicy Bypass -File tools/fonksiyon-dizini.ps1`
 
-Toplam **689** fonksiyon.
+Toplam **696** fonksiyon.
 
 ## İçindekiler
 
-- [Mulip.Desktop](#mulipdesktop) — Arayüz (ekranlar ve düğmelerin arkasındaki işler) (229)
+- [Mulip.Desktop](#mulipdesktop) — Arayüz (ekranlar ve düğmelerin arkasındaki işler) (236)
 - [Mulip.Application](#mulipapplication) — Uygulama mantığı (kütüphane, oynatma, hesaplar, içe aktarma) (297)
 - [Mulip.Core](#mulipcore) — Çekirdek (temel kurallar ve veri yapıları) (29)
 - [Mulip.Infrastructure](#mulipinfrastructure) — Altyapı (dosyalar, şifreleme, ses ve video) (127)
@@ -407,6 +407,10 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 
 - [**At**](../src/Mulip.Desktop/Views/GenreGraphView.cs#L164) — Düğümün yeri; ilk tür tepededir, sıra saat yönündedir.
 
+### [Views/HeartBurst.cs](../src/Mulip.Desktop/Views/HeartBurst.cs)
+
+- [**readonly**](../src/Mulip.Desktop/Views/HeartBurst.cs#L25) — Yana açılma, yükselme, boy (piksel) ve gecikme (ms).
+
 ### [Views/HintOverlay.axaml.cs](../src/Mulip.Desktop/Views/HintOverlay.axaml.cs)
 
 - [**OnFrame**](../src/Mulip.Desktop/Views/HintOverlay.axaml.cs#L86) — Sayfa geçişinde hedef denetim süzülerek yerine gelir; bu, yerleşimi değiştirmediği için LayoutUpdated gelmez. Çerçeve kaymasın diye balon açıkken her ekran karesinde yeniden yerleştirilir.
@@ -444,6 +448,12 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 ### [Views/PageEntrance.cs](../src/Mulip.Desktop/Views/PageEntrance.cs)
 
 - [**Attach**](../src/Mulip.Desktop/Views/PageEntrance.cs#L39) — İçeriği değişince `host` denetimini girişle gösterir.
+- [**Play**](../src/Mulip.Desktop/Views/PageEntrance.cs#L48) — Denetim aşağıdan hafifçe süzülerek belirir.
+- [**Play**](../src/Mulip.Desktop/Views/PageEntrance.cs#L51) — Denetim, `from` kadar uzaktan yerine kayarak belirir.
+- [**Return**](../src/Mulip.Desktop/Views/PageEntrance.cs#L67) — Bulunduğu yerden görünür hâline döner.
+- [**Leave**](../src/Mulip.Desktop/Views/PageEntrance.cs#L75) — Girişin tersi: denetim solarak aşağı süzülür. Gizlemek çağırana kalır; bkz. `Presence`.
+- [**Reset**](../src/Mulip.Desktop/Views/PageEntrance.cs#L84) — Hareketi bırakır; denetim yerinde ve görünür olur.
+- [**AddTransitions**](../src/Mulip.Desktop/Views/PageEntrance.cs#L92) — Geçişler zaten kuruluysa dokunulmaz; değiştirilirse süren hareket yarıda kesilir.
 
 ### [Views/PictureInPictureWindow.axaml.cs](../src/Mulip.Desktop/Views/PictureInPictureWindow.axaml.cs)
 
@@ -485,11 +495,11 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 
 ### [Views/ShellView.axaml.cs](../src/Mulip.Desktop/Views/ShellView.axaml.cs)
 
-- [**OnWindowKeyDown**](../src/Mulip.Desktop/Views/ShellView.axaml.cs#L94) — Hiçbir denetim seçili değilken tuşlar pencereye gider; kısayollar o zaman da çalışır.
-- [**OnKeyDown**](../src/Mulip.Desktop/Views/ShellView.axaml.cs#L103) — Esc tam ekrandan çıkar; geri al, ara ve yardım kısayolları. Yazı alanları kendi tuşlarını önce kullanır.
-- [**OnPreviewPointerPressed**](../src/Mulip.Desktop/Views/ShellView.axaml.cs#L148) — Farenin geri ve ileri tuşları, tarayıcıdaki gibi (özellik turu 2, 21. madde).
-- [**OnNavigationKey**](../src/Mulip.Desktop/Views/ShellView.axaml.cs#L162) — Alt + Sol/Sağ (macOS'ta Cmd) ve klavyenin geri/ileri tuşları. Sıralanabilen listede Alt + ok satırı taşır; macOS'ta Cmd + ok yazı alanının başına ve sonuna gider. Üstte bir kutu açıkken sayfa değişmez.
-- [**OnPreviewKeyDown**](../src/Mulip.Desktop/Views/ShellView.axaml.cs#L186) — Boşluk her yerde yalnız oynatır/duraklatır (özellik turu 2, 10. madde): odaktaki düğmeye basmaz, düğmeler Enter ile çalışır. Yazı alanında boşluk yazılır; çoklu seçim yapılan içe aktarma listesinde satır seçer.
+- [**OnWindowKeyDown**](../src/Mulip.Desktop/Views/ShellView.axaml.cs#L100) — Hiçbir denetim seçili değilken tuşlar pencereye gider; kısayollar o zaman da çalışır.
+- [**OnKeyDown**](../src/Mulip.Desktop/Views/ShellView.axaml.cs#L109) — Esc tam ekrandan çıkar; geri al, ara ve yardım kısayolları. Yazı alanları kendi tuşlarını önce kullanır.
+- [**OnPreviewPointerPressed**](../src/Mulip.Desktop/Views/ShellView.axaml.cs#L154) — Farenin geri ve ileri tuşları, tarayıcıdaki gibi (özellik turu 2, 21. madde).
+- [**OnNavigationKey**](../src/Mulip.Desktop/Views/ShellView.axaml.cs#L168) — Alt + Sol/Sağ (macOS'ta Cmd) ve klavyenin geri/ileri tuşları. Sıralanabilen listede Alt + ok satırı taşır; macOS'ta Cmd + ok yazı alanının başına ve sonuna gider. Üstte bir kutu açıkken sayfa değişmez.
+- [**OnPreviewKeyDown**](../src/Mulip.Desktop/Views/ShellView.axaml.cs#L192) — Boşluk her yerde yalnız oynatır/duraklatır (özellik turu 2, 10. madde): odaktaki düğmeye basmaz, düğmeler Enter ile çalışır. Yazı alanında boşluk yazılır; çoklu seçim yapılan içe aktarma listesinde satır seçer.
 
 ### [Views/ShellWindow.axaml.cs](../src/Mulip.Desktop/Views/ShellWindow.axaml.cs)
 

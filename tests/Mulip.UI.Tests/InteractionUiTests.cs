@@ -351,6 +351,197 @@ public sealed class InteractionUiTests
         }
 
         shell.Capture("tam-ekran-paneller");
+
+        // Kapanış da hareketlidir: panel içeriğiyle birlikte solar, tıklama almaz, bitince gizlenir.
+        foreach (var (button, panel) in ((string, string)[])[("FullScreenQueue", "QueuePanel"), ("FullScreenLyrics", "LyricsPanel")])
+        {
+            var control = shell.Find<Control>(panel);
+            var faded = 1.0;
+            var hadContent = true;
+            control.PropertyChanged += (_, e) =>
+            {
+                if (e.Property == Visual.OpacityProperty && control.IsVisible && Presence.IsClosing(control))
+                {
+                    faded = Math.Min(faded, control.Opacity);
+                    hadContent &= control.GetVisualDescendants().Any(child => child is QueueView or LyricsView);
+                }
+            };
+            shell.Find<Button>(button).Command!.Execute(null);
+            Assert.True(control.IsVisible);
+            Assert.True(Presence.IsClosing(control));
+            Assert.False(control.IsHitTestVisible);
+            await shell.WaitAsync(() => !control.IsVisible);
+            Assert.True(faded < 1, $"{panel}: {faded}");
+            Assert.True(hadContent);
+            Assert.False(Presence.IsClosing(control));
+        }
+
+        Assert.Null(shell.Find<ContentControl>("LyricsPanel").Content);
+
+        // Kapanırken yeniden açılırsa açık kalır; eski kapanış onu sonradan gizlemez.
+        var queue = shell.Find<Control>("QueuePanel");
+        shell.Player.ToggleFullScreenQueueCommand.Execute(null);
+        shell.Player.ToggleFullScreenQueueCommand.Execute(null);
+        Assert.True(Presence.IsClosing(queue));
+        shell.Player.ToggleFullScreenQueueCommand.Execute(null);
+        await Task.Delay(400, TestContext.Current.CancellationToken);
+        shell.Settle();
+        Assert.True(queue.IsVisible && queue.IsHitTestVisible);
+        Assert.Equal(1, queue.Opacity);
+
+        // Tam ekrandan çıkarken görünüm solar; pencere ve düğmeler beklemez.
+        var host = shell.Find<ContentControl>("FullScreenHost");
+        shell.Player.LeaveFullScreenCommand.Execute(null);
+        Assert.False(shell.Player.IsFullScreen);
+        Assert.NotEqual(WindowState.FullScreen, shell.Window.WindowState);
+        Assert.True(host is { IsVisible: true, IsHitTestVisible: false, Content: not null });
+        await shell.WaitAsync(() => !host.IsVisible);
+        Assert.Null(host.Content);
+
+        // Hareket azaltma: ikisi de anında.
+        shell.ViewModel.Settings.ReduceMotion = true;
+        await shell.WaitAsync(() => RowShift.IsMotionReduced(shell.Window));
+        shell.Player.EnterFullScreenCommand.Execute(null);
+        shell.Settle();
+        Assert.True(shell.Find<Control>("QueuePanel").IsVisible);
+        shell.Player.ToggleFullScreenQueueCommand.Execute(null);
+        Assert.False(shell.Find<Control>("QueuePanel").IsVisible);
+        shell.Player.LeaveFullScreenCommand.Execute(null);
+        Assert.False(host.IsVisible);
+    }
+
+    [AvaloniaFact]
+    public async Task Side_panel_tabs_slide_from_the_side_of_the_chosen_tab()
+    {
+        using var shell = await ShellFixture.OpenAsync();
+        var tabs = shell.Find<TabControl>("SidePanelTabs");
+        var content = tabs.GetVisualDescendants().OfType<Avalonia.Controls.Presenters.ContentPresenter>().Single(presenter => presenter.Name == "PART_SelectedContentHost");
+        double? start = null;
+        content.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == Visual.RenderTransformProperty && content.RenderTransform is { } transform)
+            {
+                start ??= transform.Value.M31;
+            }
+        };
+
+        // Sağdaki sekme sağdan, soldaki soldan gelir; yukarı aşağı oynamaz.
+        foreach (var (index, sign) in ((int, int)[])[(1, 1), (3, 1), (2, -1), (0, -1)])
+        {
+            start = null;
+            tabs.SelectedIndex = index;
+            shell.Settle();
+            Assert.Equal(sign, Math.Sign(start!.Value));
+            await shell.WaitAsync(() => content.Opacity == 1 && content.RenderTransform?.Value.M31 is null or 0);
+        }
+
+        // Hareket azaltma: içerik kaymaz.
+        start = null;
+        shell.ViewModel.Settings.ReduceMotion = true;
+        await shell.WaitAsync(() => RowShift.IsMotionReduced(shell.Window));
+        tabs.SelectedIndex = 1;
+        shell.Settle();
+        Assert.Equal(0, start ?? 0);
+        Assert.Equal(1, content.Opacity);
+    }
+
+    [AvaloniaFact]
+    public async Task Full_screen_favorite_fills_the_heart_and_sends_hearts_up()
+    {
+        using var shell = await ShellFixture.OpenAsync();
+        var songs = shell.Library.Songs;
+        var plain = songs.First(row => row is { IsFavorite: false, CanPlay: true }).Id;
+        var liked = songs.First(row => row is { IsFavorite: true, CanPlay: true }).Id;
+        shell.Library.List.Actions.Play([liked, plain, liked], plain);
+        await shell.WaitAsync(() => shell.Player.Song?.Id == plain);
+        shell.Player.EnterFullScreenCommand.Execute(null);
+        shell.Settle();
+        var fill = shell.Find<Avalonia.Controls.Shapes.Path>("FavoriteFill");
+        var burst = shell.Find<HeartBurst>("FavoriteBurst");
+        Assert.Equal(0, fill.Opacity);
+        Assert.False(burst.IsFlying);
+        Assert.False(burst.IsHitTestVisible);
+
+        // Ekleyince kalpler havalanır, kalbin içi dolar; kalpler sonra kendiliğinden kaybolur. Saat elle ilerler: görüntü hep aynı andır.
+        var clock = new ManualClock();
+        HeartBurst.Clock = clock;
+        using var restored = new RestoredClock();
+        await shell.Player.ToggleFavoriteCommand.ExecuteAsync(null);
+        await shell.WaitAsync(() => shell.Player.Song!.IsFavorite);
+        Assert.True(burst.IsFlying);
+        clock.Milliseconds = 350;
+        shell.Settle();
+        Assert.True(burst.IsFlying);
+        shell.Capture("favori-kalpleri");
+        clock.Milliseconds = 1200;
+        await shell.WaitAsync(() => !burst.IsFlying && fill.Opacity == 1);
+
+        // Çıkarmak ve başka bir favori şarkıya geçmek kalp çıkarmaz.
+        await shell.Player.ToggleFavoriteCommand.ExecuteAsync(null);
+        await shell.WaitAsync(() => !shell.Player.Song!.IsFavorite && fill.Opacity == 0);
+        Assert.False(burst.IsFlying);
+        shell.Player.NextCommand.Execute(null);
+        await shell.WaitAsync(() => shell.Player.Song?.Id == liked);
+        Assert.False(burst.IsFlying);
+
+        // Hareket azaltma: kalp hemen dolar, kalpler çıkmaz.
+        shell.Player.PreviousCommand.Execute(null);
+        await shell.WaitAsync(() => shell.Player.Song?.Id == plain);
+        shell.ViewModel.Settings.ReduceMotion = true;
+        await shell.WaitAsync(() => RowShift.IsMotionReduced(shell.Window));
+        await shell.Player.ToggleFavoriteCommand.ExecuteAsync(null);
+        await shell.WaitAsync(() => shell.Player.Song!.IsFavorite);
+        Assert.False(burst.IsFlying);
+        shell.Settle();
+        Assert.Equal(1, fill.Opacity);
+    }
+
+    [AvaloniaFact]
+    public async Task Player_bar_favorite_fills_the_heart_and_sends_hearts_above_the_bar()
+    {
+        using var shell = await ShellFixture.OpenAsync();
+        var plain = shell.Library.Songs.First(row => row is { IsFavorite: false, CanPlay: true }).Id;
+        shell.Library.List.Actions.Play([plain], plain);
+        await shell.WaitAsync(() => shell.Player.Song?.Id == plain);
+        shell.Settle();
+        var clock = new ManualClock();
+        HeartBurst.Clock = clock;
+        using var restored = new RestoredClock();
+        var burst = shell.Find<HeartBurst>("PlayerFavoriteBurst");
+        var fill = shell.Find<Avalonia.Controls.Shapes.Path>("PlayerFavoriteFill");
+        Assert.Equal(0, fill.Opacity);
+
+        shell.Click("PlayerFavorite");
+        await shell.WaitAsync(() => shell.Player.Song!.IsFavorite && fill.Opacity == 1);
+        Assert.True(burst.IsFlying);
+
+        // Kalpler çubuğun üst kenarında kesilmez.
+        Assert.DoesNotContain(burst.GetVisualAncestors().TakeWhile(ancestor => ancestor is not ShellView), ancestor => ancestor.ClipToBounds);
+        clock.Milliseconds = 450;
+        shell.Settle();
+        shell.Capture("alt-cubuk-kalpleri");
+        clock.Milliseconds = 1200;
+        await shell.WaitAsync(() => !burst.IsFlying);
+
+        // Fare düğmenin üstünde beklerken açılan ipucu balonu, penceresiz test ortamında sonraki basışı yutar.
+        ToolTip.SetServiceEnabled(shell.Find<Button>("PlayerFavorite"), false);
+        shell.Click("PlayerFavorite");
+        await shell.WaitAsync(() => !shell.Player.Song!.IsFavorite && fill.Opacity == 0);
+        Assert.False(burst.IsFlying);
+    }
+
+    private sealed class ManualClock : TimeProvider
+    {
+        public long Milliseconds { get; set; }
+
+        public override long TimestampFrequency => 1000;
+
+        public override long GetTimestamp() => Milliseconds;
+    }
+
+    private sealed class RestoredClock : IDisposable
+    {
+        public void Dispose() => HeartBurst.Clock = TimeProvider.System;
     }
 
     /// <summary>Satırın çizildiği yer: kaydırılmışsa asıl yerinden farklıdır.</summary>

@@ -48,6 +48,13 @@ Bu dosya, son Windows kurulum paketinden (`Mulip-0.12.0-windows-x64-kurulum.exe`
 - Çalma listesinde her şarkının listeye ne zaman eklendiği görünür: bir haftaya kadar "10 saniye önce", "3 gün önce" gibi, daha eskiyse tarih. Albümü olmayan şarkının Albüm sütununda kendi adı yazar.
 - **Ayarlar > Oynatıcı** bölümüne **Stereo ses** kutusu eklendi. Kapatınca sol ve sağ kanal birleşir; tek kulaklıkla dinleyenler içindir.
 
+## Yeni özellik: Animasyonlar
+
+- Sağ panelde sekme değiştirince içerik, seçilen sekmenin yönünden kayarak gelir.
+- Tam ekranda kuyruk ve sözler panelleri artık birden kaybolmaz, yumuşakça kapanır. Tam ekrandan çıkış da böyledir.
+- Tam ekranda ve alt oynatıcı çubuğunda şarkıyı favoriye ekleyince kalbin içi dolar ve küçük kalpler yukarı süzülür.
+- **Hareketi azalt** ayarı açıksa bunların hiçbiri oynamaz.
+
 ## Değişen davranış
 
 - Uygulama açılınca her zaman hesap listesi gelir. Şifresiz hesapların yanında açık kilit simgesi ve **Şifresiz** etiketi bulunur.

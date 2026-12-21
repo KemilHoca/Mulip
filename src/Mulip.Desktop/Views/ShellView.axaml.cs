@@ -16,6 +16,9 @@ public sealed partial class ShellView : UserControl
 {
     private const double KeyboardResizeStep = 16;
 
+    /// <summary>Sağ panelde sekme içeriğinin yana kayma payı.</summary>
+    private const double TabSlide = 56;
+
     private PlayerViewModel? _player;
     private VideoPlayerViewModel? _video;
     private PictureInPictureWindow? _pictureInPicture;
@@ -29,16 +32,19 @@ public sealed partial class ShellView : UserControl
     {
         InitializeComponent();
 
-        // Sağ panelde sekme değişince içerik sayfa geçişindeki gibi belirir.
+        // Sağ panelde sekme değişince içerik, seçilen sekmenin durduğu yönden kayarak gelir (özellik turu 2, 3. madde).
         SidePanelTabs.SelectionChanged += (_, e) =>
         {
-            if (e.Source == SidePanelTabs && e.RemovedItems.Count > 0
+            if (e.Source == SidePanelTabs && e.RemovedItems is [SidePanelTabItem old, ..] && e.AddedItems is [SidePanelTabItem chosen, ..]
+                && old.Kind != chosen.Kind
                 && SidePanelTabs.GetVisualDescendants().OfType<ContentPresenter>()
                     .FirstOrDefault(presenter => presenter.Name == "PART_SelectedContentHost") is { } content)
             {
-                PageEntrance.Play(content);
+                PageEntrance.Play(content, new Vector(PlaceOf(chosen) < PlaceOf(old) ? -TabSlide : TabSlide, 0));
             }
         };
+
+        int PlaceOf(SidePanelTabItem tab) => ViewModel?.Tabs.ToList().FindIndex(other => other.Kind == tab.Kind) ?? -1;
 
         // Farenin yan tuşları altındaki düğme veya listeye ulaşmadan yakalanır; açık kutular kabuğun dışında olduğu için etkilenmez.
         AddHandler(PointerPressedEvent, OnPreviewPointerPressed, RoutingStrategies.Tunnel);
