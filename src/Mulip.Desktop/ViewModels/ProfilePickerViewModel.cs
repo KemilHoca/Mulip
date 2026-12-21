@@ -61,6 +61,13 @@ public sealed partial class ProfilePickerViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(Suggestions), nameof(HasSuggestions))]
     public partial string? Text { get; set; } = "";
 
+    /// <summary>Hiçbir şey yazılmadan bütün liste gösterilir (kutunun yanındaki ok).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Suggestions), nameof(HasSuggestions))]
+    public partial bool ShowsAll { get; set; }
+
+    public bool HasOptions => _options.Count > 0;
+
     /// <summary>Yazılan metne uyan kayıtlar; sonda gerekiyorsa "yeni oluştur" seçeneği.</summary>
     public IReadOnlyList<ProfileOption> Suggestions
     {
@@ -69,7 +76,7 @@ public sealed partial class ProfilePickerViewModel : ObservableObject
             var text = (Text ?? "").Trim();
             if (text.Length == 0)
             {
-                return [];
+                return ShowsAll ? [.. _options.Where(option => !Selected.Contains(option))] : [];
             }
 
             var matches = _options
@@ -101,6 +108,7 @@ public sealed partial class ProfilePickerViewModel : ObservableObject
 
         Selected.Add(option.Profile.Id is null ? option with { Label = option.Profile.Name } : option);
         Text = "";
+        ShowsAll = false;
     }
 
     [RelayCommand]

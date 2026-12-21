@@ -445,9 +445,16 @@ public sealed class ImportService(
             return known;
         }
 
+        if (fields.AlbumId is { } chosen && library.Current.Albums.Any(album => album.Id == chosen))
+        {
+            return chosen;
+        }
+
         // Kütüphanede aynı adlı albüm ancak aynı sanatçıya aitse kullanılır; "Greatest Hits" karışmasın.
         var current = library.Current;
-        var artistIds = LibraryQueries.FindArtistsByName(current, fields.PrimaryArtist).Select(artist => artist.Id).ToHashSet();
+        HashSet<Guid> artistIds = fields.ChosenArtists.TryGetValue(fields.PrimaryArtist, out var artistId)
+            ? [artistId]
+            : [.. LibraryQueries.FindArtistsByName(current, fields.PrimaryArtist).Select(artist => artist.Id)];
         var songsOfArtist = current.SongArtists
             .Where(relation => relation.Role == ArtistRole.Primary
                 && relation.ArtistId != Artist.Unknown.Id && artistIds.Contains(relation.ArtistId))

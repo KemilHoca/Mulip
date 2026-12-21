@@ -376,12 +376,18 @@ public sealed partial class PlayerViewModel : ObservableObject, IDisposable
             _shownQueue = (library, language, reasons);
             var index = LibraryIndex.Of(library);
             var songs = LibraryQueries.FindSongs(library, new SongQuery()).ToDictionary(summary => summary.Song.Id);
-            Queue = [.. queue.Items.Where(item => songs.ContainsKey(item.SongId)).Select(item => new QueueRow(
+            List<QueueRow> rows = [.. queue.Items.Where(item => songs.ContainsKey(item.SongId)).Select(item => new QueueRow(
                 item.Id,
                 songs[item.SongId].Song.Title,
                 _localization.NameOf(songs[item.SongId].Artist),
                 songs[item.SongId].Song.Duration.ToString(),
                 IsSmart && !item.IsManual ? _mix.ReasonOf(item.SongId).Describe(_localization, index) : null))];
+
+            // Arka plandaki kayıtlar (ör. albüm ses ölçümü) görünen bilgiyi değiştirmez; liste boşuna kurulursa süren sürükleme bozulur.
+            if (!rows.Select(TextsOf).SequenceEqual(Queue.Select(TextsOf)))
+            {
+                Queue = [.. rows];
+            }
         }
 
         foreach (var row in Queue)
@@ -389,6 +395,8 @@ public sealed partial class PlayerViewModel : ObservableObject, IDisposable
             row.IsCurrent = row.Id == queue.CurrentId;
         }
     }
+
+    private static (Guid, string, string, string, string?) TextsOf(QueueRow row) => (row.Id, row.Title, row.Artist, row.Duration, row.Reason);
 
     private void RefreshPosition()
     {

@@ -1,10 +1,13 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Mulip.Desktop.ViewModels"
+             xmlns:views="using:Mulip.Desktop.Views"
              x:Class="Mulip.Desktop.Views.ImportView"
              x:Name="Root"
              x:DataType="vm:ImportViewModel"
+             Background="Transparent"
              DragDrop.AllowDrop="True">
+  <!-- Saydam arka plan gereklidir: arka planı olmayan boş alan fareyi görmez, dosya yalnız yazıların üstüne bırakılabilirdi. -->
   <Grid RowDefinitions="Auto,*" RowSpacing="16" Margin="{DynamicResource Padding.Page}">
     <TextBlock Classes="h1" Text="{DynamicResource Str.Nav_Import}" />
 
@@ -98,14 +101,15 @@
                           <StackPanel Margin="0,0,0,8" Spacing="2">
                             <CheckBox Content="{Binding Label}" IsChecked="{Binding IsIncluded}" IsVisible="{Binding NeedsCheck}" />
                             <TextBlock Classes="label" Text="{Binding Label}" IsVisible="{Binding !NeedsCheck}" />
-                            <TextBox Text="{Binding Value}" AutomationProperties.Name="{Binding Label}" />
+                            <views:ProfilePicker DataContext="{Binding Picker}" IsVisible="{Binding $parent[StackPanel].((vm:ImportFieldViewModel)DataContext).Picker, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            <TextBox Text="{Binding Value}" IsVisible="{Binding IsText}" AutomationProperties.Name="{Binding Label}" />
                             <TextBlock Classes="error" Text="{Binding Error}"
                                        IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
                           </StackPanel>
                         </DataTemplate>
                       </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                    <TextBlock Classes="muted caption" Text="{DynamicResource Str.Import_SeparatorHint}" />
+                    <TextBlock Classes="muted caption" Text="{DynamicResource Str.Import_DateHint}" />
                     <TextBlock Classes="label" Text="{DynamicResource Str.Import_Artwork}" />
                     <TextBlock Classes="muted caption" Text="{Binding ArtworkText}" />
                     <Button Classes="action" Content="{DynamicResource Str.Import_ChooseArtwork}" Command="{Binding ChooseArtworkCommand}" />

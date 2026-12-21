@@ -29,7 +29,7 @@ public sealed class AudioConverter(FfmpegRunner ffmpeg) : IAudioConverter
         await ffmpeg.RunAsync(
             "ffmpeg",
             ["-nostdin", "-hide_banner", "-v", "error", "-y", "-progress", "pipe:1", "-nostats",
-                .. FfmpegRunner.Input(source, FfmpegRunner.AudioFormats),
+                .. FfmpegRunner.Input(source, FfmpegRunner.SourceFormats),
                 "-map", "0:a:0", "-map_metadata", "-1", "-map_metadata:s:a", "-1", "-map_chapters", "-1",
                 "-fflags", "+bitexact", "-flags:a", "+bitexact",
                 "-c:a", "flac", .. precision, "-f", "flac", $"file:{target}"],
@@ -78,12 +78,33 @@ public sealed class AudioConverter(FfmpegRunner ffmpeg) : IAudioConverter
         var isBitExactExpected = probed is { IsLossless: true, Info.BitDepth: > 0 and <= 24 };
         var isComplete = isBitExactExpected
             ? await HashSamplesAsync(source, strict: false, cancellationToken).ConfigureAwait(false) == archiveHash
-            : (archive.Duration - probed.Duration).Duration() <= LossyDurationTolerance
-                || archive.Duration > probed.Duration;
+            : archive.Duration >= await ExpectedDurationAsync(source, probed, cancellationToken).ConfigureAwait(false) - LossyDurationTolerance;
 
         return isSameShape && isComplete && archive.Duration > TimeSpan.Zero
             ? archive
             : throw new MediaException(ImportError.VerificationFailed);
+    }
+
+    /// <summary>
+    /// Bazı videolar yalnız dosyanın toplam süresini yazar; ses görüntüden kısaysa sağlam kopya eksik sanılırdı. Onlarda sesin
+    /// gerçek uzunluğu baştan sona çözülerek ölçülür.
+    /// </summary>
+    private async Task<TimeSpan> ExpectedDurationAsync(string source, ProbedAudio probed, CancellationToken cancellationToken)
+    {
+        if (probed.IsDurationExact || !ImportScanner.IsVideo(source))
+        {
+            return probed.Duration;
+        }
+
+        var measured = TimeSpan.Zero;
+        await ffmpeg.RunAsync(
+            "ffmpeg",
+            ["-nostdin", "-hide_banner", "-v", "error", "-progress", "pipe:1", "-nostats",
+                .. FfmpegRunner.Input(source, FfmpegRunner.SourceFormats),
+                "-map", "0:a:0", "-af", "asetpts=N/SR/TB", "-f", "null", "-"],
+            position => measured = position,
+            cancellationToken).ConfigureAwait(false);
+        return measured;
     }
 
     private async Task<string> HashSamplesAsync(string path, bool strict, CancellationToken cancellationToken)
@@ -92,7 +113,7 @@ public sealed class AudioConverter(FfmpegRunner ffmpeg) : IAudioConverter
         var (output, _) = await ffmpeg.RunAsync(
             "ffmpeg",
             ["-nostdin", "-hide_banner", "-v", "error", "-nostats", .. strictness,
-                .. FfmpegRunner.Input(path, FfmpegRunner.AudioFormats),
+                .. FfmpegRunner.Input(path, FfmpegRunner.SourceFormats),
                 "-map", "0:a:0", "-c:a", "pcm_s32le", "-f", "md5", "pipe:1"],
             onProgress: null,
             cancellationToken).ConfigureAwait(false);

@@ -63,6 +63,9 @@ public sealed class FfmpegRunner(FfmpegLocation location) : IDisposable
     public const string AudioFormats = "mp3,wav,w64,flac,mov,mp4,m4a,ogg,asf,aac";
     public const string VideoFormats = "mov,mp4,m4a,matroska,webm,avi,asf,mpeg,mpegts,mpegvideo,flv";
 
+    /// <summary>İçe aktarmada müzik dosyası veya sesi alınacak video.</summary>
+    public const string SourceFormats = $"{AudioFormats},matroska,webm,avi,mpeg,mpegts,mpegvideo,flv";
+
     public static IEnumerable<string> Input(string path, string formats) =>
         ["-protocol_whitelist", "file", "-format_whitelist", formats, "-i", $"file:{path}"];
 

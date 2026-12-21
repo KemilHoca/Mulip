@@ -277,21 +277,21 @@ Dosya: [Views/TrashView.axaml](../src/Mulip.Desktop/Views/TrashView.axaml)
 
 Dosya: [Views/ImportView.axaml](../src/Mulip.Desktop/Views/ImportView.axaml)
 
-- **"Dosya Seç"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L30) · çalışan kod: [`PickFilesAsync`](../src/Mulip.Desktop/ViewModels/ImportViewModel.cs#L221)
-- **"Klasör Seç"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L32) · çalışan kod: [`PickFolderAsync`](../src/Mulip.Desktop/ViewModels/ImportViewModel.cs#L225)
-- **"Tümünü onayla / onayı kaldır"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L34) · çalışan kod: [`ToggleAllApproved`](../src/Mulip.Desktop/ViewModels/ImportViewModel.cs#L234)
-- **"Listeyi Temizle"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L36) · çalışan kod: [`ClearRows`](../src/Mulip.Desktop/ViewModels/ImportViewModel.cs#L247)
-- **"Listeden çıkar"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L76) · çalışan kod: [`RemoveRow`](../src/Mulip.Desktop/ViewModels/ImportViewModel.cs#L244)
-- **"Kapak Seç"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L111) · çalışan kod: [`ChooseArtworkAsync`](../src/Mulip.Desktop/ViewModels/ImportEditorViewModel.cs#L124)
-- **"Uygula"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L113) · çalışan kod: [`Apply`](../src/Mulip.Desktop/ViewModels/ImportEditorViewModel.cs#L133)
-- **"İçe Aktarmayı Başlat"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L125) · çalışan kod: [`StartAsync`](../src/Mulip.Desktop/ViewModels/ImportViewModel.cs#L254)
-- **"Durdur"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L159) · çalışan kod: [`Stop`](../src/Mulip.Desktop/ViewModels/ImportViewModel.cs#L268)
-- **"Kaldığı Yerden Devam Et"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L165) · çalışan kod: [`Resume`](../src/Mulip.Desktop/ViewModels/ImportViewModel.cs#L271)
-- **"Aktarılanlarla Bitir"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L166) · çalışan kod: [`FinishAsync`](../src/Mulip.Desktop/ViewModels/ImportViewModel.cs#L293)
-- **"Bütün Oturumu Geri Al"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L167) · çalışan kod: [`RollBackAsync`](../src/Mulip.Desktop/ViewModels/ImportViewModel.cs#L274)
-- **"Kütüphaneye Git"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L186) · çalışan kod: [`GoToLibrary`](../src/Mulip.Desktop/ViewModels/ImportViewModel.cs#L302)
-- **"Başarısızları Yeniden Dene"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L187) · çalışan kod: [`RetryFailedAsync`](../src/Mulip.Desktop/ViewModels/ImportViewModel.cs#L296)
-- **"Yeni İçe Aktarma"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L189) · çalışan kod: [`NewImport`](../src/Mulip.Desktop/ViewModels/ImportViewModel.cs#L299)
+- **"Dosya Seç"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L31) · çalışan kod: [`PickFilesAsync`](../src/Mulip.Desktop/ViewModels/ImportViewModel.cs#L224)
+- **"Klasör Seç"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L33) · çalışan kod: [`PickFolderAsync`](../src/Mulip.Desktop/ViewModels/ImportViewModel.cs#L228)
+- **"Tümünü onayla / onayı kaldır"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L35) · çalışan kod: [`ToggleAllApproved`](../src/Mulip.Desktop/ViewModels/ImportViewModel.cs#L237)
+- **"Listeyi Temizle"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L37) · çalışan kod: [`ClearRows`](../src/Mulip.Desktop/ViewModels/ImportViewModel.cs#L255)
+- **"Listeden çıkar"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L77) · çalışan kod: [`RemoveRow`](../src/Mulip.Desktop/ViewModels/ImportViewModel.cs#L252)
+- **"Kapak Seç"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L113) · çalışan kod: [`ChooseArtworkAsync`](../src/Mulip.Desktop/ViewModels/ImportEditorViewModel.cs#L151)
+- **"Uygula"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L115) · çalışan kod: [`Apply`](../src/Mulip.Desktop/ViewModels/ImportEditorViewModel.cs#L160)
+- **"İçe Aktarmayı Başlat"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L127) · çalışan kod: [`StartAsync`](../src/Mulip.Desktop/ViewModels/ImportViewModel.cs#L262)
+- **"Durdur"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L161) · çalışan kod: [`Stop`](../src/Mulip.Desktop/ViewModels/ImportViewModel.cs#L276)
+- **"Kaldığı Yerden Devam Et"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L167) · çalışan kod: [`Resume`](../src/Mulip.Desktop/ViewModels/ImportViewModel.cs#L279)
+- **"Aktarılanlarla Bitir"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L168) · çalışan kod: [`FinishAsync`](../src/Mulip.Desktop/ViewModels/ImportViewModel.cs#L301)
+- **"Bütün Oturumu Geri Al"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L169) · çalışan kod: [`RollBackAsync`](../src/Mulip.Desktop/ViewModels/ImportViewModel.cs#L282)
+- **"Kütüphaneye Git"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L188) · çalışan kod: [`GoToLibrary`](../src/Mulip.Desktop/ViewModels/ImportViewModel.cs#L310)
+- **"Başarısızları Yeniden Dene"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L189) · çalışan kod: [`RetryFailedAsync`](../src/Mulip.Desktop/ViewModels/ImportViewModel.cs#L304)
+- **"Yeni İçe Aktarma"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L191) · çalışan kod: [`NewImport`](../src/Mulip.Desktop/ViewModels/ImportViewModel.cs#L307)
 
 <a id="mixview"></a>
 
@@ -708,7 +708,7 @@ Dosya: [Views/WelcomeView.axaml](../src/Mulip.Desktop/Views/WelcomeView.axaml)
 
 Dosya: [Views/ProfilePicker.axaml](../src/Mulip.Desktop/Views/ProfilePicker.axaml)
 
-- **"Kaldır"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ProfilePicker.axaml#L19) · çalışan kod: [`Remove`](../src/Mulip.Desktop/ViewModels/ProfilePickerViewModel.cs#L107)
+- **"Kaldır"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ProfilePicker.axaml#L19) · çalışan kod: [`Remove`](../src/Mulip.Desktop/ViewModels/ProfilePickerViewModel.cs#L115)
 
 <a id="credentialview"></a>
 

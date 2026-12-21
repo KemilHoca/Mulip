@@ -14,6 +14,12 @@ public sealed record ImportFields
     /// <summary>Aynı adlı farklı albümleri ayırır: albüm sanatçısı etiketi, yoksa kaynak klasörü.</summary>
     public string AlbumKey { get; init; } = "";
 
+    /// <summary>Kullanıcının kütüphaneden seçtiği albüm; aynı adlı başka albümle karışmaz.</summary>
+    public Guid? AlbumId { get; init; }
+
+    /// <summary>Kullanıcının kütüphaneden seçtiği sanatçılar (ad, kimlik); aynı adlı iki sanatçıdan doğru olana bağlanır.</summary>
+    public IReadOnlyDictionary<string, Guid> ChosenArtists { get; init; } = new Dictionary<string, Guid>();
+
     public int? DiscNumber { get; init; }
 
     public int? TrackNumber { get; init; }

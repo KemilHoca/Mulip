@@ -11,7 +11,8 @@ If all three secrets are lost, nobody can open the account.
 ## Adding your first song
 1. Open the Import page in the demo.
 2. Choose files or a folder, or drag them onto the window.
-3. Check the details, approve and start.
+3. Check the details, approve and start. Press the arrow in the box to choose an artist, album or genre from the list, or type a new name.
+To add only the audio of a video, pick the video with Choose Files. When you choose a folder, the videos in it are skipped.
 Mulip makes its own copy. Your source files are never changed, moved or deleted.
 
 # Library

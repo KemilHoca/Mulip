@@ -4,6 +4,8 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Input.Raw;
+using Avalonia.Platform.Storage;
 using Avalonia.VisualTree;
 using Mulip.Application.Accounts;
 using Mulip.Application.Import;
@@ -34,7 +36,7 @@ public sealed class ImportUiTests : IDisposable
     {
         CreateSongs(4);
         using var shell = await OpenAsync();
-        Assert.Contains("Müzik dosyalarını veya klasörleri buraya bırakın", shell.VisibleTexts());
+        Assert.Contains("Müzik dosyalarını, klasörleri veya videoları buraya bırakın", shell.VisibleTexts());
         shell.Capture("ice-aktar-bos");
 
         await PickFolderAsync(shell);
@@ -90,7 +92,7 @@ public sealed class ImportUiTests : IDisposable
         Assert.DoesNotContain(editor.Fields, field => field.Label is "Şarkı adı" or "Parça no");
         Assert.Equal("Değiştirmek istediğiniz alanları işaretleyin.", editor.EffectText);
 
-        editor.Fields.Single(field => field.Label == "Albüm").Value = "Toplu Albüm";
+        editor.Fields.Single(field => field.Label == "Albüm").Picker!.Text = "Toplu Albüm";
         editor.Fields.Single(field => field.Label == "Yayın tarihi").Value = "2019-13";
         shell.Files.Image = cover;
         editor.ChooseArtworkCommand.Execute(null);
@@ -111,6 +113,83 @@ public sealed class ImportUiTests : IDisposable
         // Onay kaldırılınca satır yeniden düzenlenebilir.
         rows[2].IsApproved = false;
         Assert.Equal("3 şarkıyı düzenle", shell.ViewModel.Import.Editor!.Heading);
+    }
+
+    [AvaloniaFact]
+    public async Task Artist_album_and_genres_are_chosen_from_the_list()
+    {
+        CreateSongs(2);
+        using var shell = await OpenAsync();
+        await PickFolderAsync(shell);
+        shell.Find<ListBox>("ImportList").SelectedIndex = 0;
+        shell.VisibleTexts();
+        var pickers = shell.Find<ItemsControl>("EditorFields").GetVisualDescendants().OfType<ProfilePicker>().Where(picker => picker.IsVisible).ToList();
+        Assert.Equal(4, pickers.Count);
+
+        // Ok düğmesi, bir şey yazmadan bütün listeyi açar.
+        var genres = pickers[3];
+        genres.BringIntoView();
+        shell.VisibleTexts();
+        var model = (ProfilePickerViewModel)genres.DataContext!;
+        shell.Click(genres.FindControl<Button>("ShowAll")!);
+        Assert.True(genres.FindControl<Avalonia.Controls.Primitives.Popup>("SuggestionPopup")!.IsOpen);
+        Assert.InRange(model.Suggestions.Count + model.Selected.Count, 48, 60);
+        shell.Capture("ice-aktar-tur-listesi");
+        model.PickCommand.Execute(model.Suggestions.Single(option => option.Label == "Hip Hop"));
+        Assert.False(genres.FindControl<Avalonia.Controls.Primitives.Popup>("SuggestionPopup")!.IsOpen);
+
+        // Kütüphanedeki sanatçı ve albüm kimliğiyle seçilir.
+        var library = shell.Library;
+        var artist = Pick(pickers[0]);
+        var album = Pick(pickers[2]);
+        shell.Click("ApplyEdit");
+        var fields = shell.ViewModel.Import.Rows[0].Fields;
+        Assert.Equal((artist.Name, album.Name, album.Id), (fields.PrimaryArtist, fields.Album, fields.AlbumId));
+        Assert.Equal(artist.Id, fields.ChosenArtists[artist.Name]);
+        Assert.Contains("Hip Hop", fields.Genres);
+        shell.VisibleTexts();
+        shell.Capture("ice-aktar-secili");
+
+        static Mulip.Application.Library.ProfileRef Pick(ProfilePicker picker)
+        {
+            var model = (ProfilePickerViewModel)picker.DataContext!;
+            model.ShowsAll = true;
+            var option = model.Suggestions.First(option => option.Profile.Id is not null);
+            model.PickCommand.Execute(option);
+            return option.Profile;
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task Files_can_be_dropped_anywhere_on_the_page()
+    {
+        CreateSongs(2);
+        using var shell = await OpenAsync();
+        var page = shell.Window.GetVisualDescendants().OfType<ImportView>().Single();
+        var files = Directory.GetFiles(_music).Order().ToList();
+
+        // Boş sayfada çerçevenin yazısız köşesi, dolu sayfada listenin altındaki ve sayfanın kenarındaki boşluk.
+        await DropAsync(files[0], new(60, page.Bounds.Height - 60));
+        await DropAsync(files[1], new(120, page.Bounds.Height / 2));
+        var folder = Path.Combine(_root, "Diğer");
+        await DropAsync(MediaFixture.CreateAudio(folder, "Kenar.flac", "flac", 0.5), new(4, page.Bounds.Height / 2));
+        Assert.Equal(["Gece 1", "Gece 2", "Kenar"], shell.ViewModel.Import.Rows.Select(row => row.Title));
+
+        async Task DropAsync(string path, Point place)
+        {
+            shell.VisibleTexts();
+            using var file = (await shell.Window.StorageProvider.TryGetFileFromPathAsync(new Uri(path)))!;
+            var data = new DataTransfer();
+            data.Add(DataTransferItem.CreateFile(file));
+            var point = page.TranslatePoint(place, shell.Window)!.Value;
+            var count = shell.ViewModel.Import.Rows.Count;
+            foreach (var type in new[] { RawDragEventType.DragEnter, RawDragEventType.DragOver, RawDragEventType.Drop })
+            {
+                shell.Window.DragDrop(point, type, data, DragDropEffects.Copy);
+            }
+
+            await shell.WaitAsync(() => shell.ViewModel.Import.Rows.Count == count + 1);
+        }
     }
 
     [AvaloniaFact]

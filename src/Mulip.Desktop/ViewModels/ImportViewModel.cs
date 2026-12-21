@@ -25,6 +25,9 @@ public sealed partial class ImportViewModel : PageViewModel, IDisposable
     private readonly CancellationTokenSource _closing = new();
     private IReadOnlyList<ImportRowViewModel> _selected = [];
 
+    /// <summary>Tümünü Onayla sırasında düzenleyici her satırda değil, bir kez yenilenir.</summary>
+    private bool _isApprovingAll;
+
     public ImportViewModel(
         ImportService import,
         ImportScanner scanner,
@@ -179,7 +182,7 @@ public sealed partial class ImportViewModel : PageViewModel, IDisposable
                 var row = new ImportRowViewModel(candidate, _localization);
                 row.PropertyChanged += (_, e) =>
                 {
-                    if (e.PropertyName is nameof(ImportRowViewModel.IsApproved))
+                    if (e.PropertyName is nameof(ImportRowViewModel.IsApproved) && !_isApprovingAll)
                     {
                         RefreshRows();
                         RefreshEditor();
@@ -219,7 +222,7 @@ public sealed partial class ImportViewModel : PageViewModel, IDisposable
 
     [RelayCommand(CanExecute = nameof(CanSelectFiles))]
     private async Task PickFilesAsync() =>
-        await AddAsync(await _files.PickAudioAsync(_localization["Import_PickFiles"], ImportScanner.SupportedExtensions));
+        await AddAsync(await _files.PickAudioAsync(_localization["Import_PickFiles"], ImportScanner.SupportedExtensions, ImportScanner.VideoExtensions));
 
     [RelayCommand(CanExecute = nameof(CanSelectFiles))]
     private async Task PickFolderAsync()
@@ -234,10 +237,15 @@ public sealed partial class ImportViewModel : PageViewModel, IDisposable
     private void ToggleAllApproved()
     {
         var approve = !AreAllApproved;
+        _isApprovingAll = true;
         foreach (var row in Rows)
         {
             row.IsApproved = approve;
         }
+
+        _isApprovingAll = false;
+        RefreshRows();
+        RefreshEditor();
     }
 
     [RelayCommand]
@@ -310,6 +318,7 @@ public sealed partial class ImportViewModel : PageViewModel, IDisposable
         foreach (var row in Rows)
         {
             row.Warning = row.Fields.PrimaryArtist.Length > 0
+                && !row.Fields.ChosenArtists.ContainsKey(row.Fields.PrimaryArtist)
                 && LibraryQueries.FindArtistsByName(_library.Current, row.Fields.PrimaryArtist).Count > 1
                     ? _localization["Import_AmbiguousArtist"]
                     : null;
@@ -334,6 +343,16 @@ public sealed partial class ImportViewModel : PageViewModel, IDisposable
             parts.Add(_localization.Format("Import_Unreadable", string.Join(", ", result.Unreadable.Select(Path.GetFileName).Take(5))));
         }
 
+        if (result.SilentVideos.Count > 0)
+        {
+            parts.Add(_localization.Format("Import_SilentVideo", string.Join(", ", result.SilentVideos.Select(Path.GetFileName).Take(5))));
+        }
+
+        if (result.SkippedVideos > 0)
+        {
+            parts.Add(_localization.Format("Import_SkippedVideos", result.SkippedVideos));
+        }
+
         if (parts.Count == 0 && result.Candidates.Count == 0)
         {
             parts.Add(_localization["Import_NothingFound"]);
@@ -345,7 +364,7 @@ public sealed partial class ImportViewModel : PageViewModel, IDisposable
     private void RefreshEditor()
     {
         var editable = _selected.Where(row => !row.IsApproved && Rows.Contains(row)).ToList();
-        Editor = editable.Count == 0 ? null : new ImportEditorViewModel(editable, _localization, _files, () =>
+        Editor = editable.Count == 0 ? null : new ImportEditorViewModel(editable, new(_library.Current, Rows, _localization), _localization, _files, () =>
         {
             WarnAboutArtists();
             RefreshEditor();

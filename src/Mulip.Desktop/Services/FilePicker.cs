@@ -1,6 +1,7 @@
 using System.Text;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Platform.Storage;
+using Mulip.Application.Import;
 
 namespace Mulip.Desktop.Services;
 
@@ -11,7 +12,8 @@ public interface IFilePicker
     Task<string?> PickFolderAsync(string title);
 
     /// <returns>Seçilen ses dosyaları; vazgeçildiyse boş liste.</returns>
-    Task<IReadOnlyList<string>> PickAudioAsync(string title, IReadOnlyCollection<string> extensions);
+    /// <param name="videos">Yalnız sesi alınacak video uzantıları.</param>
+    Task<IReadOnlyList<string>> PickAudioAsync(string title, IReadOnlyCollection<string> extensions, IReadOnlyCollection<string> videos);
 
     Task<string?> PickImageAsync(string title);
 
@@ -42,15 +44,14 @@ public sealed class FilePicker : IFilePicker
     private static IStorageProvider? Storage =>
         (Avalonia.Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.MainWindow?.StorageProvider;
 
-    private static readonly string[] VideoPatterns =
-        ["*.mp4", "*.mov", "*.mkv", "*.avi", "*.webm", "*.wmv", "*.mpeg", "*.mpg", "*.flv", "*.3gp"];
+    private const string VideoNames = "MP4, MOV, MKV, AVI, WebM, WMV, MPEG, FLV, 3GP";
 
     public async Task<string?> PickLyricsAsync(string title) => (await PickAsync(title, allowsMany: false,
         new FilePickerFileType("LRC, TXT") { Patterns = ["*.lrc", "*.txt"] },
         new FilePickerFileType("MP3, FLAC, M4A, OGG, WMA") { Patterns = ["*.mp3", "*.flac", "*.m4a", "*.ogg", "*.wma"] })).FirstOrDefault();
 
     public Task<IReadOnlyList<string>> PickVideosAsync(string title, bool allowsMany) =>
-        PickAsync(title, allowsMany, new FilePickerFileType("MP4, MOV, MKV, AVI, WebM, WMV, MPEG, FLV, 3GP") { Patterns = VideoPatterns });
+        PickAsync(title, allowsMany, new FilePickerFileType(VideoNames) { Patterns = [.. ImportScanner.VideoExtensions.Select(extension => $"*{extension}")] });
 
     public async Task<string?> PickLyricsTargetAsync(string title, string suggestedName, bool prefersLrc)
     {
@@ -117,26 +118,15 @@ public sealed class FilePicker : IFilePicker
         return folders.Count == 0 ? null : folders[0].TryGetLocalPath();
     }
 
-    public async Task<IReadOnlyList<string>> PickAudioAsync(string title, IReadOnlyCollection<string> extensions)
+    public Task<IReadOnlyList<string>> PickAudioAsync(string title, IReadOnlyCollection<string> extensions, IReadOnlyCollection<string> videos)
     {
-        if (Storage is not { } storage)
-        {
-            return [];
-        }
-
-        var files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions
-        {
-            Title = title,
-            AllowMultiple = true,
-            FileTypeFilter =
-            [
-                new FilePickerFileType("MP3, WAV, FLAC, M4A, OGG, WMA")
-                {
-                    Patterns = [.. extensions.Select(extension => $"*{extension}")],
-                },
-            ],
-        });
-        return [.. files.Select(file => file.TryGetLocalPath()).OfType<string>()];
+        const string Music = "MP3, WAV, FLAC, M4A, OGG, WMA";
+        string[] musicPatterns = [.. extensions.Select(extension => $"*{extension}")];
+        string[] videoPatterns = [.. videos.Select(extension => $"*{extension}")];
+        return PickAsync(title, allowsMany: true,
+            new FilePickerFileType($"{Music}, {VideoNames}") { Patterns = [.. musicPatterns, .. videoPatterns] },
+            new FilePickerFileType(Music) { Patterns = musicPatterns },
+            new FilePickerFileType(VideoNames) { Patterns = videoPatterns });
     }
 
     public async Task<string?> PickImageAsync(string title)

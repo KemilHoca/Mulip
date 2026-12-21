@@ -339,7 +339,7 @@ internal sealed class FakeFilePicker : IFilePicker
 
     public string? Image { get; set; }
 
-    public Task<IReadOnlyList<string>> PickAudioAsync(string title, IReadOnlyCollection<string> extensions) =>
+    public Task<IReadOnlyList<string>> PickAudioAsync(string title, IReadOnlyCollection<string> extensions, IReadOnlyCollection<string> videos) =>
         Task.FromResult(AudioFiles);
 
     /// <summary>Seçilen söz dosyası ve dışa aktarma hedefi.</summary>

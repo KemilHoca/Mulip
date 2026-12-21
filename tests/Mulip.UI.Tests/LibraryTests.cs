@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
@@ -46,9 +47,8 @@ public sealed class LibraryTests : IDisposable
     public async Task Invalid_form_stays_open_with_messages_and_saves_nothing()
     {
         using var shell = await OpenAsync();
-        var before = await ReadFileAsync();
         await AddAsync(shell, "Dosyasız", "", "3:00");
-        before = await ReadFileAsync();
+        var before = await ReadSongsAsync();
         SelectRow(shell, 0);
         shell.Click("UpdateSong");
         shell.Find<TextBox>("TitleBox").Text = "";
@@ -60,7 +60,7 @@ public sealed class LibraryTests : IDisposable
         var texts = shell.VisibleTexts();
         Assert.Contains("Şarkı adını yazın.", texts);
         Assert.Contains(texts, text => text.StartsWith("Süre geçersiz.", StringComparison.Ordinal));
-        Assert.Equal(before, await ReadFileAsync());
+        Assert.Equal(before, await ReadSongsAsync());
         shell.Capture("form-hatali");
 
         shell.Click("CancelForm");
@@ -385,6 +385,9 @@ public sealed class LibraryTests : IDisposable
     }
 
     private Task<ShellFixture> OpenAsync() => ShellFixture.OpenAsync(root: _root);
+
+    /// <summary>Yalnız şarkılar: albüm ses ölçümü arka planda aynı dosyaya yazabilir.</summary>
+    private async Task<string> ReadSongsAsync() => JsonNode.Parse(await ReadFileAsync())!["songs"]!.ToJsonString();
 
     private Task<string> ReadFileAsync() => File.ReadAllTextAsync(LibraryFile, TestContext.Current.CancellationToken);
 }

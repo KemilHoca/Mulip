@@ -5,14 +5,14 @@ Türkçe açıklaması olan önemli fonksiyonların listesi. Bu dosyayı VS Code
 > Bu dosya `tools/fonksiyon-dizini.ps1` ile otomatik oluşturulur; elle düzenlemeyin. Kod değişip bağlantılar birkaç satır kayarsa betiği yeniden çalıştırın:
 > `powershell -ExecutionPolicy Bypass -File tools/fonksiyon-dizini.ps1`
 
-Toplam **642** fonksiyon.
+Toplam **647** fonksiyon.
 
 ## İçindekiler
 
-- [Mulip.Desktop](#mulipdesktop) — Arayüz (ekranlar ve düğmelerin arkasındaki işler) (186)
+- [Mulip.Desktop](#mulipdesktop) — Arayüz (ekranlar ve düğmelerin arkasındaki işler) (190)
 - [Mulip.Application](#mulipapplication) — Uygulama mantığı (kütüphane, oynatma, hesaplar, içe aktarma) (296)
 - [Mulip.Core](#mulipcore) — Çekirdek (temel kurallar ve veri yapıları) (28)
-- [Mulip.Infrastructure](#mulipinfrastructure) — Altyapı (dosyalar, şifreleme, ses ve video) (125)
+- [Mulip.Infrastructure](#mulipinfrastructure) — Altyapı (dosyalar, şifreleme, ses ve video) (126)
 - [Mulip.Platform](#mulipplatform) — İşletim sistemi (Windows, Linux ve macOS bağlantıları) (7)
 
 ## Mulip.Desktop
@@ -200,14 +200,21 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 - [**OnPlaybackChanged**](../src/Mulip.Desktop/ViewModels/HomeViewModel.cs#L304) — Konum ilerledikçe değil, yalnız şarkı değişince arka plan ve düğmeler yenilenir.
 - [**Rows**](../src/Mulip.Desktop/ViewModels/HomeViewModel.cs#L430) — Önce görünenler kendi sırasıyla, sonra gizlenenler.
 
+### [ViewModels/ImportChoices.cs](../src/Mulip.Desktop/ViewModels/ImportChoices.cs)
+
+- [**ArtistsOf**](../src/Mulip.Desktop/ViewModels/ImportChoices.cs#L38) — Aynı adlı birden çok sanatçı varsa ve kullanıcı seçmediyse yalnız ad gösterilir; seçim ona bırakılır.
+- [**AlbumOf**](../src/Mulip.Desktop/ViewModels/ImportChoices.cs#L51) — Kütüphanede aynı adlı albüm olması yetmez; aynı albüm olduğuna aktarma sırasında sanatçıya bakılarak karar verilir.
+- [**AlbumKeyOf**](../src/Mulip.Desktop/ViewModels/ImportChoices.cs#L61) — Listede bu albüme ait bir dosya varsa onun anahtarı; böylece ikisi aynı albüme girer.
+
 ### [ViewModels/ImportEditorViewModel.cs](../src/Mulip.Desktop/ViewModels/ImportEditorViewModel.cs)
 
-- [**OnValueChanged**](../src/Mulip.Desktop/ViewModels/ImportEditorViewModel.cs#L31) — Yazmaya başlamak, alanı değiştirmek istendiği anlamına gelir.
+- [**OnValueChanged**](../src/Mulip.Desktop/ViewModels/ImportEditorViewModel.cs#L54) — Yazmaya başlamak, alanı değiştirmek istendiği anlamına gelir.
+- [**AlbumKeyOf**](../src/Mulip.Desktop/ViewModels/ImportEditorViewModel.cs#L231) — Kullanıcı birkaç şarkıya aynı albümü verdiyse farklı klasörlerde olsalar da tek albümdür; listedeki başka bir dosyanın albümünü seçtiyse onunla birleşir.
 
 ### [ViewModels/ImportViewModel.cs](../src/Mulip.Desktop/ViewModels/ImportViewModel.cs)
 
-- [**AddAsync**](../src/Mulip.Desktop/ViewModels/ImportViewModel.cs#L156) — Seçilen veya pencereye bırakılan dosya ve klasörleri ön izlemeye ekler.
-- [**Move**](../src/Mulip.Desktop/ViewModels/ImportViewModel.cs#L212) — Aktarma sırasını değiştirir.
+- [**AddAsync**](../src/Mulip.Desktop/ViewModels/ImportViewModel.cs#L159) — Seçilen veya pencereye bırakılan dosya ve klasörleri ön izlemeye ekler.
+- [**Move**](../src/Mulip.Desktop/ViewModels/ImportViewModel.cs#L215) — Aktarma sırasını değiştirir.
 
 ### [ViewModels/LibraryViewModel.cs](../src/Mulip.Desktop/ViewModels/LibraryViewModel.cs)
 
@@ -272,9 +279,9 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 
 ### [ViewModels/ProfilePickerViewModel.cs](../src/Mulip.Desktop/ViewModels/ProfilePickerViewModel.cs)
 
-- [**PickFirst**](../src/Mulip.Desktop/ViewModels/ProfilePickerViewModel.cs#L111) — Enter: ilk öneriyi seçer.
-- [**Commit**](../src/Mulip.Desktop/ViewModels/ProfilePickerViewModel.cs#L120) — Kutuda seçilmeden bırakılan metin kaybolmaz: tam eşleşen kayıt veya yeni ad olarak eklenir.
-- [**Distinguish**](../src/Mulip.Desktop/ViewModels/ProfilePickerViewModel.cs#L155) — Aynı adlı kayıtlar şarkı sayısı ve kimliğin başıyla ayırt edilir.
+- [**PickFirst**](../src/Mulip.Desktop/ViewModels/ProfilePickerViewModel.cs#L119) — Enter: ilk öneriyi seçer.
+- [**Commit**](../src/Mulip.Desktop/ViewModels/ProfilePickerViewModel.cs#L128) — Kutuda seçilmeden bırakılan metin kaybolmaz: tam eşleşen kayıt veya yeni ad olarak eklenir.
+- [**Distinguish**](../src/Mulip.Desktop/ViewModels/ProfilePickerViewModel.cs#L163) — Aynı adlı kayıtlar şarkı sayısı ve kimliğin başıyla ayırt edilir.
 
 ### [ViewModels/RecoveryKeyViewModel.cs](../src/Mulip.Desktop/ViewModels/RecoveryKeyViewModel.cs)
 
@@ -592,8 +599,8 @@ _Uygulama mantığı (kütüphane, oynatma, hesaplar, içe aktarma)_
 
 ### [Import/ImportScanner.cs](../src/Mulip.Application/Import/ImportScanner.cs)
 
-- [**FilesIn**](../src/Mulip.Application/Import/ImportScanner.cs#L96) — Klasör düzenini korur: önce klasörün kendi dosyaları, sonra alt klasörler; ikisi de alfabetik.
-- [**EstimateArchive**](../src/Mulip.Application/Import/ImportScanner.cs#L153) — FLAC boyutu içeriğe bağlıdır; bu yalnız yer ayırmak ve kullanıcıyı uyarmak için bir tahmindir.
+- [**FilesIn**](../src/Mulip.Application/Import/ImportScanner.cs#L119) — Klasör düzenini korur: önce klasörün kendi dosyaları, sonra alt klasörler; ikisi de alfabetik.
+- [**EstimateArchive**](../src/Mulip.Application/Import/ImportScanner.cs#L181) — FLAC boyutu içeriğe bağlıdır; bu yalnız yer ayırmak ve kullanıcıyı uyarmak için bir tahmindir.
 
 ### [Import/ImportService.cs](../src/Mulip.Application/Import/ImportService.cs)
 
@@ -608,12 +615,12 @@ _Uygulama mantığı (kütüphane, oynatma, hesaplar, içe aktarma)_
 - [**Close**](../src/Mulip.Application/Import/ImportService.cs#L230) — Sonuç ekranını kapatır; yeni içe aktarma başlatılabilir.
 - [**NextItem**](../src/Mulip.Application/Import/ImportService.cs#L297) — Sıradaki dosyayı seçer ve aynı anda "sürüyor" olarak işaretler; iki iş aynı dosyayı alamaz.
 - [**SaveAsync**](../src/Mulip.Application/Import/ImportService.cs#L356) — Dosyaları yerine taşır ve kaydı yazar. Kayıt yazılamazsa taşınan dosyalar geri silinir.
-- [**PrepareArtworkAsync**](../src/Mulip.Application/Import/ImportService.cs#L466) — Kapak hatası şarkıyı durdurmaz; varsayılan görsel kullanılır.
-- [**UpdateAlbumGainsAsync**](../src/Mulip.Application/Import/ImportService.cs#L481) — Oturumda değişen albümlerin ortak ses düzeyini bütün parçalarıyla yeniden ölçer.
-- [**Refresh**](../src/Mulip.Application/Import/ImportService.cs#L514) — Kullanıcı dosyayı düzelttiyse yeniden denemede güncel hâli kabul edilir.
-- [**DeleteLeftovers**](../src/Mulip.Application/Import/ImportService.cs#L526) — Oturumun planladığı ama kütüphaneye girmemiş dosyaları siler; başka dosyaya dokunmaz.
-- [**TrySaveSessionAsync**](../src/Mulip.Application/Import/ImportService.cs#L567) — Yazılamayan oturum içe aktarmayı durdurmaz: çökme sonrası doğru durum kütüphaneden çıkarılır.
-- [**Mutate**](../src/Mulip.Application/Import/ImportService.cs#L592) — İki iş aynı anda biterse birinin sonucu diğerini ezmez.
+- [**PrepareArtworkAsync**](../src/Mulip.Application/Import/ImportService.cs#L473) — Kapak hatası şarkıyı durdurmaz; varsayılan görsel kullanılır.
+- [**UpdateAlbumGainsAsync**](../src/Mulip.Application/Import/ImportService.cs#L488) — Oturumda değişen albümlerin ortak ses düzeyini bütün parçalarıyla yeniden ölçer.
+- [**Refresh**](../src/Mulip.Application/Import/ImportService.cs#L521) — Kullanıcı dosyayı düzelttiyse yeniden denemede güncel hâli kabul edilir.
+- [**DeleteLeftovers**](../src/Mulip.Application/Import/ImportService.cs#L533) — Oturumun planladığı ama kütüphaneye girmemiş dosyaları siler; başka dosyaya dokunmaz.
+- [**TrySaveSessionAsync**](../src/Mulip.Application/Import/ImportService.cs#L574) — Yazılamayan oturum içe aktarmayı durdurmaz: çökme sonrası doğru durum kütüphaneden çıkarılır.
+- [**Mutate**](../src/Mulip.Application/Import/ImportService.cs#L599) — İki iş aynı anda biterse birinin sonucu diğerini ezmez.
 
 ### [Import/MediaContracts.cs](../src/Mulip.Application/Import/MediaContracts.cs)
 
@@ -695,7 +702,7 @@ _Uygulama mantığı (kütüphane, oynatma, hesaplar, içe aktarma)_
 
 ### [Library/LibraryService.Import.cs](../src/Mulip.Application/Library/LibraryService.Import.cs)
 
-- [**RemoveImportedAsync**](../src/Mulip.Application/Library/LibraryService.Import.cs#L157) — Oturumu geri alır: eklediği şarkıları, kopyalarını ve başka yerde kullanılmayan profillerini kaldırır.
+- [**RemoveImportedAsync**](../src/Mulip.Application/Library/LibraryService.Import.cs#L162) — Oturumu geri alır: eklediği şarkıları, kopyalarını ve başka yerde kullanılmayan profillerini kaldırır.
 
 ### [Library/LibraryService.Media.cs](../src/Mulip.Application/Library/LibraryService.Media.cs)
 
@@ -1138,6 +1145,7 @@ _Altyapı (dosyalar, şifreleme, ses ve video)_
 ### [Media/AudioConverter.cs](../src/Mulip.Infrastructure/Media/AudioConverter.cs)
 
 - [**VerifyAsync**](../src/Mulip.Infrastructure/Media/AudioConverter.cs#L62) — FLAC'ı hata toleranssız çözer. Kayıpsız kaynakta çözülmüş sesin kaynakla aynı olduğunu, kayıplıda sürenin eksilmediğini doğrular.
+- [**ExpectedDurationAsync**](../src/Mulip.Infrastructure/Media/AudioConverter.cs#L92) — Bazı videolar yalnız dosyanın toplam süresini yazar; ses görüntüden kısaysa sağlam kopya eksik sanılırdı. Onlarda sesin gerçek uzunluğu baştan sona çözülerek ölçülür.
 
 ### [Media/AudioExporter.cs](../src/Mulip.Infrastructure/Media/AudioExporter.cs)
 
@@ -1146,16 +1154,16 @@ _Altyapı (dosyalar, şifreleme, ses ve video)_
 
 ### [Media/AudioProbe.cs](../src/Mulip.Infrastructure/Media/AudioProbe.cs)
 
-- [**ReadTags**](../src/Mulip.Infrastructure/Media/AudioProbe.cs#L72) — OGG etiketleri akışta, diğerleri dosya düzeyinde bulunur.
+- [**ReadTags**](../src/Mulip.Infrastructure/Media/AudioProbe.cs#L78) — OGG etiketleri akışta, diğerleri dosya düzeyinde bulunur.
 
 ### [Media/FfmpegRunner.cs](../src/Mulip.Infrastructure/Media/FfmpegRunner.cs)
 
 - [**Find**](../src/Mulip.Infrastructure/Media/FfmpegRunner.cs#L26) — Yayında uygulamanın yanındaki `ffmpeg`, geliştirmede depodaki `tools/ffmpeg` klasörü.
-- [**Start**](../src/Mulip.Infrastructure/Media/FfmpegRunner.cs#L135) — Çıktısı oynatılırken okunacak süreci başlatır. Çağıran okumayı bırakınca süreç bekler; işi bitince `Release` çağrılmalıdır.
-- [**Dispose**](../src/Mulip.Infrastructure/Media/FfmpegRunner.cs#L179) — Uygulama kapanırken arkada çalışan FFmpeg süreci bırakmaz.
-- [**ThrowIfDisposed**](../src/Mulip.Infrastructure/Media/FfmpegRunner.cs#L222) — Uygulama kapandığı için kesilen iş, dosyanın hatası değildir.
-- [**StopAsync**](../src/Mulip.Infrastructure/Media/FfmpegRunner.cs#L245) — Yarım bırakılan süreç çıktı dosyasını tutmaya devam etmesin.
-- [**LastLine**](../src/Mulip.Infrastructure/Media/FfmpegRunner.cs#L262) — Hata iletisinden dosya yolunu taşımayan son satır.
+- [**Start**](../src/Mulip.Infrastructure/Media/FfmpegRunner.cs#L138) — Çıktısı oynatılırken okunacak süreci başlatır. Çağıran okumayı bırakınca süreç bekler; işi bitince `Release` çağrılmalıdır.
+- [**Dispose**](../src/Mulip.Infrastructure/Media/FfmpegRunner.cs#L182) — Uygulama kapanırken arkada çalışan FFmpeg süreci bırakmaz.
+- [**ThrowIfDisposed**](../src/Mulip.Infrastructure/Media/FfmpegRunner.cs#L225) — Uygulama kapandığı için kesilen iş, dosyanın hatası değildir.
+- [**StopAsync**](../src/Mulip.Infrastructure/Media/FfmpegRunner.cs#L248) — Yarım bırakılan süreç çıktı dosyasını tutmaya devam etmesin.
+- [**LastLine**](../src/Mulip.Infrastructure/Media/FfmpegRunner.cs#L265) — Hata iletisinden dosya yolunu taşımayan son satır.
 
 ### [Media/ManagedFolder.cs](../src/Mulip.Infrastructure/Media/ManagedFolder.cs)
 

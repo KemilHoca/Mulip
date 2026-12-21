@@ -109,6 +109,97 @@ public sealed class ImportSessionTests : IDisposable
     }
 
     [Fact]
+    public async Task Chosen_artist_and_album_are_used_even_when_names_repeat()
+    {
+        MediaFixture.CreateAudio(_music, "1.flac", "flac", 0.5);
+        using var app = await OpenAsync();
+        var now = DateTimeOffset.UtcNow;
+        Artist[] artists = [new() { Id = Guid.NewGuid(), Name = "Mabel", LastModifiedAt = now }, new() { Id = Guid.NewGuid(), Name = "Mabel", LastModifiedAt = now }];
+        Album[] albums = [new() { Id = Guid.NewGuid(), Title = "Best", LastModifiedAt = now }, new() { Id = Guid.NewGuid(), Title = "Best", LastModifiedAt = now }];
+        await app.Demo.Library.SaveAsync(app.Library.Current with { Artists = [.. app.Library.Current.Artists, .. artists], Albums = [.. albums] }, Token);
+        await app.Library.LoadAsync(Token);
+
+        var candidate = Assert.Single(await app.ScanAsync(_music));
+        await app.RunAsync([candidate with
+        {
+            Item = candidate.Item with
+            {
+                Fields = candidate.Item.Fields with
+                {
+                    PrimaryArtist = "Mabel", ChosenArtists = new Dictionary<string, Guid> { ["Mabel"] = artists[1].Id },
+                    Album = "Best", AlbumId = albums[1].Id, AlbumKey = albums[1].Id.ToString(),
+                },
+            },
+        }]);
+
+        var library = app.Library.Current;
+        var song = Assert.Single(library.Songs);
+        Assert.Equal(artists[1].Id, app.Library.ArtistOf(song.Id).Id);
+        Assert.Equal(albums[1].Id, Assert.Single(library.AlbumTracks).AlbumId);
+        Assert.Equal(2, library.Albums.Count);
+    }
+
+    [Theory]
+    [InlineData("klip.mp4", "aac", "mpeg4")]
+    [InlineData("klip.mkv", "aac", "mpeg4")]
+    [InlineData("klip.mov", "pcm_s16le", "mpeg4")]
+    [InlineData("klip.avi", "libmp3lame", "mpeg4")]
+    [InlineData("klip.wmv", "wmav2", "wmv2")]
+    [InlineData("klip.mpg", "mp2", "mpeg2video")]
+    [InlineData("klip.flv", "aac", "flv")]
+    [InlineData("klip.3gp", "aac", "mpeg4")]
+    [InlineData("klip.webm", "libvorbis", "libvpx-vp9")]
+    public async Task Audio_is_taken_from_a_video(string name, string audio, string video)
+    {
+        MediaFixture.RequireEncoder(audio);
+        MediaFixture.RequireEncoder(video);
+        var path = CreateVideo(name, audio, video);
+        var before = Fingerprint(_music);
+        using var app = await OpenAsync();
+
+        await app.RunAsync((await new ImportScanner(new MediaReader(MediaFixture.Runner)).ScanAsync([path], [], cancellationToken: Token)).Candidates);
+
+        // Görüntü 5, ses 2 saniyedir: yalnız ses alınır ve eksik sanılmaz.
+        Assert.All(app.Import.Session!.Items, item => Assert.Null(item.Error));
+        var song = Assert.Single(app.Library.Current.Songs);
+        Assert.Equal("klip", song.Title);
+        Assert.InRange(song.Duration.TotalSeconds, 2, 3);
+        var media = Assert.Single(app.Library.Current.Media);
+        Assert.Equal("flac", media.Archive.Codec);
+        Assert.Empty(app.Library.Current.Videos);
+        Assert.Equal(before, Fingerprint(_music));
+        Assert.Empty(await app.Demo.InspectAllAsync(Token));
+    }
+
+    [Fact]
+    public async Task Silent_and_folder_videos_are_reported()
+    {
+        Directory.CreateDirectory(_music);
+        var silent = Path.Combine(_music, "sessiz.mp4");
+        MediaFixture.Run("-f", "lavfi", "-i", "color=c=teal:s=64x64:d=1", "-c:v", "mpeg4", silent);
+        MediaFixture.CreateAudio(_music, "1.flac", "flac", 0.5);
+        var scanner = new ImportScanner(new MediaReader(MediaFixture.Runner));
+
+        var folder = await scanner.ScanAsync([_music], [], cancellationToken: Token);
+        Assert.Equal((1, 1), (folder.Candidates.Count, folder.SkippedVideos));
+
+        var single = await scanner.ScanAsync([silent], [], cancellationToken: Token);
+        Assert.Empty(single.Candidates);
+        Assert.Empty(single.Unreadable);
+        Assert.Equal(["sessiz.mp4"], single.SilentVideos.Select(Path.GetFileName));
+    }
+
+    private string CreateVideo(string name, string audio, string video)
+    {
+        Directory.CreateDirectory(_music);
+        var path = Path.Combine(_music, name);
+        MediaFixture.Run(
+            "-f", "lavfi", "-i", "color=c=teal:s=176x144:r=25:d=5", "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=44100:duration=2",
+            "-map", "0:v", "-map", "1:a", "-ac", "2", "-c:v", video, "-c:a", audio, path);
+        return path;
+    }
+
+    [Fact]
     public async Task Scan_keeps_folder_order_and_reports_only_single_unsupported_files()
     {
         MediaFixture.CreateAudio(_music, "10.flac", "flac", 0.5);

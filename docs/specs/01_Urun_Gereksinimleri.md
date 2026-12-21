@@ -115,6 +115,9 @@ Her şarkı başlangıçta bağımsız **Single** durumundadır; bu durum otomat
 
 Kayıplı kaynaktan FLAC'a dönüşüm kaybolmuş ses bilgisini geri getirmez; çözümlenmiş sinyali FLAC kabında saklar.
 
+- **[ONAYLANDI — 21.12.2026] Videodan ses alma.** İçe Aktar ekranında tek tek seçilen veya bırakılan videonun (MP4, MOV, MKV, AVI, WebM, WMV, MPEG/MPG, FLV, 3GP) ilk ses kanalı şarkı olarak eklenir; görüntüsü saklanmaz ve Videolar sayfasına girmez. Video dosyası değişmez. İçinde ses yoksa ekran bunu yazar.
+- **[KARAR — 21.12.2026]** Klasör seçilince içindeki videolar atlanır ve sayısı yazılır; klip klasörleri istenmeden şarkı listesine karışmaz.
+
 ### 7.2 Kaynak taraması ve sıralama
 
 - Tek bir kuyrukta birden fazla klasör ve sürükle-bırak girdisi desteklenir.
@@ -130,6 +133,8 @@ Gömülü metadata önceliklidir; alan yoksa şarkı başlığı için uzantıs�
 İçe aktarma üç aşama: (1) dosya listesi ve metadata ön izlemesi, (2) toplu düzenleme, (3) onay ve başlatma. Her satır onay kutusuna sahiptir. Yalnız onaylananlar kuyruğa girer. Onaylı satırın metadata alanları kilitlenir; onay kaldırılırsa düzenlenebilir olur. Onaylanmamış kayıt o oturumdan çıkar ve aynı oturumda tekrar eklenemez; kaynak dosya değişmeden kalır ve yeni oturumda seçilebilir.
 
 Bulk alanlar: başlık, birincil/konuk sanatçılar, albüm, tür(ler), yayın tarihi, parça/disk numarası, kapak, açıklama, kişisel not. Süre, örnekleme hızı, bit derinliği ve kanal gibi teknik bilgiler otomatik ve salt okunurdur. Yeni albüm oluşturulması albüm kapağını şarkı kapaklarına otomatik atamaz; şarkılar başlangıçta varsayılan kapak kullanır.
+
+**[ONAYLANDI — 21.12.2026] Listeden seçme.** Ön izlemede sanatçı, konuk sanatçılar, albüm ve türler kütüphanedeki kayıtlardan seçilir: yazdıkça süzülür, kutudaki ok bütün listeyi açar. Listede olmayan ad yeni kayıt olarak yazılabilir. Aynı adlı iki sanatçı veya albümden hangisi seçildiyse şarkı ona bağlanır. Aynı ok, şarkı, toplu düzenleme, sanatçı ve video formlarındaki seçicilerde de vardır.
 
 ### 7.4 Görsel ve video içe aktarma
 

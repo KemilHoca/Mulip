@@ -11,7 +11,8 @@ Gerçek hesap parolayla korunur ve verileri diskte şifreli durur. Hesaplar birb
 ## İlk şarkıyı ekleme
 1. Demo'da İçe Aktar sayfasını açın.
 2. Dosya veya klasör seçin ya da pencereye sürükleyin.
-3. Bilgileri denetleyin, onaylayın ve başlatın.
+3. Bilgileri denetleyin, onaylayın ve başlatın. Sanatçı, albüm ve türü kutudaki oka basıp listeden seçebilir veya yeni bir ad yazabilirsiniz.
+Bir videonun yalnız sesini eklemek için videoyu Dosya Seç ile seçin. Klasör seçtiğinizde içindeki videolar atlanır.
 Mulip kendi kopyasını oluşturur. Kaynak dosyalarınız değişmez, taşınmaz ve silinmez.
 
 # Kütüphane

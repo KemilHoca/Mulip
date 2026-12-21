@@ -180,6 +180,10 @@ public sealed class PlayerUiTests
         shell.Window.MouseMove(Handle(2));
         shell.VisibleTexts();
 
+        // Arka plandaki albüm ses ölçümü sürükleme sırasında kaydedilse de satırlar yerinde kalır.
+        Assert.True((await shell.Service.SetAlbumGainAsync(shell.Service.Current.Albums[0].Id, new(-1.5, 0.5))).Succeeded);
+        shell.VisibleTexts();
+
         // Sürüklerken sıra değişmez; aradaki satırlar yumuşakça bir sıra yukarı kayar, sürüklenen yarı saydam hedefte görünür.
         Assert.Equal(moved, shell.Player.Queue[0].Id);
         await InteractionUiTests.SettleAsync(shell, list, (0, places[2]), (1, places[0]), (2, places[1]));

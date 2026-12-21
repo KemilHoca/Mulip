@@ -5,7 +5,9 @@ using Mulip.Core.Library;
 
 namespace Mulip.Infrastructure.Media;
 
-internal sealed record ProbedAudio(AudioInfo Info, TimeSpan Duration, bool IsLossless, IReadOnlyDictionary<string, string> Tags);
+/// <param name="IsDurationExact">Süre ses akışından mı geldi? Değilse (WMV'de her zaman) bütün dosyanın süresidir; videoda görüntü sesten uzun olabilir.</param>
+internal sealed record ProbedAudio(
+    AudioInfo Info, TimeSpan Duration, bool IsDurationExact, bool IsLossless, IReadOnlyDictionary<string, string> Tags);
 
 /// <summary>Dosyanın uzantısına değil içeriğine bakarak ilk ses akışını tanır.</summary>
 internal sealed class AudioProbe(FfmpegRunner ffmpeg)
@@ -21,7 +23,7 @@ internal sealed class AudioProbe(FfmpegRunner ffmpeg)
             (json, _) = await ffmpeg.RunAsync(
                 "ffprobe",
                 ["-v", "error", "-select_streams", "a:0", "-show_streams", "-show_format", "-of", "json",
-                    .. FfmpegRunner.Input(path, FfmpegRunner.AudioFormats)],
+                    .. FfmpegRunner.Input(path, FfmpegRunner.SourceFormats)],
                 onProgress: null,
                 cancellationToken).ConfigureAwait(false);
         }
@@ -50,8 +52,11 @@ internal sealed class AudioProbe(FfmpegRunner ffmpeg)
         var bitDepth = isLossless
             ? (int?)(Positive(Number(stream, "bits_per_raw_sample")) ?? Positive(Number(stream, "bits_per_sample")))
             : null;
-        var bitRate = Positive(Number(stream, "bit_rate")) ?? Positive(Number(format, "bit_rate"));
-        var seconds = Positive(Number(stream, "duration")) ?? Positive(Number(format, "duration")) ?? 0;
+
+        // Videonun toplam bit hızı görüntüyü de içerir; sesinki diye gösterilmez.
+        var bitRate = Positive(Number(stream, "bit_rate")) ?? (ImportScanner.IsVideo(path) ? null : Positive(Number(format, "bit_rate")));
+        var streamSeconds = Positive(Number(stream, "duration"));
+        var seconds = streamSeconds ?? Positive(Number(format, "duration")) ?? 0;
 
         return new ProbedAudio(
             new AudioInfo
@@ -64,6 +69,7 @@ internal sealed class AudioProbe(FfmpegRunner ffmpeg)
                 SizeBytes = new FileInfo(path).Length,
             },
             TimeSpan.FromSeconds(Math.Min(seconds, TimeSpan.FromDays(30).TotalSeconds)),
+            streamSeconds is not null && Text(format, "format_name") != "asf",
             isLossless,
             ReadTags(format, stream));
     }

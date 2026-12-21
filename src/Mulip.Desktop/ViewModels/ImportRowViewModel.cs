@@ -39,7 +39,10 @@ public sealed partial class ImportRowViewModel(ImportCandidate candidate, Locali
     public string Duration { get; } = candidate.Metadata.Duration.ToString(
         candidate.Metadata.Duration.TotalHours >= 1 ? @"h\:mm\:ss" : @"m\:ss");
 
-    public string Format { get; } = AudioText.Codec(candidate.Metadata.Audio.Codec);
+    /// <summary>Sesi alınacak videoda dosya türü de yazar.</summary>
+    public string Format { get; } = ImportScanner.IsVideo(candidate.Item.SourcePath)
+        ? $"Video, {AudioText.Codec(candidate.Metadata.Audio.Codec)}"
+        : AudioText.Codec(candidate.Metadata.Audio.Codec);
 
     public void RefreshTexts() => OnPropertyChanged(string.Empty);
 

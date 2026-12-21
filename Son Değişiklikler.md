@@ -29,6 +29,12 @@ Bu dosya, son Windows kurulum paketinden (`Mulip-0.12.0-windows-x64-kurulum.exe`
 - Şifreli ve şifresiz hesap birbirine dönüştürülemez ve birleştirilemez. Ekran nedenini yazar.
 - Şifreli hesapların saklama ve yedekleme biçimi değişmedi.
 
+## Yeni özellik: İçe aktarırken listeden seçme ve videodan ses alma
+
+- İçe aktarma ekranında sanatçı, konuk sanatçı, albüm ve tür artık kütüphaneden seçilebilir. Yazdıkça liste süzülür; kutudaki ok bütün listeyi açar. Yeni ad da yazılabilir.
+- Aynı ok, şarkı, sanatçı ve video düzenleme formlarındaki kutulara da eklendi.
+- Bir video dosyası seçilirse yalnız sesi şarkı olarak eklenir. Video dosyası değişmez. Klasör seçilince içindeki videolar atlanır.
+
 ## Değişen davranış
 
 - Uygulama açılınca her zaman hesap listesi gelir. Şifresiz hesapların yanında açık kilit simgesi ve **Şifresiz** etiketi bulunur.
@@ -45,12 +51,14 @@ Bu dosya, son Windows kurulum paketinden (`Mulip-0.12.0-windows-x64-kurulum.exe`
 - Tam ekranda pencere daralınca artık önce sözler ve sıra paneli daralır, kapak en son küçülür.
 - Ana ekrandaki raflarda kaydırma çubuğu kartların yazısını örtmüyor.
 - Müzik veya video dönüştürme iptal edilince geride bazen geçici dosya kalabiliyordu. Windows dosyayı kısa süre kilitli tuttuğu için silme artık birkaç kez deneniyor.
+- İçe Aktar sayfasında dosyalar yalnız yazıların üstüne bırakılabiliyordu; artık sayfanın her yerine bırakılabilir.
+- Çalma sırasında bir şarkı sürüklenirken Mulip arka planda kayıt yaparsa satırlar yerine zıplıyordu; düzeltildi.
 - macOS için FFmpeg derleme betiği düzeltildi; GitHub'ın Mac bilgisayarında derleniyor (kullanıcı Mac'inde henüz denenmedi).
 
 ## Testler ve belgeler
 
 - Şifresiz hesaplar için otomatik testler eklendi: hesap açma, parola, güvenlik sorusu, yedek, birleştirme ve yarıda kesilme.
-- Yumuşak geçiş, istatistik tıklamaları, Boşluk tuşu, tür adları ve tam ekran yerleşimi için testler eklendi.
+- Yumuşak geçiş, istatistik tıklamaları, Boşluk tuşu, tür adları, tam ekran yerleşimi, listeden seçme ve dokuz video biçiminden ses alma için testler eklendi.
 - Bazen gereksiz yere başarısız olan bir sürükleme testi düzeltildi.
 - Kodda gezinmek için iki dizin eklendi: [Fonksiyon Dizini](docs/Fonksiyon_Dizini.md) ve [Arayüz Dizini](docs/Arayuz_Dizini.md).
 - Ürün, mimari ve güvenlik belgeleri şifresiz hesaplara göre güncellendi.

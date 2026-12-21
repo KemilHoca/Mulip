@@ -22,7 +22,7 @@ Mulip (Music Library), kendi müzik koleksiyonunu bilgisayarında düzenlemek is
 - Vurgu rengi, arayüz ölçeği, yoğunluk, yazı boyutu ve yüksek kontrast
 - Bildirim düzeyleri, sesleri ve geçmişi; uygulama içi kılavuz, yardım balonları ve hata raporları
 - Çöp Kutusu: her tür için geri yükleme ve kalıcı silme, arama, ayarlanabilir saklama süresi
-- Müzik dosyası veya klasörü içe aktarma (MP3, WAV, FLAC, M4A, OGG, WMA): ön izleme, toplu düzenleme, durdurma, devam ve geri alma
+- Müzik dosyası veya klasörü içe aktarma (MP3, WAV, FLAC, M4A, OGG, WMA) ve videodan ses alma: ön izleme, toplu düzenleme, durdurma, devam ve geri alma
 - Kapak, albüm, tür ve teknik dosya bilgisi
 - Oynatıcı: kuyruk, rastgele veya Smart Mix karıştırma, tekrar, tam ekran, uyku zamanlayıcısı, EQ, yumuşak geçiş ve ses düzeyi eşitleme
 - Şarkı sözleri: birden çok sürüm, çalarken eşleme, TXT/LRC alma ve verme, çalan satırı izleme
@@ -177,9 +177,11 @@ Aynı kayıt iki yerde değiştiyse yeni olan kalır. Bu, bilgisayarların saati
 ## Müzik içe aktarma
 
 1. Demo'da veya şifresiz bir hesapta **İçe Aktar** sayfasını açın; dosya veya klasör seçin ya da sürükleyip bırakın.
-2. Listeden şarkı seçip bilgilerini düzenleyin. Birden çok şarkı seçerseniz yalnız işaretlediğiniz alanlar değişir.
+2. Listeden şarkı seçip bilgilerini düzenleyin. Birden çok şarkı seçerseniz yalnız işaretlediğiniz alanlar değişir. Sanatçı, albüm ve türü yazarak bulabilir veya kutudaki oka basıp listeden seçebilirsiniz.
 3. Aktarmak istediklerinizi onaylayın ve başlatın. En çok iki dosya aynı anda dönüştürülür.
 4. Durdurursanız veya uygulama kapanırsa kaldığınız yerden devam edebilir, aktarılanlarla bitirebilir ya da oturumu geri alabilirsiniz.
+
+Bir videonun yalnız sesini eklemek için videoyu **Dosya Seç** ile seçin veya pencereye bırakın. Klasör seçtiğinizde içindeki videolar atlanır.
 
 Mulip kendi FLAC kopyasını oluşturur; **kaynak dosyalarınız değişmez, taşınmaz ve silinmez.** MP3 gibi kayıplı bir dosyayı FLAC yapmak kaliteyi artırmaz, kopya genelde kaynaktan büyük olur.
 

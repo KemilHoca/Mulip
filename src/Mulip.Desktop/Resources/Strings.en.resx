@@ -258,8 +258,8 @@ This key opens your account without a password. Do not share it.</value></data>
   <data name="Import_PickFiles" xml:space="preserve"><value>Choose Files</value></data>
   <data name="Import_PickFolder" xml:space="preserve"><value>Choose Folder</value></data>
   <data name="Import_Clear" xml:space="preserve"><value>Clear List</value></data>
-  <data name="Import_DropTitle" xml:space="preserve"><value>Drop music files or folders here</value></data>
-  <data name="Import_DropText" xml:space="preserve"><value>MP3, WAV, FLAC, M4A, OGG and WMA. Mulip makes its own copy; your files are not changed, moved or deleted.</value></data>
+  <data name="Import_DropTitle" xml:space="preserve"><value>Drop music files, folders or videos here</value></data>
+  <data name="Import_DropText" xml:space="preserve"><value>MP3, WAV, FLAC, M4A, OGG and WMA. Only the audio is taken from videos (MP4, MKV, MOV…) that you pick one by one. Mulip makes its own copy; your files are not changed, moved or deleted.</value></data>
   <data name="Import_Scanning" xml:space="preserve"><value>Looking for files…</value></data>
   <data name="Import_ScanProgress" xml:space="preserve"><value>Reading details: {0} / {1}</value></data>
   <data name="Import_Single" xml:space="preserve"><value>Single</value></data>
@@ -273,6 +273,8 @@ This key opens your account without a password. Do not share it.</value></data>
   <data name="Import_AlreadySelected" xml:space="preserve"><value>Already in the list: {0}.</value></data>
   <data name="Import_Unreadable" xml:space="preserve"><value>Could not be read: {0}.</value></data>
   <data name="Import_NothingFound" xml:space="preserve"><value>No supported music files were found.</value></data>
+  <data name="Import_SilentVideo" xml:space="preserve"><value>Not added because the video has no audio: {0}.</value></data>
+  <data name="Import_SkippedVideos" xml:space="preserve"><value>Skipped {0} video(s) in the folder. To take the audio of a video, add it with Choose Files.</value></data>
   <data name="Import_Approved" xml:space="preserve"><value>{0} of {1} files approved, about {2}</value></data>
   <data name="Import_SourceSafe" xml:space="preserve"><value>Only approved files are imported. Your source files are not touched.</value></data>
   <data name="Import_Start" xml:space="preserve"><value>Start Import</value></data>
@@ -288,7 +290,7 @@ This key opens your account without a password. Do not share it.</value></data>
   <data name="Import_Artwork" xml:space="preserve"><value>Artwork</value></data>
   <data name="Import_ArtworkEmbedded" xml:space="preserve"><value>The artwork in the file is used, or the default image if there is none.</value></data>
   <data name="Import_ChooseArtwork" xml:space="preserve"><value>Choose Artwork</value></data>
-  <data name="Import_SeparatorHint" xml:space="preserve"><value>Separate multiple values with semicolons. Date: 2019, 2019-05 or 2019-05-03.</value></data>
+  <data name="Import_DateHint" xml:space="preserve"><value>Date: 2019, 2019-05 or 2019-05-03.</value></data>
   <data name="Import_EffectNone" xml:space="preserve"><value>Check the fields you want to change.</value></data>
   <data name="Import_Effect" xml:space="preserve"><value>Will change in {0} songs: {1}</value></data>
   <data name="Import_Apply" xml:space="preserve"><value>Apply</value></data>
@@ -572,7 +574,8 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Form_Name" xml:space="preserve"><value>Name</value></data>
   <data name="Form_DateHint" xml:space="preserve"><value>Example: 2019, 2019-05 or 2019-05-03</value></data>
   <data name="Form_More" xml:space="preserve"><value>Guests, album, genre, cover and more</value></data>
-  <data name="Picker_Hint" xml:space="preserve"><value>Type and choose</value></data>
+  <data name="Picker_Hint" xml:space="preserve"><value>Type or choose</value></data>
+  <data name="Picker_ShowAll" xml:space="preserve"><value>Show the whole list</value></data>
   <data name="Picker_New" xml:space="preserve"><value>Create new: {0}</value></data>
   <data name="Picker_Remove" xml:space="preserve"><value>Remove</value></data>
   <data name="Image_None" xml:space="preserve"><value>No cover</value></data>

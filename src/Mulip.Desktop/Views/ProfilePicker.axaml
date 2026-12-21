@@ -26,7 +26,14 @@
       </ItemsControl.ItemTemplate>
     </ItemsControl>
     <Panel>
-      <TextBox x:Name="PickerText" Text="{Binding Text}" PlaceholderText="{DynamicResource Str.Picker_Hint}" AutomationProperties.Name="{Binding Label}" />
+      <TextBox x:Name="PickerText" Text="{Binding Text}" PlaceholderText="{DynamicResource Str.Picker_Hint}" AutomationProperties.Name="{Binding Label}">
+        <TextBox.InnerRightContent>
+          <Button x:Name="ShowAll" Classes="icon small" Focusable="False" Cursor="Arrow" Click="OnShowAll" IsVisible="{Binding HasOptions}"
+                  ToolTip.Tip="{DynamicResource Str.Picker_ShowAll}" AutomationProperties.Name="{DynamicResource Str.Picker_ShowAll}">
+            <Path Classes="icon" Width="10" Height="10" Stretch="Uniform" Data="{DynamicResource Icon.Down}" />
+          </Button>
+        </TextBox.InnerRightContent>
+      </TextBox>
       <Popup x:Name="SuggestionPopup" PlacementTarget="{Binding #PickerText}" Placement="BottomEdgeAlignedLeft" IsLightDismissEnabled="False">
         <Border Classes="popup" MinWidth="{Binding #PickerText.Bounds.Width}" MaxHeight="220">
           <ListBox x:Name="SuggestionList" Classes="rows" ItemsSource="{Binding Suggestions}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">

@@ -106,6 +106,11 @@ public sealed partial class LibraryService
 
         Guid ArtistFor(string name)
         {
+            if (imported.Fields.ChosenArtists.TryGetValue(name, out var chosen) && artists.Any(artist => artist.Id == chosen))
+            {
+                return chosen;
+            }
+
             // Toplu aktarmada aynı ad tek profildir. Birden çok varsa en çok şarkısı olan seçilir (ön izlemede uyarılır).
             var known = LibraryQueries.FindArtistsByName(library with { Artists = artists }, name);
             if (known.Count > 0)

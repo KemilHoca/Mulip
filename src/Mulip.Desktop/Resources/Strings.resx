@@ -258,8 +258,8 @@ Bu anahtar hesabınızı parola olmadan açar. Kimseyle paylaşmayın.</value></
   <data name="Import_PickFiles" xml:space="preserve"><value>Dosya Seç</value></data>
   <data name="Import_PickFolder" xml:space="preserve"><value>Klasör Seç</value></data>
   <data name="Import_Clear" xml:space="preserve"><value>Listeyi Temizle</value></data>
-  <data name="Import_DropTitle" xml:space="preserve"><value>Müzik dosyalarını veya klasörleri buraya bırakın</value></data>
-  <data name="Import_DropText" xml:space="preserve"><value>MP3, WAV, FLAC, M4A, OGG ve WMA. Mulip kendi kopyasını oluşturur; dosyalarınız değişmez, taşınmaz ve silinmez.</value></data>
+  <data name="Import_DropTitle" xml:space="preserve"><value>Müzik dosyalarını, klasörleri veya videoları buraya bırakın</value></data>
+  <data name="Import_DropText" xml:space="preserve"><value>MP3, WAV, FLAC, M4A, OGG ve WMA. Tek tek seçtiğiniz videoların (MP4, MKV, MOV…) yalnız sesi alınır. Mulip kendi kopyasını oluşturur; dosyalarınız değişmez, taşınmaz ve silinmez.</value></data>
   <data name="Import_Scanning" xml:space="preserve"><value>Dosyalar aranıyor…</value></data>
   <data name="Import_ScanProgress" xml:space="preserve"><value>Bilgiler okunuyor: {0} / {1}</value></data>
   <data name="Import_Single" xml:space="preserve"><value>Single</value></data>
@@ -273,6 +273,8 @@ Bu anahtar hesabınızı parola olmadan açar. Kimseyle paylaşmayın.</value></
   <data name="Import_AlreadySelected" xml:space="preserve"><value>Zaten listede: {0}.</value></data>
   <data name="Import_Unreadable" xml:space="preserve"><value>Okunamadı: {0}.</value></data>
   <data name="Import_NothingFound" xml:space="preserve"><value>Desteklenen müzik dosyası bulunamadı.</value></data>
+  <data name="Import_SilentVideo" xml:space="preserve"><value>İçinde ses olmayan video eklenmedi: {0}.</value></data>
+  <data name="Import_SkippedVideos" xml:space="preserve"><value>Klasördeki {0} video atlandı. Sesini almak istediğiniz videoları Dosya Seç ile ekleyin.</value></data>
   <data name="Import_Approved" xml:space="preserve"><value>{1} dosyadan {0} tanesi onaylı, yaklaşık {2}</value></data>
   <data name="Import_SourceSafe" xml:space="preserve"><value>Yalnız onaylı dosyalar aktarılır. Kaynak dosyalarınıza dokunulmaz.</value></data>
   <data name="Import_Start" xml:space="preserve"><value>İçe Aktarmayı Başlat</value></data>
@@ -288,7 +290,7 @@ Bu anahtar hesabınızı parola olmadan açar. Kimseyle paylaşmayın.</value></
   <data name="Import_Artwork" xml:space="preserve"><value>Kapak</value></data>
   <data name="Import_ArtworkEmbedded" xml:space="preserve"><value>Dosyadaki kapak kullanılır; yoksa varsayılan görsel.</value></data>
   <data name="Import_ChooseArtwork" xml:space="preserve"><value>Kapak Seç</value></data>
-  <data name="Import_SeparatorHint" xml:space="preserve"><value>Birden çok değeri noktalı virgülle ayırın. Tarih: 2019, 2019-05 veya 2019-05-03.</value></data>
+  <data name="Import_DateHint" xml:space="preserve"><value>Tarih: 2019, 2019-05 veya 2019-05-03.</value></data>
   <data name="Import_EffectNone" xml:space="preserve"><value>Değiştirmek istediğiniz alanları işaretleyin.</value></data>
   <data name="Import_Effect" xml:space="preserve"><value>{0} şarkıda değişecek: {1}</value></data>
   <data name="Import_Apply" xml:space="preserve"><value>Uygula</value></data>
@@ -572,7 +574,8 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Form_Name" xml:space="preserve"><value>Ad</value></data>
   <data name="Form_DateHint" xml:space="preserve"><value>Örnek: 2019, 2019-05 veya 2019-05-03</value></data>
   <data name="Form_More" xml:space="preserve"><value>Konuk, albüm, tür, kapak ve diğer bilgiler</value></data>
-  <data name="Picker_Hint" xml:space="preserve"><value>Yazıp seçin</value></data>
+  <data name="Picker_Hint" xml:space="preserve"><value>Yazın veya seçin</value></data>
+  <data name="Picker_ShowAll" xml:space="preserve"><value>Bütün listeyi göster</value></data>
   <data name="Picker_New" xml:space="preserve"><value>Yeni oluştur: {0}</value></data>
   <data name="Picker_Remove" xml:space="preserve"><value>Kaldır</value></data>
   <data name="Image_None" xml:space="preserve"><value>Kapak yok</value></data>

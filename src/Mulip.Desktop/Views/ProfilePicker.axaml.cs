@@ -6,7 +6,7 @@ using Mulip.Desktop.ViewModels;
 
 namespace Mulip.Desktop.Views;
 
-/// <summary>Yazdıkça öneren seçici. Ok tuşları öneriler arasında gezer, Enter seçer, Esc öneriyi kapatır.</summary>
+/// <summary>Yazdıkça öneren seçici. Yandaki ok veya Aşağı tuşu bütün listeyi açar. Ok tuşları öneriler arasında gezer, Enter seçer, Esc öneriyi kapatır.</summary>
 public sealed partial class ProfilePicker : UserControl
 {
     private ProfilePickerViewModel? _viewModel;
@@ -15,7 +15,7 @@ public sealed partial class ProfilePicker : UserControl
     {
         InitializeComponent();
         PickerText.AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
-        PickerText.LostFocus += (_, _) => SuggestionPopup.IsOpen = false;
+        PickerText.LostFocus += (_, _) => Close();
         PickerText.GotFocus += (_, _) => UpdatePopup();
 
         // Tıklama, kutunun odağı kaybetmesinden önce işlenir.
@@ -40,6 +40,24 @@ public sealed partial class ProfilePicker : UserControl
 
     private void UpdatePopup() => SuggestionPopup.IsOpen = PickerText.IsFocused && _viewModel?.HasSuggestions == true;
 
+    private void Close()
+    {
+        SuggestionPopup.IsOpen = false;
+        _viewModel?.ShowsAll = false;
+    }
+
+    private void OnShowAll(object? sender, RoutedEventArgs e)
+    {
+        if (SuggestionPopup.IsOpen)
+        {
+            Close();
+            return;
+        }
+
+        PickerText.Focus();
+        _viewModel?.ShowsAll = true;
+    }
+
     private void OnSuggestionPressed(object? sender, PointerPressedEventArgs e)
     {
         if ((e.Source as Control)?.DataContext is ProfileOption option)
@@ -51,8 +69,19 @@ public sealed partial class ProfilePicker : UserControl
 
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {
-        if (!SuggestionPopup.IsOpen || _viewModel is not { } viewModel)
+        if (_viewModel is not { } viewModel)
         {
+            return;
+        }
+
+        if (!SuggestionPopup.IsOpen)
+        {
+            if (e.Key == Key.Down && viewModel.HasOptions)
+            {
+                viewModel.ShowsAll = true;
+                e.Handled = true;
+            }
+
             return;
         }
 
@@ -71,7 +100,7 @@ public sealed partial class ProfilePicker : UserControl
                 viewModel.PickFirstCommand.Execute(null);
                 break;
             case Key.Escape:
-                SuggestionPopup.IsOpen = false;
+                Close();
                 break;
             default:
                 return;
