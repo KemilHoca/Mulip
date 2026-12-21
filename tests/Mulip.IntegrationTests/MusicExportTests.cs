@@ -38,7 +38,7 @@ public sealed class MusicExportTests : IDisposable
     public void Dispose()
     {
         _library.Dispose();
-        Directory.Delete(_root, recursive: true);
+        TestFolder.Delete(_root);
     }
 
     [Theory]

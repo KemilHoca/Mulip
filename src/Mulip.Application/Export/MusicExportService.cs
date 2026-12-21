@@ -3,6 +3,7 @@ using System.Text;
 using Mulip.Application.Diagnostics;
 using Mulip.Application.Import;
 using Mulip.Application.Library;
+using Mulip.Application.Storage;
 using Mulip.Application.Lyrics;
 using Mulip.Application.Workspaces;
 using Mulip.Core.Library;
@@ -51,7 +52,7 @@ public sealed class MusicExportService(IWorkspace workspace, LibraryService libr
         var running = Task.Run(async () =>
         {
             var finished = await RunAsync(songIds, format, path, isArchive, unknownArtist, describe, work, progress, linked.Token).ConfigureAwait(false);
-            work.Delete();
+            await work.DeleteAsync().ConfigureAwait(false);
             return finished;
         }, CancellationToken.None);
         _running = running;
@@ -277,20 +278,7 @@ public sealed class MusicExportService(IWorkspace workspace, LibraryService libr
             return file;
         }
 
-        public void Delete()
-        {
-            foreach (var file in _files)
-            {
-                try
-                {
-                    File.Delete(file);
-                }
-                catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-                {
-                    Errors.Report("music-export", exception);
-                    // Bir virüs tarayıcısı tutuyor olabilir; adı geçici olduğu için bitmiş dosya sanılmaz.
-                }
-            }
-        }
+        /// <summary>Silinemeyen dosyanın adı geçici olduğu için bitmiş dosya sanılmaz.</summary>
+        public Task DeleteAsync() => Task.WhenAll(_files.Select(file => WorkFile.DeleteAsync(file, "music-export")));
     }
 }

@@ -30,7 +30,7 @@ public sealed class ImportSessionTests : IDisposable
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
-    public void Dispose() => Directory.Delete(_root, recursive: true);
+    public void Dispose() => TestFolder.Delete(_root);
 
     [Fact]
     public async Task Folder_is_imported_in_order_with_artists_album_genre_and_artwork()

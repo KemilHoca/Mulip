@@ -1,6 +1,7 @@
 using ATL;
 using Mulip.Application.Export;
 using Mulip.Application.Import;
+using Mulip.Application.Storage;
 using Mulip.Core.Library;
 using Mulip.Core.Lyrics;
 
@@ -63,7 +64,7 @@ public sealed class AudioExporter(FfmpegRunner ffmpeg) : IAudioExporter
         }
         finally
         {
-            File.Delete(copy);
+            await WorkFile.DeleteAsync(copy, "music-export").ConfigureAwait(false);
         }
     }
 

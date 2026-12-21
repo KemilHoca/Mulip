@@ -3,6 +3,7 @@
     <ProjectReference Include="..\Mulip.Core\Mulip.Core.csproj" />
     <InternalsVisibleTo Include="Mulip.Infrastructure" />
     <InternalsVisibleTo Include="Mulip.UnitTests" />
+    <InternalsVisibleTo Include="Mulip.IntegrationTests" />
     <InternalsVisibleTo Include="Mulip.SecurityTests" />
   </ItemGroup>
 </Project>

@@ -1,5 +1,6 @@
 using Mulip.Application.Diagnostics;
 using Mulip.Application.Library;
+using Mulip.Application.Storage;
 using Mulip.Application.Lyrics;
 using Mulip.Application.Workspaces;
 using Mulip.Core.Library;
@@ -347,7 +348,7 @@ public sealed class ImportService(
         }
         finally
         {
-            TryDelete(audioFile);
+            await WorkFile.DeleteAsync(audioFile, "import");
         }
     }
 
@@ -616,21 +617,5 @@ public sealed class ImportService(
     {
         State = state;
         Changed?.Invoke(this, EventArgs.Empty);
-    }
-
-    private static void TryDelete(string? file)
-    {
-        try
-        {
-            if (file is not null)
-            {
-                File.Delete(file);
-            }
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
-            Errors.Report("import", exception);
-            // Geçici klasördeki artık, sonraki açılışta temizlenir.
-        }
     }
 }

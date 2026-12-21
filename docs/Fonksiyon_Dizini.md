@@ -5,12 +5,12 @@ Türkçe açıklaması olan önemli fonksiyonların listesi. Bu dosyayı VS Code
 > Bu dosya `tools/fonksiyon-dizini.ps1` ile otomatik oluşturulur; elle düzenlemeyin. Kod değişip bağlantılar birkaç satır kayarsa betiği yeniden çalıştırın:
 > `powershell -ExecutionPolicy Bypass -File tools/fonksiyon-dizini.ps1`
 
-Toplam **632** fonksiyon.
+Toplam **634** fonksiyon.
 
 ## İçindekiler
 
 - [Mulip.Desktop](#mulipdesktop) — Arayüz (ekranlar ve düğmelerin arkasındaki işler) (182)
-- [Mulip.Application](#mulipapplication) — Uygulama mantığı (kütüphane, oynatma, hesaplar, içe aktarma) (293)
+- [Mulip.Application](#mulipapplication) — Uygulama mantığı (kütüphane, oynatma, hesaplar, içe aktarma) (295)
 - [Mulip.Core](#mulipcore) — Çekirdek (temel kurallar ve veri yapıları) (27)
 - [Mulip.Infrastructure](#mulipinfrastructure) — Altyapı (dosyalar, şifreleme, ses ve video) (123)
 - [Mulip.Platform](#mulipplatform) — İşletim sistemi (Windows, Linux ve macOS bağlantıları) (7)
@@ -577,10 +577,11 @@ _Uygulama mantığı (kütüphane, oynatma, hesaplar, içe aktarma)_
 
 ### [Export/MusicExportService.cs](../src/Mulip.Application/Export/MusicExportService.cs)
 
-- [**NameOf**](../src/Mulip.Application/Export/MusicExportService.cs#L31) — Tek şarkının önerilen dosya adı (uzantısız).
-- [**Stop**](../src/Mulip.Application/Export/MusicExportService.cs#L34) — Uygulama kapanırken süren işi durdurur ve geçici dosyaların silinmesini bekler.
-- [**ConvertAsync**](../src/Mulip.Application/Export/MusicExportService.cs#L183) — Tek şarkının hatası diğerlerini durdurmaz; yalnız iptal ve dolu disk bütün işi bitirir.
-- [**ReadArtwork**](../src/Mulip.Application/Export/MusicExportService.cs#L240) — Kapağı okunamayan şarkı kapaksız aktarılır.
+- [**NameOf**](../src/Mulip.Application/Export/MusicExportService.cs#L32) — Tek şarkının önerilen dosya adı (uzantısız).
+- [**Stop**](../src/Mulip.Application/Export/MusicExportService.cs#L35) — Uygulama kapanırken süren işi durdurur ve geçici dosyaların silinmesini bekler.
+- [**ConvertAsync**](../src/Mulip.Application/Export/MusicExportService.cs#L184) — Tek şarkının hatası diğerlerini durdurmaz; yalnız iptal ve dolu disk bütün işi bitirir.
+- [**ReadArtwork**](../src/Mulip.Application/Export/MusicExportService.cs#L241) — Kapağı okunamayan şarkı kapaksız aktarılır.
+- [**DeleteAsync**](../src/Mulip.Application/Export/MusicExportService.cs#L282) — Silinemeyen dosyanın adı geçici olduğu için bitmiş dosya sanılmaz.
 
 ### [Import/ImportScanner.cs](../src/Mulip.Application/Import/ImportScanner.cs)
 
@@ -589,23 +590,23 @@ _Uygulama mantığı (kütüphane, oynatma, hesaplar, içe aktarma)_
 
 ### [Import/ImportService.cs](../src/Mulip.Application/Import/ImportService.cs)
 
-- [**Dispose**](../src/Mulip.Application/Import/ImportService.cs#L86) — Uygulama kapanırken süren dönüştürmeler kesilir; oturum yarım kaldığı yerden devam edebilir.
-- [**DisposeAsync**](../src/Mulip.Application/Import/ImportService.cs#L89) — Keser ve son kaydın bitmesini bekler; alan hemen yeniden açılırsa iki kayıt çakışmaz.
-- [**LoadAsync**](../src/Mulip.Application/Import/ImportService.cs#L96) — Kütüphane yüklendikten sonra çağrılır; yarım kalan oturumu bulur ve artıklarını temizler.
-- [**StartAsync**](../src/Mulip.Application/Import/ImportService.cs#L124) — Onaylanan dosyalarla oturumu başlatır. İşlem arka planda sürer.
-- [**Resume**](../src/Mulip.Application/Import/ImportService.cs#L161) — Kaldığı yerden devam eder.
-- [**RetryFailedAsync**](../src/Mulip.Application/Import/ImportService.cs#L170) — Başarısız dosyaları yeniden sıraya alır.
-- [**RollBackAsync**](../src/Mulip.Application/Import/ImportService.cs#L189) — Oturumun eklediği her şeyi kaldırır. Kaynak dosyalara dokunmaz.
-- [**FinishWithImportedAsync**](../src/Mulip.Application/Import/ImportService.cs#L208) — Aktarılanları korur, bekleyenlerden vazgeçer ve sonucu gösterir.
-- [**Close**](../src/Mulip.Application/Import/ImportService.cs#L229) — Sonuç ekranını kapatır; yeni içe aktarma başlatılabilir.
-- [**NextItem**](../src/Mulip.Application/Import/ImportService.cs#L296) — Sıradaki dosyayı seçer ve aynı anda "sürüyor" olarak işaretler; iki iş aynı dosyayı alamaz.
-- [**SaveAsync**](../src/Mulip.Application/Import/ImportService.cs#L355) — Dosyaları yerine taşır ve kaydı yazar. Kayıt yazılamazsa taşınan dosyalar geri silinir.
-- [**PrepareArtworkAsync**](../src/Mulip.Application/Import/ImportService.cs#L465) — Kapak hatası şarkıyı durdurmaz; varsayılan görsel kullanılır.
-- [**UpdateAlbumGainsAsync**](../src/Mulip.Application/Import/ImportService.cs#L480) — Oturumda değişen albümlerin ortak ses düzeyini bütün parçalarıyla yeniden ölçer.
-- [**Refresh**](../src/Mulip.Application/Import/ImportService.cs#L513) — Kullanıcı dosyayı düzelttiyse yeniden denemede güncel hâli kabul edilir.
-- [**DeleteLeftovers**](../src/Mulip.Application/Import/ImportService.cs#L525) — Oturumun planladığı ama kütüphaneye girmemiş dosyaları siler; başka dosyaya dokunmaz.
-- [**TrySaveSessionAsync**](../src/Mulip.Application/Import/ImportService.cs#L566) — Yazılamayan oturum içe aktarmayı durdurmaz: çökme sonrası doğru durum kütüphaneden çıkarılır.
-- [**Mutate**](../src/Mulip.Application/Import/ImportService.cs#L591) — İki iş aynı anda biterse birinin sonucu diğerini ezmez.
+- [**Dispose**](../src/Mulip.Application/Import/ImportService.cs#L87) — Uygulama kapanırken süren dönüştürmeler kesilir; oturum yarım kaldığı yerden devam edebilir.
+- [**DisposeAsync**](../src/Mulip.Application/Import/ImportService.cs#L90) — Keser ve son kaydın bitmesini bekler; alan hemen yeniden açılırsa iki kayıt çakışmaz.
+- [**LoadAsync**](../src/Mulip.Application/Import/ImportService.cs#L97) — Kütüphane yüklendikten sonra çağrılır; yarım kalan oturumu bulur ve artıklarını temizler.
+- [**StartAsync**](../src/Mulip.Application/Import/ImportService.cs#L125) — Onaylanan dosyalarla oturumu başlatır. İşlem arka planda sürer.
+- [**Resume**](../src/Mulip.Application/Import/ImportService.cs#L162) — Kaldığı yerden devam eder.
+- [**RetryFailedAsync**](../src/Mulip.Application/Import/ImportService.cs#L171) — Başarısız dosyaları yeniden sıraya alır.
+- [**RollBackAsync**](../src/Mulip.Application/Import/ImportService.cs#L190) — Oturumun eklediği her şeyi kaldırır. Kaynak dosyalara dokunmaz.
+- [**FinishWithImportedAsync**](../src/Mulip.Application/Import/ImportService.cs#L209) — Aktarılanları korur, bekleyenlerden vazgeçer ve sonucu gösterir.
+- [**Close**](../src/Mulip.Application/Import/ImportService.cs#L230) — Sonuç ekranını kapatır; yeni içe aktarma başlatılabilir.
+- [**NextItem**](../src/Mulip.Application/Import/ImportService.cs#L297) — Sıradaki dosyayı seçer ve aynı anda "sürüyor" olarak işaretler; iki iş aynı dosyayı alamaz.
+- [**SaveAsync**](../src/Mulip.Application/Import/ImportService.cs#L356) — Dosyaları yerine taşır ve kaydı yazar. Kayıt yazılamazsa taşınan dosyalar geri silinir.
+- [**PrepareArtworkAsync**](../src/Mulip.Application/Import/ImportService.cs#L466) — Kapak hatası şarkıyı durdurmaz; varsayılan görsel kullanılır.
+- [**UpdateAlbumGainsAsync**](../src/Mulip.Application/Import/ImportService.cs#L481) — Oturumda değişen albümlerin ortak ses düzeyini bütün parçalarıyla yeniden ölçer.
+- [**Refresh**](../src/Mulip.Application/Import/ImportService.cs#L514) — Kullanıcı dosyayı düzelttiyse yeniden denemede güncel hâli kabul edilir.
+- [**DeleteLeftovers**](../src/Mulip.Application/Import/ImportService.cs#L526) — Oturumun planladığı ama kütüphaneye girmemiş dosyaları siler; başka dosyaya dokunmaz.
+- [**TrySaveSessionAsync**](../src/Mulip.Application/Import/ImportService.cs#L567) — Yazılamayan oturum içe aktarmayı durdurmaz: çökme sonrası doğru durum kütüphaneden çıkarılır.
+- [**Mutate**](../src/Mulip.Application/Import/ImportService.cs#L592) — İki iş aynı anda biterse birinin sonucu diğerini ezmez.
 
 ### [Import/MediaContracts.cs](../src/Mulip.Application/Import/MediaContracts.cs)
 
@@ -886,6 +887,10 @@ _Uygulama mantığı (kütüphane, oynatma, hesaplar, içe aktarma)_
 - [**List**](../src/Mulip.Application/Storage/IDocumentStore.cs#L24) — Adı verilen önekle başlayan belgeler.
 - [**HistoryOf**](../src/Mulip.Application/Storage/IDocumentStore.cs#L43) — Ayın belgesi, ör. `history-2026-12`. Ay, UTC'ye göredir; saat dilimi değişse de yeri değişmez.
 
+### [Storage/WorkFile.cs](../src/Mulip.Application/Storage/WorkFile.cs)
+
+- [**DeleteAsync**](../src/Mulip.Application/Storage/WorkFile.cs#L15) — Geçici dosyayı siler. Windows, durdurulan FFmpeg'in dosyasını süreç bittikten sonra da kısa süre kilitli tutabilir (0,3 saniyeye kadar ölçüldü); bu yüzden silme birkaç kez denenir. Yine silinemezse hata kaydedilir.
+
 ### [Videos/IVideoConverter.cs](../src/Mulip.Application/Videos/IVideoConverter.cs)
 
 - [**CanEncodeAsync**](../src/Mulip.Application/Videos/IVideoConverter.cs#L13) — Bu bilgisayarda H.264 kodlayıcısı var mı? Yalnız Linux'ta bulunmayabilir.
@@ -908,9 +913,9 @@ _Uygulama mantığı (kütüphane, oynatma, hesaplar, içe aktarma)_
 
 ### [Videos/VideoImportService.cs](../src/Mulip.Application/Videos/VideoImportService.cs)
 
-- [**AddCanvasAsync**](../src/Mulip.Application/Videos/VideoImportService.cs#L99) — Videonun seçilen bölümünü şarkının Canvas'ı yapar.
-- [**SavePosterAsync**](../src/Mulip.Application/Videos/VideoImportService.cs#L187) — Kare alınamazsa video yine eklenir; listede varsayılan görsel görünür.
-- [**PrepareAsync**](../src/Mulip.Application/Videos/VideoImportService.cs#L213) — Geçici dosyaya dönüştürür, yerine taşır ve kaydeder; herhangi bir adım başarısızsa dosyayı siler.
+- [**AddCanvasAsync**](../src/Mulip.Application/Videos/VideoImportService.cs#L100) — Videonun seçilen bölümünü şarkının Canvas'ı yapar.
+- [**SavePosterAsync**](../src/Mulip.Application/Videos/VideoImportService.cs#L188) — Kare alınamazsa video yine eklenir; listede varsayılan görsel görünür.
+- [**PrepareAsync**](../src/Mulip.Application/Videos/VideoImportService.cs#L214) — Geçici dosyaya dönüştürür, yerine taşır ve kaydeder; herhangi bir adım başarısızsa dosyayı siler.
 
 ## Mulip.Core
 
@@ -1122,8 +1127,8 @@ _Altyapı (dosyalar, şifreleme, ses ve video)_
 
 ### [Media/AudioExporter.cs](../src/Mulip.Infrastructure/Media/AudioExporter.cs)
 
-- [**WriteAdditional**](../src/Mulip.Infrastructure/Media/AudioExporter.cs#L180) — `MediaReader` bu adları ATL'nin kendi alanlarından üretir; geri yazarken de oraya gider.
-- [**FindMissing**](../src/Mulip.Infrastructure/Media/AudioExporter.cs#L200) — Desteklenen alanlar varsayılmaz: dosya yeniden okunur ve eksikler bulunur.
+- [**WriteAdditional**](../src/Mulip.Infrastructure/Media/AudioExporter.cs#L181) — `MediaReader` bu adları ATL'nin kendi alanlarından üretir; geri yazarken de oraya gider.
+- [**FindMissing**](../src/Mulip.Infrastructure/Media/AudioExporter.cs#L201) — Desteklenen alanlar varsayılmaz: dosya yeniden okunur ve eksikler bulunur.
 
 ### [Media/AudioProbe.cs](../src/Mulip.Infrastructure/Media/AudioProbe.cs)
 

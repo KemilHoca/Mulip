@@ -17,7 +17,7 @@ public sealed class VideoPlayerTests : IDisposable
 
     public void Dispose()
     {
-        Directory.Delete(_root, recursive: true);
+        TestFolder.Delete(_root);
     }
 
     [Fact]

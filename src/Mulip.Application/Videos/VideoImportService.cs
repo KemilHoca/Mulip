@@ -1,6 +1,7 @@
 using Mulip.Application.Diagnostics;
 using Mulip.Application.Import;
 using Mulip.Application.Library;
+using Mulip.Application.Storage;
 using Mulip.Application.Workspaces;
 using Mulip.Core.Library;
 
@@ -203,7 +204,7 @@ public sealed class VideoImportService(IWorkspace workspace, LibraryService libr
         }
         finally
         {
-            DeleteWorkFile(work);
+            await WorkFile.DeleteAsync(work, "video-import");
         }
 
         return null;
@@ -250,23 +251,7 @@ public sealed class VideoImportService(IWorkspace workspace, LibraryService libr
         }
         finally
         {
-            DeleteWorkFile(work);
-        }
-    }
-
-    private static void DeleteWorkFile(string path)
-    {
-        try
-        {
-            if (path.Length > 0)
-            {
-                File.Delete(path);
-            }
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
-            Errors.Report("video-import", exception);
-            // Sonraki açılışta temizlenir.
+            await WorkFile.DeleteAsync(work, "video-import");
         }
     }
 

@@ -35,7 +35,7 @@ public sealed class VideoImportTests : IDisposable
     public void Dispose()
     {
         _import?.Dispose();
-        Directory.Delete(_root, recursive: true);
+        TestFolder.Delete(_root);
     }
 
     [Theory]

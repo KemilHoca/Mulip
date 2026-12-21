@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using ATL;
 using Mulip.Application.Import;
+using Mulip.Application.Storage;
 using Mulip.Infrastructure.Media;
 using Mulip.Tests.Shared;
 using SkiaSharp;
@@ -20,22 +21,7 @@ public sealed class MediaConversionTests : IDisposable
 
     public MediaConversionTests() => Directory.CreateDirectory(Path.GetDirectoryName(Target)!);
 
-    public void Dispose()
-    {
-        // Yeni yazılan büyük dosyayı virüs tarayıcısı kısa süre açık tutabilir.
-        for (var attempt = 1; ; attempt++)
-        {
-            try
-            {
-                Directory.Delete(_root, recursive: true);
-                return;
-            }
-            catch (IOException) when (attempt < 20)
-            {
-                Thread.Sleep(250);
-            }
-        }
-    }
+    public void Dispose() => TestFolder.Delete(_root);
 
     [Theory]
     [InlineData("a.mp3", "libmp3lame", false, 16)]
@@ -161,8 +147,8 @@ public sealed class MediaConversionTests : IDisposable
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
             _converter.ConvertAsync(source, Target, new SyncProgress(_ => cancel.Cancel()), cancel.Token));
 
-        // Süreç kapandıysa çıktı dosyası hemen silinebilir.
-        File.Delete(Target);
+        // Süreç kapandıysa çıktı dosyası silinebilir; Windows kilidi biraz geç bırakabilir.
+        await WorkFile.DeleteAsync(Target, "test");
         Assert.False(File.Exists(Target));
     }
 

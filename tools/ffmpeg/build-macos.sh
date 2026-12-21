@@ -42,7 +42,9 @@ build() {
 
 source_of pkgconf https://distfiles.ariadne.space/pkgconf/pkgconf-3.0.11.tar.xz \
     d0cd841bc8e55b9da888106c00dc256d05b7d1d8e5a46f4be4eb4c5125bd2dc4
-build --disable-shared
+# Sistem klasörleri verilmezse pkgconf bizim kurulum klasörümüzü sistem klasörü sayar ve yolunu derleyiciye söylemez;
+# vorbis o zaman ogg'u bulamaz.
+build --disable-shared --with-system-includedir=/usr/include --with-system-libdir=/usr/lib
 ln -sf pkgconf "$prefix/bin/pkg-config"
 if [ "$(uname -m)" = x86_64 ]; then
     source_of nasm https://www.nasm.us/pub/nasm/releasebuilds/3.02/nasm-3.02.tar.xz \
@@ -58,6 +60,8 @@ source_of ogg https://ftp.osuosl.org/pub/xiph/releases/ogg/libogg-1.3.6.tar.gz \
 build --disable-shared --enable-static
 source_of vorbis https://ftp.osuosl.org/pub/xiph/releases/vorbis/libvorbis-1.3.7.tar.xz \
     b33cc4934322bcbf6efcbacf49e3ca01aadbea4114ec9589d1b1e9d20f72954b
+# Bugünkü Mac bağlayıcısı bu eski seçeneği tanımıyor.
+sed -i '' 's/ -force_cpusubtype_ALL//g' configure
 build --disable-shared --enable-static --with-ogg="$prefix"
 source_of ffmpeg https://ffmpeg.org/releases/ffmpeg-8.1.4.tar.xz \
     8155bdaf6640bfcec206d543a152832d1737a225eb64edf7d9e4f912f0f04bac
@@ -70,9 +74,12 @@ build --pkg-config-flags=--static --extra-cflags="-I$prefix/include" --extra-ldf
 mkdir -p "$target"
 cp "$prefix/bin/ffmpeg" "$prefix/bin/ffprobe" "$target/"
 cp "$work/ffmpeg/COPYING.LGPLv3" "$target/FFMPEG-LICENSE.txt"
-"$target/ffmpeg" -hide_banner -buildconf | grep -qE -- '--enable-(gpl|nonfree)' && { echo "GPL içeren derleme kullanılamaz." >&2; exit 1; }
+# Çıktı önce değişkene alınır: "grep -q" boruyu erken kapatınca pipefail doğru sonucu hata sayabiliyor.
+configuration="$("$target/ffmpeg" -hide_banner -buildconf)"
+grep -qE -- '--enable-(gpl|nonfree)' <<< "$configuration" && { echo "GPL içeren derleme kullanılamaz." >&2; exit 1; }
+encoders="$("$target/ffmpeg" -hide_banner -encoders 2>/dev/null)"
 for encoder in h264_videotoolbox libmp3lame libvorbis aac wmav2 flac; do
-    "$target/ffmpeg" -hide_banner -encoders 2>/dev/null | grep -q " $encoder " || { echo "Eksik kodlayıcı: $encoder" >&2; exit 1; }
+    grep -q " $encoder " <<< "$encoders" || { echo "Eksik kodlayıcı: $encoder" >&2; exit 1; }
 done
 echo "$name $(uname -m)" > "$target/version.txt"
 echo "FFmpeg hazır: $target"

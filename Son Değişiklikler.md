@@ -34,6 +34,11 @@ Bu dosya, son Windows kurulum paketinden (`Mulip-0.12.0-windows-x64-kurulum.exe`
 - Uygulama açılınca her zaman hesap listesi gelir. Şifresiz hesapların yanında açık kilit simgesi ve **Şifresiz** etiketi bulunur.
 - Uygulama normal kapatıldıysa, listeden seçilen son şifreli hesap parola sorulmadan açılır.
 
+## Düzeltilen hatalar
+
+- Müzik veya video dönüştürme iptal edilince geride bazen geçici dosya kalabiliyordu. Windows dosyayı kısa süre kilitli tuttuğu için silme artık birkaç kez deneniyor.
+- macOS için FFmpeg derleme betiği düzeltildi (henüz Mac üzerinde denenmedi).
+
 ## Testler ve belgeler
 
 - Şifresiz hesaplar için otomatik testler eklendi: hesap açma, parola, güvenlik sorusu, yedek, birleştirme ve yarıda kesilme.
