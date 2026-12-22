@@ -240,6 +240,9 @@ public sealed class AccessibilityTests
             var expected = shell.Window.GetVisualDescendants().OfType<Control>()
                 .Where(control => IsInteractive(control) && control.IsEffectivelyEnabled)
                 .Where(control => control.FindAncestorOfType<ItemsControl>() is not { } list || list is not (ListBox or TabStrip or Menu))
+
+                // Pencere düğmeleri sistemin başlık çubuğundaki gibi sıraya girmez; klavyede Alt+F4 ve Win+ok tuşları aynı işi yapar.
+                .Where(control => control.FindAncestorOfType<WindowButtons>() is null)
                 .ToHashSet();
             var reached = new HashSet<IInputElement>();
             for (var i = 0; i < expected.Count + 60; i++)

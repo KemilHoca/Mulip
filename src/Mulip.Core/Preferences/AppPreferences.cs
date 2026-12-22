@@ -44,6 +44,9 @@ public sealed record AppPreferences
     /// <summary>Vurgu rengi, <c>#RRGGBB</c>. Tanınmayan metin varsayılana döner.</summary>
     public string Accent { get; init => field = AccentColors.Normalize(value) ?? AccentColors.Default; } = AccentColors.Default;
 
+    /// <summary>Kullanıcının kaydettiği özel renkler, kaydedilme sırasıyla. Bilgisayardaki ortak liste açılış ekranının tercihlerindedir.</summary>
+    public IReadOnlyList<string> SavedAccents { get; init => field = AccentColors.NormalizeSaved(value); } = [];
+
     public InterfaceScale Scale { get; init; } = InterfaceScale.Normal;
 
     public InterfaceDensity Density { get; init; } = InterfaceDensity.Standard;

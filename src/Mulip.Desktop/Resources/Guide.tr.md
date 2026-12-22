@@ -4,7 +4,7 @@ Demo parolasızdır ve örnek şarkılarla gelir. Verileri şifrelenmez; denemek
 Gerçek hesap parolayla korunur ve verileri diskte şifreli durur. Hesaplar birbirinin verisini göremez.
 Şifreli müzik biçimi henüz bağımsız bir güvenlik incelemesinden geçmediği için müzik ve video dosyaları şimdilik yalnız demo'ya eklenebilir.
 ## Yeni hesap oluşturma
-1. Karşılama ekranında Yeni Hesap Oluştur deyin. Ekranın altında tema ve vurgu rengini seçebilirsiniz; hesabınız bu seçimle açılır.
+1. Karşılama ekranında Yeni Hesap Oluştur deyin. Ekranın altında tema ve vurgu rengini seçebilirsiniz; sondaki palet düğmesi özel renk seçtirir ve kaydeder. Hesabınız bu seçimle açılır.
 2. Dört adımda hesap adını, ana parolayı, yedekleme parolasını ve hesabın saklanacağı yeri belirleyin. Geri ile önceki adıma dönebilirsiniz.
 3. Gösterilen kurtarma anahtarını bilgisayardan ayrı bir yerde saklayın. Yalnız bir kez gösterilir.
 Üç sırrın üçü de kaybolursa hesabı kimse açamaz.
@@ -109,6 +109,9 @@ Mulip, sesi kayıpsız FLAC olarak saklar. FLAC daha büyüktür; MP3'ten dönü
 Parola ekranında Başka yolla doğrula deyin. Yedekleme parolası veya kurtarma anahtarı hesabı açar; sonra Ayarlar'dan yeni parola belirleyin.
 ## Harici diski çıkardım, hesabım nerede?
 Disk yokken hesap açılmaz ve boş bir kütüphane oluşturulmaz. Diski takıp yeniden deneyin.
+## Kaydettiğim renk nerede görünür?
+Açılış ekranında ve bütün hesapların Ayarlar > Görünüm bölümünde. Silmek için renge sağ tıklayın. Açılış ekranında seçtiğiniz rengi açık hesaba uygulamak için Ayarlar > Görünüm'de Ana rengi kullan'a basın.
+
 ## Renkler neden vurgu rengine çalıyor?
 Ayarlar > Görünüm'deki Renk teması açıktır. Kapatırsanız koyu tema simsiyah olur. Hareketi azalt, sayfa ve menü geçişlerini de kapatır.
 ## İnternet gerekir mi?

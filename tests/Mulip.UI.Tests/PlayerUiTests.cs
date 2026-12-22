@@ -343,6 +343,15 @@ public sealed class PlayerUiTests
         Click("Sesi kapat");
         Assert.True(shell.Engine.IsMuted);
 
+        // Uygulamanın kendi X düğmesi pencereyi kapatmaz, tepsiye küçültür.
+        if (ShellWindow.DrawsOwnButtons)
+        {
+            shell.Click("WindowClose");
+            Assert.False(shell.Window.IsVisible);
+            shell.System.OpenAgain();
+            Assert.True(shell.Window.IsVisible);
+        }
+
         shell.Window.Hide();
         shell.System.OpenAgain();
         Assert.True(shell.Window.IsVisible);

@@ -14,14 +14,14 @@ public sealed record AccentSwatch(string Color, string Name, IBrush Brush, IBrus
     /// <summary>Hazır vurgu renkleri; Ayarlar'da ve açılış ekranında aynı liste kullanılır.</summary>
     public static IReadOnlyList<AccentSwatch> Presets(LocalizationService localization) =>
     [
-        .. AccentColors.Presets.Select(preset =>
-        {
-            var color = Avalonia.Media.Color.Parse(preset.Color);
-            return new AccentSwatch(
-                preset.Color, localization[$"Accent_{preset.Name}"], new SolidColorBrush(color),
-                new SolidColorBrush(AccentPalette.For(color, isDark: true, []).OnAccent));
-        }),
+        .. AccentColors.Presets.Select(preset => Of(preset.Color, localization[$"Accent_{preset.Name}"])),
     ];
+
+    public static AccentSwatch Of(string code, string name)
+    {
+        var color = Avalonia.Media.Color.Parse(code);
+        return new(code, name, new SolidColorBrush(color), new SolidColorBrush(AccentPalette.For(color, isDark: true, []).OnAccent));
+    }
 
     // Fırçalar her okumada yeniden üretilir; seçim renkle eşleşir.
     public bool Equals(AccentSwatch? other) => other is not null && (Color, Name) == (other.Color, other.Name);
@@ -35,16 +35,23 @@ public sealed partial class AppearanceViewModel : ObservableObject, IDisposable
     /// <summary>Kaydırıcı sürüklenirken her adım ayrı ayrı kaydedilmesin.</summary>
     private readonly DispatcherTimer _apply = new() { Interval = TimeSpan.FromMilliseconds(120) };
     private readonly PreferencesService _preferences;
+
+    /// <summary>Açılış ekranının tercihleri: ana renk ve bütün hesaplarda ortak olan kayıtlı renkler buradadır.</summary>
+    private readonly PreferencesService _shared;
     private readonly LocalizationService _localization;
     private string _shownAccent;
+    private string _shownMain;
+    private IReadOnlyList<string> _shownSaved;
     private double _hue;
     private double _saturation;
     private double _lightness;
 
-    public AppearanceViewModel(PreferencesService preferences, LocalizationService localization)
+    public AppearanceViewModel(PreferencesService preferences, WelcomePreferences welcome, LocalizationService localization)
     {
-        (_preferences, _localization) = (preferences, localization);
+        (_preferences, _shared, _localization) = (preferences, welcome.Service, localization);
         _shownAccent = preferences.Current.Accent;
+        _shownMain = _shared.Current.Accent;
+        _shownSaved = _shared.Current.SavedAccents;
         ReadSliders();
         _apply.Tick += (_, _) =>
         {
@@ -53,6 +60,7 @@ public sealed partial class AppearanceViewModel : ObservableObject, IDisposable
         };
         _localization.LanguageChanged += OnLanguageChanged;
         _preferences.Changed += OnPreferencesChanged;
+        _shared.Changed += OnSharedChanged;
     }
 
     public void Dispose()
@@ -60,6 +68,7 @@ public sealed partial class AppearanceViewModel : ObservableObject, IDisposable
         _apply.Stop();
         _localization.LanguageChanged -= OnLanguageChanged;
         _preferences.Changed -= OnPreferencesChanged;
+        _shared.Changed -= OnSharedChanged;
     }
 
     public IReadOnlyList<AccentSwatch> Swatches => AccentSwatch.Presets(_localization);
@@ -78,9 +87,46 @@ public sealed partial class AppearanceViewModel : ObservableObject, IDisposable
         }
     }
 
+    /// <summary>Kaydedilen özel renkler; bu bilgisayardaki bütün hesaplarda ve açılış ekranında ortaktır. Adları renk kodudur.</summary>
+    public IReadOnlyList<AccentSwatch> SavedSwatches => [.. _shared.Current.SavedAccents.Select(color => AccentSwatch.Of(color, color))];
+
+    public bool HasSavedSwatches => _shared.Current.SavedAccents.Count > 0;
+
+    /// <summary>Kullanılan renk kaydedilenlerden biri değilse boştur.</summary>
+    public AccentSwatch? SavedSwatch
+    {
+        get => SavedSwatches.FirstOrDefault(swatch => swatch.Color == Accent);
+        set
+        {
+            if (value is not null && value.Color != Accent)
+            {
+                SetAccent(value.Color);
+                ReadSliders();
+            }
+        }
+    }
+
+    /// <summary>Hazır renklerin dışında bir renk kullanılıyor.</summary>
+    public bool IsCustomAccent => Swatch is null;
+
+    /// <summary>Kaydet düğmesinin altındaki açıklama; düğme kapalıysa nedenini söyler.</summary>
+    public string SaveNote => _localization[
+        IsSavedAccent ? "Accent_AlreadySaved" : _shared.Current.SavedAccents.Count >= AccentColors.MaxSaved ? "Accent_SavedFull" : "Accent_Hint"];
+
+    private bool IsSavedAccent => _shared.Current.SavedAccents.Contains(EditedAccent);
+
+    /// <summary>Kaydırıcı yeni bırakıldıysa daha uygulanmamış olan rengi de sayar.</summary>
+    private string EditedAccent => _apply.IsEnabled ? ToHex(SliderColor) : Accent;
+
     public string Accent => _preferences.Current.Accent;
 
     public bool IsDefaultAccent => Accent == AccentColors.Default;
+
+    /// <summary>Açılış ekranında seçilen ana renk.</summary>
+    public IBrush MainBrush => new SolidColorBrush(Color.Parse(_shared.Current.Accent));
+
+    /// <summary>Ana renk varsayılandan farklıysa ve hesap başka renkteyse tek tuşla alınabilir; varsayılan için ayrı düğme vardır.</summary>
+    public bool CanUseMainAccent => _shared.Current.Accent != AccentColors.Default && _shared.Current.Accent != Accent;
 
     public IBrush Preview => new SolidColorBrush(_apply.IsEnabled ? SliderColor : Color.Parse(Accent));
 
@@ -155,6 +201,35 @@ public sealed partial class AppearanceViewModel : ObservableObject, IDisposable
         set => Set(value, current => current.HighContrast, (current, next) => current with { HighContrast = next });
     }
 
+    [RelayCommand(CanExecute = nameof(CanSaveAccent))]
+    private void SaveAccent()
+    {
+        var color = EditedAccent;
+        if (_apply.IsEnabled)
+        {
+            _apply.Stop();
+            SetAccent(color);
+        }
+
+        _ = _shared.UpdateAsync(current => current with { SavedAccents = [.. current.SavedAccents, color] });
+    }
+
+    private bool CanSaveAccent() => !IsSavedAccent && _shared.Current.SavedAccents.Count < AccentColors.MaxSaved
+        && AccentColors.Presets.All(preset => preset.Color != EditedAccent);
+
+    /// <summary>Kaydı siler; renk o an kullanılıyorsa uygulamanın rengi değişmez.</summary>
+    [RelayCommand]
+    private void DeleteAccent(AccentSwatch? swatch) =>
+        _ = _shared.UpdateAsync(current => current with { SavedAccents = [.. current.SavedAccents.Where(color => color != swatch?.Color)] });
+
+    /// <summary>Hesabın rengini açılış ekranında seçilen ana renge çevirir.</summary>
+    [RelayCommand]
+    private void UseMainAccent()
+    {
+        SetAccent(_shared.Current.Accent);
+        ReadSliders();
+    }
+
     [RelayCommand]
     private void ResetAccent()
     {
@@ -193,6 +268,7 @@ public sealed partial class AppearanceViewModel : ObservableObject, IDisposable
         _apply.Stop();
         _apply.Start();
         OnPropertyChanged(nameof(Preview));
+        RefreshSaved();
     }
 
     private void SetAccent(string color)
@@ -225,7 +301,17 @@ public sealed partial class AppearanceViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(Accent));
         OnPropertyChanged(nameof(Swatch));
         OnPropertyChanged(nameof(IsDefaultAccent));
+        RefreshMain();
         OnPropertyChanged(nameof(Preview));
+        OnPropertyChanged(nameof(IsCustomAccent));
+        OnPropertyChanged(nameof(SavedSwatch));
+        RefreshSaved();
+    }
+
+    private void RefreshSaved()
+    {
+        OnPropertyChanged(nameof(SaveNote));
+        SaveAccentCommand.NotifyCanExecuteChanged();
     }
 
     private IReadOnlyList<Choice<T>> ChoicesOf<T>(string prefix)
@@ -252,6 +338,30 @@ public sealed partial class AppearanceViewModel : ObservableObject, IDisposable
             ReadSliders();
             RefreshAccent();
         }
+    }
+
+    private void OnSharedChanged(object? sender, EventArgs e)
+    {
+        if (!ReferenceEquals(_shownSaved, _shared.Current.SavedAccents))
+        {
+            _shownSaved = _shared.Current.SavedAccents;
+            OnPropertyChanged(nameof(SavedSwatches));
+            OnPropertyChanged(nameof(HasSavedSwatches));
+            OnPropertyChanged(nameof(SavedSwatch));
+            RefreshSaved();
+        }
+
+        if (_shownMain != _shared.Current.Accent)
+        {
+            _shownMain = _shared.Current.Accent;
+            RefreshMain();
+        }
+    }
+
+    private void RefreshMain()
+    {
+        OnPropertyChanged(nameof(MainBrush));
+        OnPropertyChanged(nameof(CanUseMainAccent));
     }
 
     private void OnLanguageChanged(object? sender, EventArgs e) => OnPropertyChanged(string.Empty);

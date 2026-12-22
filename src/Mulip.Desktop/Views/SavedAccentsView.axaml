@@ -1,0 +1,37 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mulip.Desktop.ViewModels"
+             x:Class="Mulip.Desktop.Views.SavedAccentsView"
+             x:Name="Root"
+             x:DataType="vm:AppearanceViewModel">
+  <!-- Kullanıcının kaydettiği renkler; sağ tık veya Delete siler. -->
+  <StackPanel Spacing="4" IsVisible="{Binding HasSavedSwatches}">
+    <TextBlock Classes="muted caption" HorizontalAlignment="{Binding #Root.HorizontalContentAlignment}" Text="{DynamicResource Str.Accent_Saved}" />
+    <ListBox x:Name="SavedAccents" Classes="swatches space-selects" HorizontalAlignment="{Binding #Root.HorizontalContentAlignment}" ItemsSource="{Binding SavedSwatches}" SelectedItem="{Binding SavedSwatch}"
+             KeyDown="OnKeyDown" AutomationProperties.Name="{DynamicResource Str.Accent_Saved}">
+      <ListBox.Styles>
+        <Style Selector="ListBoxItem" x:DataType="vm:AccentSwatch">
+          <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+          <Setter Property="ToolTip.Tip" Value="{Binding Name}" />
+        </Style>
+      </ListBox.Styles>
+      <ListBox.ItemsPanel>
+        <ItemsPanelTemplate>
+          <WrapPanel />
+        </ItemsPanelTemplate>
+      </ListBox.ItemsPanel>
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="vm:AccentSwatch">
+          <Border CornerRadius="16" Background="{Binding Brush}" TextElement.Foreground="{Binding Mark}" PointerPressed="OnSwatchPressed">
+            <Border.ContextMenu>
+              <ContextMenu>
+                <MenuItem Header="{DynamicResource Str.Library_Delete}" Click="OnDeleteClick" />
+              </ContextMenu>
+            </Border.ContextMenu>
+            <Path Classes="icon" Width="18" Height="18" Stretch="Uniform" Data="{DynamicResource Icon.Done}" />
+          </Border>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+  </StackPanel>
+</UserControl>

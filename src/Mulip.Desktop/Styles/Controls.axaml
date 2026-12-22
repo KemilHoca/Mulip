@@ -317,6 +317,40 @@
   <Style Selector=":is(Panel).song.current Path.play">
     <Setter Property="IsVisible" Value="False" />
   </Style>
+  <!-- Pencerenin küçült, büyüt ve kapat düğmeleri. -->
+  <Style Selector="Button.window-button">
+    <Setter Property="Width" Value="46" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <!-- Basılı düğme küçülmez: küçülürse pencerenin en üst çizgisi dışında kalır ve oradaki tıklama sayılmaz. -->
+  <Style Selector="Button.window-button:pressed">
+    <Setter Property="RenderTransform" Value="none" />
+  </Style>
+  <Style Selector="Button.window-button:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Brush.SurfaceHover}" />
+  </Style>
+  <Style Selector="Button.window-button.close:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="#C42B1C" />
+    <Setter Property="Foreground" Value="White" />
+  </Style>
+  <Style Selector="Button.window-button Path">
+    <Setter Property="Width" Value="10" />
+    <Setter Property="Height" Value="10" />
+    <Setter Property="Stroke" Value="{Binding $self.(TextElement.Foreground)}" />
+    <Setter Property="StrokeThickness" Value="1" />
+  </Style>
+
+  <!-- Pencerenin tepesinden başlayan sayfalar: kaydırma çubuğu pencere düğmelerinin altında kalmaz. -->
+  <Style Selector="ScrollViewer.page /template/ ScrollBar#PART_VerticalScrollBar">
+    <Setter Property="Margin" Value="0,32,0,0" />
+  </Style>
+
   <!-- Sayfanın sol üstündeki önceki/sonraki sayfa düğmeleri: zeminsiz; üzerine gelince öteki simge düğmeleri gibi hafifçe belirir. -->
   <Style Selector="Button.page-nav">
     <Setter Property="Width" Value="32" />

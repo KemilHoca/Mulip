@@ -51,6 +51,13 @@ public static class AccentColors
         ("Grey", "#8A94A6"),
     ];
 
+    /// <summary>Kullanıcının kaydedebileceği en çok renk.</summary>
+    public const int MaxSaved = 12;
+
+    /// <summary>Kaydedilen renkler: hazır renkler ve aynı renk ikinci kez alınmaz, sınırdan sonrası atılır.</summary>
+    public static IReadOnlyList<string> NormalizeSaved(IEnumerable<string>? colors) =>
+        [.. (colors ?? []).Select(Normalize).OfType<string>().Where(color => Presets.All(preset => preset.Color != color)).Distinct().Take(MaxSaved)];
+
     /// <returns>Büyük harfli <c>#RRGGBB</c>; metin bir renk değilse <c>null</c>.</returns>
     public static string? Normalize(string? text)
     {

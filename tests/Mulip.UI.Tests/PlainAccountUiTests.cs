@@ -23,6 +23,8 @@ public sealed class PlainAccountUiTests : IDisposable
     public async Task Unchecking_encryption_warns_and_creates_an_open_account_without_a_recovery_key()
     {
         using var shell = await StartAsync();
+        shell.Welcome.Look.CodeText = "#C04080";
+        shell.Welcome.Look.SaveAccentCommand.Execute(null);
         shell.Click("CreateAccount");
         shell.Find<TextBox>("AccountNameBox").Text = "Ada";
         var create = Assert.IsType<CreateAccountViewModel>(shell.Welcome.Step);
@@ -49,6 +51,10 @@ public sealed class PlainAccountUiTests : IDisposable
         Assert.False(account.HasPassword);
         Assert.NotNull(account.Media);
         Assert.Equal("Hesabı kapat", shell.ViewModel.LeaveText);
+
+        // Açılış ekranında seçilen ve kaydedilen renk yeni hesapta da vardır.
+        Assert.Equal("#C04080", shell.ViewModel.Settings.Appearance.Accent);
+        Assert.Equal("#C04080", shell.ViewModel.Settings.Appearance.SavedSwatches.Single().Color);
 
         shell.Click("LeaveWorkspace");
         await shell.WaitAsync(() => shell.Host.Shell is null);

@@ -71,7 +71,14 @@ public sealed class WorkspaceHost(
     /// <summary>Hesap klasörü kaybolduğu için hesap kilitlendi.</summary>
     public event EventHandler? StorageLost;
 
-    public void ApplyWelcomePreferences() => Apply(welcome.Service.Current);
+    /// <summary>Açılış ekranının görünümü; bir alan açıksa veya açılıyorsa onun görünümüne karışılmaz.</summary>
+    public void ApplyWelcomePreferences()
+    {
+        if (_scope is null)
+        {
+            Apply(welcome.Service.Current);
+        }
+    }
 
     public async Task OpenAsync(IWorkspace workspace)
     {
@@ -83,6 +90,7 @@ public sealed class WorkspaceHost(
 
         _preferences = scope.ServiceProvider.GetRequiredService<PreferencesService>();
         await _preferences.LoadAsync();
+        await ShareSavedAccentsAsync(_preferences);
         _preferences.Changed += OnPreferencesChanged;
         Apply(_preferences.Current);
         notifications.Use(scope.ServiceProvider.GetRequiredService<NotificationLog>(), _preferences);
@@ -109,6 +117,24 @@ public sealed class WorkspaceHost(
         if (wasFullScreen && loading.ExecutionTask is { } task)
         {
             _ = RestoreFullScreenAsync(task, Shell);
+        }
+    }
+
+    /// <summary>
+    /// Kaydedilen renkler bu bilgisayarda ortaktır. Hesabın kendi tercihlerinde duranlar ortak listeye taşınır; yer kalmadıysa hesapta bekler.
+    /// </summary>
+    private async Task ShareSavedAccentsAsync(PreferencesService account)
+    {
+        if (account.Current.SavedAccents is not { Count: > 0 } own)
+        {
+            return;
+        }
+
+        await welcome.Service.UpdateAsync(current => current with { SavedAccents = [.. current.SavedAccents, .. own] });
+        if (welcome.Service.Problem == PreferencesProblem.None)
+        {
+            var shared = welcome.Service.Current.SavedAccents;
+            await account.UpdateAsync(current => current with { SavedAccents = [.. own.Where(color => !shared.Contains(color))] });
         }
     }
 

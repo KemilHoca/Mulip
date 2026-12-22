@@ -5,7 +5,7 @@
              xmlns:prefs="using:Mulip.Core.Preferences"
              x:Class="Mulip.Desktop.Views.SettingsView"
              x:DataType="vm:SettingsViewModel">
-  <ScrollViewer>
+  <ScrollViewer Classes="page">
     <StackPanel Margin="{DynamicResource Padding.Page}" MaxWidth="640" HorizontalAlignment="Left"
                 Spacing="{DynamicResource Space.L}">
       <TextBlock Classes="h1" Text="{DynamicResource Str.Nav_Settings}" />
@@ -37,7 +37,7 @@
         <StackPanel Spacing="{DynamicResource Space.S}" DataContext="{Binding Account}" x:DataType="vm:AccountSettingsViewModel">
           <TextBlock Classes="h3" Text="{DynamicResource Str.Settings_Security}" />
           <StackPanel Orientation="Horizontal" Spacing="8">
-            <Path Classes="icon" VerticalAlignment="Center" Data="{DynamicResource Icon.LockOpen}" />
+            <Path Classes="icon" VerticalAlignment="Center" Data="{DynamicResource Icon.Folder}" />
             <TextBlock FontWeight="SemiBold" Text="{DynamicResource Str.Plain_AccountIsPlain}" />
           </StackPanel>
           <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource Str.Plain_AccountIsPlainText}" />
@@ -147,24 +147,17 @@
                 </DataTemplate>
               </ListBox.ItemTemplate>
             </ListBox>
+            <views:SavedAccentsView HorizontalContentAlignment="Left" />
             <Expander x:Name="CustomAccent" Header="{DynamicResource Str.Settings_CustomAccent}" HorizontalAlignment="Stretch">
-              <StackPanel Spacing="{DynamicResource Space.S}">
-                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12">
-                  <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str.Accent_Hue}" />
-                  <Slider x:Name="AccentHue" Grid.Column="1" Maximum="360" SmallChange="2" LargeChange="20" Value="{Binding Hue}" AutomationProperties.Name="{DynamicResource Str.Accent_Hue}" />
-                  <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="{DynamicResource Str.Accent_Saturation}" />
-                  <Slider Grid.Row="1" Grid.Column="1" Maximum="100" SmallChange="2" LargeChange="10" Value="{Binding Saturation}" AutomationProperties.Name="{DynamicResource Str.Accent_Saturation}" />
-                  <TextBlock Grid.Row="2" VerticalAlignment="Center" Text="{DynamicResource Str.Accent_Lightness}" />
-                  <Slider Grid.Row="2" Grid.Column="1" Maximum="100" SmallChange="2" LargeChange="10" Value="{Binding Lightness}" AutomationProperties.Name="{DynamicResource Str.Accent_Lightness}" />
-                </Grid>
-                <StackPanel Orientation="Horizontal" Spacing="12">
-                  <Border Width="40" Height="40" CornerRadius="20" Background="{Binding Preview}" />
-                  <TextBox x:Name="AccentCode" Width="130" MaxLength="7" VerticalContentAlignment="Center" Text="{Binding CodeText}" AutomationProperties.Name="{DynamicResource Str.Accent_Code}" />
-                </StackPanel>
-                <TextBlock Classes="error" Text="{Binding CodeError}" IsVisible="{Binding CodeError, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                <TextBlock Classes="muted" Text="{DynamicResource Str.Accent_Hint}" />
-              </StackPanel>
+              <views:AccentEditorView />
             </Expander>
+            <Button x:Name="UseMainAccent" Classes="action" Command="{Binding UseMainAccentCommand}" IsVisible="{Binding CanUseMainAccent}"
+                    AutomationProperties.Name="{DynamicResource Str.Accent_UseMain}" ToolTip.Tip="{DynamicResource Str.Accent_UseMainHint}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Border Width="16" Height="16" CornerRadius="8" VerticalAlignment="Center" Background="{Binding MainBrush}" />
+                <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str.Accent_UseMain}" />
+              </StackPanel>
+            </Button>
             <Button x:Name="ResetAccent" Classes="link" Content="{DynamicResource Str.Settings_ResetAccent}" Command="{Binding ResetAccentCommand}" IsVisible="{Binding !IsDefaultAccent}" />
             <CheckBox x:Name="TintsSurfaces" Content="{DynamicResource Str.Settings_TintsSurfaces}" IsChecked="{Binding TintsSurfaces}" />
             <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource Str.Settings_TintsSurfacesHint}" />

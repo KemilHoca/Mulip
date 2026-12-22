@@ -18,7 +18,7 @@
 
 - Ürün adı Mulip; açılım esin kaynağı “Music Library”.
 - Ana vurgu rengi Jade/turkuaz `#00A878`; ek renkler `#111827`, `#F3F4F6`, `#FFFFFF`.
-- Özgün M tabanlı logo; başka markanın logosu veya arayüzü kopyalanmaz.
+- Özgün logo; başka markanın logosu veya arayüzü kopyalanmaz. **[ONAYLANDI — 22.12.2026]** M harfinin yerine kullanıcının tasarımı geçti: birbirine geçen üç halkanın ortasında oynat üçgeni, yanında "Mulip" ve "MUSIC LIBRARY". Kaynak görseller `docs/logolar/`; harfler bir yazı tipiyle yazılmaz, tasarımın kendisinden çizilir.
 - Plus Jakarta Sans yazı tipi uygulamayla paketlenir.
 - İlk arayüz dilleri Türkçe ve İngilizce; ilk açılışta OS dili algılanır, kullanıcı değiştirebilir.
 
@@ -43,7 +43,7 @@
 - Parola konursa yalnız uygulamada hesabı açarken sorulur, dosyaları korumaz; ekran bunu yazar. Parola koyan bir güvenlik sorusu ve cevabı da girer. "Parolamı unuttum" soruyu gösterir; doğru cevaptan sonra yeni parola konur veya parola kaldırılır. Cevapta büyük/küçük harf ve baştaki/sondaki boşluk fark etmez.
 - Ayarlar'da parola konur, değiştirilir veya kaldırılır; güvenlik sorusu değiştirilir. Yedekleme parolası, kurtarma anahtarı, güvenilir cihazlar ve anahtar yenileme şifresiz hesapta yoktur. Taşıma ve silme şifreli hesapla aynıdır; "Bir daha kullanmayacağım" onayı hesap adıyla, parola varsa parolayla da verilir.
 - Şifreli ve şifresiz hesap birbirine dönüştürülmez, yedekleri birbirine birleştirilmez; ekran nedenini söyler.
-- Açılışta ve bir hesaptan çıkınca hesap listesi gösterilir (çıkış kısmı: 21.12.2026). Şifresiz hesabın yanında açık kilit ve "Şifresiz" etiketi durur. Parolasız şifresiz hesap tıklanınca açılır. Şifreli hesap seçilince, uygulama normal kapatıldıysa parola sorulmadan açılır (Belge 03 §7).
+- Açılışta ve bir hesaptan çıkınca hesap listesi gösterilir (çıkış kısmı: 21.12.2026). Şifresiz hesabın yanında klasör simgesi (22.12.2026) ve "Şifresiz" etiketi durur. Parolasız şifresiz hesap tıklanınca açılır. Şifreli hesap seçilince, uygulama normal kapatıldıysa parola sorulmadan açılır (Belge 03 §7).
 
 ### 3.2 Şifresiz Demo hesabı — nihai ürün özelliği
 
@@ -80,6 +80,11 @@ Ana pencere: solda sabit/daraltılabilir navigasyon, ortada içerik, altta kalı
 - **[KARAR — 18.12.2026]** Sayfa ve menü geçişleri, sürüklerken satırların yer açması ve orta tuşla otomatik kaydırma Belge 04 §12 ve §15'te tanımlıdır; "Hareketi azalt" bütün geçişleri kapatır.
 - Arayüz ölçeği küçük/normal/büyük; yoğunluk rahat/standart/kompakt; yazı boyutu ayrıca ayarlanabilir.
 - Pencere boyutu/konumu, monitör ve tam ekran tercihi hesap bazında saklanır; monitör yoksa ana ekranda güvenli konumda açılır.
+- **[ONAYLANDI — 22.12.2026]** Windows'ta ayrı başlık çubuğu yoktur: sayfa pencerenin en üstüne uzanır, küçült/büyüt/kapat düğmeleri sağ üstte temanın renkleriyle durur. Üstteki boşluktan tutunca pencere taşınır, çift tıklayınca büyür. Tam ekranda düğmeler gizlenir. Linux ve macOS'ta sistemin çubuğu kalır (Linux'ta çubuk kaldırılamadı; macOS denenmedi).
+- **[ONAYLANDI — 22.12.2026]** Açılış ekranındaki renk sırasının sonunda özel renk paletini açan düğme vardır. "Rengi kaydet" ile özel renk saklanır; kaydedilenler yuvarlak örnek olarak palette ve Ayarlar'da görünür, sağ tık veya Delete ile silinir. En çok 12 renk; hazır renk ve aynı renk ikinci kez kaydedilmez. Kaydedilen renkler bu bilgisayarda ortaktır: hangi hesapta veya ekranda kaydedilirse kaydedilsin açılış ekranında ve bütün hesapların ayarlarında görünür, birinden silinince hepsinden kalkar. Açılış ekranının şifresiz tercihlerinde yalnız renk kodu tutulur; hangi hesaptan geldiği yazılmaz.
+- **[ONAYLANDI — 22.12.2026]** Açılış ekranında seçilen renk "ana renk"tir: yeni hesap bu renkle açılır. Var olan hesaplar kendi rengini korur; ana renk varsayılandan farklıysa Ayarlar > Görünüm'deki "Ana rengi kullan" düğmesi onu tek tuşla hesaba uygular.
+- **[ONAYLANDI — 22.12.2026]** Logonun yeşil yerleri seçilen vurgu rengini, "Mulip" yazısı temanın yazı rengini alır. Açılış ekranında tamamı, sol menüde işaret ve "Mulip" bulunur. Uygulama simgesi koyu zeminde yalnız işarettir; pencere, görev çubuğu ve tepsi simgesi vurgu rengine uyar, program dosyasındaki simge (masaüstü kısayolu) yeşil kalır. İşaret 32 piksel ve altında gölgesizdir.
+- **[ONAYLANDI — 22.12.2026]** Uygulama ilk açılırken yaklaşık 3 saniyelik giriş oynar: siyah ekranda işaret döner, yazı içinden sağa çıkar, logo bütün pencereye yayılan parçacıklara dağılır, bir kısmı açılış ekranının süzülen parçacıklarına dönüşür ve hazır bekleyen hesap ekranı görünür. Tıklama veya herhangi bir tuş dağılmaya atlar. Pencere tepsiden geri gelince oynamaz; hareket azaltma açıkken hiç oynamaz.
 - Klavye gezinme, ekran okuyucu etiketleri, yüksek kontrast, görünür odak, azaltılmış hareket ve yeterli metin kontrastı desteklenir.
 - Bildirimler bilgi/uyarı/hata türündedir; kullanıcı hangi bildirim seviyelerini göreceğini ayarlayabilir. Bildirimler müziği kesmez. Önemli hatalar kullanıcı kapatana kadar kalabilir. Bildirim geçmişi en fazla 7 gün saklanır; geçmiş filtrelenebilir ve temizlenebilir. UI sesleri varsayılan kapalıdır; açılabilir ve ayrı ses seviyesi vardır.
 - **[KARAR — 17.12.2026, Aşama 12]** Kapatılan bildirim düzeyi ekrana gelmez ama geçmişe yazılır. Veri kaybına yol açabilecek hatalar ve yalnız mesajından geri alınabilen işlemler her durumda gösterilir. Seçilen vurgu renginin tonu, yazı okunsun diye temaya göre açılır veya koyulur. Yüksek kontrast varsayılan olarak sistem ayarını izler.

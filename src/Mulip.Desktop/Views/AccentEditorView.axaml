@@ -1,0 +1,24 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mulip.Desktop.ViewModels"
+             x:Class="Mulip.Desktop.Views.AccentEditorView"
+             x:DataType="vm:AppearanceViewModel">
+  <!-- Özel renk: kaydırıcılar, renk kodu ve kaydetme. Ayarlar'da ve açılış ekranında aynısı kullanılır. -->
+  <StackPanel Spacing="{DynamicResource Space.S}">
+    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12">
+      <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str.Accent_Hue}" />
+      <Slider x:Name="AccentHue" Grid.Column="1" Maximum="360" SmallChange="2" LargeChange="20" Value="{Binding Hue}" AutomationProperties.Name="{DynamicResource Str.Accent_Hue}" />
+      <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="{DynamicResource Str.Accent_Saturation}" />
+      <Slider Grid.Row="1" Grid.Column="1" Maximum="100" SmallChange="2" LargeChange="10" Value="{Binding Saturation}" AutomationProperties.Name="{DynamicResource Str.Accent_Saturation}" />
+      <TextBlock Grid.Row="2" VerticalAlignment="Center" Text="{DynamicResource Str.Accent_Lightness}" />
+      <Slider Grid.Row="2" Grid.Column="1" Maximum="100" SmallChange="2" LargeChange="10" Value="{Binding Lightness}" AutomationProperties.Name="{DynamicResource Str.Accent_Lightness}" />
+    </Grid>
+    <WrapPanel ItemSpacing="12" LineSpacing="8">
+      <Border Width="40" Height="40" CornerRadius="20" Background="{Binding Preview}" />
+      <TextBox x:Name="AccentCode" Width="110" MaxLength="7" VerticalContentAlignment="Center" Text="{Binding CodeText}" AutomationProperties.Name="{DynamicResource Str.Accent_Code}" />
+      <Button x:Name="SaveAccent" Classes="action" Content="{DynamicResource Str.Accent_Save}" Command="{Binding SaveAccentCommand}" />
+    </WrapPanel>
+    <TextBlock Classes="error" TextWrapping="Wrap" Text="{Binding CodeError}" IsVisible="{Binding CodeError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    <TextBlock Classes="muted" TextWrapping="Wrap" Text="{Binding SaveNote}" />
+  </StackPanel>
+</UserControl>

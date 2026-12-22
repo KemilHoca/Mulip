@@ -5,13 +5,13 @@ Türkçe açıklaması olan önemli fonksiyonların listesi. Bu dosyayı VS Code
 > Bu dosya `tools/fonksiyon-dizini.ps1` ile otomatik oluşturulur; elle düzenlemeyin. Kod değişip bağlantılar birkaç satır kayarsa betiği yeniden çalıştırın:
 > `powershell -ExecutionPolicy Bypass -File tools/fonksiyon-dizini.ps1`
 
-Toplam **696** fonksiyon.
+Toplam **720** fonksiyon.
 
 ## İçindekiler
 
-- [Mulip.Desktop](#mulipdesktop) — Arayüz (ekranlar ve düğmelerin arkasındaki işler) (236)
+- [Mulip.Desktop](#mulipdesktop) — Arayüz (ekranlar ve düğmelerin arkasındaki işler) (259)
 - [Mulip.Application](#mulipapplication) — Uygulama mantığı (kütüphane, oynatma, hesaplar, içe aktarma) (297)
-- [Mulip.Core](#mulipcore) — Çekirdek (temel kurallar ve veri yapıları) (29)
+- [Mulip.Core](#mulipcore) — Çekirdek (temel kurallar ve veri yapıları) (30)
 - [Mulip.Infrastructure](#mulipinfrastructure) — Altyapı (dosyalar, şifreleme, ses ve video) (127)
 - [Mulip.Platform](#mulipplatform) — İşletim sistemi (Windows, Linux ve macOS bağlantıları) (7)
 
@@ -21,7 +21,7 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 
 ### [App.axaml.cs](../src/Mulip.Desktop/App.axaml.cs)
 
-- [**CreateMainWindow**](../src/Mulip.Desktop/App.axaml.cs#L28) — Dil ve temayı bağlar, pencereyi oluşturur ve başlangıç ekranını yükler.
+- [**CreateMainWindow**](../src/Mulip.Desktop/App.axaml.cs#L30) — Dil ve temayı bağlar, pencereyi oluşturur ve başlangıç ekranını yükler.
 
 ### [Program.cs](../src/Mulip.Desktop/Program.cs)
 
@@ -35,6 +35,12 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 
 - [**RunAsync**](../src/Mulip.Desktop/Services/AccountFlow.cs#L139) — Vazgeçilen iş hesabı değiştirmez; işlem geçmişine yazılmaz.
 - [**WithDetails**](../src/Mulip.Desktop/Services/AccountFlow.cs#L183) — Yerinde bırakılan veya henüz silinemeyen dosyaları mesaja ekler.
+
+### [Services/AppIcon.cs](../src/Mulip.Desktop/Services/AppIcon.cs)
+
+- [**static**](../src/Mulip.Desktop/Services/AppIcon.cs#L20) — Son çizilen simge; aynı renk yeniden istenince baştan çizilmez.
+- [**Create**](../src/Mulip.Desktop/Services/AppIcon.cs#L23) — Varsayılan renkte hazır dosya kullanılır; öteki renkler çizilir.
+- [**Draw**](../src/Mulip.Desktop/Services/AppIcon.cs#L39) — Her boyu ayrı çizilmiş .ico; işletim sistemi küçük boyu büyüğünden küçültmez.
 
 ### [Services/BackupFlow.cs](../src/Mulip.Desktop/Services/BackupFlow.cs)
 
@@ -107,15 +113,15 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 
 ### [Services/SystemIntegration.cs](../src/Mulip.Desktop/Services/SystemIntegration.cs)
 
-- [**Handle**](../src/Mulip.Desktop/Services/SystemIntegration.cs#L59) — Video açıkken medya tuşları onu yönetir.
-- [**OnClosing**](../src/Mulip.Desktop/Services/SystemIntegration.cs#L83) — X düğmesi, kullanıcı seçtiyse tepsiye küçültür. Bilgisayar kapanırken pencere her zaman kapanır.
+- [**Handle**](../src/Mulip.Desktop/Services/SystemIntegration.cs#L91) — Video açıkken medya tuşları onu yönetir.
+- [**OnClosing**](../src/Mulip.Desktop/Services/SystemIntegration.cs#L116) — X düğmesi, kullanıcı seçtiyse tepsiye küçültür. Bilgisayar kapanırken pencere her zaman kapanır.
 
 ### [Services/ThemeService.cs](../src/Mulip.Desktop/Services/ThemeService.cs)
 
-- [**SurfacesOf**](../src/Mulip.Desktop/Services/ThemeService.cs#L157) — Vurgu renginin üzerinde yazı olarak göründüğü zeminler.
-- [**PaletteOf**](../src/Mulip.Desktop/Services/ThemeService.cs#L188) — Renk teması açıkken her zemin, nötr bir tonla vurgu renginin karışımıdır; zemin yükseldikçe vurgu payı artar. Kapalıyken koyu tema simsiyah (Spotify benzeri), açık tema bugünkü gridir (karar: 18.12.2026).
-- [**AddSurfaces**](../src/Mulip.Desktop/Services/ThemeService.cs#L210) — Zemin, kenar, düğme ve yazı renklerini ve pencere köşesindeki renk geçişini yazar.
-- [**StandardOf**](../src/Mulip.Desktop/Services/ThemeService.cs#L331) — Değişkenin Tokens.axaml içindeki değeri; önceki ayarın yazdığı değer değil.
+- [**SurfacesOf**](../src/Mulip.Desktop/Services/ThemeService.cs#L168) — Vurgu renginin üzerinde yazı olarak göründüğü zeminler.
+- [**PaletteOf**](../src/Mulip.Desktop/Services/ThemeService.cs#L199) — Renk teması açıkken her zemin, nötr bir tonla vurgu renginin karışımıdır; zemin yükseldikçe vurgu payı artar. Kapalıyken koyu tema simsiyah (Spotify benzeri), açık tema bugünkü gridir (karar: 18.12.2026).
+- [**AddSurfaces**](../src/Mulip.Desktop/Services/ThemeService.cs#L221) — Zemin, kenar, düğme ve yazı renklerini ve pencere köşesindeki renk geçişini yazar.
+- [**StandardOf**](../src/Mulip.Desktop/Services/ThemeService.cs#L342) — Değişkenin Tokens.axaml içindeki değeri; önceki ayarın yazdığı değer değil.
 
 ### [Services/VideoActions.cs](../src/Mulip.Desktop/Services/VideoActions.cs)
 
@@ -126,9 +132,10 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 
 ### [Services/WindowPlacement.cs](../src/Mulip.Desktop/Services/WindowPlacement.cs)
 
-- [**FitTo**](../src/Mulip.Desktop/Services/WindowPlacement.cs#L21) — Pencereyi bağlı ekranlardan birine sığdırır. Kayıtlı ekran artık yoksa ana ekranın ortasına alınır.
-- [**CloseAsync**](../src/Mulip.Desktop/Services/WindowPlacement.cs#L110) — Alan kapanmadan önceki son kayıt. Arayüz iş parçacığı beklerken de bitebilir.
-- [**Track**](../src/Mulip.Desktop/Services/WindowPlacement.cs#L142) — Ekranı kaplayan pencerenin eski yeri korunur; küçültünce oraya döner.
+- [**FitTo**](../src/Mulip.Desktop/Services/WindowPlacement.cs#L25) — Pencereyi bağlı ekranlardan birine sığdırır. Kayıtlı ekran artık yoksa ana ekranın ortasına alınır.
+- [**CloseAsync**](../src/Mulip.Desktop/Services/WindowPlacement.cs#L125) — Alan kapanmadan önceki son kayıt. Arayüz iş parçacığı beklerken de bitebilir.
+- [**Track**](../src/Mulip.Desktop/Services/WindowPlacement.cs#L160) — Büyütülürken yeni ölçü, "büyütüldü" bilgisinden önce gelebilir. İkisi de yerine otursun diye kayıt bir sonraki işe bırakılır.
+- [**TrackPending**](../src/Mulip.Desktop/Services/WindowPlacement.cs#L170) — Ekranı kaplayan pencerenin eski yeri korunur; küçültünce oraya döner.
 
 ### [Services/WorkspaceData.cs](../src/Mulip.Desktop/Services/WorkspaceData.cs)
 
@@ -136,10 +143,12 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 
 ### [Services/WorkspaceHost.cs](../src/Mulip.Desktop/Services/WorkspaceHost.cs)
 
-- [**CloseAsync**](../src/Mulip.Desktop/Services/WorkspaceHost.cs#L126) — Demo'dan çıkar veya hesabı kilitler; ana parola bir sonraki açılışta yeniden istenir.
-- [**RunLockedAsync**](../src/Mulip.Desktop/Services/WorkspaceHost.cs#L144) — Kütüphaneyi ve oynatıcıyı kapatır, işi yalnız başına çalıştırır ve hesabı yeniden açar. Anahtar bu sırada bellekte kaldığı için parola yeniden sorulmaz.
-- [**RunAndReplaceAsync**](../src/Mulip.Desktop/Services/WorkspaceHost.cs#L156) — `RunLockedAsync` gibidir; iş, hesabın oturumunu değiştirebilir veya hesabı silebilir.
-- [**ShutDown**](../src/Mulip.Desktop/Services/WorkspaceHost.cs#L213) — Uygulama normal kapanırken: oturumu hatırla, süren kaydı bitir, anahtarı bellekten sil.
+- [**ApplyWelcomePreferences**](../src/Mulip.Desktop/Services/WorkspaceHost.cs#L75) — Açılış ekranının görünümü; bir alan açıksa veya açılıyorsa onun görünümüne karışılmaz.
+- [**ShareSavedAccentsAsync**](../src/Mulip.Desktop/Services/WorkspaceHost.cs#L126) — Kaydedilen renkler bu bilgisayarda ortaktır. Hesabın kendi tercihlerinde duranlar ortak listeye taşınır; yer kalmadıysa hesapta bekler.
+- [**CloseAsync**](../src/Mulip.Desktop/Services/WorkspaceHost.cs#L152) — Demo'dan çıkar veya hesabı kilitler; ana parola bir sonraki açılışta yeniden istenir.
+- [**RunLockedAsync**](../src/Mulip.Desktop/Services/WorkspaceHost.cs#L170) — Kütüphaneyi ve oynatıcıyı kapatır, işi yalnız başına çalıştırır ve hesabı yeniden açar. Anahtar bu sırada bellekte kaldığı için parola yeniden sorulmaz.
+- [**RunAndReplaceAsync**](../src/Mulip.Desktop/Services/WorkspaceHost.cs#L182) — `RunLockedAsync` gibidir; iş, hesabın oturumunu değiştirebilir veya hesabı silebilir.
+- [**ShutDown**](../src/Mulip.Desktop/Services/WorkspaceHost.cs#L239) — Uygulama normal kapanırken: oturumu hatırla, süren kaydı bitir, anahtarı bellekten sil.
 
 ### [ViewModels/AccountSettingsViewModel.cs](../src/Mulip.Desktop/ViewModels/AccountSettingsViewModel.cs)
 
@@ -148,6 +157,8 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 ### [ViewModels/AppearanceViewModel.cs](../src/Mulip.Desktop/ViewModels/AppearanceViewModel.cs)
 
 - [**Presets**](../src/Mulip.Desktop/ViewModels/AppearanceViewModel.cs#L15) — Hazır vurgu renkleri; Ayarlar'da ve açılış ekranında aynı liste kullanılır.
+- [**DeleteAccent**](../src/Mulip.Desktop/ViewModels/AppearanceViewModel.cs#L222) — Kaydı siler; renk o an kullanılıyorsa uygulamanın rengi değişmez.
+- [**UseMainAccent**](../src/Mulip.Desktop/ViewModels/AppearanceViewModel.cs#L227) — Hesabın rengini açılış ekranında seçilen ana renge çevirir.
 
 ### [ViewModels/BackupViewModels.cs](../src/Mulip.Desktop/ViewModels/BackupViewModels.cs)
 
@@ -367,10 +378,14 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 
 ### [ViewModels/WelcomeViewModel.cs](../src/Mulip.Desktop/ViewModels/WelcomeViewModel.cs)
 
-- [**Update**](../src/Mulip.Desktop/ViewModels/WelcomeViewModel.cs#L137) — Tercih hemen uygulanır; dosyaya yazma arkadan sürer.
-- [**StartAsync**](../src/Mulip.Desktop/ViewModels/WelcomeViewModel.cs#L147) — Açılışta hesap listesi her zaman gösterilir (Belge 01 §3.1, Aşama 13): bilgisayarda birden çok hesap olabilir ve hangisinin açılacağını kullanıcı seçer. Uygulama normal kapatıldıysa seçilen şifreli hesap parola sorulmadan açılır.
-- [**ShowStart**](../src/Mulip.Desktop/ViewModels/WelcomeViewModel.cs#L162) — Hesap kilitlenince, kapatılınca veya demo'dan çıkılınca hesap listesi gösterilir (karar: 21.12.2026); kullanıcı başka bir hesaba da geçmek isteyebilir.
-- [**OpenAccountAsync**](../src/Mulip.Desktop/ViewModels/WelcomeViewModel.cs#L172) — Listeden seçilen hesabı açar. Şifreli hesap, uygulama normal kapatıldıysa parola sorulmadan açılır; değilse parola istenir. Parolasız şifresiz hesap doğrudan, parolalı olanı kilit ekranıyla açılır.
+- [**Update**](../src/Mulip.Desktop/ViewModels/WelcomeViewModel.cs#L147) — Tercih hemen uygulanır; dosyaya yazma arkadan sürer.
+- [**StartAsync**](../src/Mulip.Desktop/ViewModels/WelcomeViewModel.cs#L157) — Açılışta hesap listesi her zaman gösterilir (Belge 01 §3.1, Aşama 13): bilgisayarda birden çok hesap olabilir ve hangisinin açılacağını kullanıcı seçer. Uygulama normal kapatıldıysa seçilen şifreli hesap parola sorulmadan açılır.
+- [**ShowStart**](../src/Mulip.Desktop/ViewModels/WelcomeViewModel.cs#L172) — Hesap kilitlenince, kapatılınca veya demo'dan çıkılınca hesap listesi gösterilir (karar: 21.12.2026); kullanıcı başka bir hesaba da geçmek isteyebilir.
+- [**OpenAccountAsync**](../src/Mulip.Desktop/ViewModels/WelcomeViewModel.cs#L182) — Listeden seçilen hesabı açar. Şifreli hesap, uygulama normal kapatıldıysa parola sorulmadan açılır; değilse parola istenir. Parolasız şifresiz hesap doğrudan, parolalı olanı kilit ekranıyla açılır.
+
+### [Views/AccentViews.axaml.cs](../src/Mulip.Desktop/Views/AccentViews.axaml.cs)
+
+- [**OnSwatchPressed**](../src/Mulip.Desktop/Views/AccentViews.axaml.cs#L19) — Sağ tık yalnız menüyü açar; rengi seçip uygulamaz.
 
 ### [Views/ArtworkView.cs](../src/Mulip.Desktop/Views/ArtworkView.cs)
 
@@ -425,6 +440,12 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 - [**BoundsOf**](../src/Mulip.Desktop/Views/LinkedTextBlock.cs#L54) — Bağlantının denetim içindeki yeri; satıra bölünen ad birden çok dikdörtgendir.
 - [**OnPointerPressed**](../src/Mulip.Desktop/Views/LinkedTextBlock.cs#L99) — Basış başka işe yaradıysa (ör. orta tuşla kaydırmayı durduran tıklama) bu denetime gelmez; o zaman ad da açılmaz.
 
+### [Views/LogoArt.cs](../src/Mulip.Desktop/Views/LogoArt.cs)
+
+- [**DrawMark**](../src/Mulip.Desktop/Views/LogoArt.cs#L85) — İşareti tasarımdaki yerine çizer; `angle` derece kadar kendi çevresinde döndürür.
+- [**DrawWord**](../src/Mulip.Desktop/Views/LogoArt.cs#L99) — "Mulip" yazısı; i harfinin noktası vurgu rengindedir.
+- [**DrawSubtitle**](../src/Mulip.Desktop/Views/LogoArt.cs#L107) — "MUSIC LIBRARY" alt yazısı.
+
 ### [Views/LyricsEditorView.axaml.cs](../src/Mulip.Desktop/Views/LyricsEditorView.axaml.cs)
 
 - [**OnCellGotFocus**](../src/Mulip.Desktop/Views/LyricsEditorView.axaml.cs#L24) — Kutuya tıklamak satırı da seçer; düğmeler görünen satıra uygulanır.
@@ -454,6 +475,10 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 - [**Leave**](../src/Mulip.Desktop/Views/PageEntrance.cs#L75) — Girişin tersi: denetim solarak aşağı süzülür. Gizlemek çağırana kalır; bkz. `Presence`.
 - [**Reset**](../src/Mulip.Desktop/Views/PageEntrance.cs#L84) — Hareketi bırakır; denetim yerinde ve görünür olur.
 - [**AddTransitions**](../src/Mulip.Desktop/Views/PageEntrance.cs#L92) — Geçişler zaten kuruluysa dokunulmaz; değiştirilirse süren hareket yarıda kesilir.
+
+### [Views/ParticleField.cs](../src/Mulip.Desktop/Views/ParticleField.cs)
+
+- [**Snapshot**](../src/Mulip.Desktop/Views/ParticleField.cs#L134) — Parçacıkların şu anki yeri ve görünümü.
 
 ### [Views/PictureInPictureWindow.axaml.cs](../src/Mulip.Desktop/Views/PictureInPictureWindow.axaml.cs)
 
@@ -503,8 +528,10 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 
 ### [Views/ShellWindow.axaml.cs](../src/Mulip.Desktop/Views/ShellWindow.axaml.cs)
 
-- [**RefreshLayout**](../src/Mulip.Desktop/Views/ShellWindow.axaml.cs#L43) — Ölçek ve yazı boyutu aynı anda değişince (ör. hesap açılırken) Avalonia bazı yazıların yerini eski genişlikte bırakıyor ve yazı kesiliyor; bu yüzden yerleşim baştan hesaplanır.
-- [**MoveFocusForDialog**](../src/Mulip.Desktop/Views/ShellWindow.axaml.cs#L53) — Kutu açılınca odağı içine, kapanınca önceki yerine taşır.
+- [**PlaySplash**](../src/Mulip.Desktop/Views/ShellWindow.axaml.cs#L75) — Giriş animasyonunu bütün pencerenin üstünde oynatır; hareket azaltma açıksa oynatmaz. Yalnız uygulama başlarken çağrılır: tepsiden geri gelen pencere zaten açıktır.
+- [**OnTopPressed**](../src/Mulip.Desktop/Views/ShellWindow.axaml.cs#L125) — Üstteki boş alandan tutunca pencere taşınır, çift tıklayınca büyür veya eski boyuna döner. Düğme, liste ve yazı alanları basışı kendileri kullandığı için buraya gelmez.
+- [**RefreshLayout**](../src/Mulip.Desktop/Views/ShellWindow.axaml.cs#L148) — Ölçek ve yazı boyutu aynı anda değişince (ör. hesap açılırken) Avalonia bazı yazıların yerini eski genişlikte bırakıyor ve yazı kesiliyor; bu yüzden yerleşim baştan hesaplanır.
+- [**MoveFocusForDialog**](../src/Mulip.Desktop/Views/ShellWindow.axaml.cs#L158) — Kutu açılınca odağı içine, kapanınca önceki yerine taşır.
 
 ### [Views/SongColumnsPanel.cs](../src/Mulip.Desktop/Views/SongColumnsPanel.cs)
 
@@ -520,10 +547,24 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 - [**OnDoubleTapped**](../src/Mulip.Desktop/Views/SongListView.axaml.cs#L164) — Kapaktaki düğmeye art arda basmak çift tıklama sayılmaz; yoksa duraklatılan şarkı baştan başlardı.
 - [**OnPreviewKeyDown**](../src/Mulip.Desktop/Views/SongListView.axaml.cs#L173) — Enter çalar, Delete siler.
 
+### [Views/SplashScreen.cs](../src/Mulip.Desktop/Views/SplashScreen.cs)
+
+- [**Skip**](../src/Mulip.Desktop/Views/SplashScreen.cs#L55) — Beklemeden dağılma aşamasına geçer.
+- [**Render**](../src/Mulip.Desktop/Views/SplashScreen.cs#L100) — Görüneni `SplashDrawing` çizer; buradaki saydam alan tıklamaların arkadaki ekrana geçmesini önler.
+- [**Picture**](../src/Mulip.Desktop/Views/SplashScreen.cs#L119) — Logonun parçaları bir kez, ekranın gerçek çözünürlüğünde resme çevrilir; her karede yeniden çizilmez.
+- [**WarmUp**](../src/Mulip.Desktop/Views/SplashScreen.cs#L274) — Ekran kartı bir şekli ilk çizişinde hazırlar ve bu sırada takılır; tam opak örtünün altındakini ise hiç çizmez. Logo dağılmadan önce kıpırdamadan dururken örtü gözle fark edilmeyecek kadar saydamlaşır, parçacıklar ve arkadaki ekran altında bir kez çizilir.
+- [**CreateFlights**](../src/Mulip.Desktop/Views/SplashScreen.cs#L319) — Logonun üstünden çıkan parçacıklar bütün pencereye yayılır. Hedefleri bir ızgaranın gözlerindedir: her köşeye giden olur, hiçbir yerde yığılmaz. Arkadaki ekranın parçacıkları da aynı yerden çıkıp kendi yerlerine oturur.
+- [**Smooth**](../src/Mulip.Desktop/Views/SplashScreen.cs#L375) — Yumuşak başlayıp yumuşak biter.
+
 ### [Views/VideoSurface.cs](../src/Mulip.Desktop/Views/VideoSurface.cs)
 
 - [**MeasureOverride**](../src/Mulip.Desktop/Views/VideoSurface.cs#L72) — Videonun oranını korur; arka plan verilen alanı doldurur.
 - [**Render**](../src/Mulip.Desktop/Views/VideoSurface.cs#L94) — Tıklama, boş görünen yüzeyde de algılanır.
+
+### [Views/WindowButtons.axaml.cs](../src/Mulip.Desktop/Views/WindowButtons.axaml.cs)
+
+- [**OnWindowMessage**](../src/Mulip.Desktop/Views/WindowButtons.axaml.cs#L64) — Pencerenin görünmez boyutlandırma kenarı (yaklaşık 8 piksel) düğmelerin üstünden geçer ve en köşedeki tıklamayı yutar. Windows "burası neresi?" diye sorduğunda düğmelerin tamamı düğme olarak bildirilir.
+- [**ButtonAt**](../src/Mulip.Desktop/Views/WindowButtons.axaml.cs#L81) — Noktadaki düğme; üstünü başka bir şey (ör. giriş animasyonu) örtüyorsa boştur.
 
 ## Mulip.Application
 
@@ -1063,6 +1104,10 @@ _Çekirdek (temel kurallar ve veri yapıları)_
 - [**SetSmart**](../src/Mulip.Core/Playback/PlaybackQueue.cs#L167) — Çalan şarkıdan sonrasını Smart Mix sırasına koyar. Elle eklenen ve taşınanlar sıradaki yerini korur; dışlanan türdeki şarkılar ayrılır.
 - [**Reshuffle**](../src/Mulip.Core/Playback/PlaybackQueue.cs#L208) — Rastgele sırayı yeniden karıştırır. Çalan şarkı, öncesi ve elle eklenen veya taşınanlar yerinde kalır.
 - [**SetShuffle**](../src/Mulip.Core/Playback/PlaybackQueue.cs#L223) — Rastgele karıştırmayı açar veya kapatır. Kapanınca özgün sıra geri gelir; açılınca çalan şarkı başa alınır.
+
+### [Preferences/Appearance.cs](../src/Mulip.Core/Preferences/Appearance.cs)
+
+- [**NormalizeSaved**](../src/Mulip.Core/Preferences/Appearance.cs#L58) — Kaydedilen renkler: hazır renkler ve aynı renk ikinci kez alınmaz, sınırdan sonrası atılır.
 
 ### [Preferences/StatisticsPanel.cs](../src/Mulip.Core/Preferences/StatisticsPanel.cs)
 

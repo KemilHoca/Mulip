@@ -10,6 +10,7 @@ using Mulip.Application.Preferences;
 using Mulip.Core.Preferences;
 using Mulip.Desktop.Services;
 using Mulip.Desktop.ViewModels;
+using Mulip.Desktop.Views;
 
 namespace Mulip.UI.Tests;
 
@@ -19,6 +20,325 @@ public sealed class AppearanceUiTests : IDisposable
     private readonly string _root = Directory.CreateTempSubdirectory("mulip-test-").FullName;
 
     public void Dispose() => ShellFixture.DeleteFolder(_root);
+
+    [AvaloniaFact]
+    public async Task Custom_colours_can_be_saved_reused_and_deleted_in_settings()
+    {
+        using var shell = await ShellFixture.OpenAsync();
+        shell.ViewModel.SelectedNavigationItem = shell.Page(AppPage.Settings);
+        shell.VisibleTexts();
+        var look = shell.ViewModel.Settings.Appearance;
+
+        // Hazır renk kaydedilmez; özel renk bir kez kaydedilir.
+        Assert.False(look.SaveAccentCommand.CanExecute(null));
+        Assert.False(look.HasSavedSwatches);
+        look.CodeText = "#c04080";
+        look.SaveAccentCommand.Execute(null);
+        Assert.Equal(["#C04080"], SharedColours(shell));
+        Assert.False(look.SaveAccentCommand.CanExecute(null));
+
+        // Kaydırıcı daha uygulanmadan kaydedilirse görünen renk kaydedilir.
+        look.Hue = 200;
+        look.SaveAccentCommand.Execute(null);
+        Assert.Equal(2, look.SavedSwatches.Count);
+        Assert.Equal(look.Accent, look.SavedSwatches[1].Color);
+
+        // Yuvarlak örneğe tıklamak rengi uygular; sağ tık uygulamadan menüyü açar.
+        var list = shell.Find<ListBox>("SavedAccents");
+        list.BringIntoView();
+        shell.Settle();
+        shell.Click(list.ContainerFromIndex(0)!);
+        Assert.Equal("#C04080", look.Accent);
+        shell.Capture("kayitli-renkler");
+        var second = list.ContainerFromIndex(1)!;
+        var middle = second.TranslatePoint(new(second.Bounds.Width / 2, second.Bounds.Height / 2), shell.Window)!.Value;
+        shell.Window.MouseDown(middle, MouseButton.Right);
+        shell.Window.MouseUp(middle, MouseButton.Right);
+        shell.Settle();
+        Assert.Equal("#C04080", look.Accent);
+        var menu = second.GetVisualDescendants().OfType<Border>().Select(border => border.ContextMenu).OfType<ContextMenu>().Single();
+        Assert.True(menu.IsOpen);
+        ((MenuItem)menu.Items[0]!).RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
+        menu.Close();
+        shell.Settle();
+        Assert.Equal(["#C04080"], SharedColours(shell));
+
+        // Kullanılan renk silinince uygulamanın rengi değişmez.
+        look.DeleteAccentCommand.Execute(look.SavedSwatches[0]);
+        Assert.False(look.HasSavedSwatches);
+        Assert.Equal("#C04080", look.Accent);
+
+        // En çok 12 renk; dolunca düğme kapanır ve nedeni yazar.
+        for (var index = 0; index < AccentColors.MaxSaved; index++)
+        {
+            look.CodeText = $"#1020{index + 16:X2}";
+            look.SaveAccentCommand.Execute(null);
+        }
+
+        look.CodeText = "#ABCDEF";
+        Assert.False(look.SaveAccentCommand.CanExecute(null));
+        Assert.Contains("12", look.SaveNote);
+    }
+
+    [AvaloniaFact]
+    public async Task Saved_colours_are_shared_with_the_welcome_screen_and_its_colour_can_be_used_in_an_account()
+    {
+        // Hesabın kendi tercihlerinde kalmış renkler ortak listeye taşınır.
+        var stored = AppPreferences.Default with { Accent = "#338CED", SavedAccents = ["#102030"] };
+        using var shell = await ShellFixture.StartAsync(stored: new(stored, PreferencesLoadStatus.Loaded));
+        shell.Welcome.Look.CodeText = "#C04080";
+        await shell.OpenDemoAsync(AppPage.Settings);
+        var look = shell.ViewModel.Settings.Appearance;
+        Assert.Equal(["#102030"], SharedColours(shell));
+        Assert.Empty(shell.Store.Saved!.SavedAccents);
+        look.CodeText = "#ABCDEF";
+        look.SaveAccentCommand.Execute(null);
+
+        // Açık hesapta değilken seçilen ana renk tek tuşla alınır; düğme sonra kaybolur.
+        var useMain = shell.Find<Button>("UseMainAccent");
+        shell.Settle();
+        useMain.BringIntoView();
+        shell.Settle();
+        Assert.True(useMain.IsVisible);
+        shell.Capture("ana-renk");
+        shell.Click("UseMainAccent");
+        shell.Settle();
+        Assert.Equal("#C04080", look.Accent);
+        Assert.Equal("#C04080", shell.Store.Saved!.Accent);
+        Assert.False(useMain.IsVisible);
+
+        // Kaydedilen renkler açılış ekranında renk sırasının üstünde durur; tıklayınca uygulanır.
+        look.CodeText = "#338CED";
+        await shell.Host.CloseAsync();
+        shell.Settle();
+        var saved = shell.Find<SavedAccentsView>("WelcomeSaved").GetVisualDescendants().OfType<ListBox>().Single();
+        Assert.Equal(2, saved.ItemCount);
+        shell.Capture("acilis-kayitli-renkler");
+        shell.Click(saved.ContainerFromIndex(1)!);
+        shell.Settle();
+        Assert.Equal(Color.Parse("#ABCDEF"), BrushOf(shell, "Brush.Accent"));
+    }
+
+    [AvaloniaFact]
+    public async Task Welcome_colour_never_leaks_into_an_account_that_is_open_or_opening()
+    {
+        var stored = AppPreferences.Default with { Accent = "#338CED" };
+        using var shell = await ShellFixture.StartAsync(stored: new(stored, PreferencesLoadStatus.Loaded));
+        var theme = shell.Get<ThemeService>();
+        for (var round = 0; round < 3; round++)
+        {
+            shell.Welcome.Look.CodeText = "#C04080";
+            shell.Settle();
+            Assert.Equal("#C04080", theme.Accent);
+
+            // Kaydırıcının geciken son adımı hesap açılırken gelir.
+            var opening = shell.Welcome.OpenDemoAsync();
+            shell.Welcome.Look.CodeText = $"#D9A30{round}";
+            await opening;
+            shell.Settle();
+            Assert.Equal("#338CED", theme.Accent);
+            Assert.Equal(BrushOf(shell, "Brush.Accent"), ((ISolidColorBrush)shell.Find<MulipLogo>("MenuLogo").Accent!).Color);
+            await shell.Host.CloseAsync();
+            shell.Settle();
+            Assert.Equal($"#D9A30{round}", theme.Accent);
+            Assert.Equal(BrushOf(shell, "Brush.Accent"), ((ISolidColorBrush)shell.Find<MulipLogo>("WelcomeLogo").Accent!).Color);
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task Welcome_screen_opens_a_colour_palette_and_folder_icon_marks_plain_accounts()
+    {
+        using var shell = await ShellFixture.StartAsync();
+        shell.Settle();
+        var palette = shell.Find<Button>("WelcomePalette");
+        var presets = shell.Find<ListBox>("WelcomeAccents");
+        Assert.True(palette.TranslatePoint(default, shell.Window)!.Value.X > presets.TranslatePoint(new(presets.Bounds.Width, 0), shell.Window)!.Value.X - 1);
+        Assert.DoesNotContain("active", palette.Classes);
+        shell.Click(palette);
+        shell.Settle();
+        Assert.True(palette.Flyout!.IsOpen);
+
+        // Seçilen renk ekrana hemen uygulanır ve kaydedilebilir.
+        shell.Welcome.Look.CodeText = "#C04080";
+        shell.Welcome.Look.SaveAccentCommand.Execute(null);
+        shell.Settle();
+        Assert.Equal(Color.Parse("#C04080"), BrushOf(shell, "Brush.Accent"));
+        Assert.Null(shell.Welcome.Swatch);
+        Assert.Contains("active", palette.Classes);
+        shell.Capture("acilis-paleti");
+        palette.Flyout.Hide();
+    }
+
+    [AvaloniaFact]
+    public async Task Splash_spins_the_logo_reveals_the_name_and_bursts_into_the_waiting_screen()
+    {
+        using var shell = await ShellFixture.StartAsync();
+        Assert.Null(shell.Window.Splash);
+        var clock = new StepClock();
+        SplashScreen.Clock = clock;
+        try
+        {
+            shell.Window.PlaySplash();
+            var splash = shell.Window.Splash!;
+            var field = shell.Find<ParticleField>("Particles");
+            var shots = new Dictionary<int, string> { [600] = "giris-1-donme", [1300] = "giris-2-yazi", [2000] = "giris-3-logo", [2450] = "giris-4-dagilma", [2700] = "giris-5-ekran", [3000] = "giris-6-yerlesme" };
+            while (shell.Window.Splash is not null)
+            {
+                clock.Milliseconds += 25;
+                shell.Settle();
+                foreach (var (time, name) in shots.Where(shot => splash.Elapsed >= shot.Key).ToList())
+                {
+                    Assert.Equal(time >= 2250, splash.IsBursting);
+                    Assert.Equal(time >= 2000, field.IsHeld);
+                    shell.Capture(name);
+                    shots.Remove(time);
+                }
+
+                Assert.True(clock.Milliseconds < 20000);
+            }
+
+            Assert.Empty(shots);
+            Assert.False(field.IsHeld);
+            shell.Capture("giris-7-bitti");
+            Assert.DoesNotContain(splash, shell.Window.GetVisualDescendants());
+
+            // Bir tuş veya tıklama dağılmaya atlar; alttaki düğmeye ulaşmaz.
+            var step = shell.Welcome.Step;
+            shell.Window.PlaySplash();
+            var second = shell.Window.Splash!;
+            shell.Settle();
+            shell.Window.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
+            Assert.True(second.IsBursting);
+            shell.Window.MouseDown(new(620, 400), MouseButton.Left);
+            shell.Window.MouseUp(new(620, 400), MouseButton.Left);
+            Assert.Same(step, shell.Welcome.Step);
+            for (var frame = 0; frame < 200 && shell.Window.Splash is not null; frame++)
+            {
+                clock.Milliseconds += 40;
+                shell.Settle();
+            }
+
+            Assert.Null(shell.Window.Splash);
+
+            // Hareket azaltma açıksa hiç oynamaz.
+            shell.Welcome.ReduceMotion = true;
+            await shell.WaitAsync(() => RowShift.IsMotionReduced(shell.Window));
+            shell.Window.PlaySplash();
+            Assert.Null(shell.Window.Splash);
+        }
+        finally
+        {
+            SplashScreen.Clock = TimeProvider.System;
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task App_icon_follows_the_accent_colour()
+    {
+        using var shell = await ShellFixture.OpenAsync();
+        var first = shell.Window.Icon;
+        Assert.NotNull(first);
+        shell.ViewModel.Settings.Appearance.CodeText = "#C04080";
+        var second = shell.Window.Icon;
+        Assert.NotSame(first, second);
+
+        // Windows meşgul uygulamadan simgeyi alamayabilir; uygulama boşa çıkınca yeniden verilir.
+        await shell.WaitAsync(() => !ReferenceEquals(second, shell.Window.Icon));
+
+        // Her boyda ortası oynat üçgeni (zemin rengi), kenarı seçilen renktir.
+        using var stream = AppIcon.Draw("#C04080");
+        var bytes = stream.ToArray();
+        Assert.Equal(5, BitConverter.ToInt16(bytes, 4));
+        for (var index = 0; index < 5; index++)
+        {
+            var (length, offset) = (BitConverter.ToInt32(bytes, 6 + (index * 16) + 8), BitConverter.ToInt32(bytes, 6 + (index * 16) + 12));
+            using var image = new Avalonia.Media.Imaging.Bitmap(new MemoryStream(bytes, offset, length));
+            Assert.Equal(new[] { 16, 24, 32, 48, 256 }[index], image.PixelSize.Width);
+        }
+
+        if (Environment.GetEnvironmentVariable("MULIP_SCREENSHOT_DIR") is { Length: > 0 } directory)
+        {
+            await File.WriteAllBytesAsync(Path.Combine(directory, "simge.ico"), bytes, TestContext.Current.CancellationToken);
+        }
+    }
+
+    private sealed class StepClock : TimeProvider
+    {
+        public long Milliseconds { get; set; }
+
+        public override long TimestampFrequency => 1000;
+
+        public override long GetTimestamp() => Milliseconds;
+    }
+
+    [AvaloniaFact]
+    public async Task Window_has_its_own_buttons_that_cover_nothing_and_hide_in_full_screen()
+    {
+        using var shell = await ShellFixture.OpenAsync();
+        Assert.SkipUnless(ShellWindow.DrawsOwnButtons, "Bu sistemde pencerenin kendi çubuğu kullanılır.");
+        var buttons = shell.Find<WindowButtons>("OwnButtons");
+        Assert.True(buttons.IsEffectivelyVisible);
+        Assert.Equal(shell.Window.ClientSize.Width, buttons.Bounds.Right, 0.6);
+
+        // Sağ panel açıkken de kapalıyken de düğmelerin altında başka düğme veya sekme yoktur; video sayfası da altında başlar.
+        foreach (var panel in new[] { true, false })
+        {
+            foreach (var page in new[] { AppPage.Home, AppPage.Library, AppPage.Albums, AppPage.Playlists, AppPage.Videos, AppPage.Mix, AppPage.Statistics, AppPage.Import, AppPage.Trash, AppPage.Settings, AppPage.Help })
+            {
+                shell.ViewModel.SelectedNavigationItem = shell.Page(page);
+                shell.Settle();
+                var covered = shell.Window.GetVisualDescendants().OfType<InputElement>()
+                    .Where(control => control is Button or TabItem or TextBox or ComboBox && control.IsEffectivelyVisible && !buttons.IsVisualAncestorOf(control))
+                    .Where(control => control.TranslatePoint(default, shell.Window) is { } place && new Rect(place, control.Bounds.Size).Intersects(buttons.Bounds));
+                Assert.Empty(covered.Select(control => $"{page}: {control.GetType().Name} {control.Name}"));
+            }
+
+            if (panel)
+            {
+                shell.Capture("pencere-dugmeleri");
+                await shell.ViewModel.ToggleSidePanelCommand.ExecuteAsync(null);
+            }
+        }
+
+        // Düğmeler en üst köşeye kadar basılabilir; boyutlandırma kenarı onları örtmez.
+        var own = shell.Find<WindowButtons>("OwnButtons");
+        var width = shell.Window.Bounds.Width;
+        Assert.Equal("WindowClose", own.ButtonAt(new(width - 1, 0))?.Name);
+        Assert.Equal("WindowMaximize", own.ButtonAt(new(width - 60, 0))?.Name);
+        Assert.Null(own.ButtonAt(new(width - 200, 0)));
+
+        // Gerçek tıklama kısa sürer; basılı düğme küçülürse en üst çizgi dışarıda kalır ve tıklama sayılmaz.
+        foreach (var expected in new[] { WindowState.Maximized, WindowState.Normal })
+        {
+            var corner = new Point(shell.Window.Bounds.Width - 60, 0);
+            shell.Window.MouseMove(corner);
+            shell.Window.MouseDown(corner, MouseButton.Left);
+            for (var wait = 0; wait < 10; wait++)
+            {
+                Thread.Sleep(20);
+                shell.Settle();
+            }
+
+            shell.Window.MouseUp(corner, MouseButton.Left);
+            shell.Settle();
+            Assert.Equal(expected, shell.Window.WindowState);
+        }
+
+        // Üstteki boşluğa çift tıklamak pencereyi büyütür; düğme yeniden küçültür.
+        foreach (var _ in new[] { 1, 2 })
+        {
+            shell.Window.MouseDown(new(600, 6), MouseButton.Left);
+            shell.Window.MouseUp(new(600, 6), MouseButton.Left);
+        }
+
+        Assert.Equal(WindowState.Maximized, shell.Window.WindowState);
+        shell.Find<Button>("WindowMaximize").RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        Assert.Equal(WindowState.Normal, shell.Window.WindowState);
+        shell.Window.WindowState = WindowState.FullScreen;
+        Assert.False(buttons.IsVisible);
+        shell.Window.WindowState = WindowState.Normal;
+        Assert.True(buttons.IsVisible);
+    }
 
     [AvaloniaFact]
     public async Task Accent_scale_density_and_text_size_apply_at_once_and_are_kept()
@@ -335,6 +655,8 @@ public sealed class AppearanceUiTests : IDisposable
             Assert.Equal(new PixelPoint(40, 60), reopened.Window.Position);
         }
     }
+
+    private static IReadOnlyList<string> SharedColours(ShellFixture shell) => shell.Get<WelcomePreferences>().Service.Current.SavedAccents;
 
     private static Color BrushOf(ShellFixture shell, string key) =>
         ((ISolidColorBrush)shell.Window.FindResource(shell.Window.ActualThemeVariant, key)!).Color;

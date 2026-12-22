@@ -511,6 +511,8 @@ public sealed class InteractionUiTests
         var fill = shell.Find<Avalonia.Controls.Shapes.Path>("PlayerFavoriteFill");
         Assert.Equal(0, fill.Opacity);
 
+        // Fare düğmenin üstünde beklerken açılan ipucu balonu, penceresiz test ortamında sonraki basışı yutar.
+        ToolTip.SetServiceEnabled(shell.Find<Button>("PlayerFavorite"), false);
         shell.Click("PlayerFavorite");
         await shell.WaitAsync(() => shell.Player.Song!.IsFavorite && fill.Opacity == 1);
         Assert.True(burst.IsFlying);
@@ -523,8 +525,6 @@ public sealed class InteractionUiTests
         clock.Milliseconds = 1200;
         await shell.WaitAsync(() => !burst.IsFlying);
 
-        // Fare düğmenin üstünde beklerken açılan ipucu balonu, penceresiz test ortamında sonraki basışı yutar.
-        ToolTip.SetServiceEnabled(shell.Find<Button>("PlayerFavorite"), false);
         shell.Click("PlayerFavorite");
         await shell.WaitAsync(() => !shell.Player.Song!.IsFavorite && fill.Opacity == 0);
         Assert.False(burst.IsFlying);

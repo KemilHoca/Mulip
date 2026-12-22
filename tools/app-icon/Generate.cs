@@ -2,7 +2,7 @@
 #:property PublishAot=false
 #:property RestorePackagesWithLockFile=false
 
-// Mulip simgesini logodaki çizgiden üretir. Çalıştırma: dotnet run tools/app-icon/Generate.cs
+// Mulip simgesini logodan üretir; çizgiler src/Mulip.Desktop/Views/LogoArt.cs ile aynıdır. Çalıştırma: dotnet run tools/app-icon/Generate.cs
 using SkiaSharp;
 
 int[] sizes = [16, 24, 32, 48, 256];
@@ -59,17 +59,52 @@ static byte[] Draw(int size)
     using var bitmap = new SKBitmap(size, size);
     using var canvas = new SKCanvas(bitmap);
     canvas.Clear(SKColors.Transparent);
-    canvas.Scale(size / 24f);
-    using var paint = new SKPaint { IsAntialias = true, Color = SKColor.Parse("#111827") };
-    canvas.DrawRoundRect(0, 0, 24, 24, 5, 5, paint);
-    using var path = SKPath.ParseSvgPathData("M6,18 L6,7 L12,13 L18,7 L18,18");
-    paint.Color = SKColor.Parse("#2CCB9C");
-    paint.Style = SKPaintStyle.Stroke;
-    paint.StrokeWidth = 3;
-    paint.StrokeCap = SKStrokeCap.Round;
-    paint.StrokeJoin = SKStrokeJoin.Round;
-    canvas.DrawPath(path, paint);
+    using var fill = new SKPaint { IsAntialias = true, Color = SKColor.Parse("#111827") };
+    canvas.DrawRoundRect(0, 0, size, size, size * 0.21f, size * 0.21f, fill);
+
+    // İşaret kendi 1932 birimlik alanında; sınırları 414–1509,5 × 439–1492.
+    var scale = size * 0.74f / 1095.8f;
+    canvas.Translate(size / 2f, size / 2f);
+    canvas.Scale(scale);
+    canvas.Translate(-961.5f, -966);
+    fill.Color = SKColor.Parse("#00A878");
+    using var line = new SKPaint { IsAntialias = true, Color = fill.Color, Style = SKPaintStyle.Stroke, StrokeWidth = 125 };
+    using var loop = SKPath.ParseSvgPathData("M746.5,760 L746.5,745 A241.5,241.5 0 0 1 1229.5,745 L1229.5,890");
+    using var end = SKPath.ParseSvgPathData("M1167,690 L1292,690 L1292,888 L1167,814 Z");
+    using var shade = new SKPaint
+    {
+        IsAntialias = true,
+        Shader = SKShader.CreateLinearGradient(
+            new(1297, 708.8f), new(1241, 848), [new SKColor(4, 12, 54, 0), new SKColor(4, 12, 54, 150)], [0.3f, 1], SKShaderTileMode.Clamp),
+    };
+    ForEachArm(() => canvas.DrawPath(loop, line));
+    if (size > 32)
+    {
+        ForEachArm(() => canvas.DrawPath(end, shade));
+    }
+
+    using var triangle = SKPath.ParseSvgPathData("M1175.1,1028.7 L867,850.8 L867,1206.6 Z");
+    using var round = new SKPaint { Style = SKPaintStyle.Stroke, StrokeWidth = 58, StrokeJoin = SKStrokeJoin.Round };
+    using var border = round.GetFillPath(triangle);
+    using var hole = border.Op(triangle, SKPathOp.Union);
+    canvas.ClipPath(hole, SKClipOperation.Difference, true);
+    ForEachArm(() =>
+    {
+        canvas.DrawRect(684, 745, 154, 441, fill);
+        canvas.DrawCircle(900, 836, 153.7f, fill);
+    });
     using var image = SKImage.FromBitmap(bitmap);
     using var data = image.Encode(SKEncodedImageFormat.Png, 100);
     return data.ToArray();
+
+    void ForEachArm(Action draw)
+    {
+        foreach (var angle in (int[])[0, 120, 240])
+        {
+            canvas.Save();
+            canvas.RotateDegrees(angle, 969.7f, 1028.7f);
+            draw();
+            canvas.Restore();
+        }
+    }
 }

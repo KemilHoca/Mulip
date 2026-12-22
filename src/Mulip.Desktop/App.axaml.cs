@@ -18,7 +18,9 @@ public sealed partial class App : Avalonia.Application
     {
         if (Services is not null && ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            desktop.MainWindow = CreateMainWindow(Services);
+            var window = CreateMainWindow(Services);
+            window.PlaySplash();
+            desktop.MainWindow = window;
         }
 
         base.OnFrameworkInitializationCompleted();

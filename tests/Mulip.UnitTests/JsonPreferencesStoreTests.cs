@@ -41,6 +41,7 @@ public sealed class JsonPreferencesStoreTests : IDisposable
             IsSidePanelOpen = false,
             SidePanelWidth = 350,
             SidePanelTabs = [SidePanelTab.Lyrics, SidePanelTab.NowPlaying],
+            SavedAccents = ["#c04080", "yanlış", "#C04080", AccentColors.Default],
             IsCanvasInFront = false,
             VideoVolume = 35,
             RecentSearches = ["gece yolu"],
@@ -53,6 +54,9 @@ public sealed class JsonPreferencesStoreTests : IDisposable
         var loaded = await _store.LoadAsync(Token);
         Assert.Equal(PreferencesLoadStatus.Loaded, loaded.Status);
         Assert.Equivalent(saved, loaded.Preferences, strict: true);
+
+        // Kaydedilen renklerde hazır renk, yanlış yazım ve tekrar kalmaz.
+        Assert.Equal(["#C04080"], loaded.Preferences.SavedAccents);
     }
 
     [Fact]

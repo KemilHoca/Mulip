@@ -50,6 +50,7 @@ public sealed class ParticleField : Control
     private readonly Stopwatch _clock = new();
     private double _time;
     private double _dispersion;
+    private bool _isHeld;
 
     static ParticleField() => AffectsRender<ParticleField>(IsStillProperty, IsDispersingProperty);
 
@@ -104,7 +105,36 @@ public sealed class ParticleField : Control
         set => SetValue(GlowProperty, value);
     }
 
+    /// <summary>Giriş animasyonu bu parçacıkları kendisi yerlerine götürürken alan boş ve durgundur.</summary>
+    public bool IsHeld
+    {
+        get => _isHeld;
+        set
+        {
+            _isHeld = value;
+            UpdateTimer(TopLevel.GetTopLevel(this) is not null);
+            InvalidateVisual();
+        }
+    }
+
     public override void Render(DrawingContext context)
+    {
+        if (_isHeld)
+        {
+            return;
+        }
+
+        foreach (var (particle, position, opacity) in Places())
+        {
+            context.DrawEllipse(_brushes.Get(particle.Color, opacity), null, position, particle.Radius, particle.Radius);
+        }
+    }
+
+    /// <summary>Parçacıkların şu anki yeri ve görünümü.</summary>
+    public IReadOnlyList<Speck> Snapshot() =>
+        [.. Places().Select(place => new Speck(place.Position, place.Particle.Radius, _brushes.ColorOf(place.Particle.Color), place.Opacity))];
+
+    private IEnumerable<(Particle Particle, Point Position, double Opacity)> Places()
     {
         var (width, height) = Bounds.Size;
         var centre = new Point(width / 2, height / 2);
@@ -120,8 +150,7 @@ public sealed class ParticleField : Control
             position += (position - centre) * (_dispersion * _dispersion * 1.8);
 
             var glow = 0.35 + (0.45 * ((Math.Sin((_time * 0.7) + particle.Phase) + 1) / 2));
-            var opacity = glow * Math.Max(0, 1 - _dispersion);
-            context.DrawEllipse(_brushes.Get(particle.Color, opacity), null, position, particle.Radius, particle.Radius);
+            yield return (particle, position, glow * Math.Max(0, 1 - _dispersion));
         }
     }
 
@@ -160,7 +189,7 @@ public sealed class ParticleField : Control
 
     private void UpdateTimer(bool isAttached)
     {
-        _timer.IsEnabled = isAttached && !IsStill;
+        _timer.IsEnabled = isAttached && !IsStill && !_isHeld;
         _clock.Restart();
     }
 
@@ -196,6 +225,8 @@ public sealed class ParticleField : Control
         private const int Steps = 16;
 
         private readonly IBrush[,] _brushes = Create(colors);
+
+        public Color ColorOf(int color) => colors[color];
 
         public IBrush Get(int color, double opacity) => _brushes[color, (int)Math.Round(Math.Clamp(opacity, 0, 1) * Steps)];
 

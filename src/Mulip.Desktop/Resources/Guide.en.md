@@ -4,7 +4,7 @@ The demo has no password and comes with sample songs. Its data is not encrypted;
 A real account is protected by a password and its data is encrypted on disk. Accounts cannot see each other's data.
 The encrypted music format has not been independently reviewed yet, so music and video files can only be added to the demo for now.
 ## Creating an account
-1. Choose Create New Account on the welcome screen. You can pick the theme and accent colour at the bottom of the screen; your account opens with that choice.
+1. Choose Create New Account on the welcome screen. You can pick the theme and accent colour at the bottom of the screen; the palette button at the end lets you pick and save a custom colour. Your account opens with that choice.
 2. In four steps, set the account name, the main password, the backup password and where the account is kept. Back returns to the previous step.
 3. Keep the recovery key somewhere away from this computer. It is shown only once.
 If all three secrets are lost, nobody can open the account.
@@ -109,6 +109,9 @@ Mulip stores audio as lossless FLAC. FLAC is larger; converting from MP3 does no
 On the password screen choose Verify another way. The backup password or the recovery key opens the account; then set a new password in Settings.
 ## I removed my external disk. Where is my account?
 The account cannot be opened without the disk, and no empty library is created. Connect the disk and try again.
+## Where do my saved colours appear?
+On the welcome screen and in Settings > Appearance of every account. Right-click a colour to delete it. To apply the colour chosen on the welcome screen to the open account, press Use the main colour in Settings > Appearance.
+
 ## Why do the colours follow the accent colour?
 Colour theme is on in Settings > Appearance. Turn it off and the dark theme becomes pure black. Reduce motion also turns off page and menu transitions.
 ## Is the internet needed?

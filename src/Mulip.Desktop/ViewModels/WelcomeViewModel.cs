@@ -61,6 +61,13 @@ public sealed partial class WelcomeViewModel : ObservableObject
             OnPropertyChanged(nameof(Swatch));
         };
         Swatches = AccentSwatch.Presets(_localization);
+        Look = new AppearanceViewModel(preferences.Service, preferences, localization);
+        preferences.Service.Changed += (_, _) =>
+        {
+            // Özel renk paleti tercihi kendisi yazar; ekran hemen o renge geçer.
+            _host.ApplyWelcomePreferences();
+            OnPropertyChanged(nameof(Swatch));
+        };
     }
 
     /// <summary>İlk okuma sürerken boştur.</summary>
@@ -103,6 +110,9 @@ public sealed partial class WelcomeViewModel : ObservableObject
             }
         }
     }
+
+    /// <summary>Renk sırasının sonundaki düğmeyle açılan özel renk paleti.</summary>
+    public AppearanceViewModel Look { get; }
 
     [ObservableProperty]
     public partial IReadOnlyList<AccentSwatch> Swatches { get; private set; }

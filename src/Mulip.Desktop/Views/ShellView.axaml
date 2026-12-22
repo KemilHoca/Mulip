@@ -30,7 +30,7 @@
   <Border x:Name="AccentGlow" Background="{DynamicResource Brush.Glow}" IsHitTestVisible="False" />
   <Grid x:Name="ShellContent" RowDefinitions="Auto,*,Auto" IsEnabled="{Binding !IsCovered}">
     <!-- Bildirim satırı: yalnız tercih dosyasında sorun olduğunda görünür -->
-    <Border x:Name="NoticeBar" Grid.Row="0" Padding="16,6"
+    <Border x:Name="NoticeBar" Grid.Row="0" Padding="{DynamicResource Padding.Notice}"
             Background="{DynamicResource Brush.Surface}"
             BorderBrush="{DynamicResource Brush.Warning}" BorderThickness="0,0,0,2"
             IsVisible="{Binding Notice, Converter={x:Static ObjectConverters.IsNotNull}}">
@@ -58,13 +58,8 @@
                     AutomationProperties.Name="{DynamicResource Str.Nav_Toggle}">
               <Path Classes="icon" Data="{DynamicResource Icon.Menu}" />
             </Button>
-            <StackPanel Orientation="Horizontal" Margin="8,0,0,0" Spacing="8" VerticalAlignment="Center"
-                        IsVisible="{Binding IsNavigationExpanded}">
-              <Path Width="24" Height="24" Data="{DynamicResource Icon.Logo}"
-                    Stroke="{DynamicResource Brush.Accent}" StrokeThickness="3.6"
-                    StrokeLineCap="Round" StrokeJoin="Round" />
-              <TextBlock Text="Mulip" FontSize="{DynamicResource FontSize.H2}" FontWeight="Bold" VerticalAlignment="Center" />
-            </StackPanel>
+            <views:MulipLogo x:Name="MenuLogo" Height="32" Margin="8,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" IsVisible="{Binding IsNavigationExpanded}"
+                             Accent="{DynamicResource Brush.Accent}" Ink="{DynamicResource Brush.Text}" />
           </DockPanel>
 
           <DockPanel DockPanel.Dock="Bottom">
@@ -115,8 +110,8 @@
           <ContentControl x:Name="PageHost" Content="{Binding CurrentPage}" views:PageEntrance.Key="{Binding PageKey}"
                           HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
 
-          <!-- Uygulama içi video, sayfanın yerini alır; sayfa değişince küçük pencereye geçer. -->
-          <ContentControl x:Name="VideoHost" Content="{Binding Video.Inline}" IsVisible="{Binding Video.Inline, Converter={x:Static ObjectConverters.IsNotNull}}"
+          <!-- Uygulama içi video, sayfanın yerini alır; sayfa değişince küçük pencereye geçer. Üstünde sayfa ve pencere düğmeleri kalır. -->
+          <ContentControl x:Name="VideoHost" Margin="0,48,0,0" Content="{Binding Video.Inline}" IsVisible="{Binding Video.Inline, Converter={x:Static ObjectConverters.IsNotNull}}"
                           HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
             <ContentControl.ContentTemplate>
               <DataTemplate DataType="vm:VideoPlayerViewModel">
@@ -144,7 +139,7 @@
       <!-- Sağ panel -->
       <Grid x:Name="SidePanel" Grid.Column="2" Width="{Binding SidePanelWidth}"
             IsVisible="{Binding IsSidePanelVisible}">
-        <Border Padding="{DynamicResource Padding.Panel}" Background="{DynamicResource Brush.Surface}" ClipToBounds="True">
+        <Border Padding="{DynamicResource Padding.SidePanel}" Background="{DynamicResource Brush.Surface}" ClipToBounds="True">
           <TabControl x:Name="SidePanelTabs" Classes="panel" ItemsSource="{Binding Tabs}" SelectedItem="{Binding SelectedTab}">
             <TabControl.ItemTemplate>
               <DataTemplate x:DataType="vm:SidePanelTabItem">

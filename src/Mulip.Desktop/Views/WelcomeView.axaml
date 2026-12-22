@@ -21,6 +21,8 @@
           <CheckBox DockPanel.Dock="Right" HorizontalAlignment="Right" Content="{DynamicResource Str.Welcome_ReduceMotion}"
                     IsChecked="{Binding ReduceMotion}" />
           <!-- Tema ve vurgu rengi; yeni hesap da bu seçimle açılır. -->
+          <StackPanel HorizontalAlignment="Center" Spacing="8">
+          <views:SavedAccentsView x:Name="WelcomeSaved" MaxWidth="480" HorizontalAlignment="Center" HorizontalContentAlignment="Center" DataContext="{Binding Look}" />
           <StackPanel x:Name="WelcomeLook" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="12">
             <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
               <RadioButton x:Name="WelcomeDark" GroupName="WelcomeTheme" Content="{DynamicResource Str.Theme_Dark}" IsChecked="{Binding !IsLightTheme}" />
@@ -47,18 +49,26 @@
                 </DataTemplate>
               </ListBox.ItemTemplate>
             </ListBox>
+            <Button x:Name="WelcomePalette" Classes="icon" Classes.active="{Binding Look.IsCustomAccent}" VerticalAlignment="Center"
+                    ToolTip.Tip="{DynamicResource Str.Settings_CustomAccent}" AutomationProperties.Name="{DynamicResource Str.Settings_CustomAccent}">
+              <Path Classes="icon" Data="{DynamicResource Icon.Palette}" />
+              <Button.Flyout>
+                <Flyout Placement="TopEdgeAlignedRight">
+                  <StackPanel x:Name="WelcomePalettePanel" Width="320" Spacing="12" DataContext="{Binding Look}">
+                    <TextBlock Classes="h3" Text="{DynamicResource Str.Settings_CustomAccent}" />
+                    <views:AccentEditorView />
+                  </StackPanel>
+                </Flyout>
+              </Button.Flyout>
+            </Button>
+          </StackPanel>
           </StackPanel>
         </DockPanel>
 
         <ScrollViewer>
           <StackPanel MaxWidth="480" Margin="24,32" VerticalAlignment="Center" Spacing="24">
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="14">
-              <Viewbox Width="52" Height="52">
-                <Path Width="24" Height="24" Data="{DynamicResource Icon.Logo}" Stroke="{DynamicResource Brush.Accent}"
-                      StrokeThickness="3.4" StrokeLineCap="Round" StrokeJoin="Round" />
-              </Viewbox>
-              <TextBlock Text="Mulip" FontSize="{DynamicResource FontSize.Display}" FontWeight="Bold" VerticalAlignment="Center" />
-            </StackPanel>
+            <views:MulipLogo x:Name="WelcomeLogo" Height="104" HorizontalAlignment="Center" ShowsSubtitle="True"
+                             Accent="{DynamicResource Brush.Accent}" Ink="{DynamicResource Brush.Text}" />
 
             <Border x:Name="WelcomeMessage" Classes="card" BorderThickness="1" BorderBrush="{DynamicResource Brush.Warning}"
                     IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}">
@@ -100,13 +110,13 @@
                                 <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
                                   <StackPanel Orientation="Horizontal" Spacing="8">
                                     <TextBlock FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding Name}" />
-                                    <!-- Şifresiz hesap: açık kilit ve etiket (Aşama 13). -->
+                                    <!-- Şifresiz hesap: klasör simgesi ve etiket (özellik turu 2, 23. madde). -->
                                     <StackPanel x:Name="PlainBadge" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center"
                                                 IsVisible="{Binding IsPlain}" ToolTip.Tip="{DynamicResource Str.Plain_BadgeHint}"
                                                 AutomationProperties.Name="{DynamicResource Str.Plain_Badge}">
-                                      <Path Classes="icon" Width="14" Height="14" Data="{DynamicResource Icon.LockOpen}"
-                                            Stroke="{DynamicResource Brush.Warning}" />
-                                      <TextBlock Classes="caption" Foreground="{DynamicResource Brush.Warning}" Text="{DynamicResource Str.Plain_Badge}" />
+                                      <Path Classes="icon" Width="14" Height="14" Stretch="Uniform" Data="{DynamicResource Icon.Folder}"
+                                            Stroke="{DynamicResource Brush.TextMuted}" />
+                                      <TextBlock Classes="muted caption" Text="{DynamicResource Str.Plain_Badge}" />
                                     </StackPanel>
                                   </StackPanel>
                                   <TextBlock Classes="muted caption" Text="{Binding Status}" />
@@ -226,7 +236,7 @@
                           <Border x:Name="PlainWarning" Classes="card" Margin="0,4,0,0" BorderThickness="1" BorderBrush="{DynamicResource Brush.Warning}"
                                   IsVisible="{Binding IsPlain}">
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                              <Path Classes="icon" VerticalAlignment="Top" Data="{DynamicResource Icon.LockOpen}" Stroke="{DynamicResource Brush.Warning}" />
+                              <Path Classes="icon" VerticalAlignment="Top" Data="{DynamicResource Icon.Folder}" Stroke="{DynamicResource Brush.Warning}" />
                               <TextBlock TextWrapping="Wrap" MaxWidth="380" AutomationProperties.LiveSetting="Polite"
                                          Text="{DynamicResource Str.Create_PlainWarning}" />
                             </StackPanel>

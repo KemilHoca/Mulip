@@ -5,6 +5,7 @@ using Avalonia.Platform;
 using Avalonia.Threading;
 using Mulip.Application.Playback;
 using Mulip.Desktop.ViewModels;
+using Mulip.Desktop.Views;
 
 namespace Mulip.Desktop.Services;
 
@@ -17,7 +18,8 @@ public sealed class SystemIntegration(
     ISystemMediaControls media,
     IPowerEvents power,
     ISingleInstance instance,
-    LocalizationService localization) : IDisposable
+    LocalizationService localization,
+    ThemeService theme) : IDisposable
 {
     private const int VolumeStep = 10;
 
@@ -25,13 +27,30 @@ public sealed class SystemIntegration(
     private PlayerViewModel? _player;
     private TrayIcon? _tray;
 
+    /// <summary>
+    /// Renk, hesap açılırken değişir. O sırada uygulama bir saniyeden uzun meşgul kalırsa Windows yeni simgeyi alamaz ve görev
+    /// çubuğunda eskisini bırakır (22.12.2026'da ölçüldü); bu yüzden simge, uygulama boşa çıkınca birkaç kez daha verilir.
+    /// </summary>
+    private readonly DispatcherTimer _icon = new(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(700) };
+    private int _iconRepeats;
+
     /// <summary>Tepsi simgesinin menüsü; tepsi kapalıyken boştur.</summary>
     public NativeMenu? TrayMenu => _tray?.Menu;
 
     public void Attach(Window window)
     {
         _window = window;
-        window.Icon = new WindowIcon(AssetLoader.Open(new Uri("avares://Mulip.Desktop/Assets/Mulip.ico")));
+        ShowIcon();
+        theme.AccentChanged += (_, _) =>
+        {
+            ShowIcon();
+            RepeatIcon();
+        };
+        _icon.Tick += (_, _) =>
+        {
+            _icon.IsEnabled = --_iconRepeats > 0;
+            ShowIcon();
+        };
         window.Opened += OnOpened;
         window.Closing += OnClosing;
 
@@ -49,8 +68,22 @@ public sealed class SystemIntegration(
         instance.ActivationRequested += (_, _) => Post(ShowWindow);
     }
 
+    private void ShowIcon()
+    {
+        _window!.Icon = AppIcon.Create(theme.Accent);
+        _tray?.Icon = _window.Icon;
+    }
+
+    private void RepeatIcon()
+    {
+        _iconRepeats = 3;
+        _icon.Stop();
+        _icon.Start();
+    }
+
     public void Dispose()
     {
+        _icon.Stop();
         media.Show(null);
         RemoveTray();
     }
@@ -73,6 +106,7 @@ public sealed class SystemIntegration(
     private void OnOpened(object? sender, EventArgs e)
     {
         _window!.Opened -= OnOpened;
+        RepeatIcon();
         if (_window.TryGetPlatformHandle() is { } handle)
         {
             media.Attach(handle.Handle);
@@ -82,7 +116,8 @@ public sealed class SystemIntegration(
     /// <summary>X düğmesi, kullanıcı seçtiyse tepsiye küçültür. Bilgisayar kapanırken pencere her zaman kapanır.</summary>
     private void OnClosing(object? sender, WindowClosingEventArgs e)
     {
-        if (_tray is not null && e.CloseReason == WindowCloseReason.WindowClosing && !e.IsProgrammatic)
+        var isByUser = !e.IsProgrammatic || _window is ShellWindow { IsClosingByUser: true };
+        if (_tray is not null && e.CloseReason == WindowCloseReason.WindowClosing && isByUser)
         {
             e.Cancel = true;
             if (host.Shell?.Video is { PictureInPicture: null } video)

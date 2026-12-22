@@ -62,7 +62,13 @@ public sealed class ThemeService
             }
         }
 
+        var isNewAccent = _current.Accent != preferences.Accent;
         _current = preferences;
+        if (isNewAccent)
+        {
+            AccentChanged?.Invoke(this, EventArgs.Empty);
+        }
+
         application.RequestedThemeVariant = preferences.Theme switch
         {
             ThemeMode.Light => ThemeVariant.Light,
@@ -110,6 +116,11 @@ public sealed class ThemeService
 
         _overrides = resources;
     }
+
+    /// <summary>Seçilen vurgu rengi, <c>#RRGGBB</c>; pencere ve tepsi simgesi bunu izler.</summary>
+    public string Accent => _current.Accent;
+
+    public event EventHandler? AccentChanged;
 
     private sealed class Overrides : ResourceDictionary;
 

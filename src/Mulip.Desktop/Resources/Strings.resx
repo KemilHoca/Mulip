@@ -932,6 +932,9 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Year_Empty" xml:space="preserve"><value>Bu yıl için dinleme yok.</value></data>
   <data name="Year_Months" xml:space="preserve"><value>Aylara göre dinleme süresi</value></data>
   <data name="Common_Close" xml:space="preserve"><value>Kapat</value></data>
+  <data name="Common_WindowMinimize" xml:space="preserve"><value>Küçült</value></data>
+  <data name="Common_WindowMaximize" xml:space="preserve"><value>Ekranı kapla</value></data>
+  <data name="Common_WindowRestore" xml:space="preserve"><value>Önceki boyuta dön</value></data>
   <data name="Stats_Sample" xml:space="preserve"><value>Demo'nun ilk 90 günlük dinleme geçmişi ve hedefleri örnektir. Siz dinledikçe kendi dinlemeleriniz de eklenir.</value></data>
   <data name="Player_ShuffleOff" xml:space="preserve"><value>Karıştırma kapalı</value></data>
   <data name="Player_ShuffleRandom" xml:space="preserve"><value>Karıştırma açık: rastgele</value></data>
@@ -1227,6 +1230,12 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Accent_Code" xml:space="preserve"><value>Renk kodu</value></data>
   <data name="Accent_InvalidCode" xml:space="preserve"><value>Renk kodu #00A878 gibi olmalı: # ve altı karakter (0–9, A–F).</value></data>
   <data name="Accent_Hint" xml:space="preserve"><value>Yazılar okunsun diye rengin tonu temaya göre biraz açılabilir veya koyulabilir.</value></data>
+  <data name="Accent_Save" xml:space="preserve"><value>Rengi kaydet</value></data>
+  <data name="Accent_UseMain" xml:space="preserve"><value>Ana rengi kullan</value></data>
+  <data name="Accent_UseMainHint" xml:space="preserve"><value>Açılış ekranında seçtiğiniz rengi bu hesaba uygular.</value></data>
+  <data name="Accent_Saved" xml:space="preserve"><value>Kaydedilen renkler (silmek için sağ tık)</value></data>
+  <data name="Accent_AlreadySaved" xml:space="preserve"><value>Bu renk kayıtlı.</value></data>
+  <data name="Accent_SavedFull" xml:space="preserve"><value>En çok 12 renk kaydedilir. Yer açmak için kayıtlı bir renge sağ tıklayıp silin.</value></data>
   <data name="Scale_Small" xml:space="preserve"><value>Küçük</value></data>
   <data name="Scale_Normal" xml:space="preserve"><value>Normal</value></data>
   <data name="Scale_Large" xml:space="preserve"><value>Büyük</value></data>

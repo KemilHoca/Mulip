@@ -72,6 +72,15 @@ public sealed class AppearanceTests
     }
 
     [Fact]
+    public void Maximized_size_saved_as_normal_opens_maximized_with_a_usable_normal_size()
+    {
+        var screen = new ScreenArea(new PixelRect(0, 0, 2560, 1368), 1.5, IsPrimary: true);
+        var fitted = new WindowPlacement(-11, -11, 2560 / 1.5, 912, IsMaximized: false).FitTo([screen]);
+        Assert.True(fitted.IsMaximized);
+        Assert.True(fitted is { X: > 0, Y: > 0, Width: <= 1240, Height: <= 780 }, $"{fitted}");
+    }
+
+    [Fact]
     public void Window_larger_than_the_screen_is_shrunk()
     {
         var small = new ScreenArea(new PixelRect(0, 0, 1366, 728), 1.5, IsPrimary: true);

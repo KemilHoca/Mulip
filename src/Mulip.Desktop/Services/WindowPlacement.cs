@@ -15,6 +15,10 @@ public sealed record WindowPlacement(int X, int Y, double Width, double Height, 
     private const int GrabWidth = 120;
     private const int GrabHeight = 40;
 
+    /// <summary>Pencerenin ilk açılıştaki boyutu (ShellWindow.axaml).</summary>
+    private const double StandardWidth = 1240;
+    private const double StandardHeight = 780;
+
     /// <summary>
     /// Pencereyi bağlı ekranlardan birine sığdırır. Kayıtlı ekran artık yoksa ana ekranın ortasına alınır.
     /// </summary>
@@ -29,8 +33,18 @@ public sealed record WindowPlacement(int X, int Y, double Width, double Height, 
         var isReachable = screen is not null;
         screen ??= screens.FirstOrDefault(item => item.IsPrimary) ?? screens[0];
         var area = screen.WorkingArea;
-        var width = Math.Min(Width, area.Width / screen.Scaling);
-        var height = Math.Min(Height, area.Height / screen.Scaling);
+        var (fullWidth, fullHeight) = (area.Width / screen.Scaling, area.Height / screen.Scaling);
+        if (!IsFullScreen && X < area.X && Y < area.Y && Width >= fullWidth - 1 && Height >= fullHeight - 1)
+        {
+            // Büyütülmüş pencerenin ölçüsü "normal" diye kaydedilmiş; küçültünce ekrandan taşmasın.
+            var (standardWidth, standardHeight) = (Math.Min(StandardWidth, fullWidth * 0.9), Math.Min(StandardHeight, fullHeight * 0.9));
+            return new(
+                area.X + (int)((fullWidth - standardWidth) * screen.Scaling / 2), area.Y + (int)((fullHeight - standardHeight) * screen.Scaling / 2),
+                standardWidth, standardHeight, IsMaximized: true);
+        }
+
+        var width = Math.Min(Width, fullWidth);
+        var height = Math.Min(Height, fullHeight);
         var (pixelWidth, pixelHeight) = ((int)(width * screen.Scaling), (int)(height * screen.Scaling));
         return this with
         {
@@ -66,6 +80,7 @@ public sealed class WindowPlacementService(IDocumentStore device)
     private IDocumentStore? _account;
     private WindowPlacement? _current;
     private WindowPlacement? _saved;
+    private bool _isTrackPending;
 
     public void Attach(Window window)
     {
@@ -109,6 +124,7 @@ public sealed class WindowPlacementService(IDocumentStore device)
     /// <summary>Alan kapanmadan önceki son kayıt. Arayüz iş parçacığı beklerken de bitebilir.</summary>
     public Task CloseAsync(bool isFullScreen)
     {
+        TrackPending();
         _save.Stop();
         var account = _account;
         _account = null;
@@ -138,9 +154,27 @@ public sealed class WindowPlacementService(IDocumentStore device)
         }
     }
 
-    /// <summary>Ekranı kaplayan pencerenin eski yeri korunur; küçültünce oraya döner.</summary>
+    /// <summary>
+    /// Büyütülürken yeni ölçü, "büyütüldü" bilgisinden önce gelebilir. İkisi de yerine otursun diye kayıt bir sonraki işe bırakılır.
+    /// </summary>
     private void Track()
     {
+        if (!_isTrackPending)
+        {
+            _isTrackPending = true;
+            Dispatcher.UIThread.Post(TrackPending);
+        }
+    }
+
+    /// <summary>Ekranı kaplayan pencerenin eski yeri korunur; küçültünce oraya döner.</summary>
+    private void TrackPending()
+    {
+        if (!_isTrackPending)
+        {
+            return;
+        }
+
+        _isTrackPending = false;
         if (_window is not { IsVisible: true } window || window.WindowState is WindowState.Minimized or WindowState.FullScreen)
         {
             return;

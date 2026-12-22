@@ -932,6 +932,9 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Year_Empty" xml:space="preserve"><value>No plays in this year.</value></data>
   <data name="Year_Months" xml:space="preserve"><value>Listening time by month</value></data>
   <data name="Common_Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Common_WindowMinimize" xml:space="preserve"><value>Minimize</value></data>
+  <data name="Common_WindowMaximize" xml:space="preserve"><value>Maximize</value></data>
+  <data name="Common_WindowRestore" xml:space="preserve"><value>Restore</value></data>
   <data name="Stats_Sample" xml:space="preserve"><value>The demo's first 90 days of listening history and its goals are sample data. Your own plays are added as you listen.</value></data>
   <data name="Player_ShuffleOff" xml:space="preserve"><value>Shuffle off</value></data>
   <data name="Player_ShuffleRandom" xml:space="preserve"><value>Shuffle on: random</value></data>
@@ -1227,6 +1230,12 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Accent_Code" xml:space="preserve"><value>Colour code</value></data>
   <data name="Accent_InvalidCode" xml:space="preserve"><value>The colour code must look like #00A878: # and six characters (0–9, A–F).</value></data>
   <data name="Accent_Hint" xml:space="preserve"><value>The shade may be lightened or darkened slightly to keep text readable in each theme.</value></data>
+  <data name="Accent_Save" xml:space="preserve"><value>Save colour</value></data>
+  <data name="Accent_UseMain" xml:space="preserve"><value>Use the main colour</value></data>
+  <data name="Accent_UseMainHint" xml:space="preserve"><value>Applies the colour chosen on the welcome screen to this account.</value></data>
+  <data name="Accent_Saved" xml:space="preserve"><value>Saved colours (right-click to delete)</value></data>
+  <data name="Accent_AlreadySaved" xml:space="preserve"><value>This colour is saved.</value></data>
+  <data name="Accent_SavedFull" xml:space="preserve"><value>You can save up to 12 colours. Right-click a saved colour and delete it to make room.</value></data>
   <data name="Scale_Small" xml:space="preserve"><value>Small</value></data>
   <data name="Scale_Normal" xml:space="preserve"><value>Normal</value></data>
   <data name="Scale_Large" xml:space="preserve"><value>Large</value></data>

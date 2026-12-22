@@ -55,9 +55,18 @@ Bu dosya, son Windows kurulum paketinden (`Mulip-0.12.0-windows-x64-kurulum.exe`
 - Tam ekranda ve alt oynatıcı çubuğunda şarkıyı favoriye ekleyince kalbin içi dolar ve küçük kalpler yukarı süzülür.
 - **Hareketi azalt** ayarı açıksa bunların hiçbiri oynamaz.
 
+## Yeni özellik: Görünüm
+
+- Yeni logo: birbirine geçen üç halkanın ortasında oynat üçgeni. Açılış ekranında, sol menüde ve uygulama simgesinde kullanılıyor; rengi seçilen vurgu rengine uyuyor.
+- Uygulama açılırken kısa bir giriş animasyonu oynuyor: logo dönüyor, yazısı içinden çıkıyor ve bütün ekrana yayılan parçacıklara dağılıp hesap ekranını açıyor. Parçacıkların bir kısmı açılış ekranında süzülmeye devam ediyor. Tıklayınca veya bir tuşa basınca geçilir; **Hareketi azalt** açıksa oynamaz.
+- Windows'ta üstteki pencere çubuğu kalktı. Sayfa en üste kadar uzanır; küçült, büyüt ve kapat düğmeleri sağ üstte temanın renkleriyle durur. Pencereyi üstteki boşluktan tutup taşıyabilirsin.
+- Açılış ekranındaki renklerin sonuna özel renk paleti düğmesi eklendi.
+- **Rengi kaydet** ile en çok 12 özel renk saklanır. Kaydedilen renkler açılış ekranında ve bütün hesapların **Ayarlar > Görünüm** bölümünde ortaktır; sağ tıklayınca silinir.
+- Açılış ekranında seçilen renk ana renktir; yeni hesap bu renkle açılır. Var olan bir hesapta **Ana rengi kullan** düğmesi aynı rengi tek tuşla uygular.
+
 ## Değişen davranış
 
-- Uygulama açılınca her zaman hesap listesi gelir. Şifresiz hesapların yanında açık kilit simgesi ve **Şifresiz** etiketi bulunur.
+- Uygulama açılınca her zaman hesap listesi gelir. Şifresiz hesapların yanında klasör simgesi ve **Şifresiz** etiketi bulunur.
 - Bir hesaptan çıkınca da parola ekranı yerine hesap listesi açılır.
 - İstatistiklerde sıralamadaki bir sanatçıya veya albüme tıklayınca sayfası açılır, şarkıya tıklayınca şarkı çalar, türe tıklayınca o türün şarkıları listelenir.
 - **Boşluk** tuşu uygulamanın her yerinde oynatır ve duraklatır; artık seçili düğmeye basmaz. Düğmelere **Enter** ile basılır.
@@ -66,6 +75,8 @@ Bu dosya, son Windows kurulum paketinden (`Mulip-0.12.0-windows-x64-kurulum.exe`
 
 ## Düzeltilen hatalar
 
+- Hesaba girince görev çubuğundaki simge bazen önceki renkte kalıyordu; düzeltildi.
+- Büyütülmüş pencere küçültülünce bazen ekrandan taşıyordu; düzeltildi.
 - Yumuşak geçiş, şarkı kendiliğinden bitince duyulmuyordu. Şarkıların çoğu birkaç saniyelik sessizlikle bittiği için geçiş sessizliğin içinde kalıyordu. Artık geçiş sesin gerçekten bittiği yere göre başlar.
 - İstatistik grafiklerine tıklayınca çıkan yeşil çerçeve kaldırıldı.
 - Tam ekranda pencere daralınca artık önce sözler ve sıra paneli daralır, kapak en son küçülür.

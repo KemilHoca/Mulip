@@ -146,6 +146,7 @@
     </DataTemplate>
   </Window.DataTemplates>
 
+  <Panel x:Name="WindowArea">
   <LayoutTransformControl x:Name="InterfaceScale" LayoutTransform="{DynamicResource Interface.Scale}">
   <Panel>
     <!-- Karşılama ekranı veya açık çalışma alanı. Kutu açıkken klavyeyle de kullanılamaz. -->
@@ -162,4 +163,8 @@
     </Border>
   </Panel>
   </LayoutTransformControl>
+
+  <!-- Başlık çubuğu yoktur; düğmeler sayfanın, kutuların ve balonların üstünde durur ve arayüz ölçeğiyle büyümez. -->
+  <views:WindowButtons x:Name="OwnButtons" HorizontalAlignment="Right" VerticalAlignment="Top" />
+  </Panel>
 </Window>

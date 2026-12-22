@@ -15,7 +15,7 @@
         </LinearGradientBrush>
       </views:ArtworkBackground.OpacityMask>
     </views:ArtworkBackground>
-    <ScrollViewer>
+    <ScrollViewer Classes="page">
       <StackPanel Margin="{DynamicResource Padding.Page}" Spacing="24">
         <DockPanel>
           <Button x:Name="CustomizeHome" DockPanel.Dock="Right" Classes="icon" VerticalAlignment="Top" Command="{Binding CustomizeCommand}"
