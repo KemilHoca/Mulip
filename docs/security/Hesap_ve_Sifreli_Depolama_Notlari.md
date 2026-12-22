@@ -1,8 +1,8 @@
 # Hesap ve Şifreli Depolama: Uygulama Notları
 
-**Kapsam:** Aşama 4 ve 5 (16 Aralık 2026). Belge 03'ün nasıl uygulandığını ve bağımsız incelemede bakılacak yerleri anlatır.
+**Kapsam:** Aşama 4 ve 5 (16 Aralık 2026). Belge 03'ün nasıl uygulandığını ve incelemede bakılacak yerleri anlatır.
 
-> **İnceleme durumu:** Kod otomatik testlerden geçti. Bağımsız güvenlik incelemesi **yapılmadı.** O zamana kadar tek kopyası Mulip'te olan önemli veri saklanmamalıdır.
+> **İnceleme durumu:** Kod otomatik testlerden geçti. Bağımsız güvenlik incelemesi **yapılmadı;** 23.12.2026 kararıyla şart değildir, incelemeyi Claude yapar (Belge 03 §5). Tek kopyası Mulip'te olan önemli veri saklanmamalıdır.
 
 ## Anahtarlar
 
@@ -56,7 +56,7 @@ Hesabın görünen adı ve klasörü, parola girmeden listelenebilmesi için `Ac
 - .NET'te yazılan parola metninin bellekteki her kopyası silinemez. Master Key tek yerde tutulur ve kapanınca sıfırlanır.
 - Zayıf bir parola Argon2id ile bile tahmin edilebilir.
 
-## Bağımsız incelemede bakılacaklar
+## İncelemede bakılacaklar
 
 - [ ] `Security/KeyEnvelope.cs`: KDF ayarları, AAD kapsamı, sınır değerleri
 - [ ] `Security/EncryptedBlob.cs`: dosya düzeni, DEK sarma, AAD

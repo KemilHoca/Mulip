@@ -52,6 +52,11 @@ public sealed class AccountArtworkTests : IDisposable
             imageId = LibraryIndex.Of(library.Current).PhotoOf(library.Current.Artists.Single(item => item.Id == artist))!.Value;
             Assert.Null(session.Artwork.PublicPathOf(imageId));
             Assert.Empty(await session.Inspector.InspectAllAsync());
+
+            var usage = await session.Inspector.MeasureAsync();
+            var image = new FileInfo(Path.Combine(folder, "Artwork", $"{imageId:D}.jpg.enc"));
+            Assert.Equal((0, 0, image.Length), (usage.Songs, usage.Videos, usage.Images));
+            Assert.True(usage.Other > 0);
         }
 
         var files = Directory.GetFiles(folder, "*", SearchOption.AllDirectories);

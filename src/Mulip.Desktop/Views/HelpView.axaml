@@ -59,12 +59,24 @@
           <TextBlock Classes="h3" Text="{DynamicResource Str.Help_About}" />
           <SelectableTextBlock x:Name="AppVersion" Text="{Binding VersionText}" />
           <TextBlock Classes="muted" Text="{Binding Technology}" />
+          <TextBlock x:Name="MulipLicense" Margin="0,8,0,0" FontWeight="SemiBold" TextWrapping="Wrap" Text="{DynamicResource Str.Help_License}" />
+          <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource Str.Help_LicenseText}" />
           <TextBlock Classes="muted" Text="{DynamicResource Str.Help_LinkHint}" />
           <WrapPanel ItemSpacing="8" LineSpacing="8">
             <Button x:Name="OpenRepository" Classes="action" Content="{DynamicResource Str.Help_Repository}" Command="{Binding OpenRepositoryCommand}" />
             <Button x:Name="ShowLicenses" Classes="action" Content="{DynamicResource Str.Help_Licenses}" Command="{Binding ShowLicensesCommand}" />
             <Button x:Name="HelpMail" Classes="action" Content="{DynamicResource Str.Help_Mail}" Command="{Binding SendMailCommand}" IsVisible="{Binding HasContact}" />
           </WrapPanel>
+          <!-- "Built by" ve GitHub işareti iki dilde de aynıdır. -->
+          <Button x:Name="BuiltBy" Classes="link" Margin="0,8,0,0" Command="{Binding OpenDeveloperPageCommand}"
+                  ToolTip.Tip="{DynamicResource Str.Help_BuiltByAction}" AutomationProperties.Name="{DynamicResource Str.Help_BuiltByAction}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str.Help_BuiltBy}" />
+              <Path Width="18" Height="18" Stretch="Uniform" VerticalAlignment="Center" Data="{DynamicResource Icon.GitHub}"
+                    Fill="{DynamicResource Brush.AccentText}" />
+              <TextBlock VerticalAlignment="Center" FontWeight="SemiBold" Text="KemilHoca" />
+            </StackPanel>
+          </Button>
         </StackPanel>
       </Border>
     </StackPanel>

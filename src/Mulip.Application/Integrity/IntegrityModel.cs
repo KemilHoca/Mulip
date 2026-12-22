@@ -1,3 +1,5 @@
+using Mulip.Application.Workspaces;
+
 namespace Mulip.Application.Integrity;
 
 public enum IntegrityProblem
@@ -94,6 +96,11 @@ public interface IWorkspaceInspector
 
     /// <summary>Bütün dosyaları doğrular; yalnız sağlam kopyası olanları onarır.</summary>
     Task<IReadOnlyList<IntegrityFinding>> InspectAllAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>Mulip'in bu alana yazdığı dosyaların boyutunu türlerine göre toplar.</summary>
+    /// <exception cref="IOException">Klasör okunamadı.</exception>
+    /// <exception cref="UnauthorizedAccessException">Klasörü okuma izni yok.</exception>
+    Task<StorageUsage> MeasureAsync(CancellationToken cancellationToken = default);
 }
 
 public interface IIntegrityStore

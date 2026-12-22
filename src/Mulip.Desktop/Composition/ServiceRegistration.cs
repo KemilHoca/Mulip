@@ -187,6 +187,7 @@ public static class ServiceRegistration
         services.AddScoped<TrashViewModel>();
         services.AddScoped<AccountSettingsViewModel>();
         services.AddScoped<IntegrityViewModel>();
+        services.AddScoped<StorageUsageViewModel>();
         services.AddScoped<OperationHistoryViewModel>();
         services.AddScoped<ListeningSettingsViewModel>();
         services.AddScoped<AppearanceViewModel>();

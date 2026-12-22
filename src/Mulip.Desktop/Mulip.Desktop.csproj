@@ -36,6 +36,8 @@
     <!-- Üçüncü taraf lisansları hem uygulamanın içinde hem paketin klasöründe durur. -->
     <EmbeddedResource Include="Resources\Licenses.txt" LogicalName="Licenses.txt" />
     <None Include="Resources\Licenses.txt" Link="THIRD-PARTY-LICENSES.txt" CopyToOutputDirectory="Never" CopyToPublishDirectory="PreserveNewest" />
+    <!-- Mulip'in kendi lisansı; paketin klasöründe durur. -->
+    <None Include="..\..\LICENSE" Link="LICENSE.txt" CopyToOutputDirectory="Never" CopyToPublishDirectory="PreserveNewest" />
     <EmbeddedResource Include="Resources\Countries.tsv" LogicalName="Countries.tsv" />
     <!-- WithCulture=false: ".tr" ve ".en" uydu derlemesi sanılmasın. -->
     <EmbeddedResource Include="Resources\Guide.tr.md" LogicalName="Guide.tr.md" WithCulture="false" />

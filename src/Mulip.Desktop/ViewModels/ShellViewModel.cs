@@ -343,6 +343,11 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
             page.SetActive(page == CurrentPage);
         }
 
+        if (CurrentPage is SettingsViewModel settings)
+        {
+            _ = settings.Storage.RefreshAsync();
+        }
+
         OnPropertyChanged(nameof(SelectedNavigationItem));
         OnPropertyChanged(nameof(CurrentPage));
         OnPropertyChanged(nameof(PageKey));

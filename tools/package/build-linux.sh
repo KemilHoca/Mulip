@@ -35,7 +35,7 @@ find "$app" -type d -exec chmod 755 {} +
 find "$app" -type f -exec chmod 644 {} +
 chmod 755 "$app/Mulip.Desktop" "$app/ffmpeg/ffmpeg" "$app/ffmpeg/ffprobe"
 if [ -f "$app/createdump" ]; then chmod 755 "$app/createdump"; fi
-for required in Mulip.Desktop ffmpeg/ffmpeg ffmpeg/FFMPEG-LICENSE.txt THIRD-PARTY-LICENSES.txt; do
+for required in Mulip.Desktop ffmpeg/ffmpeg ffmpeg/FFMPEG-LICENSE.txt THIRD-PARTY-LICENSES.txt LICENSE.txt; do
     [ -f "$app/$required" ] || { echo "Pakette eksik dosya: $required" >&2; exit 1; }
 done
 

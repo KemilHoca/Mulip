@@ -10,6 +10,7 @@ Her sürümde baştan uygulanır. Sürümü GitHub'da yayımlamak size aittir; h
 - [ ] `dotnet list Mulip.sln package --vulnerable --include-transitive` açık bildirmedi.
 - [ ] Performans ölçüldü: `MULIP_PERFORMANCE=1` ile Release derlemede `PerformanceTests`.
 - [ ] README'deki özellik listesi ve bilinen sınırlar güncel.
+- [ ] `Güncelleme Notları.md` içinde "Hazırlanan sürüm" başlığına sürüm numarası ve tarih yazıldı.
 
 ## 2. Paketleri yapma
 
@@ -33,7 +34,7 @@ Asıl verinize dokunmadan denemek için önce `MULIP_DATA_DIRECTORY` değişkeni
 | Deneme | 0.12.0 sonucu (17.12.2026) |
 |---|---|
 | Windows ZIP: Türkçe harfli klasörde açma, demo | Geçti |
-| Windows kurulum: kurma, açma, üzerine kurma, kaldırma; hesap verisinin kalması | Geçti (sessiz kurulumla) |
+| Windows kurulum: kurma, açma, üzerine kurma, kaldırma; hesap verisinin kalması | Geçti (sessiz kurulumla). Yeni kurulum ekranı 23.12.2026'da küçük deneme içeriğiyle gezildi; asıl paketle **denenmedi** |
 | Linux DEB: kurma, açma, şarkı çalma, medya kutusu, yeniden kurma, kaldırma; verinin kalması | Geçti (Ubuntu 24.04, WSL) |
 | Linux AppImage: açma | Geçti (aynı sistem) |
 | Linux: gerçek bilgisayarda ses, uyku, tepsi simgesi, ekran kartıyla video ekleme | **Denenmedi** |
@@ -45,18 +46,19 @@ Asıl verinize dokunmadan denemek için önce `MULIP_DATA_DIRECTORY` değişkeni
 
 Hukuki görüş değildir.
 
-- [ ] Paketlerde `THIRD-PARTY-LICENSES.txt` ve `ffmpeg/FFMPEG-LICENSE.txt` var (betikler denetler).
+- [ ] Paketlerde `LICENSE.txt`, `THIRD-PARTY-LICENSES.txt` ve `ffmpeg/FFMPEG-LICENSE.txt` var (betikler denetler).
 - [ ] FFmpeg'in **tam karşılık gelen kaynak kodu** sürüm sayfasında sunuldu. En güvenli yol, kaynakları aynı GitHub sürümüne eklemektir:
   - FFmpeg kaynağı: `https://github.com/FFmpeg/FFmpeg/archive/945159fc5b.tar.gz`
   - Derleme betikleri ve içindeki kitaplıkların tam sürümleri: `https://github.com/FFmpeg-Builds/FFmpeg-Builds` deposunun `autobuild-2026-11-30-12-45` etiketi
   - macOS için: `tools/ffmpeg/build-macos.sh` içindeki kaynak arşivleri
 - [ ] `docs/licenses/texts/FFMPEG-NOTICE.txt` içindeki kitaplık listesi, kullanılan derlemeyle karşılaştırıldı.
 - [ ] H.264 ve AAC patent durumu, yayımlanacak ülkeler için değerlendirildi.
-- [ ] Mulip'in kendi lisansı seçildi (`LICENSE` dosyası). Seçilmezse kodu başkaları kullanamaz; "tüm hakları saklıdır" sayılır.
+- [x] Mulip'in kendi lisansı yazıldı (`LICENSE`, telif sahibi KemilHoca, 23.12.2026).
 
 ## 5. Yayın öncesi kapılar
 
-- [ ] Şifrelemenin bağımsız güvenlik incelemesi ([Hesap notları](security/Hesap_ve_Sifreli_Depolama_Notlari.md), [Yedek biçimi](security/Yedek_Bicimi.md), [Müzik biçimi](security/Sifreli_Muzik_Bicimi.md)). Yapılmadıysa sürüm açıklamasında yazılmalıdır.
+- [ ] Sürüm açıklamasında "Şifreleme bağımsız bir güvenlik incelemesinden geçmedi" yazıyor.
+- [ ] Yalnız şifreli müzik içeren sürümde: Belge 03 §5'teki yayın koşulları tamamlandı ([Hesap notları](security/Hesap_ve_Sifreli_Depolama_Notlari.md), [Yedek biçimi](security/Yedek_Bicimi.md), [Müzik biçimi](security/Sifreli_Muzik_Bicimi.md)).
 - [ ] Paketlerin imzasız olduğu sürüm açıklamasında yazıyor:
   - Windows "Bilinmeyen yayıncı" uyarısı verir: **Ek bilgi > Yine de çalıştır**.
   - macOS'ta **Sistem Ayarları > Gizlilik ve Güvenlik > Yine de Aç** gerekir.
@@ -66,4 +68,4 @@ Hukuki görüş değildir.
 1. `main` dalı güncel ve GitHub'a gönderilmiş olmalıdır.
 2. GitHub'da **Releases > Draft a new release** deyin, `v0.12.0` gibi bir etiket yazın.
 3. Paketleri, SHA-256 özetlerini (betikler yazar) ve kaynak arşivlerini ekleyin.
-4. Yenilikleri, bilinen sınırları ve denenmeyenleri yazın; ilk sürüm için **Set as a pre-release** işaretleyin.
+4. `Güncelleme Notları.md` dosyasındaki yenilikleri, bilinen sınırları ve denenmeyenleri yazın; ilk sürüm için **Set as a pre-release** işaretleyin.

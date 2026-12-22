@@ -68,7 +68,8 @@ Akademik çekirdeği nihai mimariden koparan veya sonradan çöpe atılacak bir 
 
 ## 6. Güvenlik ve veri koruma
 
-- Kriptografik protokolü kendin icat etme. Şifreli medya için rastgele erişim/seek, prototip ve güvenlik incelemesi olmadan üretim kodu yazma.
+- Kriptografik protokolü kendin icat etme. Yayımlanmış ve incelenmiş yöntemleri kullan. Şifreli müzik ve video, Belge 03 §5'teki yayın koşulları (23.12.2026 kararı) tamamlanmadan yayımlanmaz.
+- Şifrelemeyi Claude yazar, inceler ve test eder; kullanıcı yaklaşık 1 hafta dener. Bağımsız inceleme şart değildir, ama yapılmadığı kullanıcıya açıkça yazılır; yapılmış gibi gösterilmez.
 - Paket, codec, lisans ve platform uyumluluğunu güncel resmî kaynaklardan doğrula; doğrulanmayan uyumluluk iddiasında bulunma.
 - Parola, kurtarma anahtarı, Master Key, DEK, özel anahtar veya çözülmüş medya içeriğini loglama.
 - Şifreli hesaplar için plaintext medya kalıcı depolama oluşturma. Şifresiz hesap kullanıcının kurulumda bilerek seçtiği ayrı bir hesap türüdür (Belge 01 §3.1, 18.12.2026); şifreli hesabın kod yollarına karışmaz, birbirine dönüştürülmez ve birleştirilmez.

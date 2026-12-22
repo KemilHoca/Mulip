@@ -24,7 +24,7 @@ dotnet publish (Join-Path $root 'src\Mulip.Desktop') -c Release -r win-x64 --sel
 if ($LASTEXITCODE -ne 0) { throw "Derleme basarisiz: $LASTEXITCODE" }
 # Hata ayiklama simgeleri pakete girmez (100 MB).
 Get-ChildItem $folder -Recurse -Filter *.pdb | Remove-Item
-foreach ($required in 'Mulip.Desktop.exe', 'ffmpeg\ffmpeg.exe', 'ffmpeg\FFMPEG-LICENSE.txt', 'THIRD-PARTY-LICENSES.txt') {
+foreach ($required in 'Mulip.Desktop.exe', 'ffmpeg\ffmpeg.exe', 'ffmpeg\FFMPEG-LICENSE.txt', 'THIRD-PARTY-LICENSES.txt', 'LICENSE.txt') {
     if (-not (Test-Path (Join-Path $folder $required))) { throw "Pakette eksik dosya: $required" }
 }
 

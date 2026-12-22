@@ -219,7 +219,7 @@ Windows medya kutusu için `Mulip.Platform` ve `Mulip.Desktop`, Windows'ta `net1
 
 ### 10.4 Şifreli medya akışı
 
-**[TEKNİK KARAR] (Aşama 7, kullanıcı onaylı):** Müzik için Google Tink'in yayımlanmış `AES256_GCM_HKDF_1MB` biçimi uygulandı; inceleme bitene kadar uygulamaya bağlanmaz. Ayrıntı: `docs/security/Sifreli_Muzik_Bicimi.md`. Aşağıdaki özel biçim adayı bu kararla bırakıldı.
+**[TEKNİK KARAR] (Aşama 7, kullanıcı onaylı):** Müzik için Google Tink'in yayımlanmış `AES256_GCM_HKDF_1MB` biçimi uygulandı; Belge 03 §5'teki yayın koşulları tamamlanmadan şifreli hesaplarda yayımlanmaz. Ayrıntı: `docs/security/Sifreli_Muzik_Bicimi.md`. Aşağıdaki özel biçim adayı bu kararla bırakıldı.
 
 Eski aday: dosya başına DEK; rastgele erişimli bağımsız AEAD blokları. XChaCha20-Poly1305 her blok için ayrı 24 bayt nonce ile kullanılabilir; AAD file UUID, format version, chunk index ve chunk length'e bağlanır. Dosyanın toplam boyutu/blok sayısı authenticated footer veya authenticated manifest ile bağlanır; eksik/yeniden sıralı blok saptanır. Bu özel format prototip ve güvenlik incelemesi olmadan üretim formatı sayılmaz. Sıralı SecretStream backup pipeline için adaydır; random-seek media container yerine geçmez.
 
@@ -300,6 +300,7 @@ Local technical logs, no secrets/content. Notification history 7d. Operation his
 - User account data is outside executable folder; running executable from external drive does not automatically move account data.
 - App manual GitHub releases; no auto-update.
 - **[TEKNİK KARAR — 17.12.2026, Aşama 12]** Paketleri `tools/package` betikleri yapar: Windows ZIP ve Inno Setup, Linux DEB ve AppImage, macOS DMG. İndirilen araçlar sürüm ve SHA-256 ile sabittir. `.github/workflows` içindeki iş akışları derler, test eder ve elle istenince paket yapar; depoya yazmaz, sürüm yayımlamaz.
+- **[TEKNİK KARAR — 23.12.2026]** Windows kurulum ekranı Inno Setup'ın kendi görünüm ayarlarıyla Mulip'e uydurulur (koyu zemin, yeşil ışık, logo). Görselleri `tools/package/windows/Generate.cs` logodan üretir; logo değişirse yeniden çalıştırılır. Düğme renkleri Windows'un koyu görünümünden gelir.
 - macOS signing/notarization and Linux system dependency requirements are release gates.
 
 ## 18. Teknik doğrulama listesi

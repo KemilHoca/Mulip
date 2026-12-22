@@ -227,7 +227,7 @@ README; amaç, varsa ekran görüntüleri, gerçekleşen/planlanan olarak ayrıl
 ## 12. Risk kaydı
 
 - **Kapsam ve akademik takvim:** Önce CRUD/JSON/arama/doğrulama dikey dilimi tamamlanır; ileri ürün özellikleri teslimi bloke etmez.
-- **Kripto ve medya:** Rastgele erişimli şifreleme prototipi, bağımsız inceleme, seek testleri ve FFmpeg codec/lisans envanteri yayın ön koşuludur.
+- **Kripto ve medya:** Rastgele erişimli şifreleme prototipi, seek testleri ve FFmpeg codec/lisans envanteri yayın ön koşuludur. Şifreli medya ayrıca Belge 03 §5'teki yayın koşullarına bağlıdır (23.12.2026). Kalan risk: bağımsız inceleme yapılmadığı için gözden kaçan bir açık kalabilir; bu, kullanıcıya açıkça yazılır.
 - **Veri kaybı ve birleştirme:** Atomik yazma, işlem günlüğü, snapshot/rollback, UUID ilişkileri, tombstone ve çakışma raporu zorunludur.
 - **Demo ve platform:** Demo deposu gerçek hesaplardan izole edilir; Windows/Linux/macOS gerçek sistem testleri ve Git kullanıcı kontrolü korunur.
 

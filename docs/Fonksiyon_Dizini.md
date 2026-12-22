@@ -5,12 +5,12 @@ Türkçe açıklaması olan önemli fonksiyonların listesi. Bu dosyayı VS Code
 > Bu dosya `tools/fonksiyon-dizini.ps1` ile otomatik oluşturulur; elle düzenlemeyin. Kod değişip bağlantılar birkaç satır kayarsa betiği yeniden çalıştırın:
 > `powershell -ExecutionPolicy Bypass -File tools/fonksiyon-dizini.ps1`
 
-Toplam **737** fonksiyon.
+Toplam **738** fonksiyon.
 
 ## İçindekiler
 
 - [Mulip.Desktop](#mulipdesktop) — Arayüz (ekranlar ve düğmelerin arkasındaki işler) (274)
-- [Mulip.Application](#mulipapplication) — Uygulama mantığı (kütüphane, oynatma, hesaplar, içe aktarma) (299)
+- [Mulip.Application](#mulipapplication) — Uygulama mantığı (kütüphane, oynatma, hesaplar, içe aktarma) (300)
 - [Mulip.Core](#mulipcore) — Çekirdek (temel kurallar ve veri yapıları) (30)
 - [Mulip.Infrastructure](#mulipinfrastructure) — Altyapı (dosyalar, şifreleme, ses ve video) (127)
 - [Mulip.Platform](#mulipplatform) — İşletim sistemi (Windows, Linux ve macOS bağlantıları) (7)
@@ -341,16 +341,16 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 - [**OnWindowWidthChanged**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L277) — Pencere daraldığında sağ paneli gizler; böylece orta alan okunamayacak kadar daralmaz.
 - [**ResizeSidePanel**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L280) — Sağ paneli sürükleyerek genişletir veya daraltır; izin verilen en küçük ve en büyük genişlik aşılmaz.
 - [**SaveSidePanelWidthAsync**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L284) — Sürükleme bitince panel genişliğini hesabın tercihlerine kaydeder.
-- [**RememberPlaylist**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L360) — Ana ekrandaki "son açılan liste" düğmesi için.
-- [**Go**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L371) — Geri veya ileri gider. Tam ekrandayken geri, tarayıcıdaki gibi önce tam ekrandan çıkar; ileri bir şey yapmaz.
-- [**GoBack**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L392) — Sayfanın sol üstündeki ‹ düğmesi.
-- [**CanGoBack**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L395) — Gezilen yol boşken de ayrıntı sayfasından üst sayfasına dönülebilir.
-- [**GoForward**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L399) — Sayfanın sol üstündeki › düğmesi.
-- [**OpenLink**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L404) — Yazıdaki şarkı, sanatçı, albüm veya liste adına tıklandı (özellik turu 2, 12. madde).
-- [**OpenPlayingSource**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L427) — "Nereden çalınıyor" adına tıklandı: o listeyi açar ve çalan şarkının satırına gider (özellik turu 2, 6. madde).
-- [**OpenSearch**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L483) — Ctrl+F: arama sayfasını açar.
-- [**OpenHelp**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L487) — F1: yardım sayfasını açar.
-- [**LeaveAsync**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L491) — Hesabı kilitler veya demo'dan çıkar; ikisi de karşılama ekranına döner.
+- [**RememberPlaylist**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L365) — Ana ekrandaki "son açılan liste" düğmesi için.
+- [**Go**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L376) — Geri veya ileri gider. Tam ekrandayken geri, tarayıcıdaki gibi önce tam ekrandan çıkar; ileri bir şey yapmaz.
+- [**GoBack**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L397) — Sayfanın sol üstündeki ‹ düğmesi.
+- [**CanGoBack**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L400) — Gezilen yol boşken de ayrıntı sayfasından üst sayfasına dönülebilir.
+- [**GoForward**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L404) — Sayfanın sol üstündeki › düğmesi.
+- [**OpenLink**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L409) — Yazıdaki şarkı, sanatçı, albüm veya liste adına tıklandı (özellik turu 2, 12. madde).
+- [**OpenPlayingSource**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L432) — "Nereden çalınıyor" adına tıklandı: o listeyi açar ve çalan şarkının satırına gider (özellik turu 2, 6. madde).
+- [**OpenSearch**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L488) — Ctrl+F: arama sayfasını açar.
+- [**OpenHelp**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L492) — F1: yardım sayfasını açar.
+- [**LeaveAsync**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L496) — Hesabı kilitler veya demo'dan çıkar; ikisi de karşılama ekranına döner.
 
 ### [ViewModels/SidePanel.cs](../src/Mulip.Desktop/ViewModels/SidePanel.cs)
 
@@ -770,9 +770,10 @@ _Uygulama mantığı (kütüphane, oynatma, hesaplar, içe aktarma)_
 
 ### [Integrity/IntegrityModel.cs](../src/Mulip.Application/Integrity/IntegrityModel.cs)
 
-- [**NeedsAttention**](../src/Mulip.Application/Integrity/IntegrityModel.cs#L57) — Tanınmayan veya sahipsiz dosya zararsızdır, eksik kapak yerine varsayılan görsel gösterilir. Bildirilirler ama çözülmesi gereken bir sorun sayılmazlar.
-- [**TakeStartupFindings**](../src/Mulip.Application/Integrity/IntegrityModel.cs#L93) — Açılışta yapılan hafif kontrolün bulguları. Okununca temizlenir.
-- [**LoadAsync**](../src/Mulip.Application/Integrity/IntegrityModel.cs#L102) — Kayıt yoksa veya okunamıyorsa boş geçmiş döner.
+- [**NeedsAttention**](../src/Mulip.Application/Integrity/IntegrityModel.cs#L59) — Tanınmayan veya sahipsiz dosya zararsızdır, eksik kapak yerine varsayılan görsel gösterilir. Bildirilirler ama çözülmesi gereken bir sorun sayılmazlar.
+- [**TakeStartupFindings**](../src/Mulip.Application/Integrity/IntegrityModel.cs#L95) — Açılışta yapılan hafif kontrolün bulguları. Okununca temizlenir.
+- [**MeasureAsync**](../src/Mulip.Application/Integrity/IntegrityModel.cs#L103) — Mulip'in bu alana yazdığı dosyaların boyutunu türlerine göre toplar.
+- [**LoadAsync**](../src/Mulip.Application/Integrity/IntegrityModel.cs#L109) — Kayıt yoksa veya okunamıyorsa boş geçmiş döner.
 
 ### [Integrity/IntegrityService.cs](../src/Mulip.Application/Integrity/IntegrityService.cs)
 
@@ -1147,10 +1148,10 @@ _Altyapı (dosyalar, şifreleme, ses ve video)_
 
 ### [Accounts/AccountSession.cs](../src/Mulip.Infrastructure/Accounts/AccountSession.cs)
 
-- [**OpenStores**](../src/Mulip.Infrastructure/Accounts/AccountSession.cs#L69) — Aynı hesabın başka bir klasördeki (ör. birleştirme hazırlığı) görsel ve söz depoları.
-- [**OpenAsync**](../src/Mulip.Infrastructure/Accounts/AccountSession.cs#L111) — Anahtar oturuma geçer; hata olursa çağıran siler.
-- [**EnsureCurrentDeviceAsync**](../src/Mulip.Infrastructure/Accounts/AccountSession.cs#L138) — Sırla açılan hesapta bu bilgisayarı kaydeder. Güvenli depo yoksa veya yazılamıyorsa cihaz hatırlanmaz.
-- [**ChangeHeaderAsync**](../src/Mulip.Infrastructure/Accounts/AccountSession.cs#L276) — Yeni zarfı önce bellekte sınar; sınav geçmeden eski başlık değişmez (Belge 03 §2 ve §6).
+- [**OpenStores**](../src/Mulip.Infrastructure/Accounts/AccountSession.cs#L71) — Aynı hesabın başka bir klasördeki (ör. birleştirme hazırlığı) görsel ve söz depoları.
+- [**OpenAsync**](../src/Mulip.Infrastructure/Accounts/AccountSession.cs#L113) — Anahtar oturuma geçer; hata olursa çağıran siler.
+- [**EnsureCurrentDeviceAsync**](../src/Mulip.Infrastructure/Accounts/AccountSession.cs#L140) — Sırla açılan hesapta bu bilgisayarı kaydeder. Güvenli depo yoksa veya yazılamıyorsa cihaz hatırlanmaz.
+- [**ChangeHeaderAsync**](../src/Mulip.Infrastructure/Accounts/AccountSession.cs#L281) — Yeni zarfı önce bellekte sınar; sınav geçmeden eski başlık değişmez (Belge 03 §2 ve §6).
 
 ### [Accounts/AccountTransfer.cs](../src/Mulip.Infrastructure/Accounts/AccountTransfer.cs)
 
@@ -1360,9 +1361,9 @@ _Altyapı (dosyalar, şifreleme, ses ve video)_
 
 ### [PlainAccounts/PlainAccount.cs](../src/Mulip.Infrastructure/PlainAccounts/PlainAccount.cs)
 
-- [**OpenAsync**](../src/Mulip.Infrastructure/PlainAccounts/PlainAccount.cs#L109) — Klasörü kilitler ve yarım kalan birleştirmeyi tamamlar veya geri alır. Parolayı çağıran sınar.
-- [**RememberForNextStart**](../src/Mulip.Infrastructure/PlainAccounts/PlainAccount.cs#L202) — Şifresiz hesapta parola sormadan devam belirteci yoktur; parolalı hesap her açılışta parola ister.
-- [**ReloadDocumentAsync**](../src/Mulip.Infrastructure/PlainAccounts/PlainAccount.cs#L210) — Birleştirme `account.json` dosyasını değiştirdikten sonra profil yeniden okunur.
+- [**OpenAsync**](../src/Mulip.Infrastructure/PlainAccounts/PlainAccount.cs#L110) — Klasörü kilitler ve yarım kalan birleştirmeyi tamamlar veya geri alır. Parolayı çağıran sınar.
+- [**RememberForNextStart**](../src/Mulip.Infrastructure/PlainAccounts/PlainAccount.cs#L203) — Şifresiz hesapta parola sormadan devam belirteci yoktur; parolalı hesap her açılışta parola ister.
+- [**ReloadDocumentAsync**](../src/Mulip.Infrastructure/PlainAccounts/PlainAccount.cs#L214) — Birleştirme `account.json` dosyasını değiştirdikten sonra profil yeniden okunur.
 
 ### [PlainAccounts/PlainAccountFile.cs](../src/Mulip.Infrastructure/PlainAccounts/PlainAccountFile.cs)
 

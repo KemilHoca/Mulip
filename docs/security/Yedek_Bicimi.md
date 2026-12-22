@@ -1,6 +1,6 @@
 # Yedek Biçimi (`.mylibrary`)
 
-**Durum:** Uygulamada kullanılıyor, otomatik testlerden geçti. **Bağımsız güvenlik incelemesi yapılmadı.** Bu belge incelemeyi yapacak kişi içindir.
+**Durum:** Uygulamada kullanılıyor, otomatik testlerden geçti. **Bağımsız güvenlik incelemesi yapılmadı;** 23.12.2026 kararıyla şart değildir, incelemeyi Claude yapar (Belge 03 §5). Bu belge, incelemede ve ileride bakmak isteyen bir uzman için kullanılır.
 
 Kod: `src/Mulip.Infrastructure/Backup/`, `src/Mulip.Application/Backup/`
 Testler: `tests/Mulip.SecurityTests/BackupTests.cs`, `tests/Mulip.UnitTests/LibraryMergeTests.cs`, `AccountMergeTests.cs`

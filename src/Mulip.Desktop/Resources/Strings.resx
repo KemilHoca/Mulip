@@ -1460,4 +1460,16 @@ Boyut: {1}
   <data name="Plain_RestoreHint" xml:space="preserve"><value>Yedek şifresiz bir hesap olarak kurulur. İsterseniz hesabı açarken sorulacak bir parola koyun.</value></data>
   <data name="Backup_PlainWarning" xml:space="preserve"><value>Şifresiz hesabın yedeği parolasızdır: dosyayı bulan herkes müziklerinizi ve kayıtlarınızı okuyabilir. Yedeği güvendiğiniz bir yerde saklayın.</value></data>
   <data name="Unlock_SecurityAnswer" xml:space="preserve"><value>Güvenlik sorusunun cevabı</value></data>
+  <data name="Storage_Title" xml:space="preserve"><value>Kullanılan alan</value></data>
+  <data name="Storage_Hint" xml:space="preserve"><value>Mulip'in bu alana kaydettiği dosyaların boyutu.</value></data>
+  <data name="Storage_Measuring" xml:space="preserve"><value>Hesaplanıyor…</value></data>
+  <data name="Storage_Failed" xml:space="preserve"><value>Hesaplanamadı. Klasör okunamıyor.</value></data>
+  <data name="Storage_Songs" xml:space="preserve"><value>Şarkılar</value></data>
+  <data name="Storage_Videos" xml:space="preserve"><value>Videolar</value></data>
+  <data name="Storage_Images" xml:space="preserve"><value>Görseller</value></data>
+  <data name="Storage_Other" xml:space="preserve"><value>Diğer</value></data>
+  <data name="Help_License" xml:space="preserve"><value>Mulip'in lisansı: Tüm hakları saklıdır</value></data>
+  <data name="Help_LicenseText" xml:space="preserve"><value>Kişisel kullanım ücretsizdir. Kaynak kodu GitHub'da görülebilir ve kendi kullanımınız için değiştirilebilir. Mulip'i dağıtmak, satmak veya kodunu başka bir projede kullanmak yazılı izin ister.</value></data>
+  <data name="Help_BuiltBy" xml:space="preserve"><value>Built by</value></data>
+  <data name="Help_BuiltByAction" xml:space="preserve"><value>KemilHoca'nın GitHub sayfasını aç</value></data>
 </root>

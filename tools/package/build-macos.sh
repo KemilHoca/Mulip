@@ -20,7 +20,7 @@ mkdir -p "$app/Contents/Resources"
 dotnet publish "$root/src/Mulip.Desktop" -c Release -r "osx-$processor" --self-contained true -o "$app/Contents/MacOS" \
     -p:DebugType=none -p:PublishReadyToRun=true -p:NuGetLockFilePath=obj/publish.lock.json --nologo -v quiet
 find "$app" -name '*.pdb' -delete
-for required in Mulip.Desktop ffmpeg/ffmpeg ffmpeg/FFMPEG-LICENSE.txt THIRD-PARTY-LICENSES.txt; do
+for required in Mulip.Desktop ffmpeg/ffmpeg ffmpeg/FFMPEG-LICENSE.txt THIRD-PARTY-LICENSES.txt LICENSE.txt; do
     [ -f "$app/Contents/MacOS/$required" ] || { echo "Pakette eksik dosya: $required" >&2; exit 1; }
 done
 chmod 755 "$app/Contents/MacOS/Mulip.Desktop" "$app/Contents/MacOS/ffmpeg/ffmpeg" "$app/Contents/MacOS/ffmpeg/ffprobe"

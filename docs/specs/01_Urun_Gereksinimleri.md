@@ -309,6 +309,7 @@ Merge öncesi mevcut hesap snapshot'ı alınır; staging alanında doğrulama ya
 - Yalnız aynı hesabın yedeği birleştirilir. Başka hesabın yedeği ayrı hesap olur.
 - Birleştirmeden önce ön izleme gösterilir. Yedekte kalıcı silinmiş kayıtlar adlarıyla listelenir ve onaylanırsa burada da silinir. Silindikten sonra değiştirilmiş kayıt silinmez, bildirilir.
 - İşlem geçmişi (son 20 işlem, 30 gün) Ayarlar'dadır; demo'da da çalışır.
+- **[ONAYLANDI — 23.12.2026]** Ayarlar'da açık alanın (hesap veya demo) diskte kapladığı yer gösterilir: şarkılar, videolar (Canvas dahil), görseller, diğer ve toplam. Sayfa açılınca diskten ölçülür, kaydedilmez. Hesaplarda yalnız Mulip'in yazdığı dosyalar sayılır.
 
 **[ONAYLANDI — 18.12.2026, Aşama 13] Şifresiz hesabın yedeği.**
 - Uzantısı `.mylibrary-open`, varsayılan adı `account_name.mylibrary-open`. Parolası yoktur; dosyayı alan herkesin onu açabileceği yedekten önce ekranda yazar.
@@ -319,6 +320,8 @@ Merge öncesi mevcut hesap snapshot'ı alınır; staging alanında doğrulama ya
 ## 18. Yardım, loglar ve hata raporları
 
 Yardım/online olmadan: kullanıcı kılavuzu, kısayollar, SSS, sürüm/teknoloji, GitHub linki (yalnız tıklayınca açılır), geliştirici iletişim e-postası. E-posta adresi merkezi yapılandırmada sonradan belirlenir.
+
+**[ONAYLANDI — 23.12.2026]** Yardım > Mulip hakkında bölümünde Mulip'in lisans durumu (tüm hakları saklı; kişisel kullanım ücretsiz, kaynak kodu görülebilir) ve "Built by KemilHoca" yazar; GitHub işaretli bu satır tıklanınca geliştiricinin GitHub sayfasını açar. Sürümlerdeki değişiklikler depodaki `Güncelleme Notları.md` dosyasındadır.
 
 **[KARAR — 17.12.2026, Aşama 12]** İletişim adresi henüz belirlenmedi; `Services/AppInfo.cs` içine yazılana kadar e-posta düğmeleri görünmez. Yardım balonu görünmekle değil, bitirilince veya atlanınca "görüldü" sayılır; kapatılan balon sonraki açılışta yeniden gelir.
 

@@ -11,6 +11,7 @@ using Mulip.Core.Preferences;
 using Mulip.Desktop.Services;
 using Mulip.Desktop.ViewModels;
 using Mulip.Desktop.Views;
+using Mulip.Infrastructure.Storage;
 
 namespace Mulip.UI.Tests;
 
@@ -591,6 +592,35 @@ public sealed class AppearanceUiTests : IDisposable
         Assert.Equal([AppInfo.Repository], shell.Links.Opened);
         Assert.Contains($"Sürüm {AppInfo.Version}", shell.Find<SelectableTextBlock>("AppVersion").Text);
         Assert.False(shell.Find<Button>("HelpMail").IsVisible);
+
+        Assert.Contains("Tüm hakları saklıdır", shell.Find<TextBlock>("MulipLicense").Text);
+        shell.Find<Button>("BuiltBy").BringIntoView();
+        shell.Settle();
+        shell.Capture("yardim-hakkinda");
+        shell.Click("BuiltBy");
+        Assert.Equal([AppInfo.Repository, AppInfo.DeveloperPage], shell.Links.Opened);
+    }
+
+    [AvaloniaFact]
+    public async Task Settings_show_how_much_space_songs_videos_and_images_use()
+    {
+        using var shell = await ShellFixture.OpenAsync(page: AppPage.Settings);
+        var storage = shell.ViewModel.Settings.Storage;
+        await shell.WaitAsync(() => storage.Rows.Count == 4);
+        Assert.Equal(["Şarkılar", "Videolar", "Görseller", "Diğer"], storage.Rows.Select(row => row.Name));
+        Assert.Equal(1, storage.Rows.Sum(row => row.Ratio), 6);
+        shell.Find<Border>("StorageUsage").BringIntoView();
+        shell.Settle();
+        shell.Capture("kullanilan-alan");
+
+        // Sayfa yeniden açılınca yeniden ölçülür.
+        var before = storage.TotalText;
+        await File.WriteAllBytesAsync(
+            Path.Combine(shell.Get<MulipDataPaths>().DemoVideoDirectory, $"{Guid.NewGuid()}.mp4"), new byte[50 << 20], TestContext.Current.CancellationToken);
+        shell.ViewModel.SelectedNavigationItem = shell.Page(AppPage.Library);
+        shell.ViewModel.SelectedNavigationItem = shell.Page(AppPage.Settings);
+        await shell.WaitAsync(() => storage.TotalText != before);
+        Assert.True(storage.Rows[1].Ratio > 0.5);
     }
 
     [AvaloniaFact]

@@ -1,0 +1,123 @@
+MULIP LİSANSI
+=============
+
+Telif hakkı (c) 2026 KemilHoca. Tüm hakları saklıdır.
+
+"Mulip", bu depodaki kaynak kodunu, belgeleri, logoyu ve bunlardan yapılan
+programı anlatır. Mulip'in kaynak kodu görülebilir, ama Mulip bir açık kaynak
+yazılımı değildir.
+
+1. İzin almadan yapabilecekleriniz
+
+   - Mulip'i kişisel amaçla ücretsiz kurmak ve kullanmak.
+   - Kaynak kodunu okumak, incelemek ve öğrenmek için derlemek.
+   - Mulip'i yalnız kendi kullanımınız için değiştirmek. Mulip adını ve telif
+     bilgisini kaldıramazsınız.
+   - Mulip'e değişiklik önermek için depoyu GitHub'da çatallamak (fork) ve
+     önerinizi GitHub üzerinden göndermek. Koşulları CONTRIBUTING.md
+     dosyasındadır.
+   - Mulip'in GitHub sayfasının bağlantısını paylaşmak.
+
+2. Yazılı izin gerektirenler
+
+   - Mulip'i veya değiştirilmiş hâlini dağıtmak, yayımlamak veya başka bir
+     yerden indirmeye sunmak.
+   - Mulip'i satmak, kiralamak veya ücretli bir ürünün parçası yapmak.
+   - Mulip'in kodunu, tasarımını veya logosunu başka bir projede kullanmak.
+
+   İzin istemek için GitHub'da KemilHoca'ya ulaşın:
+   https://github.com/KemilHoca/Mulip
+
+3. Size ait olanlar
+
+   Mulip'e eklediğiniz müzik, video, görsel ve yazılar ile Mulip'le
+   oluşturduğunuz dosyalar sizindir. Bu lisans onlar üzerinde hak istemez.
+
+4. Başkalarına ait bileşenler
+
+   Mulip, başkalarının yazdığı bileşenleri kullanır. Bunların her biri kendi
+   lisansına bağlıdır ve bu metin o lisansların size verdiği hakları
+   kısıtlamaz. Liste: THIRD-PARTY-LICENSES.txt (depoda
+   src/Mulip.Desktop/Resources/Licenses.txt).
+
+5. GitHub
+
+   Depo herkese açık olduğu için GitHub'ın kendi koşulları, diğer
+   kullanıcılara depoyu GitHub üzerinde görme ve çatallama hakkı verir. Bu
+   lisans o hakkı kaldırmaz; onun dışında ek bir hak da vermez.
+
+6. Garanti ve sorumluluk
+
+   Mulip olduğu gibi, hiçbir garanti verilmeden sunulur. Yasaların izin
+   verdiği ölçüde, veri kaybı dahil Mulip'in kullanımından doğan zararlardan
+   KemilHoca sorumlu değildir. Önemli dosyalarınızın yedeğini alın.
+
+7. Lisansın sona ermesi
+
+   Bu koşullara uymazsanız size verilen izinler sona erer; Mulip'i kullanmayı
+   bırakmalı ve kopyalarını silmelisiniz.
+
+Burada açıkça verilmeyen bütün haklar saklıdır. Türkçe ve İngilizce metin
+arasında fark olursa Türkçe metin geçerlidir.
+
+
+MULIP LICENSE
+=============
+
+Copyright (c) 2026 KemilHoca. All rights reserved.
+
+"Mulip" means the source code, documents and logo in this repository and the
+program built from them. The source code of Mulip can be viewed, but Mulip is
+not open source software.
+
+1. What you may do without asking
+
+   - Install and use Mulip for personal purposes, free of charge.
+   - Read and study the source code, and build it to learn from it.
+   - Change Mulip for your own use only. You may not remove the Mulip name or
+     the copyright notice.
+   - Fork the repository on GitHub in order to propose a change to Mulip, and
+     send your proposal through GitHub. The terms are in CONTRIBUTING.md.
+   - Share the link to Mulip's GitHub page.
+
+2. What needs written permission
+
+   - Distributing or publishing Mulip or a changed version of it, or offering
+     it for download elsewhere.
+   - Selling or renting Mulip, or making it part of a paid product.
+   - Using Mulip's code, design or logo in another project.
+
+   To ask for permission, contact KemilHoca on GitHub:
+   https://github.com/KemilHoca/Mulip
+
+3. What belongs to you
+
+   The music, videos, images and texts you add to Mulip, and the files you
+   create with it, are yours. This license claims no rights over them.
+
+4. Components made by others
+
+   Mulip uses components written by others. Each of them is covered by its own
+   license, and this text does not limit the rights those licenses give you.
+   List: THIRD-PARTY-LICENSES.txt (in the repository:
+   src/Mulip.Desktop/Resources/Licenses.txt).
+
+5. GitHub
+
+   Because the repository is public, GitHub's own terms let other users view
+   and fork it on GitHub. This license does not take that right away and grants
+   nothing beyond it.
+
+6. Warranty and liability
+
+   Mulip is provided as is, without warranty of any kind. To the extent
+   permitted by law, KemilHoca is not liable for damage arising from the use of
+   Mulip, including loss of data. Keep backups of important files.
+
+7. Termination
+
+   If you do not follow these terms, the permissions given to you end; you must
+   stop using Mulip and delete your copies.
+
+All rights not expressly granted here are reserved. If the Turkish and English
+texts differ, the Turkish text applies.

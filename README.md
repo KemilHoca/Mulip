@@ -38,12 +38,13 @@ Mulip (Music Library), kendi müzik koleksiyonunu bilgisayarında düzenlemek is
 - Hesap yedeği: tek şifreli `.mylibrary` dosyası, denetimli geri yükleme, ön izlemeli birleştirme ve rapor
 - Müziği MP3, WAV, FLAC, M4A, OGG veya WMA olarak dışa aktarma; birden çok şarkı ZIP ve raporla
 - İşlem geçmişi: son 20 işlem
+- Kullanılan alan: şarkı, video, görsel ve toplam boyutu
 - Windows ve Linux medya tuşları, medya kutusu ve isteğe bağlı sistem tepsisi
 - Her değişikliğin JSON dosyasına kaydı ve yeniden açılışta yüklenmesi
 - Koyu/açık/sistem teması, Türkçe ve İngilizce arayüz
 
 **Planlananlar**
-- Şifreli hesaplarda müzik ve video (bağımsız güvenlik incelemesini bekliyor)
+- Şifreli hesaplarda müzik ve video (ilk dağıtımdan sonra yapılacak)
 - macOS desteği: kodu yazıldı, henüz hiçbir Mac'te denenmedi ([deneme listesi](docs/macOS_Deneme_Listesi.md))
 
 ### Kısa kullanım örneği
@@ -96,7 +97,7 @@ Linux'ta geliştirmek için FFmpeg'i `bash tools/ffmpeg/get-ffmpeg-linux.sh` ind
 | Linux (x64) | DEB (Debian, Ubuntu) ve AppImage |
 | macOS 14 ve sonrası | DMG; yalnız Mac'te yapılır |
 
-Adımlar ve yayın öncesi denetimler: [Yayin_Kontrol_Listesi.md](docs/Yayin_Kontrol_Listesi.md). Mulip'i kaldırmak hesaplarınızı ve demo verilerinizi silmez. Paketler imzasızdır; Windows ve macOS ilk açılışta uyarı verir.
+Sürümlerde neyin değiştiği: [Güncelleme Notları](G%C3%BCncelleme%20Notlar%C4%B1.md). Adımlar ve yayın öncesi denetimler: [Yayin_Kontrol_Listesi.md](docs/Yayin_Kontrol_Listesi.md). Mulip'i kaldırmak hesaplarınızı ve demo verilerinizi silmez. Paketler imzasızdır; Windows ve macOS ilk açılışta uyarı verir.
 
 Linux'ta video ve Canvas eklemek ekran kartının H.264 kodlayıcısını (VA-API veya NVIDIA) ister. Yoksa ekleme kapalıdır, ekli videolar oynar.
 
@@ -356,6 +357,12 @@ Bağımlılık yönü: `Desktop → Application → Core`. `Infrastructure` ve `
 | `src/Mulip.Desktop/Services/AppInfo.cs` | GitHub bağlantısı ve iletişim adresi |
 | `src/Mulip.Application/Preferences/PreferencesService.cs` | Tercihleri uygular ve kaydettirir |
 | `src/Mulip.Infrastructure/Storage/AtomicFileWriter.cs` | Güvenli dosya yazma |
+
+## Mulip'in lisansı ve katkı
+
+Telif hakkı © 2026 KemilHoca. Tüm hakları saklıdır. Kişisel kullanım ücretsizdir; kaynak kodu görülebilir ve kendi kullanımınız için değiştirilebilir. Mulip'i dağıtmak, satmak veya kodunu başka bir projede kullanmak yazılı izin ister. Tam metin: [LICENSE](LICENSE).
+
+Hata bildirmek, fikir veya kod önermek için: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Sürümler ve lisanslar
 

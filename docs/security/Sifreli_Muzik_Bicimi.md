@@ -1,6 +1,6 @@
 # Şifreli Müzik Biçimi
 
-**Durum:** Yazıldı ve test edildi, **uygulamaya bağlı değil.** Bağımsız inceleme bitene kadar gerçek hesaplara müzik dosyası eklenemez. Bu belge incelemeyi yapacak kişi içindir.
+**Durum:** Yazıldı ve test edildi, **uygulamaya bağlı değil.** Belge 03 §5'teki yayın koşulları (23.12.2026) tamamlanana kadar şifreli hesaplara müzik dosyası eklenemez. Bağımsız güvenlik incelemesi yapılmadı ve artık şart değildir; incelemeyi Claude yapar. Bu belge, incelemede ve ileride bakmak isteyen bir uzman için kullanılır.
 
 Kod: `src/Mulip.Infrastructure/Security/AesGcmHkdfStreaming.cs`, `EncryptedMedia.cs`, `EncryptedBlob.cs`
 Testler: `tests/Mulip.SecurityTests/EncryptedMediaTests.cs`
@@ -68,6 +68,6 @@ Akışın kendisinde fark yoktur. Mulip'e özgü olan iki karar incelenmelidir:
 - [ ] Anahtarlar ve çözülmüş parça için bellek temizliği yeterli.
 - [ ] "Korumadıkları" bölümü ürün için kabul edilebilir.
 
-## İnceleme bitince
+## Uygulamaya bağlanırken
 
 `AccountSession.Media` bu biçimi kullanan bir depoya bağlanır, kapaklar için aynı koruma eklenir, içe aktarma sırasında hiçbir şifresiz kalıcı kopya oluşmadığı ayrıca test edilir. `Format_is_not_used_by_the_application_yet` testi o gün bilinçli olarak değiştirilir.

@@ -348,6 +348,25 @@
         </StackPanel>
       </Border>
 
+      <Border x:Name="StorageUsage" Classes="card">
+        <StackPanel Spacing="{DynamicResource Space.S}" DataContext="{Binding Storage}" x:DataType="vm:StorageUsageViewModel">
+          <TextBlock Classes="h3" Text="{DynamicResource Str.Storage_Title}" />
+          <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource Str.Storage_Hint}" />
+          <TextBlock x:Name="StorageTotal" Classes="h1" Text="{Binding TotalText}" />
+          <ItemsControl x:Name="StorageRows" ItemsSource="{Binding Rows}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:StorageRow">
+                <Grid ColumnDefinitions="120,*,96" ColumnSpacing="12" Margin="0,4">
+                  <TextBlock VerticalAlignment="Center" Text="{Binding Name}" />
+                  <ProgressBar Grid.Column="1" VerticalAlignment="Center" Maximum="1" Value="{Binding Ratio, Mode=OneWay}" AutomationProperties.Name="{Binding Name}" />
+                  <TextBlock Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" Text="{Binding Size}" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
       <Border x:Name="TrashSettings" Classes="card">
         <StackPanel Spacing="{DynamicResource Space.S}">
           <TextBlock Classes="h3" Text="{DynamicResource Str.Settings_Trash}" />

@@ -47,17 +47,26 @@ CSPRNG için işletim sisteminin güvenli rastgele sayı kaynağı veya .NET `Ra
 
 Müzik/video büyük olduğundan komple RAM'e alınmaz. Medya oynatıcı random seek gerektirir; sırf sıralı akış şifreleme bu kullanım için yeterli değildir.
 
-**[TEKNİK KARAR] (Aşama 7, kullanıcı onaylı):** Müzik dosyaları için Google Tink'in yayımlanmış ve akademik olarak incelenmiş `AES256_GCM_HKDF_1MB` akış şifrelemesi uygulandı. Dosya anahtarı Master Key ile sarılır; dosya, hesap ve dosya UUID'sine bağlanır. Parça değişikliği, sıra değişimi ve eksik son saptanır. **[DOĞRULAMA]** Bağımsız inceleme bitene kadar uygulamaya bağlanmaz ve gerçek hesaplara müzik eklenemez. Biçim, sınırlar ve inceleme listesi: `docs/security/Sifreli_Muzik_Bicimi.md`.
+**[TEKNİK KARAR] (Aşama 7, kullanıcı onaylı):** Müzik dosyaları için Google Tink'in yayımlanmış ve akademik olarak incelenmiş `AES256_GCM_HKDF_1MB` akış şifrelemesi uygulandı. Dosya anahtarı Master Key ile sarılır; dosya, hesap ve dosya UUID'sine bağlanır. Parça değişikliği, sıra değişimi ve eksik son saptanır. **[DOĞRULAMA]** Aşağıdaki yayın koşulları tamamlanmadan şifreli hesaplarda müzik yayımlanmaz. Biçim, sınırlar ve inceleme listesi: `docs/security/Sifreli_Muzik_Bicimi.md`.
+
+**[ONAYLANDI — 23.12.2026] Şifreli medyanın yayın koşulları.** Önceki "bağımsız inceleme şarttır" kuralının yerine geçer. Mulip'in çevresinde incelemeyi yapabilecek bağımsız bir uzman olmadığı için kullanıcı bu kararı riskini bilerek verdi.
+
+1. Önce şifreli müzik içermeyen, dağıtılabilir bir sürüm (belki 1.0) yayımlanır. Şifreleme çalışması sürerken yeni özellik eklenmez.
+2. Yeni kriptografik protokol icat edilmez; yalnız yayımlanmış ve incelenmiş yöntemler kullanılır.
+3. Kodu Claude yazar ve `docs/security/` altındaki listelerle inceler. Kod ayrıca, yazıldığı konuşmayı bilmeyen ayrı bir oturumda incelenir. Bulgular ve sonuçları yazılır.
+4. Google Tink ile iki yönlü uyumluluk, bozma, kesme, yer değiştirme, başka hesaba taşıma, yanlış parola, ani kapanma, dolu disk, ileri sarma ve hız testleri geçer.
+5. Kullanıcı şifreli hesabın bütün davranışlarını yaklaşık 1 hafta dener; kusur kalmaz ve hız kabul edilir.
+6. Claude'un incelemesi bağımsız inceleme sayılmaz. Uygulama, README ve sürüm açıklaması bağımsız inceleme yapılmadığını açıkça yazar ve asıl dosyaların saklanmasını önerir.
 
 **Bırakılan aday:** dosya başına DEK ile XChaCha20-Poly1305 kullanılarak bağımsız authenticated chunks. Her blok için 24-byte nonce benzersiz olmalı; AAD en az file UUID, format version, chunk index ve plaintext length'i bağlamalıdır. Beklenen chunk count/total length, authenticated footer veya encrypted/authenticated manifest ile doğrulanmalıdır. Böylece chunk swap/reorder, modify, missing/truncation saptanabilir ve gerekli blok random-access decrypt edilebilir.
 
-Bu bir dosya formatı/protokol tasarımıdır; kodlama aracı kendi başına kriptografik protokol icat edip üretime alamaz. Üretim öncesi bağımsız güvenlik incelemesi ve prototype şarttır. LibVLCSharp custom Stream: read/seek/length/dispose/concurrent access gerçek dosyayla test edilir. Şifresiz kalıcı medya dosyası oluşturulmaz. Motor dosya yolu şart koşarsa yalnız restricted temporary directory, kısa ömür ve lock/startup cleanup uygulanır; bu yol tercih değil fallback ve güvenlik incelemesi gerektirir.
+Bu bir dosya formatı/protokol tasarımıdır; kodlama aracı kendi başına kriptografik protokol icat edip üretime alamaz. Üretim öncesi prototype ve yukarıdaki yayın koşulları şarttır. LibVLCSharp custom Stream: read/seek/length/dispose/concurrent access gerçek dosyayla test edilir. Şifresiz kalıcı medya dosyası oluşturulmaz. Motor dosya yolu şart koşarsa yalnız restricted temporary directory, kısa ömür ve lock/startup cleanup uygulanır; bu yol tercih değil fallback ve güvenlik incelemesi gerektirir.
 
 Libsodium SecretStream, sıralı ve doğrulanmış yedekleme akışı için adaydır; rastgele erişimli müzik/video kapsayıcısı yerine kullanılmaz. Her mesaj/parça doğrulanır; yedekleme biçiminde son etiket ve akışın kesilme kontrolü kullanılır.
 
 **[TEKNİK KARAR] (Aşama 8, kullanıcı onaylı):** Gerçek hesaplardaki kapak ve fotoğraflar, hesap kayıtlarını koruyan mevcut `EncryptedBlob` biçimiyle `Artwork/{UUID}.jpg.enc` dosyalarında saklanır; hesaba ve görselin kimliğine bağlıdır. Çözülmüş görsel diske yazılmaz, hesap kilitlenince önbellekten bırakılır ve Windows medya kutusuna verilmez. Görsellerin ikinci kopyası tutulmaz; bozulan görsel onarılamaz, yalnız bildirilir. Müzik dosyaları bu kararın dışındadır.
 
-**[TEKNİK KARAR] (Aşama 9, kullanıcı onaylı):** Gerçek hesaplarda söz metinleri, görsellerle aynı `EncryptedBlob` biçimiyle `Lyrics/{UUID}.json.enc` dosyalarındadır. Video ve Canvas, müzik gibi, büyük medya biçiminin bağımsız incelemesi bitene kadar hesaplara eklenemez (`IWorkspace.Videos` boştur).
+**[TEKNİK KARAR] (Aşama 9, kullanıcı onaylı):** Gerçek hesaplarda söz metinleri, görsellerle aynı `EncryptedBlob` biçimiyle `Lyrics/{UUID}.json.enc` dosyalarındadır. Video ve Canvas, müzik gibi, §5'teki yayın koşulları tamamlanana kadar hesaplara eklenemez (`IWorkspace.Videos` boştur).
 
 ## 6. Kurtarma anahtarı
 
@@ -210,4 +219,4 @@ Hiçbirinde parola, kurtarma anahtarı, Master Key, DEK veya çözülmüş medya
 - Libsodium SecretStream belgeleri: sıralı ve doğrulanmış akış; rastgele seek gereken dosya biçimi yerine geçmez.
 - Platform anahtar deposu belgeleri: DPAPI/Keychain/Secret Service.
 
-Rastgele erişimli şifreli medya kapsayıcısı bir **güvenlik inceleme kapısıdır**. Geliştirme aracı tarafından doğaçlama oluşturulan bir biçim üretimde kullanılamaz.
+Rastgele erişimli şifreli medya kapsayıcısı bir **güvenlik inceleme kapısıdır**; koşulları §5'tedir. Geliştirme aracı tarafından doğaçlama oluşturulan bir biçim üretimde kullanılamaz.

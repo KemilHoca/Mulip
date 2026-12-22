@@ -77,6 +77,8 @@ Backups are never automatic. Keep them on another disk.
 Start with Restore from Backup on the welcome screen. If the account exists on this computer you can merge the backup into it; otherwise you can set it up again. You see what will change before merging.
 ## Moving the account to another disk
 Choose Settings > Account folder and deletion > Move Account Folder. The old folder is deleted after the files are copied and checked. If something goes wrong, the account stays in its old place.
+## How much space does Mulip use?
+Settings > Space used shows the size of your songs, videos, images and the total. The Other row covers lyrics, history and library records. It is calculated again each time the page opens.
 ## Deleting the account
 Choose Delete Account in Settings. If you will continue on another device, a backup is made first and you are asked once more. Deleting without a backup cannot be undone.
 ## When should the master encryption key be renewed?

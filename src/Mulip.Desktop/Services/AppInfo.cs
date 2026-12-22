@@ -14,6 +14,8 @@ public static class AppInfo
 
     public static Uri Repository { get; } = new("https://github.com/KemilHoca/Mulip");
 
+    public static Uri DeveloperPage { get; } = new("https://github.com/KemilHoca");
+
     /// <summary>Sürüm <c>Directory.Build.props</c> dosyasında belirlenir.</summary>
     public static string Version { get; } =
         typeof(AppInfo).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "0";

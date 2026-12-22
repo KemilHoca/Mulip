@@ -42,9 +42,11 @@ public sealed partial class SettingsViewModel : PageViewModel, IDisposable
         OperationHistoryViewModel operations,
         AppearanceViewModel appearance,
         NotificationSettingsViewModel notices,
-        ErrorReportsViewModel reports)
+        ErrorReportsViewModel reports,
+        StorageUsageViewModel storage)
     {
         (Appearance, Notices, Reports) = (appearance, notices, reports);
+        Storage = storage;
         Operations = operations;
         Listening = listening;
         SidePanel = sidePanel;
@@ -65,6 +67,8 @@ public sealed partial class SettingsViewModel : PageViewModel, IDisposable
     public AccountSettingsViewModel Account { get; }
 
     public IntegrityViewModel Integrity { get; }
+
+    public StorageUsageViewModel Storage { get; }
 
     public GenreSettingsViewModel Genres { get; }
 

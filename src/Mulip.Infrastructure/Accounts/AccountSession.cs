@@ -10,9 +10,11 @@ using Mulip.Application.Preferences;
 using Mulip.Application.Security;
 using Mulip.Application.Storage;
 using Mulip.Application.Videos;
+using Mulip.Application.Workspaces;
 using Mulip.Infrastructure.Backup;
 using Mulip.Infrastructure.Media;
 using Mulip.Infrastructure.Security;
+using Mulip.Infrastructure.Storage;
 
 namespace Mulip.Infrastructure.Accounts;
 
@@ -235,6 +237,9 @@ internal sealed class AccountSession : IAccountSession, IWorkspaceInspector
     public bool RememberForNextStart() => CurrentDeviceId is not null && _ticket.Save(Id, _key);
 
     public IReadOnlyList<IntegrityFinding> TakeStartupFindings() => _vault.TakeStartupFindings();
+
+    public Task<StorageUsage> MeasureAsync(CancellationToken cancellationToken = default) =>
+        Task.Run(() => StorageMeter.Measure(Folder, AccountFiles.List(Folder).Own), cancellationToken);
 
     public async Task<IReadOnlyList<IntegrityFinding>> InspectAllAsync(CancellationToken cancellationToken = default)
     {

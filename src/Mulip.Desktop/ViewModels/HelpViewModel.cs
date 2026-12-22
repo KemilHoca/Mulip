@@ -87,6 +87,9 @@ public sealed partial class HelpViewModel : PageViewModel, IDisposable
     private Task OpenRepositoryAsync() => OpenAsync(AppInfo.Repository);
 
     [RelayCommand]
+    private Task OpenDeveloperPageAsync() => OpenAsync(AppInfo.DeveloperPage);
+
+    [RelayCommand]
     private Task ShowLicensesAsync() => _dialogs.ShowAsync(new LicensesViewModel(_localization));
 
     [RelayCommand]

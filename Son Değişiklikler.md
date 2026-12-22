@@ -66,6 +66,14 @@ Bu dosya, son Windows kurulum paketinden (`Mulip-0.12.0-windows-x64-kurulum.exe`
 - **Rengi kaydet** ile en çok 12 özel renk saklanır. Kaydedilen renkler açılış ekranında ve bütün hesapların **Ayarlar > Görünüm** bölümünde ortaktır; sağ tıklayınca silinir.
 - Açılış ekranında seçilen renk ana renktir; yeni hesap bu renkle açılır. Var olan bir hesapta **Ana rengi kullan** düğmesi aynı rengi tek tuşla uygular.
 
+## Yeni özellik: Kullanılan alan, lisans ve kurulum ekranı
+
+- **Ayarlar > Kullanılan alan** bölümü şarkıların, videoların, görsellerin ve toplamın diskte kapladığı yeri gösterir. Hesapta da demoda da çalışır.
+- **Yardım > Mulip hakkında** bölümünde Mulip'in lisans durumu ve **Built by KemilHoca** yazar. İsme tıklayınca GitHub sayfası açılır.
+- Windows kurulum programının ekranı Mulip'in koyu zeminini, yeşil ışığını ve logosunu kullanıyor; metinleri sadeleşti.
+- Mulip'in lisansı ve katkı kuralları Türkçe ve İngilizce yazıldı: [LICENSE](LICENSE), [CONTRIBUTING.md](CONTRIBUTING.md). Tüm hakları saklıdır; kişisel kullanım ücretsizdir.
+- Sürümlerde neyin değiştiğini anlatan ayrı bir dosya eklendi: [Güncelleme Notları](G%C3%BCncelleme%20Notlar%C4%B1.md).
+
 ## Değişen davranış
 
 - Uygulama açılınca her zaman hesap listesi gelir. Şifresiz hesapların yanında klasör simgesi ve **Şifresiz** etiketi bulunur.

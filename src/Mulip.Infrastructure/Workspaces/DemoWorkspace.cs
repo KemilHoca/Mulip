@@ -8,6 +8,7 @@ using Mulip.Application.Storage;
 using Mulip.Application.Videos;
 using Mulip.Application.Workspaces;
 using Mulip.Core.Library;
+using Mulip.Infrastructure.Accounts;
 using Mulip.Infrastructure.Library;
 using Mulip.Infrastructure.Media;
 using Mulip.Infrastructure.Playback;
@@ -52,6 +53,9 @@ public sealed class DemoWorkspace(MulipDataPaths paths) : IWorkspace, IWorkspace
 
     public Task<IReadOnlyList<IntegrityFinding>> InspectAllAsync(CancellationToken cancellationToken = default) =>
         PlainFolderInspector.InspectAsync(paths.Demo, Media, Videos, Artwork, Lyrics, photoId: null, cancellationToken);
+
+    public Task<StorageUsage> MeasureAsync(CancellationToken cancellationToken = default) => Task.Run(
+        () => StorageMeter.Measure(paths.DemoDirectory, AccountFilesWalker.List(paths.DemoDirectory, _ => true).Own), cancellationToken);
 
     async Task<IntegrityHistory> IIntegrityStore.LoadAsync(CancellationToken cancellationToken)
     {

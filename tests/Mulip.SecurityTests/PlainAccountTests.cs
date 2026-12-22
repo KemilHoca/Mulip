@@ -41,6 +41,17 @@ public sealed class PlainAccountTests : IDisposable
             Assert.False(account.IsDemo);
             Assert.NotNull(account.Media);
             media = await AddSongWithMusicAsync(account, "Benim Şarkım", audio);
+
+            // Kullanıcının klasöre koyduğu dosya Mulip'in kapladığı alana sayılmaz.
+            await File.WriteAllBytesAsync(Path.Combine(account.Folder, "notlarım.txt"), new byte[1000], Token);
+            var before = await account.Inspector.MeasureAsync(Token);
+            account.Artwork.Save(Guid.NewGuid(), new byte[300]);
+            var usage = await account.Inspector.MeasureAsync(Token);
+            Assert.Equal((5, 0, before.Images + 300), (usage.Songs, usage.Videos, usage.Images));
+            Assert.Equal(before.Total + 300, usage.Total);
+            Assert.True(usage.Other is > 0);
+            var written = PlainAccountFiles.List(account.Folder).Own.Sum(path => new FileInfo(Path.Combine(account.Folder, path)).Length);
+            Assert.Equal(written, usage.Total);
         }
 
         var entry = Assert.Single((await StartAsync()).Accounts);

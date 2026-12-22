@@ -77,6 +77,8 @@ Otomatik yedek alınmaz. Yedeği başka bir diskte saklayın.
 Karşılama ekranındaki Yedekten Geri Yükle ile başlayın. Hesap bu bilgisayarda varsa yedeği onunla birleştirebilir, yoksa yeniden kurabilirsiniz. Birleştirmeden önce nelerin değişeceği gösterilir.
 ## Hesabı başka bir diske taşıma
 Ayarlar > Hesap klasörü ve silme > Hesap Klasörünü Taşı deyin. Dosyalar kopyalanıp denetlendikten sonra eski klasör silinir. Bir sorun çıkarsa hesap eski yerinde kalır.
+## Mulip ne kadar yer kaplıyor?
+Ayarlar > Kullanılan alan bölümü şarkıların, videoların, görsellerin ve toplamın boyutunu gösterir. Diğer satırı sözleri, geçmişi ve kütüphane kayıtlarını içerir. Sayfa her açıldığında yeniden hesaplanır.
 ## Hesabı silme
 Ayarlar'da Hesabı Sil deyin. Başka cihazda devam edecekseniz önce yedek alınır ve son kez sorulur. Yedeksiz silmek geri alınamaz.
 ## Ana şifreleme anahtarı ne zaman yenilenir?

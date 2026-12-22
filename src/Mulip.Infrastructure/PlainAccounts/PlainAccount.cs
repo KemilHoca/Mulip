@@ -8,6 +8,7 @@ using Mulip.Application.Playback;
 using Mulip.Application.Preferences;
 using Mulip.Application.Storage;
 using Mulip.Application.Videos;
+using Mulip.Application.Workspaces;
 using Mulip.Infrastructure.Accounts;
 using Mulip.Infrastructure.Library;
 using Mulip.Infrastructure.Media;
@@ -205,6 +206,9 @@ internal sealed class PlainAccount : IPlainAccount, IWorkspaceInspector
 
     public Task<IReadOnlyList<IntegrityFinding>> InspectAllAsync(CancellationToken cancellationToken = default) =>
         PlainFolderInspector.InspectAsync(Layout, MediaFolder, VideoFolder, ArtworkFolder, LyricsFolder, Profile.PhotoId, cancellationToken);
+
+    public Task<StorageUsage> MeasureAsync(CancellationToken cancellationToken = default) =>
+        Task.Run(() => StorageMeter.Measure(Folder, PlainAccountFiles.List(Folder).Own), cancellationToken);
 
     /// <summary>Birleştirme <c>account.json</c> dosyasını değiştirdikten sonra profil yeniden okunur.</summary>
     internal async Task ReloadDocumentAsync()

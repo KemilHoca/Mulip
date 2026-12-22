@@ -42,7 +42,7 @@ Bu paket, Mulip için şimdiye kadar onaylanan ürün davranışlarını, mimari
 5. Kullanıcı Git işlemlerinin sahibidir. Otomatik araç commit, push, merge, branch oluşturma/değiştirme veya kullanıcı değişikliklerini geri alma işlemi yapamaz.
 6. Kullanıcı tarafından onaylanan özellikler teknik kolaylık gerekçesiyle sessizce kapsamdan çıkarılamaz.
 7. Veri bütünlüğü doğrulanamıyorsa veri otomatik olarak silinmez veya ezilmez.
-8. Şifreli medya için rastgele erişim/seek, prototip ve güvenlik incelemesi olmadan üretime alınamaz.
+8. Şifreli medya; rastgele erişim/seek prototipi, güvenlik incelemesi, testler ve kullanıcı denemesi tamamlanmadan üretime alınamaz. İncelemeyi kimin yaptığı ve koşullar: Belge 03 §5.
 9. Otomatik güncelleme ve otomatik bulut aktarımı yoktur. Sürümler kullanıcı tarafından GitHub üzerinden manuel edinilir.
 10. Akademik teslim kapsamı, nihai Mulip ürününün tamamı değildir; ürünün ilk çalışan çekirdeğidir.
 
