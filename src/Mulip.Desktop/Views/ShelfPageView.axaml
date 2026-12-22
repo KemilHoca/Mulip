@@ -9,8 +9,8 @@
       <Button DockPanel.Dock="Right" Classes="action primary" Content="{DynamicResource Str.Collection_PlayAll}" Command="{Binding PlayAllCommand}" IsVisible="{Binding ShowsSongs}" />
       <TextBlock Classes="h1" VerticalAlignment="Center" Text="{Binding Title}" />
     </views:HeaderPanel>
-    <views:SongListView Grid.Row="1" DataContext="{Binding List}" IsVisible="{Binding $parent[views:ShelfPageView].((vm:ShelfPageViewModel)DataContext).ShowsSongs}" />
-    <views:CardGridView Grid.Row="1" Cards="{Binding Cards}" Actions="{Binding Actions}" IsVisible="{Binding ShowsCards}" />
+    <views:SongListView Grid.Row="1" Classes="fills" DataContext="{Binding List}" IsVisible="{Binding $parent[views:ShelfPageView].((vm:ShelfPageViewModel)DataContext).ShowsSongs}" />
+    <views:CardGridView Grid.Row="1" Classes="fills" Cards="{Binding Cards}" Actions="{Binding Actions}" IsVisible="{Binding ShowsCards}" />
     <TextBlock Grid.Row="1" Classes="muted" HorizontalAlignment="Center" VerticalAlignment="Center" Text="{DynamicResource Str.Home_ShelfEmpty}" IsVisible="{Binding IsEmpty}" />
   </Grid>
 </UserControl>

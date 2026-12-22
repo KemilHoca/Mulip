@@ -24,8 +24,9 @@ public sealed partial class FullScreenPlayerView : UserControl
     private const double MaxArtwork = 560;
     private const double TextGap = 20;
 
-    private const double LyricsWidth = 460;
-    private const double QueueWidth = 320;
+    /// <summary>Sözler ve sıra, kapağın bir yanında kalan yerin bu kadarını kaplar; çok geniş ekranda bir sınırda durur.</summary>
+    private const double PanelShare = 0.85;
+    private const double MaxPanelWidth = 600;
 
     private PlayerViewModel? _viewModel;
 
@@ -53,7 +54,8 @@ public sealed partial class FullScreenPlayerView : UserControl
     }
 
     /// <summary>
-    /// İki yana, açık panellerin genişi kadar eşit boşluk verir: içerik ortada kalır, geniş ekranda hiçbir şey kaymaz.
+    /// Sözler ve sıra hep aynı genişliktedir ve kapağa aynı uzaklıkta durur (22.12.2026, 11. madde); genişlikleri ekranla büyür.
+    /// İki yana, panel kadar eşit boşluk verir: içerik ortada kalır, geniş ekranda hiçbir şey kaymaz.
     /// Dar ekranda önce paneller sınırlarına kadar daralır, ancak ondan sonra kapak küçülür (özellik turu 2, 1. madde); kapak ve
     /// yazılar panellerin altında kalmaz.
     /// </summary>
@@ -63,12 +65,10 @@ public sealed partial class FullScreenPlayerView : UserControl
 
         // Kapağın bu yükseklikte alabileceği en büyük boy. Paneller, ona yer bıraktıktan sonra bir yana kalan kadar geniş olur.
         var artwork = Math.Clamp(StageArea.Bounds.Height - StageText.DesiredSize.Height - TextGap, MinStageWidth, MaxArtwork);
-        var room = Math.Max(MinPanelWidth, ((StageArea.Bounds.Width - artwork) / 2) - Gap);
+        var side = (StageArea.Bounds.Width - artwork) / 2;
+        var panel = Math.Clamp(Math.Min(side * PanelShare, side - Gap), MinPanelWidth, MaxPanelWidth);
         var half = Math.Max(0, (StageArea.Bounds.Width - MinStageWidth) / 2);
-        LyricsPanel.Width = Math.Min(LyricsWidth, room);
-        QueuePanel.Width = Math.Min(QueueWidth, room);
-
-        var widest = Math.Max(lyrics ? LyricsPanel.Width : 0, queue ? QueuePanel.Width : 0);
-        Stage.Margin = new Thickness(widest == 0 ? 0 : Math.Min(widest + Gap, half), 0);
+        LyricsPanel.Width = QueuePanel.Width = panel;
+        Stage.Margin = new Thickness(lyrics || queue ? Math.Min(panel + Gap, half) : 0, 0);
     }
 }

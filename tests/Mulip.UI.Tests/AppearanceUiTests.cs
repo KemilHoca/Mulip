@@ -107,14 +107,14 @@ public sealed class AppearanceUiTests : IDisposable
         Assert.Equal("#C04080", shell.Store.Saved!.Accent);
         Assert.False(useMain.IsVisible);
 
-        // Kaydedilen renkler açılış ekranında renk sırasının üstünde durur; tıklayınca uygulanır.
+        // Kaydedilen renkler açılış ekranındaki paletin içinde durur; seçince uygulanır.
         look.CodeText = "#338CED";
         await shell.Host.CloseAsync();
         shell.Settle();
-        var saved = shell.Find<SavedAccentsView>("WelcomeSaved").GetVisualDescendants().OfType<ListBox>().Single();
+        var saved = OpenPalette(shell).GetVisualDescendants().OfType<ListBox>().Single(list => list.Name == "SavedAccents");
         Assert.Equal(2, saved.ItemCount);
         shell.Capture("acilis-kayitli-renkler");
-        shell.Click(saved.ContainerFromIndex(1)!);
+        saved.SelectedIndex = 1;
         shell.Settle();
         Assert.Equal(Color.Parse("#ABCDEF"), BrushOf(shell, "Brush.Accent"));
     }
@@ -150,13 +150,21 @@ public sealed class AppearanceUiTests : IDisposable
     {
         using var shell = await ShellFixture.StartAsync();
         shell.Settle();
+        // Alttaki tek düğmenin içinde tema, hazır renkler ve özel renk birlikte durur (22.12.2026, 5. madde).
         var palette = shell.Find<Button>("WelcomePalette");
-        var presets = shell.Find<ListBox>("WelcomeAccents");
-        Assert.True(palette.TranslatePoint(default, shell.Window)!.Value.X > presets.TranslatePoint(new(presets.Bounds.Width, 0), shell.Window)!.Value.X - 1);
-        Assert.DoesNotContain("active", palette.Classes);
-        shell.Click(palette);
-        shell.Settle();
+        Assert.Equal(shell.Window.Bounds.Width / 2, palette.TranslatePoint(new(palette.Bounds.Width / 2, 0), shell.Window)!.Value.X, 1.0);
+        Assert.DoesNotContain(shell.Window.GetVisualDescendants().OfType<ListBox>(), list => list.IsEffectivelyVisible && list.Classes.Contains("swatches"));
+        var panel = OpenPalette(shell);
         Assert.True(palette.Flyout!.IsOpen);
+        var presets = panel.GetVisualDescendants().OfType<ListBox>().Single(list => list.Name == "WelcomeAccents");
+        presets.SelectedIndex = 1;
+        shell.Settle();
+        Assert.Equal(Color.Parse("#338CED"), BrushOf(shell, "Brush.Accent"));
+        panel.GetVisualDescendants().OfType<RadioButton>().Single(button => button.Name == "WelcomeLight").IsChecked = true;
+        shell.Settle();
+        Assert.True(shell.Welcome.IsLightTheme);
+        shell.Capture("acilis-paleti-acik");
+        panel.GetVisualDescendants().OfType<RadioButton>().Single(button => button.Name == "WelcomeDark").IsChecked = true;
 
         // Seçilen renk ekrana hemen uygulanır ve kaydedilebilir.
         shell.Welcome.Look.CodeText = "#C04080";
@@ -164,9 +172,76 @@ public sealed class AppearanceUiTests : IDisposable
         shell.Settle();
         Assert.Equal(Color.Parse("#C04080"), BrushOf(shell, "Brush.Accent"));
         Assert.Null(shell.Welcome.Swatch);
-        Assert.Contains("active", palette.Classes);
         shell.Capture("acilis-paleti");
         palette.Flyout.Hide();
+    }
+
+    private static Control OpenPalette(ShellFixture shell)
+    {
+        shell.Settle();
+        var palette = shell.Find<Button>("WelcomePalette");
+        shell.Click(palette);
+        shell.Settle();
+        return (Control)((Flyout)palette.Flyout!).Content!;
+    }
+
+    [AvaloniaFact]
+    public async Task Colour_follows_the_slider_at_once_and_is_saved_when_it_stops()
+    {
+        using var shell = await ShellFixture.OpenAsync(page: AppPage.Settings);
+        shell.Settle();
+        var look = shell.ViewModel.Settings.Appearance;
+        var theme = shell.Get<ThemeService>();
+        var before = look.Accent;
+        look.Hue = 330;
+        look.Saturation = 80;
+
+        // Daha kaydedilmedi ama Mulip'in ve Fluent'in fırçaları yeni renkte.
+        Assert.Equal(before, look.Accent);
+        Assert.Equal(before, theme.Accent);
+        var shown = BrushOf(shell, "Brush.Accent");
+        Assert.NotEqual(Color.Parse(before), shown);
+        Assert.Equal(330, shown.ToHsl().H, 0);
+        Assert.Equal(shown, BrushOf(shell, "SliderTrackValueFill"));
+        shell.Capture("kaydirici-aninda");
+
+        await shell.WaitAsync(() => theme.Accent != before);
+        Assert.Equal(theme.Accent, shell.Store.Saved!.Accent);
+        Assert.Equal(shown, BrushOf(shell, "Brush.Accent"));
+
+        // Kaydırıcı durmadan hesaptan çıkılırsa ön izleme rengi açılış ekranında kalmaz.
+        look.Hue = 60;
+        await shell.Host.CloseAsync();
+        shell.Settle();
+        Assert.Equal(Color.Parse(theme.Accent), BrushOf(shell, "Brush.Accent"));
+        Assert.Equal(Color.Parse(theme.Accent), BrushOf(shell, "SliderTrackValueFill"));
+    }
+
+    [AvaloniaTheory]
+    [InlineData(ThemeMode.Light)]
+    [InlineData(ThemeMode.Dark)]
+    public async Task Every_control_uses_the_chosen_colour_in_both_themes(ThemeMode mode)
+    {
+        var stored = AppPreferences.Default with { Accent = "#E0218A", Theme = mode };
+        using var shell = await ShellFixture.OpenAsync(stored: new(stored, PreferencesLoadStatus.Loaded), page: AppPage.Settings);
+        shell.Settle();
+        foreach (var key in new[]
+        {
+            "SliderTrackValueFill", "SliderThumbBackground", "CheckBoxCheckBackgroundFillChecked", "RadioButtonOuterEllipseCheckedFill",
+            "TabItemHeaderSelectedPipeFill", "TextControlBorderBrushFocused", "ToggleSwitchFillOn", "SystemControlHighlightAccentBrush",
+        })
+        {
+            Assert.Equal(Color.Parse("#E0218A"), BrushOf(shell, key));
+        }
+
+        // Grafiklerin ilk rengi de seçilen renktir; benzeri olan hazır renk listeden çıkar.
+        shell.ViewModel.SelectedNavigationItem = shell.Page(AppPage.Statistics);
+        shell.Settle();
+        var chart = shell.Window.GetVisualDescendants().OfType<ChartView>().First();
+        Assert.Equal(Color.Parse("#E0218A"), ((ISolidColorBrush)chart.Accent!).Color);
+        var series = ChartView.SeriesFor(Color.Parse("#338CED"), isLight: false);
+        Assert.Equal(5, series.Distinct().Count());
+        Assert.Equal(Color.Parse("#338CED"), series[0]);
     }
 
     [AvaloniaFact]
@@ -207,6 +282,15 @@ public sealed class AppearanceUiTests : IDisposable
             shell.Window.PlaySplash();
             var second = shell.Window.Splash!;
             shell.Settle();
+
+            // Pencere giriş sırasında büyürse logo yeni boyutunda yeniden çizilir; büyütülüp bulanıklaşmaz (23.12.2026).
+            var (density, width) = (second.LogoDensity, shell.Window.Width);
+            shell.Window.Width = 800;
+            shell.Settle();
+            Assert.True(second.LogoDensity < density);
+            shell.Window.Width = width;
+            shell.Settle();
+            Assert.Equal(density, second.LogoDensity);
             shell.Window.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
             Assert.True(second.IsBursting);
             shell.Window.MouseDown(new(620, 400), MouseButton.Left);
@@ -438,10 +522,8 @@ public sealed class AppearanceUiTests : IDisposable
         Assert.True(service.Current is { IsWarning: true });
         service.ShowError("kayıt başarısız", isImportant: true);
         Assert.Equal("kayıt başarısız", service.Current!.Text);
-        service.ShowUndo("geçmiş silindi", () => Task.CompletedTask);
-        Assert.Equal("geçmiş silindi", service.Current!.Text);
 
-        await shell.WaitAsync(() => notices.Rows.Count == 5);
+        await shell.WaitAsync(() => notices.Rows.Count == 4);
         notices.Filter = notices.Filters.Single(filter => filter.Value == NoticeLevel.Error);
         Assert.Equal(["kayıt başarısız", "sessiz hata"], notices.Rows.Select(row => row.Text));
         shell.Find<Expander>("NoticeHistory").IsExpanded = true;

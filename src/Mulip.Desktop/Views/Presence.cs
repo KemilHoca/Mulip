@@ -25,6 +25,10 @@ public static class Presence
     public static readonly AttachedProperty<bool> OpensAtOnceProperty =
         AvaloniaProperty.RegisterAttached<Control, bool>("OpensAtOnce", typeof(Presence));
 
+    /// <summary>Denetimin gelirken çıktığı, giderken kaydığı yer (kendi yerine göre).</summary>
+    public static readonly AttachedProperty<Vector> SlideProperty =
+        AvaloniaProperty.RegisterAttached<Control, Vector>("Slide", typeof(Presence), PageEntrance.Below);
+
     /// <summary>Süren kapanışın zamanlayıcısı; kapanış yoksa <c>null</c>.</summary>
     private static readonly AttachedProperty<IDisposable?> ClosingProperty =
         AvaloniaProperty.RegisterAttached<Control, IDisposable?>("Closing", typeof(Presence));
@@ -68,6 +72,10 @@ public static class Presence
 
     public static void SetOpensAtOnce(Control control, bool value) => control.SetValue(OpensAtOnceProperty, value);
 
+    public static Vector GetSlide(Control control) => control.GetValue(SlideProperty);
+
+    public static void SetSlide(Control control, Vector value) => control.SetValue(SlideProperty, value);
+
     /// <summary>Kapanış hareketi sürüyor mu?</summary>
     public static bool IsClosing(Control control) => control.GetValue(ClosingProperty) is not null;
 
@@ -83,7 +91,7 @@ public static class Presence
         }
         else if (control.IsAttachedToVisualTree() && !control.GetValue(OpensAtOnceProperty))
         {
-            PageEntrance.Play(control);
+            PageEntrance.Play(control, GetSlide(control));
         }
     }
 
@@ -98,7 +106,7 @@ public static class Presence
 
         // Kapanan panel tıklama almaz; altındakiler hemen kullanılabilir.
         control.IsHitTestVisible = false;
-        PageEntrance.Leave(control);
+        PageEntrance.Leave(control, GetSlide(control));
         control.SetValue(ClosingProperty, DispatcherTimer.RunOnce(() => Finish(control), PageEntrance.Duration + TimeSpan.FromMilliseconds(20)));
     }
 

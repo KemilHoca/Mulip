@@ -4,7 +4,7 @@ Demo parolasızdır ve örnek şarkılarla gelir. Verileri şifrelenmez; denemek
 Gerçek hesap parolayla korunur ve verileri diskte şifreli durur. Hesaplar birbirinin verisini göremez.
 Şifreli müzik biçimi henüz bağımsız bir güvenlik incelemesinden geçmediği için müzik ve video dosyaları şimdilik yalnız demo'ya eklenebilir.
 ## Yeni hesap oluşturma
-1. Karşılama ekranında Yeni Hesap Oluştur deyin. Ekranın altında tema ve vurgu rengini seçebilirsiniz; sondaki palet düğmesi özel renk seçtirir ve kaydeder. Hesabınız bu seçimle açılır.
+1. Karşılama ekranında Yeni Hesap Oluştur deyin. Ekranın altındaki Renk paleti düğmesiyle temayı ve vurgu rengini seçebilir, özel renk kaydedebilirsiniz. Hesabınız bu seçimle açılır.
 2. Dört adımda hesap adını, ana parolayı, yedekleme parolasını ve hesabın saklanacağı yeri belirleyin. Geri ile önceki adıma dönebilirsiniz.
 3. Gösterilen kurtarma anahtarını bilgisayardan ayrı bir yerde saklayın. Yalnız bir kez gösterilir.
 Üç sırrın üçü de kaybolursa hesabı kimse açamaz.
@@ -29,16 +29,18 @@ Kütüphane sayfasındaki arama kutusu şarkı adına, sanatçıya ve albüme ba
 - Şarkıyı sağ tık menüsünden albüme veya listeye ekleyin.
 - Albüm, liste ve çalma sırasında şarkıları sürükleyerek sıralayın. Sürüklerken diğer şarkılar yer açar; şarkı bıraktığınız yere geçer.
 - Uzun bir sayfada farenin orta tuşuna basın: fareyi uzaklaştırdığınız yöne sayfa kendiliğinden kayar. Durdurmak için tıklayın veya Esc'ye basın.
+- Şarkının adına tıklayınca şarkı sayfası açılır: kaç kez dinlendiği ve bütün bilgileri oradadır, değişiklik de oradan yapılır.
 - Listelerde ve kartlarda sanatçı veya albüm adına tıklayınca o sayfa açılır.
 - Çalma listesinde her şarkının listeye ne zaman eklendiği yazar: bir haftaya kadar "10 saniye önce", "3 gün önce" gibi, daha eskiyse tarih. Albümü olmayan şarkının Albüm sütununda kendi adı görünür.
 - Liste başlığındaki sütun aralarındaki çizgiyi sürükleyin; yalnız çizginin iki yanındaki sütunlar değişir. Çizgiye çift tıklamak sütunları eski hâline döndürür.
 - Albüm, sanatçı veya liste silmek şarkıları silmez.
 ## Geri alma
-Mesajdaki Geri al düğmesi veya Ctrl+Z son işlemi geri alır. Son 20 işlem geri alınabilir.
+Mesajdaki Geri al düğmesi veya Ctrl+Z son işlemi geri alır. Son 20 işlem geri alınabilir. Dinleme geçmişinden silme, Smart Mix'te öneri gizleme ve sıfırlama da buna dahildir.
 
 # Müzik ve video
 ## Oynatıcı
-- Şarkıya çift tıklayınca kuyruk, gördüğünüz listenin sırasıyla kurulur.
+- Şarkıya, adının dışında bir yerden çift tıklayınca (veya kapağındaki oynat düğmesine basınca) kuyruk, gördüğünüz listenin sırasıyla kurulur.
+- Kuyruk, sağ paneldeki Kuyruk sekmesindedir; bir şarkıya tıklayınca ona geçilir.
 - Kuyrukta çalan şarkı en üsttedir. Çalınanlar listeden çıkar, Önceki düğmesiyle geri gelir.
 - Karıştırma açıkken kuyruğun üstündeki Yeniden karıştır sıradakileri yeniden karıştırır; Smart Mix'te aynı yerde Yeniden oluştur durur.
 - Çalan şarkının kapağında hareketli hoparlör durur. Üstüne basınca duraklar, yeniden basınca sürer. Çalan liste, albüm veya sanatçının kartında ve sayfasının kapağında da aynı hoparlör görünür.

@@ -1,0 +1,16 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="using:Mulip.Desktop.Views"
+        x:Class="Mulip.Desktop.Views.TrayNoticeWindow"
+        Title="Mulip" Width="332" SizeToContent="Height" CanResize="False"
+        Topmost="True" ShowInTaskbar="False" ShowActivated="False" Focusable="False"
+        WindowDecorations="None" WindowStartupLocation="Manual"
+        Background="Transparent" TransparencyLevelHint="Transparent">
+  <Border x:Name="Card" Margin="12" Padding="16,12" Opacity="0" Cursor="Hand" CornerRadius="{DynamicResource Radius.Panel}"
+          Background="{DynamicResource Brush.SurfaceHover}" BorderBrush="{DynamicResource Brush.Accent}" BorderThickness="1">
+    <StackPanel Spacing="8">
+      <views:MulipLogo Height="24" HorizontalAlignment="Left" Accent="{DynamicResource Brush.Accent}" Ink="{DynamicResource Brush.Text}" />
+      <TextBlock x:Name="Message" Text="{DynamicResource Str.Tray_Notice}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+    </StackPanel>
+  </Border>
+</Window>

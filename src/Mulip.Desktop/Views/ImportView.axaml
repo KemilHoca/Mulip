@@ -28,7 +28,7 @@
     </StackPanel>
 
     <!-- Seçim ve ön izleme -->
-    <Grid Grid.Row="1" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12" IsVisible="{Binding IsSelecting}">
+    <Grid Grid.Row="1" Margin="0,0,0,16" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12" IsVisible="{Binding IsSelecting}">
       <WrapPanel ItemSpacing="8" LineSpacing="8">
         <Button x:Name="PickFiles" Classes="action" Classes.primary="{Binding IsEmpty}"
                 Content="{DynamicResource Str.Import_PickFiles}" Command="{Binding PickFilesCommand}" />
@@ -138,7 +138,7 @@
 
     <!-- İlerleme, durdurma ve sonuç -->
     <ScrollViewer Grid.Row="1" IsVisible="{Binding HasSession}">
-      <StackPanel MaxWidth="680" HorizontalAlignment="Left" Spacing="{DynamicResource Space.M}">
+      <StackPanel Margin="{DynamicResource Padding.ScrollEnd}" MaxWidth="680" HorizontalAlignment="Left" Spacing="{DynamicResource Space.M}">
         <TextBlock Classes="h3" Text="{Binding StatusText}" IsVisible="{Binding IsRunning}" />
         <TextBlock Classes="h3" Text="{DynamicResource Str.Import_PausedTitle}" IsVisible="{Binding IsPaused}" />
         <TextBlock Classes="h3" Text="{DynamicResource Str.Import_FinishedTitle}" IsVisible="{Binding IsFinished}" />

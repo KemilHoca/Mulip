@@ -11,22 +11,22 @@ function Get-Rel([string]$path) { $path.Substring($root.Length + 1) -replace '\\
 
 # --- Ekranların Türkçe adları ve grupları --------------------------------------------------------------
 $groups = [ordered]@{
-    'Ana ekranlar'               = @('ShellView', 'HomeView', 'HomeSettingsView', 'LibraryView', 'SongListView', 'SearchView', 'CollectionView', 'CollectionPageView', 'ShelfPageView', 'ArtistView', 'FavoritesView', 'VideosView', 'HistoryView', 'TrashView', 'ImportView', 'MixView', 'StatisticsView', 'CollectionStatisticsView', 'YearSummaryView', 'SettingsView', 'HelpView', 'LicensesView')
-    'Oynatıcı'                   = @('PlayerBar', 'NowPlayingView', 'PlayingArtistView', 'QueueView', 'LyricsView', 'FullScreenPlayerView', 'SleepTimerButton', 'SleepTimerView', 'VideoPlayerView', 'PictureInPictureWindow', 'ImageViewerView')
+    'Ana ekranlar'               = @('ShellView', 'HomeView', 'HomeSettingsView', 'LibraryView', 'SongListView', 'SearchView', 'CollectionView', 'SongPageView', 'CollectionPageView', 'ShelfPageView', 'ArtistView', 'FavoritesView', 'VideosView', 'HistoryView', 'TrashView', 'ImportView', 'MixView', 'StatisticsView', 'CollectionStatisticsView', 'YearSummaryView', 'SettingsView', 'HelpView', 'LicensesView')
+    'Oynatıcı'                   = @('PlayerBar', 'NowPlayingView', 'PlayingArtistView', 'QueueView', 'LyricsView', 'FullScreenPlayerView', 'SleepTimerButton', 'SleepTimerView', 'VideoPlayerView', 'PictureInPictureWindow', 'TrayNoticeWindow', 'ImageViewerView')
     'Formlar'                    = @('SongFormView', 'BulkEditView', 'ArtistFormView', 'CollectionFormView', 'VideoFormView', 'CanvasFormView', 'LyricsEditorView', 'GoalFormView', 'StatisticsCardFormView', 'MusicExportView', 'ConfirmDialogView')
     'Hesaplar, açılış ve yedek'  = @('WelcomeView', 'ProfilePicker', 'CredentialView', 'AccountRunView', 'ChangePasswordView', 'DeleteAccountView', 'RecoveryKeyDisplayView', 'RenewMasterKeyView', 'RenewRecoveryKeyView', 'BackupDialogView', 'BackupRunView', 'OpenBackupView', 'RestoreDialogView', 'MergeRunView')
     'Bildirimler ve ipuçları'    = @('NotificationToast', 'HintOverlay')
 }
 $titles = @{
     ShellView = 'Ana pencere (sol menü ve üst çubuk)'; HomeView = 'Ana Ekran'; HomeSettingsView = 'Ana Ekranı düzenle'; LibraryView = 'Kütüphane'
-    SongListView = 'Şarkı listesi (Kütüphane, albüm ve liste sayfalarındaki tablo)'; SearchView = 'Ara'; CollectionView = 'Albüm / çalma listesi sayfası'
+    SongListView = 'Şarkı listesi (Kütüphane, albüm ve liste sayfalarındaki tablo)'; SearchView = 'Ara'; CollectionView = 'Albüm / çalma listesi sayfası'; SongPageView = 'Şarkı sayfası'
     CollectionPageView = 'Albümler ve Çalma Listeleri'; ShelfPageView = 'Tümü sayfası'; ArtistView = 'Sanatçı sayfası'; FavoritesView = 'Favoriler'
     VideosView = 'Videolar'; HistoryView = 'Dinleme Geçmişi'; TrashView = 'Çöp Kutusu'; ImportView = 'İçe Aktar'; MixView = 'Smart Mix'
     StatisticsView = 'İstatistikler'; CollectionStatisticsView = 'Albüm / liste istatistikleri'; YearSummaryView = 'Yıl özeti'; SettingsView = 'Ayarlar'
     HelpView = 'Yardım'; LicensesView = 'Lisanslar'
     PlayerBar = 'Alttaki oynatıcı çubuğu'; NowPlayingView = 'Şimdi Çalıyor paneli'; PlayingArtistView = 'Çalan sanatçı paneli'; QueueView = 'Sıradakiler (çalma sırası)'
     LyricsView = 'Şarkı sözleri paneli'; FullScreenPlayerView = 'Tam ekran oynatıcı'; SleepTimerButton = 'Uyku zamanlayıcısı düğmesi'; SleepTimerView = 'Uyku zamanlayıcısı'
-    VideoPlayerView = 'Video oynatıcı'; PictureInPictureWindow = 'Küçük video penceresi'; ImageViewerView = 'Görsel görüntüleyici'
+    VideoPlayerView = 'Video oynatıcı'; PictureInPictureWindow = 'Küçük video penceresi'; TrayNoticeWindow = 'Tepsi bildirimi'; ImageViewerView = 'Görsel görüntüleyici'
     SongFormView = 'Şarkı ekle / düzenle'; BulkEditView = 'Toplu düzenleme'; ArtistFormView = 'Sanatçı düzenle'; CollectionFormView = 'Albüm / liste düzenle'
     VideoFormView = 'Video düzenle'; CanvasFormView = 'Canvas ekle'; LyricsEditorView = 'Söz düzenleyici'; GoalFormView = 'Dinleme hedefi'
     StatisticsCardFormView = 'İstatistik kartı'; MusicExportView = 'Müziği dışa aktar'; ConfirmDialogView = 'Onay penceresi'
@@ -151,7 +151,7 @@ $manual = @{
     LeaveWorkspace = 'Hesaptan çık / Demo''dan çık (simge)'; Undo = 'Geri al (simge)'; Redo = 'Yinele (simge)'; SidePanelToggle = 'Sağ paneli aç/kapat (simge)'
     HomeImport = 'Müzik ekle'; RestorePrevious = 'Önceki görünüme dön'; AddCollection = 'Yeni albüm / liste ekle'; FavoriteDetail = 'Favorilere ekle / çıkar (kalp)'
     ApproveAll = 'Tümünü onayla / onayı kaldır'; CheckIntegrity = 'Bütünlüğü denetle'; ConfirmDialog = 'Onayla (metni duruma göre değişir)'
-    OpenPlayingAlbum = 'Çalan şarkının adı (albüme gider)'; OpenPlayingArtist = 'Çalan şarkının sanatçısı (sanatçıya gider)'; PlayerFavorite = 'Favori (kalp)'
+    PlaySongPage = 'Oynat / duraklat'; OpenPlayingSong = 'Çalan şarkının adı (şarkı sayfasına gider)'; OpenPlayingArtist = 'Çalan şarkının sanatçısı (sanatçıya gider)'; PlayerFavorite = 'Favori (kalp)'
     Shuffle = 'Karıştır'; Repeat = 'Tekrarla'; PlayPause = 'Oynat / duraklat'; Mute = 'Sesi kapat / aç'; SeekBar = 'Şarkıda ileri-geri sarma çubuğu'
     FullScreenFavorite = 'Favori (kalp)'; FullScreenPlayPause = 'Oynat / duraklat'; EditorPlay = 'Oynat / duraklat (söz düzenleyicide)'
     PipPlay = 'Oynat / duraklat'; VideoPlayPause = 'Oynat / duraklat'; VideoMute = 'Sesi kapat / aç'; VideoSeek = 'Videoda ileri-geri sarma çubuğu'

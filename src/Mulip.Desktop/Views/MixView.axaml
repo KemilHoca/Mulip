@@ -39,7 +39,7 @@
                   <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="4">
                     <views:ArtworkView Width="52" Height="52" DecodeWidth="120" Source="{Binding Song.Artwork}" />
                     <StackPanel Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center">
-                      <TextBlock FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding Song.Title}" />
+                      <views:LinkedTextBlock FontWeight="SemiBold" HorizontalAlignment="Left" TextTrimming="CharacterEllipsis" Links="{Binding Song.TitleLink}" />
                       <views:LinkedTextBlock Classes="muted caption" HorizontalAlignment="Left" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Links="{Binding Song.ArtistLinks}" />
                       <TextBlock Classes="caption" Foreground="{DynamicResource Brush.AccentText}" TextTrimming="CharacterEllipsis" Text="{Binding Reason}" ToolTip.Tip="{Binding Reason}" />
                     </StackPanel>

@@ -5,12 +5,12 @@ Türkçe açıklaması olan önemli fonksiyonların listesi. Bu dosyayı VS Code
 > Bu dosya `tools/fonksiyon-dizini.ps1` ile otomatik oluşturulur; elle düzenlemeyin. Kod değişip bağlantılar birkaç satır kayarsa betiği yeniden çalıştırın:
 > `powershell -ExecutionPolicy Bypass -File tools/fonksiyon-dizini.ps1`
 
-Toplam **720** fonksiyon.
+Toplam **737** fonksiyon.
 
 ## İçindekiler
 
-- [Mulip.Desktop](#mulipdesktop) — Arayüz (ekranlar ve düğmelerin arkasındaki işler) (259)
-- [Mulip.Application](#mulipapplication) — Uygulama mantığı (kütüphane, oynatma, hesaplar, içe aktarma) (297)
+- [Mulip.Desktop](#mulipdesktop) — Arayüz (ekranlar ve düğmelerin arkasındaki işler) (274)
+- [Mulip.Application](#mulipapplication) — Uygulama mantığı (kütüphane, oynatma, hesaplar, içe aktarma) (299)
 - [Mulip.Core](#mulipcore) — Çekirdek (temel kurallar ve veri yapıları) (30)
 - [Mulip.Infrastructure](#mulipinfrastructure) — Altyapı (dosyalar, şifreleme, ses ve video) (127)
 - [Mulip.Platform](#mulipplatform) — İşletim sistemi (Windows, Linux ve macOS bağlantıları) (7)
@@ -21,7 +21,7 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 
 ### [App.axaml.cs](../src/Mulip.Desktop/App.axaml.cs)
 
-- [**CreateMainWindow**](../src/Mulip.Desktop/App.axaml.cs#L30) — Dil ve temayı bağlar, pencereyi oluşturur ve başlangıç ekranını yükler.
+- [**CreateMainWindow**](../src/Mulip.Desktop/App.axaml.cs#L32) — Dil ve temayı bağlar, pencereyi oluşturur ve başlangıç ekranını yükler.
 
 ### [Program.cs](../src/Mulip.Desktop/Program.cs)
 
@@ -82,15 +82,15 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 
 ### [Services/NavigationService.cs](../src/Mulip.Desktop/Services/NavigationService.cs)
 
-- [**StartAt**](../src/Mulip.Desktop/Services/NavigationService.cs#L67) — Hesap açılırken ilk gösterilecek sayfa; geri yolu bununla başlar.
-- [**GoBack**](../src/Mulip.Desktop/Services/NavigationService.cs#L79) — Gezilen yolda bir adım geri gider; yol boşsa ayrıntı sayfasından üst sayfasına döner.
-- [**GoForward**](../src/Mulip.Desktop/Services/NavigationService.cs#L92) — Geri gelinen sayfaya yeniden gider; öyle bir sayfa yoksa bir şey yapmaz.
-- [**LeaveMissing**](../src/Mulip.Desktop/Services/NavigationService.cs#L103) — Gösterilen kayıt silindi: sayfası gezilen yoldan da çıkarılır, yoksa geri ve ileri olmayan bir sayfayı açmaya çalışırdı.
+- [**StartAt**](../src/Mulip.Desktop/Services/NavigationService.cs#L71) — Hesap açılırken ilk gösterilecek sayfa; geri yolu bununla başlar.
+- [**GoBack**](../src/Mulip.Desktop/Services/NavigationService.cs#L83) — Gezilen yolda bir adım geri gider; yol boşsa ayrıntı sayfasından üst sayfasına döner.
+- [**GoForward**](../src/Mulip.Desktop/Services/NavigationService.cs#L96) — Geri gelinen sayfaya yeniden gider; öyle bir sayfa yoksa bir şey yapmaz.
+- [**LeaveMissing**](../src/Mulip.Desktop/Services/NavigationService.cs#L107) — Gösterilen kayıt silindi: sayfası gezilen yoldan da çıkarılır, yoksa geri ve ileri olmayan bir sayfayı açmaya çalışırdı.
 
 ### [Services/NotificationService.cs](../src/Mulip.Desktop/Services/NotificationService.cs)
 
-- [**Use**](../src/Mulip.Desktop/Services/NotificationService.cs#L36) — Açılan alanın geçmişi ve tercihleri; alan kapanınca bırakılır.
-- [**ShowUndo**](../src/Mulip.Desktop/Services/NotificationService.cs#L46) — Geri alınabilen işlemin sonucu.
+- [**Use**](../src/Mulip.Desktop/Services/NotificationService.cs#L35) — Açılan alanın geçmişi ve tercihleri; alan kapanınca bırakılır.
+- [**ShowUndo**](../src/Mulip.Desktop/Services/NotificationService.cs#L45) — Geri alınabilen işlemin sonucu.
 
 ### [Services/SongActions.cs](../src/Mulip.Desktop/Services/SongActions.cs)
 
@@ -107,21 +107,24 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 - [**RemoveFromAlbumAsync**](../src/Mulip.Desktop/Services/SongActions.cs#L196) — Şarkıları albümlerinden çıkarır; şarkılar kütüphanede kalır.
 - [**RemoveFromPlaylistAsync**](../src/Mulip.Desktop/Services/SongActions.cs#L200) — Şarkıları listeden çıkarır; şarkılar kütüphanede kalır.
 - [**CreateAsync**](../src/Mulip.Desktop/Services/SongActions.cs#L206) — Yeni albüm veya liste formu; seçili şarkılar varsa içine eklenir.
-- [**OpenArtist**](../src/Mulip.Desktop/Services/SongActions.cs#L229) — Şarkının birincil sanatçısının sayfasını açar.
-- [**RunAsync**](../src/Mulip.Desktop/Services/SongActions.cs#L241) — Kütüphane değişikliğini çalıştırır; başarılıysa geri alınabilir bildirim, değilse anlaşılır hata mesajı gösterir.
-- [**SaveAsync**](../src/Mulip.Desktop/Services/SongActions.cs#L244) — Form kaydı için kütüphane değişikliğini çalıştırır; sonucu forma döner, form hatayı kendi alanlarında gösterir.
+- [**OpenSong**](../src/Mulip.Desktop/Services/SongActions.cs#L229) — Şarkının bütün bilgilerini gösteren sayfayı açar.
+- [**OpenArtist**](../src/Mulip.Desktop/Services/SongActions.cs#L232) — Şarkının birincil sanatçısının sayfasını açar.
+- [**RunAsync**](../src/Mulip.Desktop/Services/SongActions.cs#L244) — Kütüphane değişikliğini çalıştırır; başarılıysa geri alınabilir bildirim, değilse anlaşılır hata mesajı gösterir.
+- [**SaveAsync**](../src/Mulip.Desktop/Services/SongActions.cs#L247) — Form kaydı için kütüphane değişikliğini çalıştırır; sonucu forma döner, form hatayı kendi alanlarında gösterir.
 
 ### [Services/SystemIntegration.cs](../src/Mulip.Desktop/Services/SystemIntegration.cs)
 
-- [**Handle**](../src/Mulip.Desktop/Services/SystemIntegration.cs#L91) — Video açıkken medya tuşları onu yönetir.
-- [**OnClosing**](../src/Mulip.Desktop/Services/SystemIntegration.cs#L116) — X düğmesi, kullanıcı seçtiyse tepsiye küçültür. Bilgisayar kapanırken pencere her zaman kapanır.
+- [**Handle**](../src/Mulip.Desktop/Services/SystemIntegration.cs#L95) — Video açıkken medya tuşları onu yönetir.
+- [**OnClosing**](../src/Mulip.Desktop/Services/SystemIntegration.cs#L120) — X düğmesi, kullanıcı seçtiyse tepsiye küçültür. Bilgisayar kapanırken pencere her zaman kapanır.
 
 ### [Services/ThemeService.cs](../src/Mulip.Desktop/Services/ThemeService.cs)
 
-- [**SurfacesOf**](../src/Mulip.Desktop/Services/ThemeService.cs#L168) — Vurgu renginin üzerinde yazı olarak göründüğü zeminler.
-- [**PaletteOf**](../src/Mulip.Desktop/Services/ThemeService.cs#L199) — Renk teması açıkken her zemin, nötr bir tonla vurgu renginin karışımıdır; zemin yükseldikçe vurgu payı artar. Kapalıyken koyu tema simsiyah (Spotify benzeri), açık tema bugünkü gridir (karar: 18.12.2026).
-- [**AddSurfaces**](../src/Mulip.Desktop/Services/ThemeService.cs#L221) — Zemin, kenar, düğme ve yazı renklerini ve pencere köşesindeki renk geçişini yazar.
-- [**StandardOf**](../src/Mulip.Desktop/Services/ThemeService.cs#L342) — Değişkenin Tokens.axaml içindeki değeri; önceki ayarın yazdığı değer değil.
+- [**PreviewAccent**](../src/Mulip.Desktop/Services/ThemeService.cs#L111) — Renk kaydırıcısı oynarken rengi hemen gösterir. Kaynakları değiştirmek bütün ekranı yeniden hesaplattığı için (kaydırıcı takılır) burada yalnız kullanılan fırçaların rengi değişir. Kaydetmez; pencere simgesi kaydırıcı durunca değişir.
+- [**ColorsOf**](../src/Mulip.Desktop/Services/ThemeService.cs#L219) — Bir temanın vurgu renginden türeyen bütün renkleri.
+- [**SurfacesOf**](../src/Mulip.Desktop/Services/ThemeService.cs#L252) — Vurgu renginin üzerinde yazı olarak göründüğü zeminler.
+- [**PaletteOf**](../src/Mulip.Desktop/Services/ThemeService.cs#L283) — Renk teması açıkken her zemin, nötr bir tonla vurgu renginin karışımıdır; zemin yükseldikçe vurgu payı artar. Kapalıyken koyu tema simsiyah (Spotify benzeri), açık tema bugünkü gridir (karar: 18.12.2026).
+- [**AddSurfaces**](../src/Mulip.Desktop/Services/ThemeService.cs#L305) — Zemin, kenar, düğme ve yazı renklerini ve pencere köşesindeki renk geçişini yazar.
+- [**StandardOf**](../src/Mulip.Desktop/Services/ThemeService.cs#L426) — Değişkenin Tokens.axaml içindeki değeri; önceki ayarın yazdığı değer değil.
 
 ### [Services/VideoActions.cs](../src/Mulip.Desktop/Services/VideoActions.cs)
 
@@ -143,12 +146,13 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 
 ### [Services/WorkspaceHost.cs](../src/Mulip.Desktop/Services/WorkspaceHost.cs)
 
-- [**ApplyWelcomePreferences**](../src/Mulip.Desktop/Services/WorkspaceHost.cs#L75) — Açılış ekranının görünümü; bir alan açıksa veya açılıyorsa onun görünümüne karışılmaz.
-- [**ShareSavedAccentsAsync**](../src/Mulip.Desktop/Services/WorkspaceHost.cs#L126) — Kaydedilen renkler bu bilgisayarda ortaktır. Hesabın kendi tercihlerinde duranlar ortak listeye taşınır; yer kalmadıysa hesapta bekler.
-- [**CloseAsync**](../src/Mulip.Desktop/Services/WorkspaceHost.cs#L152) — Demo'dan çıkar veya hesabı kilitler; ana parola bir sonraki açılışta yeniden istenir.
-- [**RunLockedAsync**](../src/Mulip.Desktop/Services/WorkspaceHost.cs#L170) — Kütüphaneyi ve oynatıcıyı kapatır, işi yalnız başına çalıştırır ve hesabı yeniden açar. Anahtar bu sırada bellekte kaldığı için parola yeniden sorulmaz.
-- [**RunAndReplaceAsync**](../src/Mulip.Desktop/Services/WorkspaceHost.cs#L182) — `RunLockedAsync` gibidir; iş, hesabın oturumunu değiştirebilir veya hesabı silebilir.
-- [**ShutDown**](../src/Mulip.Desktop/Services/WorkspaceHost.cs#L239) — Uygulama normal kapanırken: oturumu hatırla, süren kaydı bitir, anahtarı bellekten sil.
+- [**ApplyWelcomePreferences**](../src/Mulip.Desktop/Services/WorkspaceHost.cs#L78) — Açılış ekranının görünümü; bir alan açıksa veya açılıyorsa onun görünümüne karışılmaz.
+- [**ShareSavedAccentsAsync**](../src/Mulip.Desktop/Services/WorkspaceHost.cs#L130) — Kaydedilen renkler bu bilgisayarda ortaktır. Hesabın kendi tercihlerinde duranlar ortak listeye taşınır; yer kalmadıysa hesapta bekler.
+- [**FollowWelcomeLanguageAsync**](../src/Mulip.Desktop/Services/WorkspaceHost.cs#L149) — Açılış ekranında seçilen dil bütün hesaplara geçer (karar: 22.12.2026). Hesabın içinden sonradan seçilen dil yalnız o hesapta kalır: hangisi daha yeniyse o geçerlidir. Açılış ekranında hiç dil seçilmediyse hesabın dili değişmez.
+- [**CloseAsync**](../src/Mulip.Desktop/Services/WorkspaceHost.cs#L172) — Demo'dan çıkar veya hesabı kilitler; ana parola bir sonraki açılışta yeniden istenir.
+- [**RunLockedAsync**](../src/Mulip.Desktop/Services/WorkspaceHost.cs#L190) — Kütüphaneyi ve oynatıcıyı kapatır, işi yalnız başına çalıştırır ve hesabı yeniden açar. Anahtar bu sırada bellekte kaldığı için parola yeniden sorulmaz.
+- [**RunAndReplaceAsync**](../src/Mulip.Desktop/Services/WorkspaceHost.cs#L202) — `RunLockedAsync` gibidir; iş, hesabın oturumunu değiştirebilir veya hesabı silebilir.
+- [**ShutDown**](../src/Mulip.Desktop/Services/WorkspaceHost.cs#L259) — Uygulama normal kapanırken: oturumu hatırla, süren kaydı bitir, anahtarı bellekten sil.
 
 ### [ViewModels/AccountSettingsViewModel.cs](../src/Mulip.Desktop/ViewModels/AccountSettingsViewModel.cs)
 
@@ -157,8 +161,8 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 ### [ViewModels/AppearanceViewModel.cs](../src/Mulip.Desktop/ViewModels/AppearanceViewModel.cs)
 
 - [**Presets**](../src/Mulip.Desktop/ViewModels/AppearanceViewModel.cs#L15) — Hazır vurgu renkleri; Ayarlar'da ve açılış ekranında aynı liste kullanılır.
-- [**DeleteAccent**](../src/Mulip.Desktop/ViewModels/AppearanceViewModel.cs#L222) — Kaydı siler; renk o an kullanılıyorsa uygulamanın rengi değişmez.
-- [**UseMainAccent**](../src/Mulip.Desktop/ViewModels/AppearanceViewModel.cs#L227) — Hesabın rengini açılış ekranında seçilen ana renge çevirir.
+- [**DeleteAccent**](../src/Mulip.Desktop/ViewModels/AppearanceViewModel.cs#L223) — Kaydı siler; renk o an kullanılıyorsa uygulamanın rengi değişmez.
+- [**UseMainAccent**](../src/Mulip.Desktop/ViewModels/AppearanceViewModel.cs#L228) — Hesabın rengini açılış ekranında seçilen ana renge çevirir.
 
 ### [ViewModels/BackupViewModels.cs](../src/Mulip.Desktop/ViewModels/BackupViewModels.cs)
 
@@ -180,7 +184,7 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 
 ### [ViewModels/CollectionStatisticsViewModel.cs](../src/Mulip.Desktop/ViewModels/CollectionStatisticsViewModel.cs)
 
-- [**RangeOf**](../src/Mulip.Desktop/ViewModels/CollectionStatisticsViewModel.cs#L120) — Son 30 gün, 26 hafta, 12 ay veya ilk dinlemeden beri bütün yıllar.
+- [**RangeOf**](../src/Mulip.Desktop/ViewModels/CollectionStatisticsViewModel.cs#L123) — Son 30 gün, 26 hafta, 12 ay veya ilk dinlemeden beri bütün yıllar.
 
 ### [ViewModels/CreateAccountViewModel.cs](../src/Mulip.Desktop/ViewModels/CreateAccountViewModel.cs)
 
@@ -207,8 +211,8 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 
 ### [ViewModels/HistoryViewModel.cs](../src/Mulip.Desktop/ViewModels/HistoryViewModel.cs)
 
-- [**DeleteAllAsync**](../src/Mulip.Desktop/ViewModels/HistoryViewModel.cs#L220) — Şarkılar, sanatçılar ve dosyalar etkilenmez; istatistikler yeniden hesaplanır.
-- [**NameOf**](../src/Mulip.Desktop/ViewModels/HistoryViewModel.cs#L245) — Korumalı "Unknown Artist" adı seçili dilde yazılır.
+- [**DeleteAllAsync**](../src/Mulip.Desktop/ViewModels/HistoryViewModel.cs#L224) — Şarkılar, sanatçılar ve dosyalar etkilenmez; istatistikler yeniden hesaplanır.
+- [**NameOf**](../src/Mulip.Desktop/ViewModels/HistoryViewModel.cs#L264) — Korumalı "Unknown Artist" adı seçili dilde yazılır.
 
 ### [ViewModels/HomeViewModel.cs](../src/Mulip.Desktop/ViewModels/HomeViewModel.cs)
 
@@ -286,7 +290,7 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 
 - [**Show**](../src/Mulip.Desktop/ViewModels/MixViewModel.cs#L43) — Kayıtlı değeri gösterir; yeniden kaydetmez.
 - [**ChangeLink**](../src/Mulip.Desktop/ViewModels/MixViewModel.cs#L181) — Kaydırıcı sürüklenirken her adım değil, durduğu yer kaydedilir.
-- [**ShowLinks**](../src/Mulip.Desktop/ViewModels/MixViewModel.cs#L310) — Aynı tür seçiliyken satırlar yeniden kurulmaz; sürüklenen kaydırıcı elden kaçmaz.
+- [**ShowLinks**](../src/Mulip.Desktop/ViewModels/MixViewModel.cs#L317) — Aynı tür seçiliyken satırlar yeniden kurulmaz; sürüklenen kaydırıcı elden kaçmaz.
 
 ### [ViewModels/MusicExportViewModel.cs](../src/Mulip.Desktop/ViewModels/MusicExportViewModel.cs)
 
@@ -303,7 +307,7 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 - [**Handle**](../src/Mulip.Desktop/ViewModels/PlayerViewModel.cs#L241) — Medya tuşları ve sistemin medya kutusu.
 - [**RebuildMix**](../src/Mulip.Desktop/ViewModels/PlayerViewModel.cs#L279) — Çalan şarkı ve elle eklenenler yerinde kalır, gerisi yeniden seçilir.
 - [**MoveQueueItem**](../src/Mulip.Desktop/ViewModels/PlayerViewModel.cs#L317) — Satır önce ekranda yerinde kaydırılır; liste yeniden kurulsaydı sürüklenen satır elden kaçardı. Çalan şarkı hep en başta kalır: kendisi taşınmaz, önüne de şarkı konmaz.
-- [**OpenAlbum**](../src/Mulip.Desktop/ViewModels/PlayerViewModel.cs#L364) — Albümü varsa albümün, yoksa sanatçının sayfasını açar.
+- [**OpenSong**](../src/Mulip.Desktop/ViewModels/PlayerViewModel.cs#L364) — Çalan şarkının sayfasını açar.
 
 ### [ViewModels/ProfilePickerViewModel.cs](../src/Mulip.Desktop/ViewModels/ProfilePickerViewModel.cs)
 
@@ -334,20 +338,19 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 
 ### [ViewModels/ShellViewModel.cs](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs)
 
-- [**OnWindowWidthChanged**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L271) — Pencere daraldığında sağ paneli gizler; böylece orta alan okunamayacak kadar daralmaz.
-- [**ResizeSidePanel**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L274) — Sağ paneli sürükleyerek genişletir veya daraltır; izin verilen en küçük ve en büyük genişlik aşılmaz.
-- [**SaveSidePanelWidthAsync**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L278) — Sürükleme bitince panel genişliğini hesabın tercihlerine kaydeder.
-- [**RememberPlaylist**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L354) — Ana ekrandaki "son açılan liste" düğmesi için.
-- [**Go**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L365) — Geri veya ileri gider. Tam ekrandayken geri, tarayıcıdaki gibi önce tam ekrandan çıkar; ileri bir şey yapmaz.
-- [**GoBack**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L386) — Sayfanın sol üstündeki ‹ düğmesi.
-- [**CanGoBack**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L389) — Gezilen yol boşken de ayrıntı sayfasından üst sayfasına dönülebilir.
-- [**GoForward**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L393) — Sayfanın sol üstündeki › düğmesi.
-- [**OpenLink**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L398) — Yazıdaki sanatçı veya albüm adına tıklandı (özellik turu 2, 12. madde).
-- [**OpenPlayingSource**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L414) — "Nereden çalınıyor" adına tıklandı: o listeyi açar ve çalan şarkının satırına gider (özellik turu 2, 6. madde).
-- [**OpenSearch**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L470) — Ctrl+F: arama sayfasını açar.
-- [**OpenHelp**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L474) — F1: yardım sayfasını açar.
-- [**LeaveAsync**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L478) — Hesabı kilitler veya demo'dan çıkar; ikisi de karşılama ekranına döner.
-- [**ToggleQueueAsync**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L497) — Kuyruğu gösterir; zaten görünüyorsa paneli kapatır.
+- [**OnWindowWidthChanged**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L277) — Pencere daraldığında sağ paneli gizler; böylece orta alan okunamayacak kadar daralmaz.
+- [**ResizeSidePanel**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L280) — Sağ paneli sürükleyerek genişletir veya daraltır; izin verilen en küçük ve en büyük genişlik aşılmaz.
+- [**SaveSidePanelWidthAsync**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L284) — Sürükleme bitince panel genişliğini hesabın tercihlerine kaydeder.
+- [**RememberPlaylist**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L360) — Ana ekrandaki "son açılan liste" düğmesi için.
+- [**Go**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L371) — Geri veya ileri gider. Tam ekrandayken geri, tarayıcıdaki gibi önce tam ekrandan çıkar; ileri bir şey yapmaz.
+- [**GoBack**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L392) — Sayfanın sol üstündeki ‹ düğmesi.
+- [**CanGoBack**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L395) — Gezilen yol boşken de ayrıntı sayfasından üst sayfasına dönülebilir.
+- [**GoForward**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L399) — Sayfanın sol üstündeki › düğmesi.
+- [**OpenLink**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L404) — Yazıdaki şarkı, sanatçı, albüm veya liste adına tıklandı (özellik turu 2, 12. madde).
+- [**OpenPlayingSource**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L427) — "Nereden çalınıyor" adına tıklandı: o listeyi açar ve çalan şarkının satırına gider (özellik turu 2, 6. madde).
+- [**OpenSearch**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L483) — Ctrl+F: arama sayfasını açar.
+- [**OpenHelp**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L487) — F1: yardım sayfasını açar.
+- [**LeaveAsync**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L491) — Hesabı kilitler veya demo'dan çıkar; ikisi de karşılama ekranına döner.
 
 ### [ViewModels/SidePanel.cs](../src/Mulip.Desktop/ViewModels/SidePanel.cs)
 
@@ -378,10 +381,10 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 
 ### [ViewModels/WelcomeViewModel.cs](../src/Mulip.Desktop/ViewModels/WelcomeViewModel.cs)
 
-- [**Update**](../src/Mulip.Desktop/ViewModels/WelcomeViewModel.cs#L147) — Tercih hemen uygulanır; dosyaya yazma arkadan sürer.
-- [**StartAsync**](../src/Mulip.Desktop/ViewModels/WelcomeViewModel.cs#L157) — Açılışta hesap listesi her zaman gösterilir (Belge 01 §3.1, Aşama 13): bilgisayarda birden çok hesap olabilir ve hangisinin açılacağını kullanıcı seçer. Uygulama normal kapatıldıysa seçilen şifreli hesap parola sorulmadan açılır.
-- [**ShowStart**](../src/Mulip.Desktop/ViewModels/WelcomeViewModel.cs#L172) — Hesap kilitlenince, kapatılınca veya demo'dan çıkılınca hesap listesi gösterilir (karar: 21.12.2026); kullanıcı başka bir hesaba da geçmek isteyebilir.
-- [**OpenAccountAsync**](../src/Mulip.Desktop/ViewModels/WelcomeViewModel.cs#L182) — Listeden seçilen hesabı açar. Şifreli hesap, uygulama normal kapatıldıysa parola sorulmadan açılır; değilse parola istenir. Parolasız şifresiz hesap doğrudan, parolalı olanı kilit ekranıyla açılır.
+- [**Update**](../src/Mulip.Desktop/ViewModels/WelcomeViewModel.cs#L148) — Tercih hemen uygulanır; dosyaya yazma arkadan sürer.
+- [**StartAsync**](../src/Mulip.Desktop/ViewModels/WelcomeViewModel.cs#L158) — Açılışta hesap listesi her zaman gösterilir (Belge 01 §3.1, Aşama 13): bilgisayarda birden çok hesap olabilir ve hangisinin açılacağını kullanıcı seçer. Uygulama normal kapatıldıysa seçilen şifreli hesap parola sorulmadan açılır.
+- [**ShowStart**](../src/Mulip.Desktop/ViewModels/WelcomeViewModel.cs#L173) — Hesap kilitlenince, kapatılınca veya demo'dan çıkılınca hesap listesi gösterilir (karar: 21.12.2026); kullanıcı başka bir hesaba da geçmek isteyebilir.
+- [**OpenAccountAsync**](../src/Mulip.Desktop/ViewModels/WelcomeViewModel.cs#L183) — Listeden seçilen hesabı açar. Şifreli hesap, uygulama normal kapatıldıysa parola sorulmadan açılır; değilse parola istenir. Parolasız şifresiz hesap doğrudan, parolalı olanı kilit ekranıyla açılır.
 
 ### [Views/AccentViews.axaml.cs](../src/Mulip.Desktop/Views/AccentViews.axaml.cs)
 
@@ -403,11 +406,16 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 
 ### [Views/ChartView.cs](../src/Mulip.Desktop/Views/ChartView.cs)
 
-- [**OnWindowPressed**](../src/Mulip.Desktop/Views/ChartView.cs#L274) — Grafiğin dışına tıklanınca seçili nokta bırakılır; ayrıntı kutusu ekranda takılı kalmaz.
-- [**OpenableAt**](../src/Mulip.Desktop/Views/ChartView.cs#L304) — Açılabilecek nokta; boş alan, tarih noktası ve "Diğer" dilimi için boştur.
-- [**TickStep**](../src/Mulip.Desktop/Views/ChartView.cs#L313) — Temiz aralıklar: sayıda 1-2-5, sürede dakika ve saat katları.
-- [**Slices**](../src/Mulip.Desktop/Views/ChartView.cs#L474) — En büyük beş dilim; kalanlar nötr renkli "diğer" diliminde toplanır.
-- [**HitTest**](../src/Mulip.Desktop/Views/ChartView.cs#L569) — Hedef, işaretin kendisinden geniştir: bütün sütun aralığı veya satır.
+- [**SeriesFor**](../src/Mulip.Desktop/Views/ChartView.cs#L161) — İlk renk vurgu rengidir; hazır renklerden ona en çok benzeyeni çıkar ki pastada iki dilim karışmasın.
+- [**OnWindowPressed**](../src/Mulip.Desktop/Views/ChartView.cs#L296) — Grafiğin dışına tıklanınca seçili nokta bırakılır; ayrıntı kutusu ekranda takılı kalmaz.
+- [**OpenableAt**](../src/Mulip.Desktop/Views/ChartView.cs#L326) — Açılabilecek nokta; boş alan, tarih noktası ve "Diğer" dilimi için boştur.
+- [**TickStep**](../src/Mulip.Desktop/Views/ChartView.cs#L335) — Temiz aralıklar: sayıda 1-2-5, sürede dakika ve saat katları.
+- [**Slices**](../src/Mulip.Desktop/Views/ChartView.cs#L496) — En büyük beş dilim; kalanlar nötr renkli "diğer" diliminde toplanır.
+- [**HitTest**](../src/Mulip.Desktop/Views/ChartView.cs#L591) — Hedef, işaretin kendisinden geniştir: bütün sütun aralığı veya satır.
+
+### [Views/ClickThrough.cs](../src/Mulip.Desktop/Views/ClickThrough.cs)
+
+- [**SetToolTipDefaults**](../src/Mulip.Desktop/Views/ClickThrough.cs#L38) — Düğme ipuçlarının bekleme süresi ve yeri. Düğmelerin adı imlecin altında değil, düğmenin üstünde açılır. Bir ipucu kapandıktan hemen sonra yanındaki düğmede de süre baştan beklenir.
 
 ### [Views/DragReorder.cs](../src/Mulip.Desktop/Views/DragReorder.cs)
 
@@ -416,7 +424,7 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 
 ### [Views/FullScreenPlayerView.axaml.cs](../src/Mulip.Desktop/Views/FullScreenPlayerView.axaml.cs)
 
-- [**PlaceStage**](../src/Mulip.Desktop/Views/FullScreenPlayerView.axaml.cs#L60) — İki yana, açık panellerin genişi kadar eşit boşluk verir: içerik ortada kalır, geniş ekranda hiçbir şey kaymaz. Dar ekranda önce paneller sınırlarına kadar daralır, ancak ondan sonra kapak küçülür (özellik turu 2, 1. madde); kapak ve yazılar panellerin altında kalmaz.
+- [**PlaceStage**](../src/Mulip.Desktop/Views/FullScreenPlayerView.axaml.cs#L62) — Sözler ve sıra hep aynı genişliktedir ve kapağa aynı uzaklıkta durur (22.12.2026, 11. madde); genişlikleri ekranla büyür. İki yana, panel kadar eşit boşluk verir: içerik ortada kalır, geniş ekranda hiçbir şey kaymaz. Dar ekranda önce paneller sınırlarına kadar daralır, ancak ondan sonra kapak küçülür (özellik turu 2, 1. madde); kapak ve yazılar panellerin altında kalmaz.
 
 ### [Views/GenreGraphView.cs](../src/Mulip.Desktop/Views/GenreGraphView.cs)
 
@@ -456,10 +464,12 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 
 ### [Views/LyricsView.axaml.cs](../src/Mulip.Desktop/Views/LyricsView.axaml.cs)
 
-- [**ScrollToActive**](../src/Mulip.Desktop/Views/LyricsView.axaml.cs#L105) — Satırların boyu değiştiği için yerleşim bittikten sonra kaydırılır.
-- [**private**](../src/Mulip.Desktop/Views/LyricsView.axaml.cs#L135) — Süren kaydırma: başlangıç, hedef ve başlama anı.
-- [**SlideTo**](../src/Mulip.Desktop/Views/LyricsView.axaml.cs#L141) — Listeyi 0,4 sn'de yumuşakça kaydırır. Avalonia'nın hazır geçişi (VectorTransition) bitince değeri bırakmadığı için sonraki kaydırmaları engelliyordu; kaydırma bu yüzden her ekran karesinde elle hesaplanır.
-- [**OnScrollerLayoutUpdated**](../src/Mulip.Desktop/Views/LyricsView.axaml.cs#L176) — Satırların toplam boyu veya görünen alan değiştiyse (ör. panel genişliği) çalan satır yeniden ortalanır.
+- [**ScrollToActive**](../src/Mulip.Desktop/Views/LyricsView.axaml.cs#L116) — Satırların boyu değiştiği için yerleşim bittikten sonra kaydırılır.
+- [**private**](../src/Mulip.Desktop/Views/LyricsView.axaml.cs#L146) — Süren kayma: başladığında kalan yol ve başlama anı.
+- [**SlideTo**](../src/Mulip.Desktop/Views/LyricsView.axaml.cs#L156) — Listeyi yumuşakça kaydırır. Liste hemen yeni yerine konur, eski yerinden oraya kayışını ekran kartı çizer: arayüz o sırada başka iş yapsa da (satırların rengi, oynatıcının ilerlemesi) kayma takılmaz.
+- [**Remaining**](../src/Mulip.Desktop/Views/LyricsView.axaml.cs#L174) — Önceki kaymanın daha gidilmemiş yolu; yeni kayma oradan sürer.
+- [**FadeSmoothly**](../src/Mulip.Desktop/Views/LyricsView.axaml.cs#L195) — Satırın görünürlüğü değişince geçişi ekran kartı yapar; bütün satırlar her karede yeniden hesaplanmaz.
+- [**OnScrollerLayoutUpdated**](../src/Mulip.Desktop/Views/LyricsView.axaml.cs#L220) — Satırların toplam boyu veya görünen alan değiştiyse (ör. panel genişliği) çalan satır yeniden ortalanır.
 
 ### [Views/NoteText.cs](../src/Mulip.Desktop/Views/NoteText.cs)
 
@@ -468,13 +478,13 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 
 ### [Views/PageEntrance.cs](../src/Mulip.Desktop/Views/PageEntrance.cs)
 
-- [**Attach**](../src/Mulip.Desktop/Views/PageEntrance.cs#L39) — İçeriği değişince `host` denetimini girişle gösterir.
-- [**Play**](../src/Mulip.Desktop/Views/PageEntrance.cs#L48) — Denetim aşağıdan hafifçe süzülerek belirir.
-- [**Play**](../src/Mulip.Desktop/Views/PageEntrance.cs#L51) — Denetim, `from` kadar uzaktan yerine kayarak belirir.
-- [**Return**](../src/Mulip.Desktop/Views/PageEntrance.cs#L67) — Bulunduğu yerden görünür hâline döner.
-- [**Leave**](../src/Mulip.Desktop/Views/PageEntrance.cs#L75) — Girişin tersi: denetim solarak aşağı süzülür. Gizlemek çağırana kalır; bkz. `Presence`.
-- [**Reset**](../src/Mulip.Desktop/Views/PageEntrance.cs#L84) — Hareketi bırakır; denetim yerinde ve görünür olur.
-- [**AddTransitions**](../src/Mulip.Desktop/Views/PageEntrance.cs#L92) — Geçişler zaten kuruluysa dokunulmaz; değiştirilirse süren hareket yarıda kesilir.
+- [**Attach**](../src/Mulip.Desktop/Views/PageEntrance.cs#L40) — İçeriği değişince `host` denetimini girişle gösterir.
+- [**Play**](../src/Mulip.Desktop/Views/PageEntrance.cs#L49) — Denetim aşağıdan hafifçe süzülerek belirir.
+- [**Play**](../src/Mulip.Desktop/Views/PageEntrance.cs#L52) — Denetim, `from` kadar uzaktan yerine kayarak belirir.
+- [**Return**](../src/Mulip.Desktop/Views/PageEntrance.cs#L83) — Bulunduğu yerden görünür hâline döner.
+- [**Leave**](../src/Mulip.Desktop/Views/PageEntrance.cs#L91) — Girişin tersi: denetim solarak geldiği yöne süzülür. Gizlemek çağırana kalır; bkz. `Presence`.
+- [**Reset**](../src/Mulip.Desktop/Views/PageEntrance.cs#L100) — Hareketi bırakır; denetim yerinde ve görünür olur.
+- [**AddTransitions**](../src/Mulip.Desktop/Views/PageEntrance.cs#L108) — Geçişler zaten kuruluysa dokunulmaz; değiştirilirse süren hareket yarıda kesilir.
 
 ### [Views/ParticleField.cs](../src/Mulip.Desktop/Views/ParticleField.cs)
 
@@ -490,20 +500,27 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 
 ### [Views/PlayingIndicator.cs](../src/Mulip.Desktop/Views/PlayingIndicator.cs)
 
-- [**public**](../src/Mulip.Desktop/Views/PlayingIndicator.cs#L67) — Yakın ve uzak dalganın o anki görünürlüğü (0–1); testler için.
-- [**FollowSource**](../src/Mulip.Desktop/Views/PlayingIndicator.cs#L118) — Bu liste çalınıyor mu? Düğmeye sınıfı önce konur ki gösterge görünür olduğunda düğme de görünür olsun.
+- [**public**](../src/Mulip.Desktop/Views/PlayingIndicator.cs#L70) — Yakın ve uzak dalganın o anki görünürlüğü (0–1); testler için.
+- [**FollowSource**](../src/Mulip.Desktop/Views/PlayingIndicator.cs#L121) — Bu liste çalınıyor mu? Düğmeye sınıfı önce konur ki gösterge görünür olduğunda düğme de görünür olsun.
 
 ### [Views/QueueRows.cs](../src/Mulip.Desktop/Views/QueueRows.cs)
 
-- [**Show**](../src/Mulip.Desktop/Views/QueueRows.cs#L39) — Listeyi verilen satırlara getirir.
-- [**Finish**](../src/Mulip.Desktop/Views/QueueRows.cs#L83) — Süren hareketi bekletmeden bitirir.
-- [**Arrange**](../src/Mulip.Desktop/Views/QueueRows.cs#L99) — Satırları en az değişiklikle hedef sıraya koyar; seçim ve kaydırma yerinde kalır.
+- [**Show**](../src/Mulip.Desktop/Views/QueueRows.cs#L49) — Listeyi verilen satırlara getirir.
+- [**Finish**](../src/Mulip.Desktop/Views/QueueRows.cs#L75) — Süren hareketi bekletmeden bitirir.
+- [**VisibleRows**](../src/Mulip.Desktop/Views/QueueRows.cs#L89) — Görünen satırlar ve listenin üst kenarına uzaklıkları; süren hareket de sayılır.
+- [**ShowLeaving**](../src/Mulip.Desktop/Views/QueueRows.cs#L100) — Giden satırların görüntüsü alınır; görüntü tam genişlikte sola kayarken solar.
+- [**Cut**](../src/Mulip.Desktop/Views/QueueRows.cs#L149) — Görüntünün bir satırını ayrı resim yapar. `CroppedBitmap` kullanılmaz: ekran ölçeği %100 değilken satırı büyütülmüş çizer.
+- [**KeepPlace**](../src/Mulip.Desktop/Views/QueueRows.cs#L160) — Listenin başındaki satır görünüyorsa liste başta durur. Kullanıcı aşağı kaydırdıysa baktığı satırlar yerinden oynamaz.
+- [**Move**](../src/Mulip.Desktop/Views/QueueRows.cs#L187) — Kalan satırlar eski yerlerinden, gelenler soldan yerlerine kayar.
+- [**Arrange**](../src/Mulip.Desktop/Views/QueueRows.cs#L229) — Satırları en az değişiklikle hedef sıraya koyar; seçim yerinde kalır.
 
 ### [Views/QueueView.axaml.cs](../src/Mulip.Desktop/Views/QueueView.axaml.cs)
 
-- [**ShowRows**](../src/Mulip.Desktop/Views/QueueView.axaml.cs#L81) — Sürüklerken satırlar yerinde kalır; değişen sıra bırakınca gösterilir.
-- [**OnDragMoved**](../src/Mulip.Desktop/Views/QueueView.axaml.cs#L112) — Sürüklerken satır taşınmaz; diğer satırlar yer açar (`RowShift`). Taşıma fare bırakılınca yapılır. Hedef, satırların asıl (kaymamış) yerine göre bulunur; yoksa kayan satır hedefi sürekli değiştirirdi.
-- [**OnListKeyDown**](../src/Mulip.Desktop/Views/QueueView.axaml.cs#L161) — Enter çalar, Delete çıkarır, Alt + Yukarı/Aşağı sıralar.
+- [**ShowRows**](../src/Mulip.Desktop/Views/QueueView.axaml.cs#L83) — Sürüklerken satırlar yerinde kalır; değişen sıra bırakınca gösterilir.
+- [**OnTapped**](../src/Mulip.Desktop/Views/QueueView.axaml.cs#L95) — Tıklanan şarkıya geçer (karar: 22.12.2026). Çift tıklamanın ikinci basışı sayılmaz: satırlar kaydığı için imlecin altında artık başka bir şarkı vardır.
+- [**OnDragMoved**](../src/Mulip.Desktop/Views/QueueView.axaml.cs#L119) — Sürüklerken satır taşınmaz; diğer satırlar yer açar (`RowShift`). Taşıma fare bırakılınca yapılır. Hedef, satırların asıl (kaymamış) yerine göre bulunur; yoksa kayan satır hedefi sürekli değiştirirdi.
+- [**OnDragEnded**](../src/Mulip.Desktop/Views/QueueView.axaml.cs#L161) — Yalnız gerçekten sürükleme varsa biter: düz tıklama da buraya düşer. Yoksa tıklanan şarkıya geçerken fare bırakılınca satırların kayması yarıda silinirdi (22.12.2026, 10. madde).
+- [**OnListKeyDown**](../src/Mulip.Desktop/Views/QueueView.axaml.cs#L178) — Enter çalar, Delete çıkarır, Alt + Yukarı/Aşağı sıralar.
 
 ### [Views/RelativeTime.cs](../src/Mulip.Desktop/Views/RelativeTime.cs)
 
@@ -528,10 +545,10 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 
 ### [Views/ShellWindow.axaml.cs](../src/Mulip.Desktop/Views/ShellWindow.axaml.cs)
 
-- [**PlaySplash**](../src/Mulip.Desktop/Views/ShellWindow.axaml.cs#L75) — Giriş animasyonunu bütün pencerenin üstünde oynatır; hareket azaltma açıksa oynatmaz. Yalnız uygulama başlarken çağrılır: tepsiden geri gelen pencere zaten açıktır.
-- [**OnTopPressed**](../src/Mulip.Desktop/Views/ShellWindow.axaml.cs#L125) — Üstteki boş alandan tutunca pencere taşınır, çift tıklayınca büyür veya eski boyuna döner. Düğme, liste ve yazı alanları basışı kendileri kullandığı için buraya gelmez.
-- [**RefreshLayout**](../src/Mulip.Desktop/Views/ShellWindow.axaml.cs#L148) — Ölçek ve yazı boyutu aynı anda değişince (ör. hesap açılırken) Avalonia bazı yazıların yerini eski genişlikte bırakıyor ve yazı kesiliyor; bu yüzden yerleşim baştan hesaplanır.
-- [**MoveFocusForDialog**](../src/Mulip.Desktop/Views/ShellWindow.axaml.cs#L158) — Kutu açılınca odağı içine, kapanınca önceki yerine taşır.
+- [**PlaySplash**](../src/Mulip.Desktop/Views/ShellWindow.axaml.cs#L88) — Giriş animasyonunu bütün pencerenin üstünde oynatır; hareket azaltma açıksa oynatmaz. Yalnız uygulama başlarken çağrılır: tepsiden geri gelen pencere zaten açıktır.
+- [**OnTopPressed**](../src/Mulip.Desktop/Views/ShellWindow.axaml.cs#L138) — Üstteki boş alandan tutunca pencere taşınır, çift tıklayınca büyür veya eski boyuna döner. Düğme, liste ve yazı alanları basışı kendileri kullandığı için buraya gelmez.
+- [**RefreshLayout**](../src/Mulip.Desktop/Views/ShellWindow.axaml.cs#L161) — Ölçek ve yazı boyutu aynı anda değişince (ör. hesap açılırken) Avalonia bazı yazıların yerini eski genişlikte bırakıyor ve yazı kesiliyor; bu yüzden yerleşim baştan hesaplanır.
+- [**MoveFocusForDialog**](../src/Mulip.Desktop/Views/ShellWindow.axaml.cs#L171) — Kutu açılınca odağı içine, kapanınca önceki yerine taşır.
 
 ### [Views/SongColumnsPanel.cs](../src/Mulip.Desktop/Views/SongColumnsPanel.cs)
 
@@ -549,12 +566,16 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 
 ### [Views/SplashScreen.cs](../src/Mulip.Desktop/Views/SplashScreen.cs)
 
-- [**Skip**](../src/Mulip.Desktop/Views/SplashScreen.cs#L55) — Beklemeden dağılma aşamasına geçer.
-- [**Render**](../src/Mulip.Desktop/Views/SplashScreen.cs#L100) — Görüneni `SplashDrawing` çizer; buradaki saydam alan tıklamaların arkadaki ekrana geçmesini önler.
-- [**Picture**](../src/Mulip.Desktop/Views/SplashScreen.cs#L119) — Logonun parçaları bir kez, ekranın gerçek çözünürlüğünde resme çevrilir; her karede yeniden çizilmez.
-- [**WarmUp**](../src/Mulip.Desktop/Views/SplashScreen.cs#L274) — Ekran kartı bir şekli ilk çizişinde hazırlar ve bu sırada takılır; tam opak örtünün altındakini ise hiç çizmez. Logo dağılmadan önce kıpırdamadan dururken örtü gözle fark edilmeyecek kadar saydamlaşır, parçacıklar ve arkadaki ekran altında bir kez çizilir.
-- [**CreateFlights**](../src/Mulip.Desktop/Views/SplashScreen.cs#L319) — Logonun üstünden çıkan parçacıklar bütün pencereye yayılır. Hedefleri bir ızgaranın gözlerindedir: her köşeye giden olur, hiçbir yerde yığılmaz. Arkadaki ekranın parçacıkları da aynı yerden çıkıp kendi yerlerine oturur.
-- [**Smooth**](../src/Mulip.Desktop/Views/SplashScreen.cs#L375) — Yumuşak başlayıp yumuşak biter.
+- [**Skip**](../src/Mulip.Desktop/Views/SplashScreen.cs#L58) — Beklemeden dağılma aşamasına geçer.
+- [**Render**](../src/Mulip.Desktop/Views/SplashScreen.cs#L112) — Görüneni `SplashDrawing` çizer; buradaki saydam alan tıklamaların arkadaki ekrana geçmesini önler.
+- [**Draw**](../src/Mulip.Desktop/Views/SplashScreen.cs#L134) — Logonun parçaları, ekranın gerçek çözünürlüğünde resme çevrilir; her karede yeniden çizilmez. Kenarlar tam piksele denk getirilir, böylece duran logoda resmin her pikseli ekranın bir pikselidir.
+- [**WarmUp**](../src/Mulip.Desktop/Views/SplashScreen.cs#L295) — Ekran kartı bir şekli ilk çizişinde hazırlar ve bu sırada takılır; tam opak örtünün altındakini ise hiç çizmez. Logo dağılmadan önce kıpırdamadan dururken örtü gözle fark edilmeyecek kadar saydamlaşır, parçacıklar ve arkadaki ekran altında bir kez çizilir.
+- [**CreateFlights**](../src/Mulip.Desktop/Views/SplashScreen.cs#L346) — Logonun üstünden çıkan parçacıklar bütün pencereye yayılır. Hedefleri bir ızgaranın gözlerindedir: her köşeye giden olur, hiçbir yerde yığılmaz. Arkadaki ekranın parçacıkları da aynı yerden çıkıp kendi yerlerine oturur.
+- [**Smooth**](../src/Mulip.Desktop/Views/SplashScreen.cs#L402) — Yumuşak başlayıp yumuşak biter.
+
+### [Views/TrayNoticeWindow.axaml.cs](../src/Mulip.Desktop/Views/TrayNoticeWindow.axaml.cs)
+
+- [**PlaceIn**](../src/Mulip.Desktop/Views/TrayNoticeWindow.axaml.cs#L25) — Bildirimin sol üst köşesi. Tepsi, çalışma alanının dışında kalan çubuktadır: çubuk üstteyse (macOS, bazı Linux masaüstleri) sağ üst, değilse sağ alt köşe.
 
 ### [Views/VideoSurface.cs](../src/Mulip.Desktop/Views/VideoSurface.cs)
 
@@ -721,20 +742,20 @@ _Uygulama mantığı (kütüphane, oynatma, hesaplar, içe aktarma)_
 - [**Dispose**](../src/Mulip.Application/Import/ImportService.cs#L87) — Uygulama kapanırken süren dönüştürmeler kesilir; oturum yarım kaldığı yerden devam edebilir.
 - [**DisposeAsync**](../src/Mulip.Application/Import/ImportService.cs#L90) — Keser ve son kaydın bitmesini bekler; alan hemen yeniden açılırsa iki kayıt çakışmaz.
 - [**LoadAsync**](../src/Mulip.Application/Import/ImportService.cs#L97) — Kütüphane yüklendikten sonra çağrılır; yarım kalan oturumu bulur ve artıklarını temizler.
-- [**StartAsync**](../src/Mulip.Application/Import/ImportService.cs#L125) — Onaylanan dosyalarla oturumu başlatır. İşlem arka planda sürer.
-- [**Resume**](../src/Mulip.Application/Import/ImportService.cs#L162) — Kaldığı yerden devam eder.
-- [**RetryFailedAsync**](../src/Mulip.Application/Import/ImportService.cs#L171) — Başarısız dosyaları yeniden sıraya alır.
-- [**RollBackAsync**](../src/Mulip.Application/Import/ImportService.cs#L190) — Oturumun eklediği her şeyi kaldırır. Kaynak dosyalara dokunmaz.
-- [**FinishWithImportedAsync**](../src/Mulip.Application/Import/ImportService.cs#L209) — Aktarılanları korur, bekleyenlerden vazgeçer ve sonucu gösterir.
-- [**Close**](../src/Mulip.Application/Import/ImportService.cs#L230) — Sonuç ekranını kapatır; yeni içe aktarma başlatılabilir.
-- [**NextItem**](../src/Mulip.Application/Import/ImportService.cs#L297) — Sıradaki dosyayı seçer ve aynı anda "sürüyor" olarak işaretler; iki iş aynı dosyayı alamaz.
-- [**SaveAsync**](../src/Mulip.Application/Import/ImportService.cs#L356) — Dosyaları yerine taşır ve kaydı yazar. Kayıt yazılamazsa taşınan dosyalar geri silinir.
-- [**PrepareArtworkAsync**](../src/Mulip.Application/Import/ImportService.cs#L473) — Kapak hatası şarkıyı durdurmaz; varsayılan görsel kullanılır.
-- [**UpdateAlbumGainsAsync**](../src/Mulip.Application/Import/ImportService.cs#L488) — Oturumda değişen albümlerin ortak ses düzeyini bütün parçalarıyla yeniden ölçer.
-- [**Refresh**](../src/Mulip.Application/Import/ImportService.cs#L521) — Kullanıcı dosyayı düzelttiyse yeniden denemede güncel hâli kabul edilir.
-- [**DeleteLeftovers**](../src/Mulip.Application/Import/ImportService.cs#L533) — Oturumun planladığı ama kütüphaneye girmemiş dosyaları siler; başka dosyaya dokunmaz.
-- [**TrySaveSessionAsync**](../src/Mulip.Application/Import/ImportService.cs#L574) — Yazılamayan oturum içe aktarmayı durdurmaz: çökme sonrası doğru durum kütüphaneden çıkarılır.
-- [**Mutate**](../src/Mulip.Application/Import/ImportService.cs#L599) — İki iş aynı anda biterse birinin sonucu diğerini ezmez.
+- [**StartAsync**](../src/Mulip.Application/Import/ImportService.cs#L137) — Onaylanan dosyalarla oturumu başlatır. İşlem arka planda sürer.
+- [**Resume**](../src/Mulip.Application/Import/ImportService.cs#L174) — Kaldığı yerden devam eder.
+- [**RetryFailedAsync**](../src/Mulip.Application/Import/ImportService.cs#L183) — Başarısız dosyaları yeniden sıraya alır.
+- [**RollBackAsync**](../src/Mulip.Application/Import/ImportService.cs#L202) — Oturumun eklediği her şeyi kaldırır. Kaynak dosyalara dokunmaz.
+- [**FinishWithImportedAsync**](../src/Mulip.Application/Import/ImportService.cs#L221) — Aktarılanları korur, bekleyenlerden vazgeçer ve sonucu gösterir.
+- [**Close**](../src/Mulip.Application/Import/ImportService.cs#L242) — Sonuç ekranını kapatır; yeni içe aktarma başlatılabilir.
+- [**NextItem**](../src/Mulip.Application/Import/ImportService.cs#L309) — Sıradaki dosyayı seçer ve aynı anda "sürüyor" olarak işaretler; iki iş aynı dosyayı alamaz.
+- [**SaveAsync**](../src/Mulip.Application/Import/ImportService.cs#L368) — Dosyaları yerine taşır ve kaydı yazar. Kayıt yazılamazsa taşınan dosyalar geri silinir.
+- [**PrepareArtworkAsync**](../src/Mulip.Application/Import/ImportService.cs#L485) — Kapak hatası şarkıyı durdurmaz; varsayılan görsel kullanılır.
+- [**UpdateAlbumGainsAsync**](../src/Mulip.Application/Import/ImportService.cs#L500) — Oturumda değişen albümlerin ortak ses düzeyini bütün parçalarıyla yeniden ölçer.
+- [**Refresh**](../src/Mulip.Application/Import/ImportService.cs#L533) — Kullanıcı dosyayı düzelttiyse yeniden denemede güncel hâli kabul edilir.
+- [**DeleteLeftovers**](../src/Mulip.Application/Import/ImportService.cs#L545) — Oturumun planladığı ama kütüphaneye girmemiş dosyaları siler; başka dosyaya dokunmaz.
+- [**TrySaveSessionAsync**](../src/Mulip.Application/Import/ImportService.cs#L586) — Yazılamayan oturum içe aktarmayı durdurmaz: çökme sonrası doğru durum kütüphaneden çıkarılır.
+- [**Mutate**](../src/Mulip.Application/Import/ImportService.cs#L611) — İki iş aynı anda biterse birinin sonucu diğerini ezmez.
 
 ### [Import/MediaContracts.cs](../src/Mulip.Application/Import/MediaContracts.cs)
 
@@ -773,9 +794,9 @@ _Uygulama mantığı (kütüphane, oynatma, hesaplar, içe aktarma)_
 
 ### [Library/LibraryHistory.cs](../src/Mulip.Application/Library/LibraryHistory.cs)
 
-- [**Files**](../src/Mulip.Application/Library/LibraryHistory.cs#L48) — Geri alma için saklanması gereken dosyalar.
-- [**Apply**](../src/Mulip.Application/Library/LibraryHistory.cs#L91) — `from` → `to` farkını `current` üzerine uygular. Aradaki ilgisiz değişiklikler (ör. içe aktarılan şarkılar) korunur.
-- [**WithTombstones**](../src/Mulip.Application/Library/LibraryHistory.cs#L124) — Artık ne kütüphanede ne de çöpte bulunan her kayıt ve bağ için iz bırakır; geri gelen kaydın izini kaldırır.
+- [**Files**](../src/Mulip.Application/Library/LibraryHistory.cs#L61) — Geri alma için saklanması gereken dosyalar.
+- [**Apply**](../src/Mulip.Application/Library/LibraryHistory.cs#L104) — `from` → `to` farkını `current` üzerine uygular. Aradaki ilgisiz değişiklikler (ör. içe aktarılan şarkılar) korunur.
+- [**WithTombstones**](../src/Mulip.Application/Library/LibraryHistory.cs#L137) — Artık ne kütüphanede ne de çöpte bulunan her kayıt ve bağ için iz bırakır; geri gelen kaydın izini kaldırır.
 
 ### [Library/LibraryIndex.cs](../src/Mulip.Application/Library/LibraryIndex.cs)
 
@@ -804,15 +825,16 @@ _Uygulama mantığı (kütüphane, oynatma, hesaplar, içe aktarma)_
 
 ### [Library/LibraryService.cs](../src/Mulip.Application/Library/LibraryService.cs)
 
-- [**Dispose**](../src/Mulip.Application/Library/LibraryService.cs#L117) — Hesap kapanınca çözülmüş kayıtlar bellekte tutulmaz.
-- [**LoadAsync**](../src/Mulip.Application/Library/LibraryService.cs#L132) — Kütüphane dosyasını okur ve servisi kullanıma hazırlar. Dosya bozuksa servis "bozuk" durumda açılır ve kurtarma için önceki geçerli sürüm de okunur; hiçbir şey sessizce silinmez. Sanatçısı kaybolmuş şarkılar Unknown Artist'e bağlanır, saklama süresi dolan çöp kutusu öğeleri kalıcı silinir. Örnek: açılışta bir kez çağrılır; dönen rapordaki sayılar kullanıcıya bildirim olarak gösterilir.
-- [**ReplaceAllAsync**](../src/Mulip.Application/Library/LibraryService.cs#L170) — Bütün kütüphaneyi değiştirir. Dosya bozuksa önce onun kopyası saklanır. Geri alınamaz.
-- [**RestorePreviousVersionAsync**](../src/Mulip.Application/Library/LibraryService.cs#L205) — Bozuk dosya yerine, kurtarma için saklanan önceki geçerli sürümü kütüphane yapar. Önceki sürüm yoksa NotFound döner.
-- [**UndoAsync**](../src/Mulip.Application/Library/LibraryService.cs#L210) — Son işlemi geri alır; arada içe aktarılan şarkılar gibi ilgisiz değişiklikler korunur.
-- [**RedoAsync**](../src/Mulip.Application/Library/LibraryService.cs#L213) — Geri alınan son işlemi yeniden uygular; arada yapılan ilgisiz değişiklikler korunur.
-- [**ChangeAsync**](../src/Mulip.Application/Library/LibraryService.cs#L228) — Geri alınabilen işlem.
-- [**LogAsync**](../src/Mulip.Application/Library/LibraryService.cs#L297) — Kütüphane kaydını değiştirmeyen veya birçok kayıttan oluşan işi işlem geçmişine yazar.
-- [**DeleteUnusedFiles**](../src/Mulip.Application/Library/LibraryService.cs#L321) — Kayıttan çıkan dosyaları siler. Yalnız kayıt diske yazıldıktan sonra çağrılır. Geri alınabilecek işlemlerin görsel, söz ve videoları bekletilir. Silinemeyen dosya bütünlük kontrolünde "sahipsiz" olarak bildirilir.
+- [**Dispose**](../src/Mulip.Application/Library/LibraryService.cs#L120) — Hesap kapanınca çözülmüş kayıtlar bellekte tutulmaz.
+- [**LoadAsync**](../src/Mulip.Application/Library/LibraryService.cs#L135) — Kütüphane dosyasını okur ve servisi kullanıma hazırlar. Dosya bozuksa servis "bozuk" durumda açılır ve kurtarma için önceki geçerli sürüm de okunur; hiçbir şey sessizce silinmez. Sanatçısı kaybolmuş şarkılar Unknown Artist'e bağlanır, saklama süresi dolan çöp kutusu öğeleri kalıcı silinir. Örnek: açılışta bir kez çağrılır; dönen rapordaki sayılar kullanıcıya bildirim olarak gösterilir.
+- [**ReplaceAllAsync**](../src/Mulip.Application/Library/LibraryService.cs#L173) — Bütün kütüphaneyi değiştirir. Dosya bozuksa önce onun kopyası saklanır. Geri alınamaz.
+- [**RestorePreviousVersionAsync**](../src/Mulip.Application/Library/LibraryService.cs#L208) — Bozuk dosya yerine, kurtarma için saklanan önceki geçerli sürümü kütüphane yapar. Önceki sürüm yoksa NotFound döner.
+- [**UndoAsync**](../src/Mulip.Application/Library/LibraryService.cs#L213) — Son işlemi geri alır; arada içe aktarılan şarkılar gibi ilgisiz değişiklikler korunur.
+- [**RedoAsync**](../src/Mulip.Application/Library/LibraryService.cs#L216) — Geri alınan son işlemi yeniden uygular; arada yapılan ilgisiz değişiklikler korunur.
+- [**AddOutsideStepAsync**](../src/Mulip.Application/Library/LibraryService.cs#L222) — Kütüphane dosyasının dışında yapılmış bir işlemi geri alma sırasına ekler; böylece Ctrl+Z bütün işlemleri yapılış sırasıyla geri alır. Örnek: dinleme geçmişinden silme.
+- [**ChangeAsync**](../src/Mulip.Application/Library/LibraryService.cs#L291) — Geri alınabilen işlem.
+- [**LogAsync**](../src/Mulip.Application/Library/LibraryService.cs#L360) — Kütüphane kaydını değiştirmeyen veya birçok kayıttan oluşan işi işlem geçmişine yazar.
+- [**DeleteUnusedFiles**](../src/Mulip.Application/Library/LibraryService.cs#L384) — Kayıttan çıkan dosyaları siler. Yalnız kayıt diske yazıldıktan sonra çağrılır. Geri alınabilecek işlemlerin görsel, söz ve videoları bekletilir. Silinemeyen dosya bütünlük kontrolünde "sahipsiz" olarak bildirilir.
 
 ### [Library/LibraryService.Import.cs](../src/Mulip.Application/Library/LibraryService.Import.cs)
 
@@ -937,8 +959,8 @@ _Uygulama mantığı (kütüphane, oynatma, hesaplar, içe aktarma)_
 - [**ResetLinkAsync**](../src/Mulip.Application/Mix/MixService.cs#L131) — Kullanıcının bağını kaldırır; yerleşik harita ve alışkanlık yeniden geçerli olur.
 - [**ResetAsync**](../src/Mulip.Application/Mix/MixService.cs#L148) — Bağları, dışlamaları ve keşif payını varsayılana döndürür; gizlenen öneriler kalır.
 - [**ClearAsync**](../src/Mulip.Application/Mix/MixService.cs#L151) — Gizlenen öneriler dahil her şeyi varsayılana döndürür.
-- [**RestoreAsync**](../src/Mulip.Application/Mix/MixService.cs#L161) — Varsayılana dönmeyi geri alır.
-- [**WithMarks**](../src/Mulip.Application/Mix/MixService.cs#L164) — Kaldırılanlara iz bırakır, yeniden eklenenin izini siler.
+- [**UndoResetAsync**](../src/Mulip.Application/Mix/MixService.cs#L162) — Varsayılana dönmeyi geri alır; o zamandan beri kurulan bağlar, dışlamalar, keşif payı ve gizlenen öneriler korunur.
+- [**WithMarks**](../src/Mulip.Application/Mix/MixService.cs#L170) — Kaldırılanlara iz bırakır, yeniden eklenenin izini siler.
 
 ### [Notifications/IInterfaceSounds.cs](../src/Mulip.Application/Notifications/IInterfaceSounds.cs)
 
@@ -994,6 +1016,7 @@ _Uygulama mantığı (kütüphane, oynatma, hesaplar, içe aktarma)_
 ### [Preferences/PreferencesService.cs](../src/Mulip.Application/Preferences/PreferencesService.cs)
 
 - [**UpdateAsync**](../src/Mulip.Application/Preferences/PreferencesService.cs#L46) — Değişikliği hemen uygular, sonra kaydeder. Kayıt başarısız olursa değişiklik bu oturumda geçerli kalır ve `Problem` üzerinden bildirilir.
+- [**WithTrayDefault**](../src/Mulip.Application/Preferences/PreferencesService.cs#L88) — Tepsiye küçültme eskiden kapalı başlıyordu ve dosyaya öyle yazıldı. Değişme zamanı yoksa bunu kullanıcı seçmemiştir ve yeni varsayılan geçerli olur; kullanıcının kapattığı ayar kapalı kalır.
 
 ### [Preferences/SettingFields.cs](../src/Mulip.Application/Preferences/SettingFields.cs)
 
@@ -1214,7 +1237,7 @@ _Altyapı (dosyalar, şifreleme, ses ve video)_
 
 ### [Audio/SoundFlowAudio.cs](../src/Mulip.Infrastructure/Audio/SoundFlowAudio.cs)
 
-- [**ReadFormat**](../src/Mulip.Infrastructure/Audio/SoundFlowAudio.cs#L116) — FLAC'ın zorunlu ilk bloğundan (STREAMINFO) örnekleme hızını ve kanal sayısını okur.
+- [**ReadFormat**](../src/Mulip.Infrastructure/Audio/SoundFlowAudio.cs#L149) — FLAC'ın zorunlu ilk bloğundan (STREAMINFO) örnekleme hızını ve kanal sayısını okur.
 
 ### [Audio/Voice.cs](../src/Mulip.Infrastructure/Audio/Voice.cs)
 

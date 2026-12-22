@@ -42,6 +42,9 @@ public sealed class ChartView : Control
     /// <summary>Kimliği olan noktayı (sanatçı, şarkı, albüm, tür) açar; tarih ve saat noktalarında kullanılmaz.</summary>
     public static readonly StyledProperty<ICommand?> OpenCommandProperty = AvaloniaProperty.Register<ChartView, ICommand?>(nameof(OpenCommand));
 
+    /// <summary>Vurgu rengi; tek serili grafikler ve pastanın ilk dilimi bu renktedir.</summary>
+    public static readonly StyledProperty<IBrush?> AccentProperty = AvaloniaProperty.Register<ChartView, IBrush?>(nameof(Accent));
+
     private const double StandardTextSize = 12;
     private const double TopSpace = 10;
     private const double MaxBar = 24;
@@ -67,7 +70,7 @@ public sealed class ChartView : Control
 
     static ChartView()
     {
-        AffectsRender<ChartView>(DataProperty, KindProperty, SelectedIndexProperty, InkProperty, MutedInkProperty, GridProperty, SurfaceProperty, TextSizeProperty);
+        AffectsRender<ChartView>(DataProperty, KindProperty, SelectedIndexProperty, InkProperty, MutedInkProperty, GridProperty, SurfaceProperty, AccentProperty, TextSizeProperty);
         AffectsMeasure<ChartView>(DataProperty, KindProperty, TextSizeProperty);
         FocusableProperty.OverrideDefaultValue<ChartView>(true);
     }
@@ -138,6 +141,12 @@ public sealed class ChartView : Control
         set => SetValue(SurfaceProperty, value);
     }
 
+    public IBrush? Accent
+    {
+        get => GetValue(AccentProperty);
+        set => SetValue(AccentProperty, value);
+    }
+
     public ICommand? OpenCommand
     {
         get => GetValue(OpenCommandProperty);
@@ -146,7 +155,20 @@ public sealed class ChartView : Control
 
     private IReadOnlyList<ChartPoint> Points => Data?.Points ?? [];
 
-    private Color[] Series => ActualThemeVariant == Avalonia.Styling.ThemeVariant.Light ? LightSeries : DarkSeries;
+    private Color[] Series => SeriesFor((Accent as ISolidColorBrush)?.Color, ActualThemeVariant == Avalonia.Styling.ThemeVariant.Light);
+
+    /// <summary>İlk renk vurgu rengidir; hazır renklerden ona en çok benzeyeni çıkar ki pastada iki dilim karışmasın.</summary>
+    public static Color[] SeriesFor(Color? accent, bool isLight)
+    {
+        var colors = isLight ? LightSeries : DarkSeries;
+        if (accent is not { } first)
+        {
+            return colors;
+        }
+
+        var closest = colors.MinBy(color => Math.Pow(color.R - first.R, 2) + Math.Pow(color.G - first.G, 2) + Math.Pow(color.B - first.B, 2));
+        return [first, .. colors.Where(color => color != closest)];
+    }
 
     private int Active => _hovered >= 0 ? _hovered : SelectedIndex;
 

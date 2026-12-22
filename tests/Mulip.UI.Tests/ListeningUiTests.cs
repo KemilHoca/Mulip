@@ -227,7 +227,7 @@ public sealed class ListeningUiTests
         list.Selection.Select(1);
         Assert.True(page.HasSelection);
         shell.Click("DeleteSelectedHistory");
-        await shell.WaitAsync(() => page.Items.OfType<HistoryRow>().Count() == all - 1);
+        await shell.WaitAsync(() => page.Items.OfType<HistoryRow>().Count() == all - 1 && shell.ViewModel.Notifications.Current is { CanUndo: true });
         shell.Click("UndoLast");
         await shell.WaitAsync(() => page.Items.OfType<HistoryRow>().Count() == all);
 
@@ -235,7 +235,16 @@ public sealed class ListeningUiTests
         shell.Click("ConfirmDialog");
         await shell.WaitAsync(() => page.IsEmpty);
         Assert.Equal(12, shell.Service.Current.Songs.Count);
-        shell.Click("UndoLast");
+
+        // Mesaj kapandıktan sonra da Ctrl+Z geri alır, Ctrl+Y yineler (23.12.2026).
+        await shell.WaitAsync(() => shell.ViewModel.Notifications.Current is { CanUndo: true });
+        shell.ViewModel.Notifications.Dismiss();
+        Assert.Equal("Geri al: geçmişten silme (Ctrl+Z)", shell.ViewModel.UndoText);
+        shell.Window.KeyPressQwerty(PhysicalKey.Z, RawInputModifiers.Control);
+        await shell.WaitAsync(() => page.Items.OfType<HistoryRow>().Count() == all && shell.ViewModel.RedoCommand.CanExecute(null));
+        shell.Window.KeyPressQwerty(PhysicalKey.Y, RawInputModifiers.Control);
+        await shell.WaitAsync(() => page.IsEmpty && shell.ViewModel.UndoCommand.CanExecute(null));
+        shell.Window.KeyPressQwerty(PhysicalKey.Z, RawInputModifiers.Control);
         await shell.WaitAsync(() => page.Items.OfType<HistoryRow>().Count() == all);
     }
 
@@ -249,7 +258,7 @@ public sealed class ListeningUiTests
         Assert.Equal("Karıştırma açık: rastgele", ToolTip.GetTip(button));
         shell.Click(button);
         Assert.Equal("Smart Mix açık: dinleme alışkanlığınıza göre", ToolTip.GetTip(button));
-        shell.Click("QueueToggle");
+        shell.OpenQueue();
         Assert.Contains(shell.Player.Queue, row => row.Reason is not null);
         shell.Capture("10-smart-kuyruk");
         var playing = shell.Player.Song!.Id;
@@ -269,6 +278,23 @@ public sealed class ListeningUiTests
         var page = shell.ViewModel.Mix;
         Assert.True(page.HasGenres);
         shell.Capture("10-smart-mix");
+
+        // Bir şarkının dinlemeleri silinince o şarkı öneri olur; gizlenen öneri ve silinen dinlemeler Ctrl+Z ile sırayla geri gelir.
+        shell.ViewModel.SelectedNavigationItem = shell.Page(AppPage.Statistics);
+        shell.Click("OpenHistory");
+        var history = Assert.IsType<HistoryViewModel>(shell.ViewModel.CurrentPage);
+        var rows = history.Items.OfType<HistoryRow>().ToList();
+        history.Selected = [.. rows.Where(row => row.SongId == rows.First(item => item.CanPlay).SongId)];
+        await history.DeleteSelectedCommand.ExecuteAsync(null);
+        shell.ViewModel.SelectedNavigationItem = shell.Page(AppPage.Mix);
+        await shell.WaitAsync(() => page.Suggestions.Count > 0);
+        var hidden = page.Suggestions[0];
+        await page.HideSuggestionCommand.ExecuteAsync(hidden);
+        Assert.DoesNotContain(page.Suggestions, row => row.Song.Id == hidden.Song.Id);
+        await shell.ViewModel.UndoCommand.ExecuteAsync(null);
+        await shell.WaitAsync(() => page.Suggestions.Any(row => row.Song.Id == hidden.Song.Id));
+        await shell.ViewModel.UndoCommand.ExecuteAsync(null);
+        await shell.WaitAsync(() => page.Suggestions.Count == 0);
 
         var graph = shell.Find<GenreGraphView>("GenreGraph");
         graph.BringIntoView();
@@ -294,6 +320,10 @@ public sealed class ListeningUiTests
         shell.Click("ResetMix");
         await shell.WaitAsync(() => !page.Graph!.Nodes[other].IsExcluded);
         shell.Click("UndoLast");
+        await shell.WaitAsync(() => page.Graph!.Nodes[other].IsExcluded);
+        await shell.ViewModel.RedoCommand.ExecuteAsync(null);
+        await shell.WaitAsync(() => !page.Graph!.Nodes[other].IsExcluded);
+        await shell.ViewModel.UndoCommand.ExecuteAsync(null);
         await shell.WaitAsync(() => page.Graph!.Nodes[other].IsExcluded);
 
         shell.Click("StartMix");

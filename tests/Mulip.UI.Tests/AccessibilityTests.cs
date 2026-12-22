@@ -285,6 +285,7 @@ public sealed class AccessibilityTests
         var song = library.AlbumTracks[0].SongId;
         yield return ("Sanatçı", () => actions.OpenArtist(song));
         yield return ("Albüm", () => actions.OpenAlbum(song));
+        yield return ("Şarkı", () => actions.OpenSong(song));
         yield return ("Geçmiş", () => shell.ViewModel.Statistics.OpenHistoryCommand.Execute(null));
     }
 

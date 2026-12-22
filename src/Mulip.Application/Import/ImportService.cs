@@ -101,8 +101,20 @@ public sealed class ImportService(
             return;
         }
 
-        _store.ClearWorkFiles();
-        if (await _store.Sessions.LoadAsync(_shutdown.Token) is not { } session)
+        ImportSession? session;
+        try
+        {
+            _shutdown.Token.ThrowIfCancellationRequested();
+            _store.ClearWorkFiles();
+            session = await _store.Sessions.LoadAsync(_shutdown.Token);
+        }
+        catch (OperationCanceledException) when (_shutdown.IsCancellationRequested)
+        {
+            // Hesap yüklenirken kapatıldı; oturum dosyası yerinde durur ve sonraki açılışta bulunur.
+            return;
+        }
+
+        if (session is null)
         {
             return;
         }

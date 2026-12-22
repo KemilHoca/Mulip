@@ -36,7 +36,8 @@ public sealed partial class WelcomeViewModel : ObservableObject
         IFilePicker files,
         BackupService backups,
         BackupFlow flow,
-        AccountFlow accountFlow)
+        AccountFlow accountFlow,
+        ThemeService theme)
     {
         _accounts = accounts;
         _host = host;
@@ -61,7 +62,7 @@ public sealed partial class WelcomeViewModel : ObservableObject
             OnPropertyChanged(nameof(Swatch));
         };
         Swatches = AccentSwatch.Presets(_localization);
-        Look = new AppearanceViewModel(preferences.Service, preferences, localization);
+        Look = new AppearanceViewModel(preferences.Service, preferences, localization, theme);
         preferences.Service.Changed += (_, _) =>
         {
             // Özel renk paleti tercihi kendisi yazar; ekran hemen o renge geçer.
@@ -111,7 +112,7 @@ public sealed partial class WelcomeViewModel : ObservableObject
         }
     }
 
-    /// <summary>Renk sırasının sonundaki düğmeyle açılan özel renk paleti.</summary>
+    /// <summary>Alttaki düğmeyle açılan renk paleti.</summary>
     public AppearanceViewModel Look { get; }
 
     [ObservableProperty]

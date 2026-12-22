@@ -1,0 +1,108 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mulip.Desktop.ViewModels"
+             xmlns:views="using:Mulip.Desktop.Views"
+             x:Class="Mulip.Desktop.Views.SongPageView"
+             x:DataType="vm:SongPageViewModel">
+  <UserControl.Styles>
+    <!-- "Diğer işlemler" menüsünün listeleri: eklenecek çalma listesi, albüm, video. -->
+    <Style Selector="MenuItem MenuItem" x:DataType="vm:MenuChoice">
+      <Setter Property="Header" Value="{Binding Label}" />
+      <Setter Property="Command" Value="{Binding Command}" />
+    </Style>
+  </UserControl.Styles>
+  <ScrollViewer>
+    <StackPanel Margin="{DynamicResource Padding.ScrollingPage}" Spacing="16">
+      <DockPanel>
+        <views:ArtworkView DockPanel.Dock="Left" Width="148" Height="148" DecodeWidth="320" Source="{Binding Song.Artwork, FallbackValue={x:Null}}" />
+        <StackPanel Margin="20,0,0,0" VerticalAlignment="Center" Spacing="6">
+          <TextBlock Classes="muted caption" Text="{DynamicResource Str.Nav_Song}" />
+          <TextBlock x:Name="SongPageTitle" Classes="h1" TextWrapping="Wrap" Text="{Binding Song.Title, FallbackValue=''}" />
+          <views:LinkedTextBlock x:Name="SongPageArtists" HorizontalAlignment="Left" TextWrapping="Wrap" Links="{Binding Song.ArtistLinks, FallbackValue={x:Null}}" />
+          <WrapPanel ItemSpacing="8" LineSpacing="8" Margin="0,4,0,0">
+            <Button x:Name="PlaySongPage" Classes="action primary" Content="{Binding PlayText}" Command="{Binding List.PlayArtworkCommand}"
+                    CommandParameter="{Binding Song}" IsEnabled="{Binding Song.CanPlay, FallbackValue=False}"
+                    ToolTip.Tip="{Binding Song.Hint, FallbackValue={x:Null}}" ToolTip.ShowOnDisabled="True" />
+            <Button x:Name="FavoriteSongPage" Classes="icon heart-button" Classes.active="{Binding Song.IsFavorite, FallbackValue=False}"
+                    Command="{Binding List.ToggleFavoriteCommand}" ToolTip.Tip="{Binding List.FavoriteText}" AutomationProperties.Name="{Binding List.FavoriteText}">
+              <Path Classes="icon" Data="{DynamicResource Icon.Heart}" />
+            </Button>
+            <Button x:Name="EditSongPage" Classes="action" Content="{DynamicResource Str.Library_Update}" Command="{Binding List.EditCommand}" />
+            <Button x:Name="LyricsSongPage" Classes="action" Content="{DynamicResource Str.Menu_Lyrics}" Command="{Binding List.EditLyricsCommand}" />
+            <Button x:Name="MoreSongPage" Classes="action" Content="{DynamicResource Str.Stats_More}">
+              <Button.Flyout>
+                <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                  <MenuItem Header="{DynamicResource Str.Library_PlayNext}" Command="{Binding List.PlayNextCommand}" IsVisible="{Binding List.CanPlaySelected}" />
+                  <MenuItem Header="{DynamicResource Str.Library_Enqueue}" Command="{Binding List.EnqueueCommand}" IsVisible="{Binding List.CanPlaySelected}" />
+                  <MenuItem Header="{DynamicResource Str.Menu_AddToPlaylist}" ItemsSource="{Binding List.PlaylistChoices}" />
+                  <MenuItem Header="{DynamicResource Str.Menu_AddToAlbum}" ItemsSource="{Binding List.AlbumChoices}" />
+                  <MenuItem Header="{DynamicResource Str.Menu_RemoveFromAlbum}" Command="{Binding List.RemoveFromAlbumCommand}" IsVisible="{Binding List.IsSelectionInAlbum}" />
+                  <MenuItem Header="{DynamicResource Str.Menu_OpenVideo}" ItemsSource="{Binding List.OpenVideoChoices}" IsVisible="{Binding List.HasVideos}" />
+                  <MenuItem Header="{DynamicResource Str.Menu_AddVideo}" ItemsSource="{Binding List.VideoChoices}" />
+                  <MenuItem Header="{DynamicResource Str.Menu_Export}" Command="{Binding List.ExportCommand}" IsVisible="{Binding List.CanPlaySelected}" />
+                </MenuFlyout>
+              </Button.Flyout>
+            </Button>
+            <Button x:Name="DeleteSongPage" Classes="action danger" Content="{DynamicResource Str.Library_Delete}" Command="{Binding List.TrashCommand}" />
+          </WrapPanel>
+        </StackPanel>
+      </DockPanel>
+
+      <views:ResponsivePanel MinItemWidth="170">
+        <Border Classes="card" Padding="16,12">
+          <StackPanel Spacing="2">
+            <TextBlock Classes="muted caption" Text="{DynamicResource Str.Song_Plays}" />
+            <TextBlock x:Name="SongPlays" Classes="h3" Text="{Binding PlaysText}" />
+          </StackPanel>
+        </Border>
+        <Border Classes="card" Padding="16,12">
+          <StackPanel Spacing="2">
+            <TextBlock Classes="muted caption" Text="{DynamicResource Str.Stats_TotalTime}" />
+            <TextBlock x:Name="SongListened" Classes="h3" Text="{Binding ListenedText}" />
+          </StackPanel>
+        </Border>
+        <Border Classes="card" Padding="16,12">
+          <StackPanel Spacing="2">
+            <TextBlock Classes="muted caption" Text="{DynamicResource Str.Song_LastListened}" />
+            <TextBlock x:Name="SongLastListened" Classes="h3" TextWrapping="Wrap" Text="{Binding LastListenedText}" />
+          </StackPanel>
+        </Border>
+      </views:ResponsivePanel>
+
+      <views:CollectionStatisticsView DataContext="{Binding Statistics}" />
+
+      <Border Classes="card" Padding="16,14">
+        <StackPanel Spacing="14">
+          <ItemsControl x:Name="SongFacts" ItemsSource="{Binding Facts}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <views:ResponsivePanel MinItemWidth="260" Spacing="14" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:SongFact">
+                <StackPanel Spacing="2">
+                  <TextBlock Classes="muted caption" Text="{Binding Label}" />
+                  <views:LinkedTextBlock HorizontalAlignment="Left" TextWrapping="Wrap" Links="{Binding Value}" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <StackPanel Spacing="2" IsVisible="{Binding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <TextBlock Classes="muted caption" Text="{DynamicResource Str.Import_Description}" />
+            <SelectableTextBlock TextWrapping="Wrap" Text="{Binding Description}" />
+          </StackPanel>
+          <StackPanel Spacing="2" IsVisible="{Binding Notes, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <TextBlock Classes="muted caption" Text="{DynamicResource Str.Import_Notes}" />
+            <SelectableTextBlock TextWrapping="Wrap" Text="{Binding Notes}" />
+          </StackPanel>
+          <!-- Kimlik dar sütunda ortadan bölünürdü; bütün genişliği kullanır ve kopyalanabilir. -->
+          <StackPanel Spacing="2">
+            <TextBlock Classes="muted caption" Text="{DynamicResource Str.Song_Id}" />
+            <SelectableTextBlock x:Name="SongId" TextWrapping="Wrap" Text="{Binding Song.Id, FallbackValue=''}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

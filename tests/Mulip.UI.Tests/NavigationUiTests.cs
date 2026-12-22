@@ -3,9 +3,11 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Mulip.Application.Library;
+using Mulip.Core.Library;
 using Mulip.Desktop.Services;
 using Mulip.Desktop.ViewModels;
 using Mulip.Desktop.Views;
@@ -107,7 +109,7 @@ public sealed class NavigationUiTests
     {
         using var shell = await ShellFixture.OpenAsync();
         shell.Library.List.PlayRowCommand.Execute(shell.Library.Songs.First(row => row.CanPlay));
-        shell.Click("QueueToggle");
+        shell.OpenQueue();
         shell.VisibleTexts();
         Assert.False(shell.Find<Button>("Reshuffle").IsEffectivelyVisible);
         Assert.False(shell.Find<Button>("RebuildMix").IsEffectivelyVisible);
@@ -145,8 +147,7 @@ public sealed class NavigationUiTests
         shell.Library.List.PlayRowCommand.Execute(song);
         shell.VisibleTexts();
         var row = Row(shell, song.Id);
-        var speaker = row.GetVisualDescendants().OfType<PlayingIndicator>().Single();
-        Assert.True(speaker.IsEffectivelyVisible);
+        var speaker = row.GetVisualDescendants().OfType<PlayingIndicator>().Single(item => item.IsEffectivelyVisible);
         Assert.True(speaker.IsActive);
         Assert.DoesNotContain(row.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>(), path => path.Classes.Contains("play") && path.IsEffectivelyVisible);
         Assert.Equal(1, row.GetVisualDescendants().OfType<Button>().Single(button => button.Classes.Contains("row-play")).Opacity);
@@ -163,12 +164,14 @@ public sealed class NavigationUiTests
         Assert.True(seen.Count >= 3, string.Join(", ", seen));
         shell.Capture("kapakta-hoparlor");
 
-        // Kapağa basmak duraklatır; hoparlör durur ama yerinde kalır. Bir daha basınca sürer.
+        // Kapağa basmak duraklatır; hoparlörün yerine oynat üçgeni gelir. Bir daha basınca sürer.
         shell.Click(row.GetVisualDescendants().OfType<Button>().Single(button => button.Classes.Contains("row-play")));
         Assert.False(shell.Player.IsPlaying);
         Assert.False(speaker.IsActive);
         Assert.Equal((1, 1), speaker.Waves);
         Assert.True(speaker.IsEffectivelyVisible);
+        shell.Settle();
+        shell.Capture("kapakta-duraklatma");
         shell.Click(row.GetVisualDescendants().OfType<Button>().Single(button => button.Classes.Contains("row-play")));
         Assert.True(shell.Player.IsPlaying);
         Assert.Equal(song.Id, shell.Library.List.CurrentSongId);
@@ -322,12 +325,67 @@ public sealed class NavigationUiTests
     }
 
     [AvaloniaFact]
-    public async Task Song_without_an_album_shows_its_own_title_and_opens_nothing()
+    public async Task Song_name_opens_the_page_with_its_details_and_plays()
+    {
+        using var shell = await ShellFixture.OpenAsync();
+        var index = LibraryIndex.Of(shell.Service.Current);
+        var song = shell.Library.Songs.First(row => row.CanPlay && row.HasAlbum);
+        await RevealAsync(shell, song.Id);
+        ClickLink(shell, Row(shell, song.Id), song.TitleLink.Links[0]);
+        var page = shell.ViewModel.SongPage;
+        Assert.Equal((AppPage.Song, song.Id), Where(shell));
+        Assert.Same(page, shell.ViewModel.CurrentPage);
+        Assert.Equal(AppPage.Library, shell.ViewModel.SelectedNavigationItem!.Page);
+        Assert.Equal(song.Title, shell.Find<TextBlock>("SongPageTitle").Text);
+        var texts = shell.VisibleTexts();
+        Assert.Contains("Dinlenme sayısı", texts);
+        Assert.Contains(song.Id.ToString(), texts);
+        Assert.Contains(song.Genres, texts);
+        Assert.Equal(page.PlaysText, shell.Find<TextBlock>("SongPlays").Text);
+        Assert.True(int.Parse(page.PlaysText, System.Globalization.CultureInfo.InvariantCulture) > 0);
+        shell.Capture("sarki-sayfasi");
+
+        // Düğme şarkıyı çalar, ikinci basışta duraklatır.
+        shell.Click("PlaySongPage");
+        await shell.WaitAsync(() => shell.Player.Song?.Id == song.Id && shell.Player.IsPlaying);
+        Assert.Equal("Duraklat", page.PlayText);
+        shell.Click("PlaySongPage");
+        Assert.Equal("Oynat", page.PlayText);
+
+        // Buradaki değişiklik kütüphaneye yazılır ve sayfada hemen görünür.
+        var wasFavorite = page.Song!.IsFavorite;
+        shell.Click("FavoriteSongPage");
+        await shell.WaitAsync(() => page.Song!.IsFavorite != wasFavorite);
+        shell.Click("EditSongPage");
+        await shell.WaitAsync(() => shell.Dialogs.Current is SongFormViewModel);
+        var form = (SongFormViewModel)shell.Dialogs.Current!;
+        form.SongTitle = "Yeni Ad";
+        await form.SaveCommand.ExecuteAsync(null);
+        await shell.WaitAsync(() => shell.Find<TextBlock>("SongPageTitle").Text == "Yeni Ad");
+
+        // Albümün adı albümü açar; geri dönünce şarkının sayfası gelir.
+        var album = index.AlbumOf(song.Id)!;
+        ClickLink(shell, shell.Find<ItemsControl>("SongFacts"), page.Facts.SelectMany(fact => fact.Value.Links).First(link => link.Link.Page == AppPage.Album));
+        Assert.Equal((AppPage.Album, album.Id), Where(shell));
+        shell.ViewModel.Go(isForward: false);
+        Assert.Equal((AppPage.Song, song.Id), Where(shell));
+
+        // Alt çubuktaki ad da aynı sayfayı açar; silinen şarkının sayfası kapanır.
+        shell.ViewModel.SelectedNavigationItem = shell.Page(AppPage.Settings);
+        shell.VisibleTexts();
+        shell.Click("OpenPlayingSong");
+        Assert.Equal((AppPage.Song, song.Id), Where(shell));
+        await shell.Service.MoveToTrashAsync(LibraryEntity.Song, [song.Id]);
+        await shell.WaitAsync(() => Where(shell).Page != AppPage.Song);
+    }
+
+    [AvaloniaFact]
+    public async Task Song_without_an_album_shows_its_own_title_and_opens_its_page()
     {
         using var shell = await ShellFixture.OpenAsync();
         var single = shell.Library.Songs.First(row => !row.HasAlbum);
         Assert.Equal(single.Title, single.AlbumLinks.Text);
-        Assert.Empty(single.AlbumLinks.Links);
+        Assert.Equal(new TextLink(AppPage.Song, single.Id), Assert.Single(single.AlbumLinks.Links).Link);
         await RevealAsync(shell, single.Id);
         Assert.Equal(2, Row(shell, single.Id).GetVisualDescendants().OfType<TextBlock>().Count(text => text.IsEffectivelyVisible && text.Text == single.Title));
     }
@@ -388,7 +446,7 @@ public sealed class NavigationUiTests
     {
         using var shell = await ShellFixture.OpenAsync();
         shell.Library.List.PlayRowCommand.Execute(shell.Library.Songs.First(row => row.CanPlay));
-        shell.Click("QueueToggle");
+        shell.OpenQueue();
         shell.VisibleTexts();
         var list = shell.Find<ListBox>("QueueList");
         var rows = shell.Player.Queue.ToList();
@@ -398,11 +456,14 @@ public sealed class NavigationUiTests
         Assert.Equal(rows.Skip(1), shell.Player.Queue);
         Dispatcher.UIThread.RunJobs();
 
-        // Hareket sürerken giden satır hâlâ ekrandadır; öteki satırlar yukarı kayar.
-        Assert.Equal(rows.Count, list.ItemCount);
+        // Liste hemen yeni hâlindedir; giden satırın görüntüsü önde sola kayar, öteki satırlar eski yerlerinden yukarı kayar.
+        Assert.Equal(rows.Count - 1, list.ItemCount);
+        Assert.Single(shell.Find<Canvas>("Leaving").Children);
+        Assert.Equal(second, InteractionUiTests.DrawnTop(list, 0), 0.5);
         await SettleRowsAsync(shell, list, rows.Count - 1);
         Assert.Same(rows[1], list.Items[0]);
         Assert.True(InteractionUiTests.DrawnTop(list, 0) < second);
+        Assert.Empty(shell.Find<Canvas>("Leaving").Children);
         shell.Capture("kuyruk-sonraki");
 
         // Önceki şarkı geri gelir; soldan kayarak belirir.
@@ -428,6 +489,224 @@ public sealed class NavigationUiTests
         await SettleRowsAsync(shell, list, rows.Count - 1);
         Assert.Equal(shell.Player.Queue, list.Items.Cast<QueueRow>());
         Assert.Contains("Tekrar açık: çalınan 2 şarkı sıra bitince yeniden gelir.", shell.VisibleTexts());
+    }
+
+    /// <summary>Kuyruktan ileride bir şarkı seçilince geçilen satırlar titremeden, tam kayarak gider (22.12.2026, 10. madde).</summary>
+    [AvaloniaFact]
+    public async Task Choosing_a_later_song_moves_the_rows_up_without_shaking()
+    {
+        using var shell = await ShellFixture.OpenAsync();
+        shell.Library.List.PlayRowCommand.Execute(shell.Library.Songs.First(row => row.CanPlay));
+        shell.OpenQueue();
+        shell.VisibleTexts();
+        var list = shell.Find<ListBox>("QueueList");
+        var rows = shell.Player.Queue.ToList();
+        var chosen = rows[^2];
+        var start = InteractionUiTests.DrawnTop(list, rows.Count - 2);
+
+        shell.Player.PlayQueueItemCommand.Execute(chosen);
+        Dispatcher.UIThread.RunJobs();
+        var leaving = shell.Find<Canvas>("Leaving");
+        Assert.Equal(rows.Count - 2, leaving.Children.Count);
+        var tops = new List<double> { InteractionUiTests.DrawnTop(list, 0) };
+        var farthest = 0.0;
+        foreach (var child in leaving.Children)
+        {
+            child.PropertyChanged += (_, e) => farthest = e.Property == Visual.RenderTransformProperty ? Math.Min(farthest, child.RenderTransform?.Value.M31 ?? 0) : farthest;
+        }
+
+        for (var frame = 0; frame < 60 && (leaving.Children.Count > 0 || tops[^1] > 0.5); frame++)
+        {
+            await Task.Delay(15, TestContext.Current.CancellationToken);
+            shell.Settle();
+            Assert.Same(chosen, list.Items[0]);
+            tops.Add(InteractionUiTests.DrawnTop(list, 0));
+            if (frame % 4 == 0)
+            {
+                shell.Capture($"kuyruk-secim-{frame:00}");
+            }
+        }
+
+        // Seçilen satır eski yerinden başlar ve hiç geri dönmeden en üste gelir; gidenler panelin dışına kadar kayar.
+        Assert.Equal(start, tops[0], 0.5);
+        Assert.All(tops.Zip(tops.Skip(1)), step => Assert.True(step.Second <= step.First + 0.01, string.Join(", ", tops)));
+        Assert.Equal(0, tops[^1], 0.5);
+        Assert.Empty(leaving.Children);
+        Assert.True(farthest <= -list.Bounds.Width + 2, $"{farthest}");
+    }
+
+    /// <summary>
+    /// Kuyrukta tek tıklama o şarkıya geçirir; farenin bırakılması, sürükleme bitmiş sayılıp hareketi silmemelidir.
+    /// Giden satırların görüntüsü de ekran ölçeği %150 iken gerçek boyunda kalmalıdır (22.12.2026, 10. madde).
+    /// </summary>
+    [AvaloniaFact]
+    public async Task One_click_in_the_queue_jumps_to_the_song()
+    {
+        using var shell = await ShellFixture.OpenAsync();
+        shell.Library.List.PlayRowCommand.Execute(shell.Library.Songs.First(row => row.CanPlay));
+        shell.OpenQueue();
+        shell.Window.SetRenderScaling(1.5);
+        shell.VisibleTexts();
+        var list = shell.Find<ListBox>("QueueList");
+        var chosen = shell.Player.Queue[2];
+        var point = list.ContainerFromIndex(2)!.TranslatePoint(new(list.Bounds.Width * 0.6, 20), shell.Window)!.Value;
+
+        // İmleç tıklanabileceğini gösterir; çalan şarkının satırında göstermez.
+        Grid RowOf(int index) => list.ContainerFromIndex(index)!.GetVisualDescendants().OfType<Grid>().First();
+        Assert.NotNull(RowOf(2).Cursor);
+        Assert.Null(RowOf(0).Cursor);
+
+        var pictures = new List<Image>();
+        shell.Find<Canvas>("Leaving").Children.CollectionChanged += (_, e) => pictures.AddRange(e.NewItems?.OfType<Image>() ?? []);
+        shell.Window.MouseDown(point, MouseButton.Left);
+        Assert.NotEqual(chosen.Id, shell.Player.Queue[0].Id);
+        shell.Window.MouseUp(point, MouseButton.Left);
+        Assert.Equal(chosen.Id, shell.Player.Queue[0].Id);
+        Assert.Equal(2, pictures.Count);
+        Assert.All(pictures, row => Assert.Equal(list.Bounds.Width * 1.5, ((Bitmap)row.Source!).PixelSize.Width, 1.0));
+        Assert.All(pictures, row => Assert.Equal(new Vector(96, 96), ((Bitmap)row.Source!).Dpi));
+
+        // Sürükleme sonu satırların geçişini kaldırırdı.
+        Assert.Same(chosen, list.Items[0]);
+        Assert.NotNull(list.ContainerFromIndex(0)!.Transitions);
+
+        // Alışkanlıkla yapılan ikinci tıklama, imlecin altına kayan başka şarkıya geçirmez.
+        shell.Window.MouseDown(point, MouseButton.Left);
+        shell.Window.MouseUp(point, MouseButton.Left);
+        Assert.Equal(chosen.Id, shell.Player.Queue[0].Id);
+    }
+
+    /// <summary>
+    /// Sayfa oynatıcıya kadar iner; altında boş bir şerit kalmaz (22.12.2026). Bildirim önünde yüzer, sayfayı daraltmaz.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task Pages_reach_the_player_bar()
+    {
+        using var shell = await ShellFixture.OpenAsync();
+        var bar = shell.Find<PlayerBar>("PlayerBar");
+        var song = shell.Service.Current.AlbumTracks[0].SongId;
+        var actions = shell.Library.List.Actions;
+        List<(string Name, Action Open)> pages =
+        [
+            .. shell.ViewModel.NavigationItems.Select(item => ($"{item.Page}", (Action)(() => shell.ViewModel.SelectedNavigationItem = shell.Page(item.Page)))),
+            ("Sanatçı", () => actions.OpenArtist(song)),
+            ("Albüm", () => actions.OpenAlbum(song)),
+            ("Şarkı", () => actions.OpenSong(song)),
+            ("Geçmiş", () => shell.ViewModel.Statistics.OpenHistoryCommand.Execute(null)),
+        ];
+        foreach (var (name, open) in pages)
+        {
+            open();
+            shell.VisibleTexts();
+            Assert.InRange(Gap(), 0, 20);
+            foreach (var scroller in shell.Find<ContentControl>("PageHost").GetVisualDescendants().OfType<ScrollViewer>().Where(item => item.IsEffectivelyVisible))
+            {
+                scroller.ScrollToEnd();
+            }
+
+            shell.VisibleTexts();
+            shell.Capture($"sayfa-sonu-{name}");
+            shell.ViewModel.Notifications.ShowInfo("Şarkı favorilere eklendi.");
+            shell.VisibleTexts();
+            Assert.InRange(Gap(), 0, 20);
+            var toast = shell.Find<NotificationToast>("Toast");
+            await shell.WaitAsync(() => toast.IsVisible && toast.Opacity == 1);
+
+            // Pencerenin ortasında, oynatıcının hemen üstünde durur; yazısının altındaki sayfa tıklanabilir, kendi düğmesi de çalışır.
+            var place = new Rect(toast.TranslatePoint(default, shell.Window)!.Value, toast.Bounds.Size);
+            Assert.Equal(shell.Window.Bounds.Width / 2, place.Center.X, 1.0);
+            Assert.InRange(bar.TranslatePoint(default, shell.Window)!.Value.Y - place.Bottom, 10, 30);
+            Assert.False(IsOnToast(place.Center));
+            Assert.True(IsOnToast(new(place.Right - 24, place.Center.Y)));
+            bool IsOnToast(Point point) => shell.Window.InputHitTest(point) is Visual hit && toast.IsVisualAncestorOf(hit);
+            shell.Capture($"sayfa-sonu-{name}-bildirim");
+            shell.ViewModel.Notifications.Dismiss();
+        }
+
+        // Sayfa alanı ile oynatıcının üst kenarı arası (oynatıcının iç boşluğu dahil).
+        double Gap()
+        {
+            var host = shell.Find<ContentControl>("PageHost");
+            return bar.TranslatePoint(default, shell.Window)!.Value.Y - host.TranslatePoint(new(0, host.Bounds.Height), shell.Window)!.Value.Y;
+        }
+    }
+
+    /// <summary>Bilgi ve uyarı 2 saniye görünür, hata kapatılana kadar kalır (22.12.2026).</summary>
+    [AvaloniaFact]
+    public async Task Notices_stay_for_two_seconds_and_errors_until_closed()
+    {
+        using var shell = await ShellFixture.OpenAsync();
+        var notices = shell.ViewModel.Notifications;
+        foreach (var show in new Action<string>[] { notices.ShowInfo, notices.ShowWarning })
+        {
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            show("Deneme");
+            await shell.WaitAsync(() => notices.Current is null);
+            Assert.InRange(watch.Elapsed.TotalSeconds, 1.9, 4);
+        }
+
+        notices.ShowError("Deneme");
+        await Task.Delay(2500, TestContext.Current.CancellationToken);
+        shell.Settle();
+        Assert.True(notices.Current?.IsError);
+    }
+
+    /// <summary>Sayfa geçişi, sayfa yerleşip çizildikten sonra başlar; yavaş hazırlanan sayfada (Smart Mix) hareket kaybolmaz (23.12.2026).</summary>
+    [AvaloniaFact]
+    public async Task Page_motion_waits_until_the_page_is_ready()
+    {
+        using var shell = await ShellFixture.OpenAsync();
+        var host = shell.Find<ContentControl>("PageHost");
+        shell.ViewModel.SelectedNavigationItem = shell.Page(AppPage.Mix);
+        Assert.Equal((0, true), (host.Opacity, host.Transitions is null));
+        AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+        Assert.True(host.Transitions is null);
+        await shell.WaitAsync(() => host.Transitions is not null);
+        Assert.True(host.GetVisualDescendants().OfType<MixView>().Single().Bounds.Height > 0);
+        await shell.WaitAsync(() => host.Opacity == 1);
+    }
+
+    /// <summary>Tam ekranda bildirim içeriğin önünde durur: kapak ve düğmeler yerinden oynamaz, mesaj kayarak gider (22.12.2026).</summary>
+    [AvaloniaFact]
+    public async Task Full_screen_notice_floats_over_the_content()
+    {
+        using var shell = await ShellFixture.OpenAsync();
+        shell.Library.List.PlayRowCommand.Execute(shell.Library.Songs.First(row => row.CanPlay));
+        shell.ViewModel.Notifications.Dismiss();
+        shell.Click("EnterFullScreen");
+        await shell.WaitAsync(() => shell.Window.GetVisualDescendants().OfType<Viewbox>().Any(box => box.Name == "FrontArtwork" && box.Bounds.Height > 0));
+        shell.VisibleTexts();
+        var toast = shell.Find<NotificationToast>("FullScreenToast");
+        Assert.False(toast.IsVisible);
+        Rect Place(string name) => new(shell.Find<Control>(name).TranslatePoint(default, shell.Window)!.Value, shell.Find<Control>(name).Bounds.Size);
+        var before = (Place("FrontArtwork"), Place("FullScreenPlayPause"));
+
+        // Geçiş kısa olduğu için bir anına bakılmaz; ara değerler baştan sona toplanır.
+        var (faded, texts) = (new List<double>(), new List<string?>());
+        toast.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == Visual.OpacityProperty && toast.Opacity is > 0 and < 1)
+            {
+                faded.Add(toast.Opacity);
+                texts.Add(toast.Shown?.Text);
+            }
+        };
+        shell.ViewModel.Notifications.ShowInfo("Şarkı favorilere eklendi.");
+        await shell.WaitAsync(() => toast.IsVisible && toast.Opacity == 1);
+        Assert.NotEmpty(faded);
+        Assert.Equal(before, (Place("FrontArtwork"), Place("FullScreenPlayPause")));
+        Assert.True(toast.TranslatePoint(new(0, toast.Bounds.Height), shell.Window)!.Value.Y <= before.Item1.Top + 1);
+        Assert.True(toast.GetVisualDescendants().OfType<Border>().First(border => border.Name == "ToastFill").Opacity < 1);
+        shell.Capture("tam-ekran-bildirim");
+
+        faded.Clear();
+        texts.Clear();
+        shell.ViewModel.Notifications.Dismiss();
+        Assert.True(Presence.IsClosing(toast));
+        await shell.WaitAsync(() => !toast.IsVisible);
+        Assert.NotEmpty(faded);
+        Assert.All(texts, text => Assert.Equal("Şarkı favorilere eklendi.", text));
+        Assert.Equal(before, (Place("FrontArtwork"), Place("FullScreenPlayPause")));
     }
 
     private static async Task SettleRowsAsync(ShellFixture shell, ListBox list, int count)

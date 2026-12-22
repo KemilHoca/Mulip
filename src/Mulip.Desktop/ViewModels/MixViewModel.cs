@@ -247,7 +247,9 @@ public sealed partial class MixViewModel : LibraryPageViewModel
     {
         if (await SaveAsync(() => _mix.HideAsync(row.Song.Id)))
         {
-            _notifications.ShowUndo(Localization.Format("Mix_Hidden", row.Song.Title), () => _mix.UnhideAsync(row.Song.Id));
+            var id = row.Song.Id;
+            await Library.AddOutsideStepAsync(LibraryOperation.HideSuggestion, 1, () => _mix.UnhideAsync(id), () => _mix.HideAsync(id));
+            _notifications.ShowUndo(Localization.Format("Mix_Hidden", row.Song.Title));
         }
     }
 
@@ -257,7 +259,12 @@ public sealed partial class MixViewModel : LibraryPageViewModel
         var before = _mix.Settings;
         if (await SaveAsync(_mix.ResetAsync))
         {
-            _notifications.ShowUndo(Localization["Mix_ResetDone"], () => _mix.RestoreAsync(before));
+            await Library.AddOutsideStepAsync(LibraryOperation.ResetMix, 1, () => _mix.UndoResetAsync(before), () =>
+            {
+                before = _mix.Settings;
+                return _mix.ResetAsync();
+            });
+            _notifications.ShowUndo(Localization["Mix_ResetDone"]);
         }
     }
 

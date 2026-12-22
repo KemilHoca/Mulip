@@ -20,8 +20,8 @@
         <TabStripItem Content="{DynamicResource Str.Nav_Playlists}" />
       </TabStrip>
     </DockPanel>
-    <views:SongListView Grid.Row="2" DataContext="{Binding List}" IsVisible="{Binding $parent[views:FavoritesView].((vm:FavoritesViewModel)DataContext).ShowsSongs}" />
-    <views:CardGridView Grid.Row="2" Cards="{Binding Cards}" Actions="{Binding Actions}" CanArrange="{Binding CanArrange}" IsVisible="{Binding ShowsCards}" />
+    <views:SongListView Grid.Row="2" Classes="fills" DataContext="{Binding List}" IsVisible="{Binding $parent[views:FavoritesView].((vm:FavoritesViewModel)DataContext).ShowsSongs}" />
+    <views:CardGridView Grid.Row="2" Classes="fills" Cards="{Binding Cards}" Actions="{Binding Actions}" CanArrange="{Binding CanArrange}" IsVisible="{Binding ShowsCards}" />
     <TextBlock Grid.Row="2" Classes="muted" MaxWidth="420" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center"
                Text="{Binding EmptyText}" IsVisible="{Binding IsEmpty}" />
   </Grid>

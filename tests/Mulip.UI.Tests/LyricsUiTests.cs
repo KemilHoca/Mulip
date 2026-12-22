@@ -187,10 +187,6 @@ public sealed class LyricsUiTests : IDisposable
         Assert.Equal([SidePanelTab.NowPlaying, SidePanelTab.Artist, SidePanelTab.Lyrics], shell.Store.Saved!.SidePanelTabs);
         Assert.Equal(SidePanelTab.Artist, shell.ViewModel.SelectedTab!.Kind);
         shell.Capture("ayarlar-panel");
-
-        // Kuyruk düğmesi gizlenen sekmeyi geri getirir.
-        await shell.ViewModel.ToggleQueueCommand.ExecuteAsync(null);
-        Assert.Equal(SidePanelTab.Queue, shell.ViewModel.SelectedTab!.Kind);
     }
 
     [AvaloniaFact]

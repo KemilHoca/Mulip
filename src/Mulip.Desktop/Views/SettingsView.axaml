@@ -6,7 +6,7 @@
              x:Class="Mulip.Desktop.Views.SettingsView"
              x:DataType="vm:SettingsViewModel">
   <ScrollViewer Classes="page">
-    <StackPanel Margin="{DynamicResource Padding.Page}" MaxWidth="640" HorizontalAlignment="Left"
+    <StackPanel Margin="{DynamicResource Padding.ScrollingPage}" MaxWidth="640" HorizontalAlignment="Left"
                 Spacing="{DynamicResource Space.L}">
       <TextBlock Classes="h1" Text="{DynamicResource Str.Nav_Settings}" />
 

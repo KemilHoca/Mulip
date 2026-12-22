@@ -15,55 +15,57 @@
                            Ink="{DynamicResource Brush.TextMuted}" Glow="{DynamicResource Brush.Accent}" />
 
       <DockPanel>
-        <DockPanel DockPanel.Dock="Bottom" Margin="24,12">
-          <Button x:Name="SwitchLanguage" DockPanel.Dock="Left" Classes="action quiet"
+        <!-- Yanlardaki sütunlar eşit; palet düğmesi pencerenin tam ortasında kalır. -->
+        <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto,*" Margin="24,12">
+          <Button x:Name="SwitchLanguage" HorizontalAlignment="Left" Classes="action quiet"
                   Content="{DynamicResource Str.Welcome_Language}" Command="{Binding SwitchLanguageCommand}" />
-          <CheckBox DockPanel.Dock="Right" HorizontalAlignment="Right" Content="{DynamicResource Str.Welcome_ReduceMotion}"
+          <CheckBox Grid.Column="2" HorizontalAlignment="Right" Content="{DynamicResource Str.Welcome_ReduceMotion}"
                     IsChecked="{Binding ReduceMotion}" />
-          <!-- Tema ve vurgu rengi; yeni hesap da bu seçimle açılır. -->
-          <StackPanel HorizontalAlignment="Center" Spacing="8">
-          <views:SavedAccentsView x:Name="WelcomeSaved" MaxWidth="480" HorizontalAlignment="Center" HorizontalContentAlignment="Center" DataContext="{Binding Look}" />
-          <StackPanel x:Name="WelcomeLook" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="12">
-            <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-              <RadioButton x:Name="WelcomeDark" GroupName="WelcomeTheme" Content="{DynamicResource Str.Theme_Dark}" IsChecked="{Binding !IsLightTheme}" />
-              <RadioButton x:Name="WelcomeLight" GroupName="WelcomeTheme" Content="{DynamicResource Str.Theme_Light}" IsChecked="{Binding IsLightTheme}" />
+          <!-- Tema, hazır renkler, kaydedilenler ve özel renk tek düğmenin içindedir; yeni hesap da bu seçimle açılır. -->
+          <Button x:Name="WelcomePalette" Grid.Column="1" Classes="action quiet" HorizontalAlignment="Center" AutomationProperties.Name="{DynamicResource Str.Welcome_Palette}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Path Classes="icon" Data="{DynamicResource Icon.Palette}" Stroke="{DynamicResource Brush.AccentText}" />
+              <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str.Welcome_Palette}" />
             </StackPanel>
-            <ListBox x:Name="WelcomeAccents" Classes="swatches space-selects" ItemsSource="{Binding Swatches}" SelectedItem="{Binding Swatch}"
-                     VerticalAlignment="Center" AutomationProperties.Name="{DynamicResource Str.Settings_Accent}">
-              <ListBox.Styles>
-                <Style Selector="ListBoxItem" x:DataType="vm:AccentSwatch">
-                  <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
-                  <Setter Property="ToolTip.Tip" Value="{Binding Name}" />
-                </Style>
-              </ListBox.Styles>
-              <ListBox.ItemsPanel>
-                <ItemsPanelTemplate>
-                  <StackPanel Orientation="Horizontal" />
-                </ItemsPanelTemplate>
-              </ListBox.ItemsPanel>
-              <ListBox.ItemTemplate>
-                <DataTemplate x:DataType="vm:AccentSwatch">
-                  <Border CornerRadius="16" Background="{Binding Brush}" TextElement.Foreground="{Binding Mark}">
-                    <Path Classes="icon" Width="18" Height="18" Stretch="Uniform" Data="{DynamicResource Icon.Done}" />
-                  </Border>
-                </DataTemplate>
-              </ListBox.ItemTemplate>
-            </ListBox>
-            <Button x:Name="WelcomePalette" Classes="icon" Classes.active="{Binding Look.IsCustomAccent}" VerticalAlignment="Center"
-                    ToolTip.Tip="{DynamicResource Str.Settings_CustomAccent}" AutomationProperties.Name="{DynamicResource Str.Settings_CustomAccent}">
-              <Path Classes="icon" Data="{DynamicResource Icon.Palette}" />
-              <Button.Flyout>
-                <Flyout Placement="TopEdgeAlignedRight">
-                  <StackPanel x:Name="WelcomePalettePanel" Width="320" Spacing="12" DataContext="{Binding Look}">
-                    <TextBlock Classes="h3" Text="{DynamicResource Str.Settings_CustomAccent}" />
-                    <views:AccentEditorView />
+            <Button.Flyout>
+              <Flyout Placement="Top">
+                <ScrollViewer>
+                  <StackPanel x:Name="WelcomePalettePanel" Width="340" Spacing="12">
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                      <RadioButton x:Name="WelcomeDark" GroupName="WelcomeTheme" Content="{DynamicResource Str.Theme_Dark}" IsChecked="{Binding !IsLightTheme}" />
+                      <RadioButton x:Name="WelcomeLight" GroupName="WelcomeTheme" Content="{DynamicResource Str.Theme_Light}" IsChecked="{Binding IsLightTheme}" />
+                    </StackPanel>
+                    <TextBlock Classes="label" Text="{DynamicResource Str.Settings_Accent}" />
+                    <ListBox x:Name="WelcomeAccents" Classes="swatches space-selects" ItemsSource="{Binding Swatches}" SelectedItem="{Binding Swatch}"
+                             HorizontalAlignment="Left" AutomationProperties.Name="{DynamicResource Str.Settings_Accent}">
+                      <ListBox.Styles>
+                        <Style Selector="ListBoxItem" x:DataType="vm:AccentSwatch">
+                          <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+                          <Setter Property="ToolTip.Tip" Value="{Binding Name}" />
+                        </Style>
+                      </ListBox.Styles>
+                      <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                          <WrapPanel />
+                        </ItemsPanelTemplate>
+                      </ListBox.ItemsPanel>
+                      <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:AccentSwatch">
+                          <Border CornerRadius="16" Background="{Binding Brush}" TextElement.Foreground="{Binding Mark}">
+                            <Path Classes="icon" Width="18" Height="18" Stretch="Uniform" Data="{DynamicResource Icon.Done}" />
+                          </Border>
+                        </DataTemplate>
+                      </ListBox.ItemTemplate>
+                    </ListBox>
+                    <views:SavedAccentsView x:Name="WelcomeSaved" HorizontalContentAlignment="Left" DataContext="{Binding Look}" />
+                    <TextBlock Classes="label" Text="{DynamicResource Str.Settings_CustomAccent}" />
+                    <views:AccentEditorView DataContext="{Binding Look}" />
                   </StackPanel>
-                </Flyout>
-              </Button.Flyout>
-            </Button>
-          </StackPanel>
-          </StackPanel>
-        </DockPanel>
+                </ScrollViewer>
+              </Flyout>
+            </Button.Flyout>
+          </Button>
+        </Grid>
 
         <ScrollViewer>
           <StackPanel MaxWidth="480" Margin="24,32" VerticalAlignment="Center" Spacing="24">

@@ -86,7 +86,7 @@
       <TabStripItem Content="{Binding PrimaryText}" />
       <TabStripItem Content="{Binding GuestText}" />
     </TabStrip>
-    <views:SongListView Grid.Row="4" DataContext="{Binding List}" IsVisible="{Binding $parent[views:ArtistView].((vm:ArtistViewModel)DataContext).HasSongs}" />
+    <views:SongListView Grid.Row="4" Classes="fills" DataContext="{Binding List}" IsVisible="{Binding $parent[views:ArtistView].((vm:ArtistViewModel)DataContext).HasSongs}" />
     <TextBlock Grid.Row="4" Classes="muted" HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Binding EmptyText}" IsVisible="{Binding !HasSongs}" />
   </Grid>
 </UserControl>

@@ -303,6 +303,40 @@ public sealed class OrganizationTests
         Assert.Equal(LibraryError.NotFound, (await _library.UndoAsync()).Error);
     }
 
+    /// <summary>Geçmiş ve Smart Mix işlemleri kütüphane işlemleriyle aynı sırada geri alınır; kaydedilemeyen adım yerinde kalır (23.12.2026).</summary>
+    [Fact]
+    public async Task Outside_steps_share_the_order_with_library_steps()
+    {
+        var song = Assert.Single(await SongsAsync("A"));
+        await _library.UpdateSongAsync(song, new("B", "", "3:00"));
+        var (state, saves) = ("silindi", true);
+        Task<bool> Set(string value)
+        {
+            state = saves ? value : state;
+            return Task.FromResult(saves);
+        }
+
+        await _library.AddOutsideStepAsync(LibraryOperation.DeleteHistory, 3, () => Set("duruyor"), () => Set("silindi"));
+        await _library.UpdateSongAsync(song, new("C", "", "3:00"));
+
+        await _library.UndoAsync();
+        Assert.Equal((LibraryOperation.DeleteHistory, "silindi"), (_library.NextUndo, state));
+        saves = false;
+        Assert.Equal(LibraryError.SaveFailed, (await _library.UndoAsync()).Error);
+        Assert.Equal(LibraryOperation.DeleteHistory, _library.NextUndo);
+        saves = true;
+        Assert.Equal(3, (await _library.UndoAsync()).Count);
+        Assert.Equal(("duruyor", "B"), (state, Assert.Single(_library.Titles())));
+        await _library.UndoAsync();
+        Assert.Equal("A", Assert.Single(_library.Titles()));
+
+        await _library.RedoAsync();
+        await _library.RedoAsync();
+        Assert.Equal(("silindi", "B"), (state, Assert.Single(_library.Titles())));
+        await _library.RedoAsync();
+        Assert.Equal("C", Assert.Single(_library.Titles()));
+    }
+
     [Fact]
     public async Task Undo_is_limited_to_twenty_steps()
     {

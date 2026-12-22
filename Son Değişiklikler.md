@@ -41,10 +41,12 @@ Bu dosya, son Windows kurulum paketinden (`Mulip-0.12.0-windows-x64-kurulum.exe`
 - Şarkı listelerinin başlığındaki sütun aralarında ince çizgi var. Çizgiyi sürükleyince iki yanındaki sütunlardan biri genişler, öteki daralır; çift tıklayınca sütunlar eski hâline döner. Ayar bütün listelerde geçerli ve saklanır.
 - Sol alttaki geri al ve yinele düğmeleri, sayfa okuyla karışmasın diye kıvrık ok simgesi aldı.
 - Listelerde, kartlarda, geçmişte ve oynatıcıda sanatçı veya albüm adına tıklayınca o sayfa açılır.
+- **Şarkı sayfası** eklendi. Şarkının adına tıklayınca (veya sağ tık > **Şarkı bilgileri**) açılır: kaç kez dinlendiği, toplam dinleme süresi, son dinleme ve şarkının bütün bilgileri görünür. Güncelleme, söz düzenleme, listeye ekleme ve silme de buradan yapılır.
 - Sağ panelde şarkının nereden çalındığı yazar (örneğin Favoriler veya bir liste). Tıklayınca o liste, şarkının satırında açılır.
 - Çalan şarkı kuyruğun en üstünde durur. Çalınan şarkı sola kayarak listeden çıkar, önceki şarkıya dönünce geri gelir.
+- Kuyrukta bir şarkıya **tek tıklayınca** o şarkıya geçilir. Alt çubuktaki kuyruk düğmesi kalktı; kuyruk sağ paneldeki **Kuyruk** sekmesindedir.
 - Karıştırma açıkken kuyrukta **Yeniden karıştır**, Smart Mix açıkken **Yeniden oluştur** düğmesi bulunur.
-- Çalan şarkının kapağında oynat üçgeni yerine hareketli hoparlör durur. Üstüne basınca şarkı duraklar, yeniden basınca sürer. Çalan liste, albüm veya sanatçının kartında ve sayfasının kapağında da aynı hoparlör var.
+- Çalan şarkının kapağında oynat üçgeni yerine hareketli hoparlör durur. Üstüne basınca şarkı duraklar ve hoparlörün yerine oynat simgesi gelir; yeniden basınca sürer. Çalan liste, albüm veya sanatçının kartında ve sayfasının kapağında da aynı hoparlör var.
 - Çalma listesinde her şarkının listeye ne zaman eklendiği görünür: bir haftaya kadar "10 saniye önce", "3 gün önce" gibi, daha eskiyse tarih. Albümü olmayan şarkının Albüm sütununda kendi adı yazar.
 - **Ayarlar > Oynatıcı** bölümüne **Stereo ses** kutusu eklendi. Kapatınca sol ve sağ kanal birleşir; tek kulaklıkla dinleyenler içindir.
 
@@ -60,7 +62,7 @@ Bu dosya, son Windows kurulum paketinden (`Mulip-0.12.0-windows-x64-kurulum.exe`
 - Yeni logo: birbirine geçen üç halkanın ortasında oynat üçgeni. Açılış ekranında, sol menüde ve uygulama simgesinde kullanılıyor; rengi seçilen vurgu rengine uyuyor.
 - Uygulama açılırken kısa bir giriş animasyonu oynuyor: logo dönüyor, yazısı içinden çıkıyor ve bütün ekrana yayılan parçacıklara dağılıp hesap ekranını açıyor. Parçacıkların bir kısmı açılış ekranında süzülmeye devam ediyor. Tıklayınca veya bir tuşa basınca geçilir; **Hareketi azalt** açıksa oynamaz.
 - Windows'ta üstteki pencere çubuğu kalktı. Sayfa en üste kadar uzanır; küçült, büyüt ve kapat düğmeleri sağ üstte temanın renkleriyle durur. Pencereyi üstteki boşluktan tutup taşıyabilirsin.
-- Açılış ekranındaki renklerin sonuna özel renk paleti düğmesi eklendi.
+- Açılış ekranının altında tek bir **Renk paleti** düğmesi var; tema, hazır renkler, kaydedilenler ve özel renk onun içinde. Özel renk seçerken kaydırıcıyı oynattıkça renk bütün ekranda anında değişir.
 - **Rengi kaydet** ile en çok 12 özel renk saklanır. Kaydedilen renkler açılış ekranında ve bütün hesapların **Ayarlar > Görünüm** bölümünde ortaktır; sağ tıklayınca silinir.
 - Açılış ekranında seçilen renk ana renktir; yeni hesap bu renkle açılır. Var olan bir hesapta **Ana rengi kullan** düğmesi aynı rengi tek tuşla uygular.
 
@@ -69,12 +71,29 @@ Bu dosya, son Windows kurulum paketinden (`Mulip-0.12.0-windows-x64-kurulum.exe`
 - Uygulama açılınca her zaman hesap listesi gelir. Şifresiz hesapların yanında klasör simgesi ve **Şifresiz** etiketi bulunur.
 - Bir hesaptan çıkınca da parola ekranı yerine hesap listesi açılır.
 - İstatistiklerde sıralamadaki bir sanatçıya veya albüme tıklayınca sayfası açılır, şarkıya tıklayınca şarkı çalar, türe tıklayınca o türün şarkıları listelenir.
+- Açılış ekranında seçilen dil bütün hesaplarda geçerli olur. Hesabın içinden değiştirilen dil yalnız o hesapta kalır.
+- Pencerenin **X** düğmesi artık Mulip'i kapatmaz, sistem tepsisine küçültür. Ayarlardan kapatılabilir; kapatılırsa öyle kalır. Küçülünce tepsinin yanında 2 saniyelik bir bildirim çıkar.
+- Bilgi ve uyarı bildirimleri 2 saniye sonra kaybolur. Hata mesajları siz kapatana kadar kalır.
+- Dinleme geçmişinden silme, Smart Mix'te öneri gizleme ve Smart Mix'i sıfırlama artık **Ctrl+Z** ile geri alınır, **Ctrl+Y** ile yinelenir. Önceden yalnız bildirimdeki düğmeyle geri alınabiliyordu.
+- Düğmelerin adını gösteren ipuçları biraz daha geç ve düğmenin üstünde açılır; açıkken de düğmeye tıklanabilir.
 - **Boşluk** tuşu uygulamanın her yerinde oynatır ve duraklatır; artık seçili düğmeye basmaz. Düğmelere **Enter** ile basılır.
 - İçe aktarılan müziklerdeki yaygın tür adları hazır türlere bağlanır. Örneğin "Hip-Hop/Rap" artık ayrı bir tür açmaz, **Hip Hop** olur.
 - Uygulama normal kapatıldıysa, listeden seçilen son şifreli hesap parola sorulmadan açılır.
 
 ## Düzeltilen hatalar
 
+- Şarkı çalarken bütün hareketler (en çok tam ekrandaki sözler) yaklaşık 2 saniyede bir takılıyordu. Mulip kulaklığın çıkarılıp çıkarılmadığına bakarken arayüzü bekletiyordu; bu denetim arka plana alındı.
+- Açılış animasyonunda logo, pencere tam ekran boyutunda açılınca bulanık görünüyordu; artık net.
+- Büyük kütüphanede Smart Mix'e, bazen de Ana Ekran, Ayarlar ve Favoriler'e geçerken sayfanın süzülerek gelme hareketi görünmüyordu; hareket artık sayfa hazır olunca başlıyor.
+- Kuyruktan şarkı seçilince geçilen satırlar titriyor ve kayması yarıda kesiliyordu; artık tam kayarak gidiyorlar.
+- Açık temada bazı yerler seçilen renk yerine yeşil kalıyordu; grafikler dahil düzeltildi.
+- Tam ekranda bildirim gelince kapak yukarı kayıyordu; bildirim artık içeriğin önünde, yarı saydam olarak kayarak gelip gidiyor.
+- Bildirimler artık oynatma panelinin hemen üstünde, ortada yarı saydam çıkar; altındaki düğmelere tıklamayı engellemez.
+- Sayfaların altında, oynatıcının üstünde boş bir şerit kalıyor ve içerik orada kesiliyordu; sayfalar artık oynatıcıya kadar iniyor.
+- Tam ekranda imleç en üste gelince çıkan gri şerit kaldırıldı.
+- Tam ekranda sözler paneli çok geniş, kuyruk çok dardı; artık ikisi aynı ve kapağa orantılı genişlikte.
+- Ana Ekran'da şarkı kapağından gelen renk keskin bir çizgiyle bitiyordu; artık yumuşakça kayboluyor.
+- Hesap daha yüklenirken kapatılırsa uygulama hata verip kapanabiliyordu; düzeltildi.
 - Hesaba girince görev çubuğundaki simge bazen önceki renkte kalıyordu; düzeltildi.
 - Büyütülmüş pencere küçültülünce bazen ekrandan taşıyordu; düzeltildi.
 - Yumuşak geçiş, şarkı kendiliğinden bitince duyulmuyordu. Şarkıların çoğu birkaç saniyelik sessizlikle bittiği için geçiş sessizliğin içinde kalıyordu. Artık geçiş sesin gerçekten bittiği yere göre başlar.

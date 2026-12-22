@@ -43,7 +43,7 @@
                 DisplayMemberBinding="{Binding Label, DataType={x:Type vm:IChoice}}" AutomationProperties.Name="{DynamicResource Str.Sort_Label}" />
       <TextBlock Classes="muted caption" VerticalAlignment="Center" Text="{DynamicResource Str.Sort_CustomHint}" IsVisible="{Binding List.CanArrange}" />
     </StackPanel>
-    <views:SongListView Grid.Row="3" DataContext="{Binding List}" IsVisible="{Binding $parent[views:CollectionView].((vm:CollectionViewModel)DataContext).HasSongs}" />
+    <views:SongListView Grid.Row="3" Classes="fills" DataContext="{Binding List}" IsVisible="{Binding $parent[views:CollectionView].((vm:CollectionViewModel)DataContext).HasSongs}" />
     <TextBlock Grid.Row="3" Classes="muted" MaxWidth="420" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center"
                Text="{Binding EmptyText}" IsVisible="{Binding !HasSongs}" />
   </Grid>

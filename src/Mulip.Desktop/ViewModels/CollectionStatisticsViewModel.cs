@@ -29,6 +29,9 @@ public sealed partial class CollectionStatisticsViewModel(
     [ObservableProperty]
     public partial bool IsExpanded { get; set; }
 
+    /// <summary>"En çok" ve "son dinlenenler" listeleri; şarkının kendi sayfasında tek satır olacakları için gizlidir.</summary>
+    public bool ShowsSongs { get; init; } = true;
+
     /// <summary>Hiç dinlenmemişse bölüm görünmez.</summary>
     [ObservableProperty]
     public partial bool HasAny { get; private set; }

@@ -13,7 +13,7 @@
       <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" IsVisible="{Binding Player.HasSong}">
         <views:ArtworkView Width="48" Height="48" Source="{Binding Player.Song.Artwork, FallbackValue={x:Null}}" />
         <StackPanel Grid.Column="1" VerticalAlignment="Center">
-          <Button x:Name="OpenPlayingAlbum" Classes="text" Command="{Binding Player.OpenAlbumCommand}">
+          <Button x:Name="OpenPlayingSong" Classes="text" Command="{Binding Player.OpenSongCommand}">
             <TextBlock x:Name="PlayerTitle" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding Player.Song.Title, FallbackValue=''}" />
           </Button>
           <Button x:Name="OpenPlayingArtist" Classes="text" Command="{Binding Player.OpenArtistCommand}">
@@ -90,10 +90,6 @@
       <Button x:Name="EnterFullScreen" Classes="icon" Command="{Binding Player.EnterFullScreenCommand}"
               ToolTip.Tip="{DynamicResource Str.Player_FullScreen}" AutomationProperties.Name="{DynamicResource Str.Player_FullScreen}">
         <Path Classes="icon" Data="{DynamicResource Icon.Expand}" />
-      </Button>
-      <Button x:Name="QueueToggle" Classes="icon" Command="{Binding ToggleQueueCommand}" IsVisible="{Binding HasRoomForSidePanel}"
-              ToolTip.Tip="{DynamicResource Str.Player_QueueToggle}" AutomationProperties.Name="{DynamicResource Str.Player_QueueToggle}">
-        <Path Classes="icon" Data="{DynamicResource Icon.Queue}" />
       </Button>
       <Button x:Name="SidePanelToggle" Classes="icon" Command="{Binding ToggleSidePanelCommand}"
               ToolTip.Tip="{Binding SidePanelToggleToolTip}" ToolTip.ShowOnDisabled="True"

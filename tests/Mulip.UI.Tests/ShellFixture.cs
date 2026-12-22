@@ -193,10 +193,10 @@ internal sealed class ShellFixture : IDisposable
 
     public void Click(Control control)
     {
-        // Satırın ve kartın ortasında tıklanabilir sanatçı adı durur; satır şarkının adından, kart resminden tıklanır.
+        // Satırdaki şarkı, sanatçı ve albüm adları kendi sayfasını açar; satır süresinden, kart resminden tıklanır.
         var left = control switch
         {
-            ListBoxItem { DataContext: SongRow } when control.Bounds.Width > control.Bounds.Height * 3 => 125,
+            ListBoxItem { DataContext: SongRow } when control.Bounds.Width > control.Bounds.Height * 3 => control.Bounds.Width - 30,
             ListBoxItem { DataContext: CollectionCard } => 25,
             _ => control.Bounds.Width / 2,
         };
@@ -206,8 +206,11 @@ internal sealed class ShellFixture : IDisposable
         for (var attempt = 0; attempt < 100; attempt++)
         {
             Settle();
+            var previous = center;
             center = control.TranslatePoint(new(left, control.Bounds.Height / 2), Window);
-            if (center is { } point && Window.InputHitTest(point) is Visual hit && (hit == control || control.IsVisualAncestorOf(hit)))
+
+            // Kayarak gelen düğmeye (ör. bildirimdeki "Geri al") yerine oturunca basılır.
+            if (center is { } point && point == previous && Window.InputHitTest(point) is Visual hit && (hit == control || control.IsVisualAncestorOf(hit)))
             {
                 break;
             }
@@ -227,6 +230,13 @@ internal sealed class ShellFixture : IDisposable
         var button = Find<Button>(buttonName);
         button.BringIntoView();
         Click(button);
+    }
+
+    /// <summary>Sağ panelin Kuyruk sekmesini açar.</summary>
+    public void OpenQueue()
+    {
+        ViewModel.SelectedTab = ViewModel.Tabs.First(tab => tab.Kind == Core.Preferences.SidePanelTab.Queue);
+        Settle();
     }
 
     public T Find<T>(string name) where T : Control =>
@@ -310,7 +320,8 @@ internal sealed class MemoryPreferencesStore(PreferencesLoadResult initial) : IP
 {
     public AppPreferences? Saved { get; private set; }
 
-    public Task<PreferencesLoadResult> LoadAsync(CancellationToken cancellationToken = default) => Task.FromResult(initial);
+    public Task<PreferencesLoadResult> LoadAsync(CancellationToken cancellationToken = default) =>
+        Task.FromResult(Saved is { } saved ? new PreferencesLoadResult(saved, PreferencesLoadStatus.Loaded) : initial);
 
     public Task SaveAsync(AppPreferences preferences, CancellationToken cancellationToken = default)
     {

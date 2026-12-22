@@ -21,7 +21,7 @@
       <Button x:Name="ResetCollectionOrder" Classes="link" VerticalAlignment="Center" Content="{DynamicResource Str.Sort_Reset}"
               Command="{Binding ResetOrderCommand}" IsVisible="{Binding IsCustomSort}" />
     </WrapPanel>
-    <views:CardGridView x:Name="Cards" Grid.Row="2" Cards="{Binding Cards}" Actions="{Binding Actions}" CanArrange="{Binding CanArrange}"
+    <views:CardGridView x:Name="Cards" Grid.Row="2" Classes="fills" Cards="{Binding Cards}" Actions="{Binding Actions}" CanArrange="{Binding CanArrange}"
                         IsVisible="{Binding Cards.Count}" />
     <TextBlock Grid.Row="2" Classes="muted" MaxWidth="420" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center"
                Text="{Binding EmptyText}" IsVisible="{Binding IsEmpty}" />

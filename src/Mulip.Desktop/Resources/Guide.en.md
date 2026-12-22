@@ -4,7 +4,7 @@ The demo has no password and comes with sample songs. Its data is not encrypted;
 A real account is protected by a password and its data is encrypted on disk. Accounts cannot see each other's data.
 The encrypted music format has not been independently reviewed yet, so music and video files can only be added to the demo for now.
 ## Creating an account
-1. Choose Create New Account on the welcome screen. You can pick the theme and accent colour at the bottom of the screen; the palette button at the end lets you pick and save a custom colour. Your account opens with that choice.
+1. Choose Create New Account on the welcome screen. The Colour palette button at the bottom of the screen lets you pick the theme and accent colour and save a custom colour. Your account opens with that choice.
 2. In four steps, set the account name, the main password, the backup password and where the account is kept. Back returns to the previous step.
 3. Keep the recovery key somewhere away from this computer. It is shown only once.
 If all three secrets are lost, nobody can open the account.
@@ -29,16 +29,18 @@ The search box on the Library page looks at song titles, artists and albums. The
 - Add a song to an album or playlist from the right-click menu.
 - Drag songs to reorder them in an album, a playlist or the play queue. While you drag, the other songs make room; the song moves where you drop it.
 - On a long page, press the middle mouse button: the page scrolls on its own in the direction you move the mouse. Click or press Esc to stop.
+- Click a song's name to open its page: the play count and every detail are there, and you can make changes there.
 - Click an artist or album name in a list or on a card to open its page.
 - A playlist shows when each song was added to it: "10 seconds ago", "3 days ago" up to a week, after that the date. A song without an album shows its own title in the Album column.
 - Drag the line between two column headers; only the columns on its two sides change. Double-click the line to reset the columns.
 - Deleting an album, artist or playlist does not delete its songs.
 ## Undo
-The Undo button in the message, or Ctrl+Z, reverses the last action. The last 20 actions can be undone.
+The Undo button in the message, or Ctrl+Z, reverses the last action. The last 20 actions can be undone, including deleting plays from your history, hiding a Smart Mix suggestion and resetting Smart Mix.
 
 # Music and video
 ## Player
-- Double-clicking a song builds the queue in the order of the list you see.
+- Double-clicking a song outside its name (or pressing play on its cover) builds the queue in the order of the list you see.
+- The queue is in the Queue tab of the right panel; click a song to jump to it.
 - The playing song is at the top of the queue. Played songs leave the list and come back with the Previous button.
 - While shuffle is on, Shuffle again above the queue reorders the upcoming songs; in Smart Mix the same place shows Rebuild.
 - The playing song has a moving speaker on its cover. Press it to pause, press again to continue. The card and page cover of the playlist, album or artist that is playing show the same speaker.

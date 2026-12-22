@@ -36,7 +36,7 @@
                Text="{DynamicResource Str.Library_NoResultsTitle}" IsVisible="{Binding HasNoResults}" />
 
     <ScrollViewer Grid.Row="3" IsVisible="{Binding !IsEmpty}">
-      <ItemsControl x:Name="TrashList" ItemsSource="{Binding Items}">
+      <ItemsControl x:Name="TrashList" Margin="{DynamicResource Padding.ScrollEnd}" ItemsSource="{Binding Items}">
         <ItemsControl.ItemsPanel>
           <ItemsPanelTemplate>
             <VirtualizingStackPanel />

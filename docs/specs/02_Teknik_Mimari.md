@@ -184,7 +184,7 @@ Başarılı media ve record birlikte commit edilmiş sayılır. Media oluştu am
 - Kütüphane biçimi sürüm 3'tür: çalma listesi, favori, sanatçı profili ve galerisi, özel sıra, bütün türler için Çöp Kutusu. Sürüm 1 ve 2 dosya açılırken değişmez; ilk kayıttan önce kopyası ayrılır (`library.v2.json`, hesaplarda `Recovery/version2`).
 - Türetilen bilgiler (`LibraryIndex`) bellekte hesaplanır, dosyaya yazılmaz.
 - Her kayıttan önce eski ve yeni kütüphane karşılaştırılır; artık hiçbir yerde bulunmayan kayıt ve bağlar için tombstone bırakılır (`LibraryDiff`). Aşama 11'deki birleştirme buna dayanır.
-- Geri alma, işlemin kayıt düzeyindeki farkını tersine uygular; arada içe aktarılan şarkılar gibi ilgisiz değişiklikler korunur. Son 20 işlem yalnız bellektedir. Kalıcı silme yığını boşaltır.
+- Geri alma, işlemin kayıt düzeyindeki farkını tersine uygular; arada içe aktarılan şarkılar gibi ilgisiz değişiklikler korunur. Son 20 işlem yalnız bellektedir. Dinleme geçmişi ve Smart Mix işlemleri aynı yığına kendi geri alma ve yineleme eylemleriyle girer (`AddOutsideStepAsync`). Kalıcı silme yığını boşaltır.
 - Görseller `IArtworkStore`, müzik `IMediaStore` arkasındadır. Ekranlar görseli dosya yolundan değil akıştan okur.
 - Ülke adları uygulamayla gelir (Unicode CLDR); .NET adları seçilen dilde vermiyor.
 

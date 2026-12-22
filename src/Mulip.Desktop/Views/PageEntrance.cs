@@ -14,7 +14,8 @@ public static class PageEntrance
 {
     public static readonly TimeSpan Duration = TimeSpan.FromMilliseconds(200);
 
-    private const double Rise = 10;
+    /// <summary>Alışılmış giriş: hafifçe aşağıdan.</summary>
+    public static readonly Vector Below = new(0, 10);
 
     /// <summary>
     /// Değeri her değiştiğinde denetim girişle belirir. XAML'de: <c>views:PageEntrance.Key="{Binding Stage}"</c>.
@@ -45,7 +46,7 @@ public static class PageEntrance
     };
 
     /// <summary>Denetim aşağıdan hafifçe süzülerek belirir.</summary>
-    public static void Play(Control host) => Play(host, new Vector(0, Rise));
+    public static void Play(Control host) => Play(host, Below);
 
     /// <summary>Denetim, <paramref name="from"/> kadar uzaktan yerine kayarak belirir.</summary>
     public static void Play(Control host, Vector from)
@@ -57,10 +58,25 @@ public static class PageEntrance
             return;
         }
 
-        // Geçişler kapalıyken başlangıç yerine konur, açıldıktan sonra son yerine gider.
+        // Geçişler kapalıyken başlangıç yerine konur; içerik yerleşip çizildikten sonra son yerine gider. Hemen başlasaydı büyük
+        // kütüphanede hazırlanması 0,2 saniyeden uzun süren sayfanın (ör. Smart Mix) hareketi görünmeden biterdi.
         host.Opacity = 0;
         host.RenderTransform = Translate(from);
-        Return(host);
+        if (TopLevel.GetTopLevel(host) is not { } top)
+        {
+            Return(host);
+            return;
+        }
+
+        // İlk kare yerleşimden önce, ikincisi sonra gelir.
+        top.RequestAnimationFrame(_ => top.RequestAnimationFrame(_ =>
+        {
+            // Bu arada kapanma başladıysa veya hareket bırakıldıysa dokunulmaz.
+            if (host.Transitions is null && host.Opacity == 0)
+            {
+                Return(host);
+            }
+        }));
     }
 
     /// <summary>Bulunduğu yerden görünür hâline döner.</summary>
@@ -71,13 +87,13 @@ public static class PageEntrance
         host.RenderTransform = Translate(default);
     }
 
-    /// <summary>Girişin tersi: denetim solarak aşağı süzülür. Gizlemek çağırana kalır; bkz. <see cref="Presence"/>.</summary>
-    public static void Leave(Control host)
+    /// <summary>Girişin tersi: denetim solarak geldiği yöne süzülür. Gizlemek çağırana kalır; bkz. <see cref="Presence"/>.</summary>
+    public static void Leave(Control host, Vector to)
     {
         host.RenderTransform ??= Translate(default);
         AddTransitions(host);
         host.Opacity = 0;
-        host.RenderTransform = Translate(new Vector(0, Rise));
+        host.RenderTransform = Translate(to);
     }
 
     /// <summary>Hareketi bırakır; denetim yerinde ve görünür olur.</summary>

@@ -22,7 +22,7 @@ public sealed class PlayerUiTests
     public async Task Double_click_plays_and_bar_panel_and_row_show_the_song()
     {
         using var shell = await ShellFixture.OpenAsync();
-        Assert.Contains("Çalmak için bir şarkıya çift tıklayın", shell.VisibleTexts());
+        Assert.Contains("Çalmak için bir şarkının kapağına basın", shell.VisibleTexts());
         Assert.False(shell.Find<Button>("PlayPause").IsEffectivelyEnabled);
         shell.Capture("oynatici-bos");
 
@@ -36,7 +36,7 @@ public sealed class PlayerUiTests
         await shell.WaitAsync(() => Artworks(shell).Count(view => view.HasImage) >= 6);
         shell.Capture("oynatici-calan");
 
-        shell.Click("QueueToggle");
+        shell.OpenQueue();
         shell.Capture("oynatici-kuyruk");
         Assert.Contains("2 şarkı", shell.VisibleTexts());
 
@@ -168,7 +168,7 @@ public sealed class PlayerUiTests
     {
         using var shell = await ShellFixture.OpenAsync();
         DoubleClickRow(shell, 0);
-        shell.Click("QueueToggle");
+        shell.OpenQueue();
         var list = shell.Find<ListBox>("QueueList");
         Point Handle(int index) => list.ContainerFromIndex(index)!.TranslatePoint(new(12, 20), shell.Window)!.Value;
 
@@ -321,12 +321,11 @@ public sealed class PlayerUiTests
     }
 
     [AvaloniaFact]
-    public async Task Tray_menu_appears_only_when_chosen_and_works()
+    public async Task Tray_menu_is_on_by_default_and_works()
     {
         using var shell = await ShellFixture.OpenAsync();
-        Assert.Null(shell.Integration.TrayMenu);
+        Assert.True(shell.ViewModel.Settings.ClosesToTray);
         DoubleClickRow(shell, 0);
-        shell.ViewModel.Settings.ClosesToTray = true;
 
         // Listede olmayan simge işletim sistemine hiç gönderilmez.
         Assert.Single(TrayIcon.GetIcons(Avalonia.Application.Current!)!);
@@ -348,8 +347,25 @@ public sealed class PlayerUiTests
         {
             shell.Click("WindowClose");
             Assert.False(shell.Window.IsVisible);
+
+            // Tepsinin yanında 2 saniyelik bildirim çıkar, uygulama ondan sonra da çalışır (23.12.2026).
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            Assert.Equal("Mulip sistem tepsisinde çalışmaya devam ediyor. Açmak için simgesine tıklayın.", shell.Integration.TrayNotice!.FindControl<TextBlock>("Message")!.Text);
+            await shell.WaitAsync(() => shell.Integration.TrayNotice is null);
+            Assert.InRange(watch.Elapsed.TotalSeconds, 1.9, 4);
+            Assert.NotNull(shell.Integration.TrayMenu);
             shell.System.OpenAgain();
             Assert.True(shell.Window.IsVisible);
+
+            // Pencere açılınca bildirim hemen kapanır; bilgi bildirimleri kapalıysa hiç çıkmaz.
+            shell.Click("WindowClose");
+            Assert.NotNull(shell.Integration.TrayNotice);
+            shell.System.OpenAgain();
+            Assert.Null(shell.Integration.TrayNotice);
+            shell.ViewModel.Settings.Notices.ShowsInfo = false;
+            shell.Click("WindowClose");
+            Assert.Null(shell.Integration.TrayNotice);
+            shell.System.OpenAgain();
         }
 
         shell.Window.Hide();
@@ -360,6 +376,16 @@ public sealed class PlayerUiTests
         Assert.Empty(TrayIcon.GetIcons(Avalonia.Application.Current!)!);
         Assert.Null(shell.Integration.TrayMenu);
         Assert.True(shell.Window.IsVisible);
+    }
+
+    /// <summary>Tepsi altta ise bildirim sağ altta, üstte ise (macOS) sağ üstte çıkar.</summary>
+    [Fact]
+    public void Tray_notice_opens_on_the_side_of_the_tray()
+    {
+        var (screen, size) = (new PixelRect(0, 0, 1920, 1080), new PixelSize(300, 100));
+        Assert.Equal(new(1620, 940), TrayNoticeWindow.PlaceIn(screen, new(0, 0, 1920, 1040), size));
+        Assert.Equal(new(1620, 30), TrayNoticeWindow.PlaceIn(screen, new(0, 30, 1920, 1050), size));
+        Assert.Equal(new(1620, 980), TrayNoticeWindow.PlaceIn(screen, screen, size));
     }
 
     [AvaloniaFact]

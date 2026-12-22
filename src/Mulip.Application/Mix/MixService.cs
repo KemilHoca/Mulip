@@ -157,8 +157,14 @@ public sealed class MixService(IDocumentStore store, ListeningHistory history, L
 
     public Task<bool> UnhideAsync(Guid songId) => ChangeAsync(settings => settings with { Hidden = [.. settings.Hidden.Where(item => item.SongId != songId)] });
 
-    /// <summary>Varsayılana dönmeyi geri alır.</summary>
-    public Task<bool> RestoreAsync(MixSettings previous) => ChangeAsync(_ => previous);
+    /// <summary>Varsayılana dönmeyi geri alır; o zamandan beri kurulan bağlar, dışlamalar, keşif payı ve gizlenen öneriler korunur.</summary>
+    /// <param name="before">Varsayılana dönmeden önceki ayar.</param>
+    public Task<bool> UndoResetAsync(MixSettings before) => ChangeAsync(settings => settings with
+    {
+        Links = [.. settings.Links.UnionBy(before.Links, link => GenreMap.Key(link.GenreA, link.GenreB))],
+        Excluded = [.. settings.Excluded.UnionBy(before.Excluded, item => item.GenreId)],
+        DiscoveryPercent = settings.DiscoveryPercent == MixSettings.DefaultDiscovery ? before.DiscoveryPercent : settings.DiscoveryPercent,
+    });
 
     /// <summary>Kaldırılanlara iz bırakır, yeniden eklenenin izini siler.</summary>
     private static MixSettings WithMarks(MixSettings before, MixSettings after, DateTimeOffset now)

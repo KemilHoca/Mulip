@@ -118,7 +118,7 @@
                 IsVisible="{Binding IsCustomSort}" />
       </StackPanel>
 
-      <views:SongListView Grid.Row="2" DataContext="{Binding List}" IsVisible="{Binding $parent[views:LibraryView].((vm:LibraryViewModel)DataContext).Songs.Count}" />
+      <views:SongListView Grid.Row="2" Classes="fills" DataContext="{Binding List}" IsVisible="{Binding $parent[views:LibraryView].((vm:LibraryViewModel)DataContext).Songs.Count}" />
 
       <StackPanel Grid.Row="2" MaxWidth="420" HorizontalAlignment="Center" VerticalAlignment="Center"
                   Spacing="{DynamicResource Space.S}" IsVisible="{Binding IsLibraryEmpty}">
@@ -132,7 +132,7 @@
       </StackPanel>
 
       <!-- Seçili şarkının ayrıntısı veya toplu işlem -->
-      <Border x:Name="DetailCard" Grid.Row="3" Classes="card" Padding="16,12">
+      <Border x:Name="DetailCard" Grid.Row="3" Margin="0,0,0,16" Classes="card" Padding="16,12">
         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
           <views:ArtworkView Width="96" Height="96" DecodeWidth="240" VerticalAlignment="Center"
                              Source="{Binding SelectedSong.Artwork, FallbackValue={x:Null}}" IsVisible="{Binding HasOneSelected}" />
@@ -144,7 +144,7 @@
               <TextBlock Classes="muted" Text="{DynamicResource Str.Library_BulkHint}" />
             </StackPanel>
             <StackPanel x:Name="SongDetails" Spacing="4" IsVisible="{Binding HasOneSelected}">
-              <TextBlock Classes="h3" TextWrapping="Wrap" Text="{Binding SelectedSong.Title, FallbackValue=''}" />
+              <views:LinkedTextBlock x:Name="SelectedTitle" Classes="h3" HorizontalAlignment="Left" TextWrapping="Wrap" Links="{Binding SelectedSong.TitleLink, FallbackValue={x:Null}}" />
               <WrapPanel>
                 <views:LinkedTextBlock x:Name="SelectedArtists" TextWrapping="Wrap" Links="{Binding SelectedSong.ArtistLinks, FallbackValue={x:Null}}" />
                 <TextBlock Text="{Binding SelectedSong.Duration, StringFormat=' · {0}', FallbackValue=''}" />

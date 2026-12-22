@@ -12,7 +12,7 @@ namespace Mulip.Infrastructure.Videos;
 /// </summary>
 internal sealed class VideoPlayer : IVideoPlayer, IAudioSource
 {
-    private static readonly TimeSpan HealthInterval = TimeSpan.FromSeconds(2);
+    private static readonly TimeSpan HealthInterval = TimeSpan.FromSeconds(1);
     private static readonly TimeSpan IdleLimit = TimeSpan.FromSeconds(3);
 
     private readonly FfmpegRunner _ffmpeg;

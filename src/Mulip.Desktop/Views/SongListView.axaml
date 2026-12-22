@@ -49,6 +49,7 @@
           <MenuItem Header="{DynamicResource Str.Menu_RemoveFromPlaylist}" Command="{Binding RemoveFromPlaylistCommand}" IsVisible="{Binding IsInPlaylist}" />
           <MenuItem Header="{DynamicResource Str.Menu_RemoveFromAlbum}" Command="{Binding RemoveFromAlbumCommand}" IsVisible="{Binding IsSelectionInAlbum}" />
           <Separator />
+          <MenuItem Header="{DynamicResource Str.Menu_OpenSong}" Command="{Binding OpenSongCommand}" IsVisible="{Binding !HasManySelected}" />
           <MenuItem Header="{DynamicResource Str.Menu_OpenArtist}" Command="{Binding OpenArtistCommand}" IsVisible="{Binding !HasManySelected}" />
           <MenuItem Header="{DynamicResource Str.Menu_OpenAlbum}" Command="{Binding OpenAlbumCommand}" IsVisible="{Binding IsSelectionInAlbum}" />
           <Separator />
@@ -104,9 +105,10 @@
                   </Panel>
                   <!-- Kapak görünmüyorsa hoparlör adın önünde durur. -->
                   <Panel Grid.Column="1" IsVisible="{Binding !$parent[ListBox].((vm:SongListViewModel)DataContext).ShowsArtwork}">
-                    <Path Classes="icon playing" Width="14" Height="14" Stretch="Uniform" Data="{DynamicResource Icon.Volume}" />
+                    <views:PlayingIndicator Classes="now-playing" Width="16" Height="16" Foreground="{DynamicResource Brush.AccentText}"
+                                            IsActive="{Binding $parent[ListBox].((vm:SongListViewModel)DataContext).IsPlaying}" />
                   </Panel>
-                  <TextBlock Grid.Column="2" VerticalAlignment="Center" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding Title}" />
+                  <views:LinkedTextBlock x:Name="RowTitle" Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Left" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Links="{Binding TitleLink}" />
                 </Grid>
                 <views:LinkedTextBlock VerticalAlignment="Center" HorizontalAlignment="Left" TextTrimming="CharacterEllipsis" Links="{Binding ArtistLinks}" />
                 <views:LinkedTextBlock VerticalAlignment="Center" HorizontalAlignment="Left" TextTrimming="CharacterEllipsis" Links="{Binding AlbumLinks}" />
@@ -143,7 +145,7 @@
                     </Panel>
                   </Button>
                 </Panel>
-                <TextBlock FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding Title}" />
+                <views:LinkedTextBlock FontWeight="SemiBold" HorizontalAlignment="Left" TextTrimming="CharacterEllipsis" Links="{Binding TitleLink}" />
                 <views:LinkedTextBlock Classes="muted caption" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Links="{Binding ArtistLinks}" />
                 <TextBlock Classes="caption" Foreground="{DynamicResource Brush.AccentText}" TextTrimming="CharacterEllipsis" Text="{Binding Note}" ToolTip.Tip="{Binding Note}"
                            IsVisible="{Binding Note, Converter={x:Static ObjectConverters.IsNotNull}}" />

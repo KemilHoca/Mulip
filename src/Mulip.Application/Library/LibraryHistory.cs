@@ -27,10 +27,23 @@ public enum LibraryOperation
     EditVideo,
     VideoLinks,
     EditCanvas,
+
+    /// <summary>Kütüphane dosyasının dışındaki işlemler: dinleme geçmişi ve Smart Mix ayarı.</summary>
+    DeleteHistory,
+    HideSuggestion,
+    ResetMix,
 }
 
 /// <summary>Bir işlemin öncesi ve sonrası. Kütüphane değişmez olduğu için kopya yalnız değişen kayıtlar kadar yer tutar.</summary>
-internal sealed record LibraryStep(LibraryOperation Operation, LibraryData Before, LibraryData After);
+internal sealed record LibraryStep(LibraryOperation Operation, LibraryData Before, LibraryData After)
+{
+    /// <summary>Kütüphane dosyasının dışındaki işlem (dinleme geçmişi, Smart Mix); kütüphane verisi yerine bunlar çalıştırılır.</summary>
+    public OutsideStep? Outside { get; init; }
+}
+
+/// <param name="Count">İşlemden etkilenen kayıt sayısı.</param>
+/// <param name="Undo">Kaydedilemezse <c>false</c> döner; adım yığında yerinde kalır.</param>
+internal sealed record OutsideStep(int Count, Func<Task<bool>> Undo, Func<Task<bool>> Redo);
 
 /// <summary>Son 20 işlemin geri alma ve yineleme yığını (Belge 01 §15). Yalnız bellektedir.</summary>
 internal sealed class LibraryHistory

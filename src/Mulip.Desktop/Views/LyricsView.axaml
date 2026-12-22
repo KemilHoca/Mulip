@@ -40,11 +40,10 @@
       <Setter Property="FontSize" Value="{DynamicResource FontSize.LyricLarge}" />
     </Style>
 
-    <!-- Satır değişince renk ve görünürlük yumuşakça değişir. Hareketi azalt açıkken geçiş yoktur. -->
+    <!-- Satır değişince renk yumuşakça değişir; solma ve kayma ekran kartında yürür (LyricsView.axaml.cs). Hareketi azalt açıkken geçiş yoktur. -->
     <Style Selector="Grid.moving Button.lyric TextBlock">
       <Setter Property="Transitions">
         <Transitions>
-          <DoubleTransition Property="Opacity" Duration="0:0:0.3" />
           <BrushTransition Property="Foreground" Duration="0:0:0.3" />
         </Transitions>
       </Setter>
@@ -89,7 +88,7 @@
                   <Button Classes="lyric" Classes.active="{Binding IsActive}" Classes.sung="{Binding IsSung}" Classes.plain="{Binding IsPlain}"
                           IsEnabled="{Binding CanSeek}"
                           Command="{Binding $parent[ItemsControl].((vm:LyricsViewModel)DataContext).SeekCommand}" CommandParameter="{Binding}">
-                    <TextBlock Text="{Binding Text}" Opacity="{Binding Fade}" />
+                    <TextBlock Text="{Binding Text}" Opacity="{Binding Fade}" AttachedToVisualTree="OnLineAttached" />
                   </Button>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>

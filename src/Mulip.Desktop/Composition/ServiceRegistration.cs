@@ -173,6 +173,7 @@ public static class ServiceRegistration
         services.AddScoped<HistoryViewModel>();
         services.AddScoped<ArtistViewModel>();
         services.AddScoped<CollectionViewModel>();
+        services.AddScoped<SongPageViewModel>();
         services.AddScoped<GenreSettingsViewModel>();
         services.AddScoped<LyricsViewModel>();
         services.AddScoped<VideoPlayerViewModel>();

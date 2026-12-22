@@ -80,7 +80,7 @@ public sealed class AccountUiTests : IDisposable
     {
         using var shell = await StartAsync();
         Assert.Equal(ThemeVariant.Dark, Avalonia.Application.Current!.ActualThemeVariant);
-        shell.Click("WelcomeLight");
+        shell.Welcome.IsLightTheme = true;
         var purple = shell.Welcome.Swatches.First(swatch => swatch.Color != AccentColors.Default);
         shell.Welcome.Swatch = purple;
         shell.Settle();
@@ -403,6 +403,55 @@ public sealed class AccountUiTests : IDisposable
         Assert.Contains("Create New Account", reopened.VisibleTexts());
         await CreateAccountAsync(reopened);
         Assert.Contains(reopened.VisibleTexts(), text => text.StartsWith("Your library is empty", StringComparison.Ordinal));
+    }
+
+    /// <summary>Açılış ekranında seçilen dil bütün hesaplara geçer; hesabın içinde seçilen dil yalnız orada kalır (22.12.2026, 9. madde).</summary>
+    [AvaloniaFact]
+    public async Task Welcome_language_reaches_every_account_and_account_language_stays_inside()
+    {
+        using var shell = await StartAsync();
+        await CreateAccountAsync(shell);
+        Assert.Equal(UiLanguage.Turkish, shell.Get<LocalizationService>().Language);
+
+        // Hesabın dili değişir; açılış ekranı Türkçe kalır.
+        shell.ViewModel.Settings.Language = UiLanguage.English;
+        shell.Settle();
+        Assert.Equal(UiLanguage.English, shell.Get<LocalizationService>().Language);
+        shell.Click("LeaveWorkspace");
+        await shell.WaitAsync(() => shell.Host.Shell is null);
+        Assert.Equal(UiLanguage.Turkish, shell.Get<LocalizationService>().Language);
+        await OpenDemo();
+        Assert.Equal(UiLanguage.Turkish, shell.Get<LocalizationService>().Language);
+        await shell.Host.CloseAsync();
+
+        // Açılış ekranında İngilizce seçilince demo da hesap da İngilizce açılır.
+        shell.Settle();
+        shell.Click("SwitchLanguage");
+        await OpenDemo();
+        Assert.Equal(UiLanguage.English, shell.Get<LocalizationService>().Language);
+
+        // Demo Türkçeye çevrilir; açılış ekranı İngilizce kalır, demo sonraki açılışta da Türkçedir.
+        shell.ViewModel.Settings.Language = UiLanguage.Turkish;
+        await shell.Host.CloseAsync();
+        Assert.Equal(UiLanguage.English, shell.Get<LocalizationService>().Language);
+        await OpenDemo();
+        Assert.Equal(UiLanguage.Turkish, shell.Get<LocalizationService>().Language);
+        await shell.Host.CloseAsync();
+
+        // Hiç açılmamış olsa da hesap, açılış ekranında sonradan seçilen dille açılır.
+        shell.Settle();
+        shell.Click("SwitchLanguage");
+        Assert.Equal(UiLanguage.Turkish, shell.Get<LocalizationService>().Language);
+        await shell.OpenOnlyAccountAsync();
+        await UnlockAsync(shell, Password);
+        await shell.WaitAsync(() => shell.Host.Shell is not null);
+        Assert.Equal(UiLanguage.Turkish, shell.Get<LocalizationService>().Language);
+
+        async Task OpenDemo()
+        {
+            await shell.Welcome.OpenDemoAsync();
+            shell.Settle();
+        }
     }
 
     private static async Task FillCreateFormAsync(ShellFixture shell)

@@ -21,7 +21,9 @@
       <TextBlock FontWeight="SemiBold" VerticalAlignment="Center" Text="{DynamicResource Str.Player_QueueRandom}" />
     </DockPanel>
     <TextBlock Classes="muted" Text="{DynamicResource Str.Player_QueueEmpty}" IsVisible="{Binding !HasQueue}" />
-    <ListBox x:Name="QueueList" Grid.Row="2" Classes="rows" DoubleTapped="OnDoubleTapped"
+    <!-- Giden satırların görüntüsü listenin önünde sola kayar (QueueRows). -->
+    <Canvas x:Name="Leaving" Grid.Row="2" ZIndex="1" IsHitTestVisible="False" ClipToBounds="True" />
+    <ListBox x:Name="QueueList" Grid.Row="2" Classes="rows" Tapped="OnTapped"
              PointerMoved="OnDragMoved" PointerCaptureLost="OnDragEnded"
              IsVisible="{Binding HasQueue}" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
              AutomationProperties.Name="{DynamicResource Str.Panel_Queue}">
@@ -30,11 +32,15 @@
           <Setter Property="Padding" Value="0" />
           <Setter Property="AutomationProperties.Name" Value="{Binding Title}" />
         </Style>
+        <!-- Tıklanınca o şarkıya geçilir; çalan şarkının satırı tıklanmaz. -->
+        <Style Selector="Grid.jump">
+          <Setter Property="Cursor" Value="Hand" />
+        </Style>
       </ListBox.Styles>
       <ListBox.ItemTemplate>
         <DataTemplate x:DataType="vm:QueueRow">
-          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" VerticalAlignment="Center" Background="Transparent">
-            <Border Width="24" Height="40" Background="Transparent" Cursor="SizeNorthSouth"
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" VerticalAlignment="Center" Background="Transparent" Classes.jump="{Binding !IsCurrent}">
+            <Border x:Name="Handle" Width="24" Height="40" Background="Transparent" Cursor="SizeNorthSouth"
                     PointerPressed="OnHandlePressed" IsEnabled="{Binding !IsCurrent}"
                     ToolTip.Tip="{DynamicResource Str.Player_QueueReorder}">
               <Panel>

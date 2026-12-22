@@ -113,6 +113,9 @@ public sealed partial class LibraryService(
 
     public event EventHandler? Changed;
 
+    /// <summary>Kütüphane değişmeden geri alma sırası değişti (dinleme geçmişi veya Smart Mix işlemi).</summary>
+    public event EventHandler? StepsChanged;
+
     /// <summary>Hesap kapanınca çözülmüş kayıtlar bellekte tutulmaz.</summary>
     public void Dispose()
     {
@@ -212,9 +215,69 @@ public sealed partial class LibraryService(
     /// <summary>Geri alınan son işlemi yeniden uygular; arada yapılan ilgisiz değişiklikler korunur.</summary>
     public Task<LibraryResult> RedoAsync() => StepAsync(isUndo: false);
 
-    private Task<LibraryResult> StepAsync(bool isUndo) => ChangeAsync((library, now) =>
+    /// <summary>
+    /// Kütüphane dosyasının dışında yapılmış bir işlemi geri alma sırasına ekler; böylece Ctrl+Z bütün işlemleri yapılış sırasıyla
+    /// geri alır. Örnek: dinleme geçmişinden silme.
+    /// </summary>
+    public async Task AddOutsideStepAsync(LibraryOperation operation, int count, Func<Task<bool>> undo, Func<Task<bool>> redo)
     {
-        if ((isUndo ? _history.NextUndo : _history.NextRedo) is not { } step)
+        await _lock.WaitAsync();
+        try
+        {
+            _history.Add(new LibraryStep(operation, LibraryData.Empty, LibraryData.Empty) { Outside = new(count, undo, redo) });
+            DeleteReleasedFiles();
+        }
+        finally
+        {
+            _lock.Release();
+        }
+
+        StepsChanged?.Invoke(this, EventArgs.Empty);
+        await LogAsync(operation.ToString(), succeeded: true, count);
+    }
+
+    private Task<LibraryResult> StepAsync(bool isUndo) =>
+        (isUndo ? _history.NextUndo : _history.NextRedo) is { Outside: not null } step ? OutsideStepAsync(step, isUndo) : LibraryStepAsync(isUndo);
+
+    private async Task<LibraryResult> OutsideStepAsync(LibraryStep step, bool isUndo)
+    {
+        LibraryResult result;
+        await _lock.WaitAsync();
+        try
+        {
+            // Beklerken sıra değiştiyse başka bir işlem geri alınmaz.
+            if (!ReferenceEquals(step, isUndo ? _history.NextUndo : _history.NextRedo))
+            {
+                return new LibraryResult(LibraryError.NotFound);
+            }
+
+            if (await (isUndo ? step.Outside!.Undo() : step.Outside!.Redo()))
+            {
+                (isUndo ? _history.MoveToRedo : (Action)_history.MoveToUndo)();
+                result = LibraryResult.Success with { Count = step.Outside.Count };
+            }
+            else
+            {
+                result = new LibraryResult(LibraryError.SaveFailed);
+            }
+        }
+        finally
+        {
+            _lock.Release();
+        }
+
+        StepsChanged?.Invoke(this, EventArgs.Empty);
+        if (operations is not null)
+        {
+            await operations.AddAsync(isUndo ? OperationKinds.Undo : OperationKinds.Redo, result.Succeeded, result.Count, step: step.Operation.ToString());
+        }
+
+        return result;
+    }
+
+    private Task<LibraryResult> LibraryStepAsync(bool isUndo) => ChangeAsync((library, now) =>
+    {
+        if ((isUndo ? _history.NextUndo : _history.NextRedo) is not { Outside: null } step)
         {
             return Failed(LibraryError.NotFound);
         }

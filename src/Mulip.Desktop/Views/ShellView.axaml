@@ -106,7 +106,7 @@
 
       <!-- İçerik. Sol üstteki önceki/sonraki sayfa düğmeleri sayfanın üstünde, sayfa başlığıyla aynı hizada durur; sayfanın zemini
            (ör. Ana Ekran'ın renkleri) arkalarına kadar uzanır. -->
-      <Panel Grid.Column="1" Margin="0,0,0,48">
+      <Panel Grid.Column="1">
           <ContentControl x:Name="PageHost" Content="{Binding CurrentPage}" views:PageEntrance.Key="{Binding PageKey}"
                           HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
 
@@ -131,10 +131,6 @@
           </Button>
         </StackPanel>
       </Panel>
-
-      <!-- İşlem sonucu mesajı. Sayfanın altında ona ayrılmış boşlukta durur; düğmeleri örtmez ve yerinden oynatmaz. -->
-      <views:NotificationToast x:Name="Toast" Grid.Column="1" Margin="32,0,32,3" VerticalAlignment="Bottom"
-                               DataContext="{Binding Notifications}" />
 
       <!-- Sağ panel -->
       <Grid x:Name="SidePanel" Grid.Column="2" Width="{Binding SidePanelWidth}"
@@ -163,6 +159,11 @@
         </Thumb>
       </Grid>
     </Grid>
+
+    <!-- İşlem sonucu mesajı. Oynatıcının hemen üstünde, pencerenin ortasında durur; sayfanın önündedir ama yer kaplamaz ve tıklamayı
+         engellemez. Oynatıcının arkasından kayarak gelir ve oraya gider. -->
+    <views:NotificationToast x:Name="Toast" Grid.Row="1" Floats="True" views:Presence.Slide="0,64" MaxWidth="560" Margin="16,0,16,12"
+                             HorizontalAlignment="Center" VerticalAlignment="Bottom" DataContext="{Binding Notifications}" />
 
     <!-- Alt oynatıcı: sayfa değişince sıfırlanmaz -->
     <Border Grid.Row="2" Padding="16,10" Background="{DynamicResource Brush.Surface}"

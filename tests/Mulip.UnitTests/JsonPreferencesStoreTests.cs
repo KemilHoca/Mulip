@@ -138,6 +138,21 @@ public sealed class JsonPreferencesStoreTests : IDisposable
         Assert.Equal(ThemeMode.System, (await _store.LoadAsync(Token)).Preferences.Theme);
     }
 
+    /// <summary>Eski sürümün kendi yazdığı "kapalı" yeni varsayılana döner; kullanıcının kapattığı kapalı kalır (22.12.2026).</summary>
+    [Fact]
+    public async Task Close_to_tray_starts_on_and_stays_off_once_turned_off()
+    {
+        await WriteSettings("""{ "schemaVersion": 1, "preferences": { "closesToTray": false } }""");
+        var service = new PreferencesService(_store, TimeProvider.System);
+        await service.LoadAsync(Token);
+        Assert.True(service.Current.ClosesToTray);
+
+        await service.UpdateAsync(current => current with { ClosesToTray = false });
+        var reopened = new PreferencesService(_store, TimeProvider.System);
+        await reopened.LoadAsync(Token);
+        Assert.False(reopened.Current.ClosesToTray);
+    }
+
     private async Task WriteSettings(string content)
     {
         Directory.CreateDirectory(_paths.DemoDirectory);

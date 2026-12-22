@@ -3,7 +3,7 @@ using Mulip.Desktop.Services;
 
 namespace Mulip.Desktop.ViewModels;
 
-/// <summary>Yazıdaki bir adın açtığı sayfa: sanatçı veya albüm.</summary>
+/// <summary>Yazıdaki bir adın açtığı sayfa: şarkı, sanatçı, albüm veya çalma listesi.</summary>
 public readonly record struct TextLink(AppPage Page, Guid Id);
 
 /// <summary>Yazının bir parçası; bağlantısı yoksa düz yazıdır.</summary>
@@ -13,7 +13,7 @@ public readonly record struct TextPart(string Text, TextLink? Link = null);
 public readonly record struct TextLinkRange(int Start, int Length, TextLink Link);
 
 /// <summary>
-/// İçindeki sanatçı ve albüm adlarına tıklanabilen yazı (özellik turu 2, 12. madde). Örnek: "Ayla, Deniz" yazısında iki ad da
+/// İçindeki şarkı, sanatçı ve albüm adlarına tıklanabilen yazı (özellik turu 2, 12. madde). Örnek: "Ayla, Deniz" yazısında iki ad da
 /// kendi sayfasını açar. Satır kayıtları karşılaştırıldığı için eşitlik içeriğe göredir.
 /// </summary>
 public sealed class LinkedText : IEquatable<LinkedText>

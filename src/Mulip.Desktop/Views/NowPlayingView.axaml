@@ -18,7 +18,7 @@
         <Viewbox Stretch="Uniform" Margin="0,0,0,8">
           <views:ArtworkView Width="260" Height="260" DecodeWidth="600" Source="{Binding Song.Artwork, FallbackValue={x:Null}}" />
         </Viewbox>
-        <TextBlock Classes="h3" TextWrapping="Wrap" Text="{Binding Song.Title, FallbackValue=''}" />
+        <views:LinkedTextBlock x:Name="PlayingTitle" Classes="h3" HorizontalAlignment="Left" TextWrapping="Wrap" Links="{Binding Song.TitleLink, FallbackValue={x:Null}}" />
         <views:LinkedTextBlock x:Name="PlayingArtists" HorizontalAlignment="Left" TextWrapping="Wrap" Links="{Binding Song.ArtistLinks, FallbackValue={x:Null}}" />
         <views:LinkedTextBlock x:Name="PlayingProfile" Classes="muted" HorizontalAlignment="Left" Links="{Binding Song.ProfileLinks, FallbackValue={x:Null}}"
                    IsVisible="{Binding Song.Profile, Converter={x:Static StringConverters.IsNotNullOrEmpty}, FallbackValue=False}" />

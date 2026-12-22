@@ -86,9 +86,11 @@
   <x:Double x:Key="Space.S">8</x:Double>
   <x:Double x:Key="Space.M">12</x:Double>
   <x:Double x:Key="Space.L">24</x:Double>
-  <!-- Alt boşluğu, mesajlara ayrılan şerit sağlar. -->
   <!-- Üst boşluk, sol üstteki önceki/sonraki sayfa düğmelerine yer bırakır. -->
   <Thickness x:Key="Padding.Page">32,52,32,0</Thickness>
+  <!-- Sayfa oynatıcıya kadar iner; alt boşluk kayan içeriğin sonundadır, ekranda boş bir şerit kalmaz. -->
+  <Thickness x:Key="Padding.ScrollingPage">32,52,32,24</Thickness>
+  <Thickness x:Key="Padding.ScrollEnd">0,0,0,24</Thickness>
   <Thickness x:Key="Padding.Panel">20</Thickness>
   <!-- Pencere düğmelerini uygulama çiziyorsa ShellWindow bu ikisini büyütür; düğmelerin altında bir şey kalmaz. -->
   <Thickness x:Key="Padding.SidePanel">20</Thickness>

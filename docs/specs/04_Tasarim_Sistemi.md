@@ -132,7 +132,7 @@ Animasyonlar hafif, yumuşak, doğal, kısa ve engelleyici olmayan türde olmal�
 
 ## 16. Bildirim ve ses
 
-Bilgi/uyarı/hata bildirimleri engelleyici olmaz ve müziği kesmez. Kritik hatalar kullanıcı kapatana kadar kalabilir. Bildirim geçmişi 7 gün saklanır. Arayüz sesleri varsayılan kapalıdır; bağımsız açma/kapama ve ses seviyesi bulunur. Bildirim sesi müziği kesmez.
+Bilgi/uyarı/hata bildirimleri engelleyici olmaz ve müziği kesmez. Bilgi ve uyarı 2 saniye görünür (karar: 22.12.2026), hata kapatılana kadar kalır. Kritik hatalar kullanıcı kapatana kadar kalabilir. Bildirim geçmişi 7 gün saklanır. Arayüz sesleri varsayılan kapalıdır; bağımsız açma/kapama ve ses seviyesi bulunur. Bildirim sesi müziği kesmez.
 
 ## 17. İlk kullanım ve yardım balonları
 
@@ -144,9 +144,13 @@ Bilgi/uyarı/hata bildirimleri engelleyici olmaz ve müziği kesmez. Kritik hata
 
 **[ONAYLANDI — 21.12.2026]** İstatistik sıralamalarında tıklanan öğe açılır: sanatçı ve albüm kendi sayfasını, tür kütüphanedeki şarkılarını açar, şarkı çalmaya başlar (sıralamanın kalanıyla sürer). Tablo görünümündeki adlar ve klavyede Enter aynı işi yapar. Odak çerçevesi grafikte yalnız klavyeyle (Tab) gelince görünür, fareyle tıklayınca çıkmaz. Zaman grafiklerinde tıklama ayrıntıyı gösterir.
 
-**[ONAYLANDI — 21.12.2026]** Tam ekranda yer daralınca önce söz ve sıra panelleri sınırlarına (260 piksel) kadar daralır, ancak ondan sonra kapak küçülür. Ana ekran raflarında yatay kaydırma çubuğu kartların altındaki boşlukta durur.
+**[ONAYLANDI — 21.12.2026]** Tam ekranda yer daralınca önce söz ve sıra panelleri sınırlarına (260 piksel) kadar daralır, ancak ondan sonra kapak küçülür. **[KARAR — 22.12.2026]** İki panel her zaman aynı genişliktedir ve kapağın iki yanındaki boşluğa orantılıdır (yan boşluğun %85'i, en az 260, en çok 600 piksel). Ana ekran raflarında yatay kaydırma çubuğu kartların altındaki boşlukta durur.
 
 Klavye gezinme, görünür odak, ekran okuyucu etiketleri, yüksek kontrast, azaltılmış hareket, yeterli hedef boyutu ve renk dışında anlamsal durum göstergeleri sağlanır. Türkçe/İngilizce çalışma anında değiştirilebilir. Görünüm dosyalarında metinler sabit yazılmaz; yerleşim metin uzamasına uyum sağlar; tarih/saat/sayı yerel biçime uyar. Ülke ve tür adları yerelleştirilir. İngilizce karşılığı olmayan özel tür İngilizce arayüzde Türkçe gösterilir.
+
+**[KARAR — 22.12.2026]** Düğme ipuçları imleç düğmenin üstünde 0,7 sn durunca, düğmenin üst tarafında açılır; hiçbir ipucu tıklamayı engellemez, fare içinden geçer.
+
+**[KARAR — 22.12.2026]** Seçilen vurgu rengi koyu ve açık temada bütün denetimlere, grafiklerin ilk serisine ve kapağı olmayan şarkının söz paneline uygulanır. Grafiklerdeki diğer seri renkleri sabittir; vurguya en yakın olanı kullanılmaz.
 
 ## 19. Tasarım değişkenleri ve tekrar kullanılabilir bileşenler
 

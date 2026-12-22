@@ -16,7 +16,7 @@
       </views:ArtworkBackground.OpacityMask>
     </views:ArtworkBackground>
     <ScrollViewer Classes="page">
-      <StackPanel Margin="{DynamicResource Padding.Page}" Spacing="24">
+      <StackPanel Margin="{DynamicResource Padding.ScrollingPage}" Spacing="24">
         <DockPanel>
           <Button x:Name="CustomizeHome" DockPanel.Dock="Right" Classes="icon" VerticalAlignment="Top" Command="{Binding CustomizeCommand}"
                   ToolTip.Tip="{DynamicResource Str.Home_Customize}" AutomationProperties.Name="{DynamicResource Str.Home_Customize}">

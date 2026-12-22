@@ -359,18 +359,12 @@ public sealed partial class PlayerViewModel : ObservableObject, IDisposable
         _songs.OpenArtist(Song!.Id);
     }
 
-    /// <summary>Albümü varsa albümün, yoksa sanatçının sayfasını açar.</summary>
+    /// <summary>Çalan şarkının sayfasını açar.</summary>
     [RelayCommand(CanExecute = nameof(HasSong))]
-    private void OpenAlbum()
+    private void OpenSong()
     {
-        if (!Song!.HasAlbum)
-        {
-            OpenArtist();
-            return;
-        }
-
         IsFullScreen = false;
-        _songs.OpenAlbum(Song.Id);
+        _songs.OpenSong(Song!.Id);
     }
 
     [RelayCommand(CanExecute = nameof(HasSong))]
@@ -409,7 +403,7 @@ public sealed partial class PlayerViewModel : ObservableObject, IDisposable
         EnterFullScreenCommand.NotifyCanExecuteChanged();
         ToggleFavoriteCommand.NotifyCanExecuteChanged();
         OpenArtistCommand.NotifyCanExecuteChanged();
-        OpenAlbumCommand.NotifyCanExecuteChanged();
+        OpenSongCommand.NotifyCanExecuteChanged();
         if (!HasSong)
         {
             IsFullScreen = false;

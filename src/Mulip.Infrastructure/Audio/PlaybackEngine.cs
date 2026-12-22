@@ -14,7 +14,7 @@ internal sealed class PlaybackEngine(IAudioOutput output, IAudioDecoderFactory d
     private const int DeclickFrames = AudioFormatInfo.SampleRate * 15 / 1000;
     private const int PauseFrames = AudioFormatInfo.SampleRate * 30 / 1000;
     private static readonly TimeSpan IdleLimit = TimeSpan.FromSeconds(3);
-    private static readonly TimeSpan HealthInterval = TimeSpan.FromSeconds(2);
+    private static readonly TimeSpan HealthInterval = TimeSpan.FromSeconds(1);
 
     private readonly Lock _lock = new();
     private readonly ConcurrentQueue<EngineEvent> _events = new();

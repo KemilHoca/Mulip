@@ -33,7 +33,7 @@
         </views:HeaderPanel>
         <views:ChartView x:Name="DetailChart" Height="190" Data="{Binding Data}" Kind="Column" ReducesMotion="{Binding ReducesMotion}"
                          AutomationProperties.Name="{DynamicResource Str.Detail_OverTime}" />
-        <views:ResponsivePanel MinItemWidth="230">
+        <views:ResponsivePanel MinItemWidth="230" IsVisible="{Binding ShowsSongs}">
           <StackPanel Spacing="4">
             <TextBlock Classes="label" Text="{DynamicResource Str.Detail_MostPlayed}" />
             <ItemsControl x:Name="MostPlayed" ItemsSource="{Binding MostPlayed}" ItemTemplate="{StaticResource SongTemplate}" />

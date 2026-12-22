@@ -6,9 +6,8 @@ using Mulip.Application.Preferences;
 
 namespace Mulip.Desktop.Services;
 
-/// <param name="CanUndo">Mesajın yanında "Geri al" düğmesi görünür.</param>
-/// <param name="Undo">Kütüphane dışındaki işlemi geri alan eylem; boşsa kütüphanenin son işlemi geri alınır.</param>
-public sealed record Notification(string Text, NoticeLevel Level, bool CanUndo = false, Func<Task>? Undo = null)
+/// <param name="CanUndo">Mesajın yanında "Geri al" düğmesi görünür; son işlemi geri alır (Ctrl+Z ile aynı).</param>
+public sealed record Notification(string Text, NoticeLevel Level, bool CanUndo = false)
 {
     public bool IsInfo => Level == NoticeLevel.Info;
 
@@ -23,8 +22,8 @@ public sealed record Notification(string Text, NoticeLevel Level, bool CanUndo =
 /// </summary>
 public sealed partial class NotificationService(IInterfaceSounds sounds) : ObservableObject
 {
-    private static readonly TimeSpan InfoDuration = TimeSpan.FromSeconds(6);
-    private static readonly TimeSpan WarningDuration = TimeSpan.FromSeconds(12);
+    /// <summary>Bilgi ve uyarının ekranda kalma süresi (karar: 22.12.2026).</summary>
+    private static readonly TimeSpan Duration = TimeSpan.FromSeconds(2);
 
     private NotificationLog? _log;
     private PreferencesService? _preferences;
@@ -43,25 +42,13 @@ public sealed partial class NotificationService(IInterfaceSounds sounds) : Obser
     public void ShowError(string text, bool isImportant = false) => Show(new Notification(text, NoticeLevel.Error), isImportant);
 
     /// <summary>Geri alınabilen işlemin sonucu.</summary>
-    public void ShowUndo(string text, Func<Task>? undo = null) =>
-        Show(new Notification(text, NoticeLevel.Info, CanUndo: true, undo), isImportant: undo is not null);
+    public void ShowUndo(string text) => Show(new Notification(text, NoticeLevel.Info, CanUndo: true));
 
     /// <summary>"Geri al" düğmesine basıldı.</summary>
     public event EventHandler? UndoRequested;
 
     [RelayCommand]
-    private async Task UndoAsync()
-    {
-        if (Current?.Undo is { } undo)
-        {
-            Dismiss();
-            await undo();
-        }
-        else
-        {
-            UndoRequested?.Invoke(this, EventArgs.Empty);
-        }
-    }
+    private void Undo() => UndoRequested?.Invoke(this, EventArgs.Empty);
 
     [RelayCommand]
     public void Dismiss() => Current = null;
@@ -98,6 +85,6 @@ public sealed partial class NotificationService(IInterfaceSounds sounds) : Obser
             {
                 Dismiss();
             }
-        }, notification.Level == NoticeLevel.Info ? InfoDuration : WarningDuration);
+        }, Duration);
     }
 }

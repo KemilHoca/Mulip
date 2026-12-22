@@ -16,7 +16,11 @@ public sealed record HistoryDay(string Title);
 /// <param name="Listened">Gerçek dinleme süresi.</param>
 /// <param name="CanPlay">Şarkı hâlâ kütüphanede ve dosyası var.</param>
 public sealed record HistoryRow(
-    Guid Id, Guid SongId, string Title, LinkedText Artist, LinkedText Album, string Time, string Listened, bool IsCounted, bool CanPlay, ArtworkSource? Artwork);
+    Guid Id, Guid SongId, string Title, LinkedText Artist, LinkedText Album, string Time, string Listened, bool IsCounted, bool CanPlay, ArtworkSource? Artwork)
+{
+    /// <summary>Şarkının adı; şarkı hâlâ kütüphanedeyse sayfasını açar.</summary>
+    public LinkedText TitleLink => LinkedText.Of(Title, new(AppPage.Song, SongId));
+}
 
 public enum HistoryRange
 {
@@ -176,7 +180,7 @@ public sealed partial class HistoryViewModel : LibraryPageViewModel
             var song = Index.Songs.GetValueOrDefault(item.SongId);
             items.Add(new HistoryRow(
                 item.Id, item.SongId, item.Song.Title, LinkedText.Of(NameOf(item.Song.Artist), new(AppPage.Artist, item.Song.Artist.Id)),
-                item.Song.Album is { } album ? LinkedText.Of(album.Name, new(AppPage.Album, album.Id)) : LinkedText.Plain(item.Song.Title),
+                item.Song.Album is { } album ? LinkedText.Of(album.Name, new(AppPage.Album, album.Id)) : LinkedText.Of(item.Song.Title, new(AppPage.Song, item.SongId)),
                 TimeZoneInfo.ConvertTime(item.StartedAt, zone).ToString("t", culture), Localization.Clock(item.Listened), item.IsCounted(),
                 song is not null && _playback.HasFile(item.SongId), ArtworkSource.From(_workspace.Artwork, song?.ArtworkId)));
         }
@@ -229,7 +233,22 @@ public sealed partial class HistoryViewModel : LibraryPageViewModel
     private async Task DeleteAsync(HashSet<Guid> ids)
     {
         var removed = await _history.RemoveAsync(ids);
-        _notifications.ShowUndo(Localization.Format("Message_HistoryDeleted", removed.Count), () => _history.RestoreAsync(removed));
+        if (removed.Count == 0)
+        {
+            return;
+        }
+
+        // Yazılamayan geçmiş kaybolmaz, sonraki kayıtta yeniden denenir; bu yüzden adım her zaman başarılıdır.
+        await Library.AddOutsideStepAsync(LibraryOperation.DeleteHistory, removed.Count, async () =>
+        {
+            await _history.RestoreAsync(removed);
+            return true;
+        }, async () =>
+        {
+            await _history.RemoveAsync(ids);
+            return true;
+        });
+        _notifications.ShowUndo(Localization.Format("Message_HistoryDeleted", removed.Count));
     }
 
     private DateRange? RangeOf(DateOnly today) => _range switch

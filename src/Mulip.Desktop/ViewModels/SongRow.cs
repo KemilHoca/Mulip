@@ -15,6 +15,9 @@ public sealed record SongRow(Guid Id, string Title, string Artist, string Durati
 
     public required string ModifiedAt { get; init; }
 
+    /// <summary>Şarkının adı; tıklanınca şarkının sayfası açılır.</summary>
+    public LinkedText TitleLink => LinkedText.Of(Title, new(AppPage.Song, Id));
+
     /// <summary>Birincil ve konuk sanatçılar birlikte.</summary>
     public string AllArtists => ArtistLinks.Text;
 
@@ -84,7 +87,7 @@ internal sealed class SongDetails(LibraryData library, IFileStore artwork, Local
             ArtistLinks = LinkedText.Join(", ", _index.GuestsOf(song.Id).Prepend(summary.Artist).Select(localization.LinkTo)),
             Artwork = ArtworkSource.From(artwork, song.ArtworkId),
             Album = album?.Title ?? "",
-            AlbumLinks = album is null ? LinkedText.Plain(song.Title) : LinkedText.Of(album.Title, new(AppPage.Album, album.Id)),
+            AlbumLinks = album is null ? LinkedText.Of(song.Title, new(AppPage.Song, song.Id)) : LinkedText.Of(album.Title, new(AppPage.Album, album.Id)),
             TrackNumber = track is null ? "" : $"{track.DiscNumber}.{track.TrackNumber:00}",
             Disc = track?.DiscNumber ?? 0,
             Genres = genres,

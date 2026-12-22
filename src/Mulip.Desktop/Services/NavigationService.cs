@@ -22,6 +22,9 @@ public enum AppPage
     Album,
     Playlist,
 
+    /// <summary>Tek şarkının bütün bilgileri; şarkının adına tıklanınca açılır.</summary>
+    Song,
+
     /// <summary>İstatistiklerden açılan dinleme geçmişi.</summary>
     History,
 
@@ -58,6 +61,7 @@ public sealed class NavigationService
         AppPage.Artist => AppPage.Artists,
         AppPage.Album => AppPage.Albums,
         AppPage.Playlist => AppPage.Playlists,
+        AppPage.Song => AppPage.Library,
         AppPage.History => AppPage.Statistics,
         AppPage.Shelf => AppPage.Home,
         _ => page,

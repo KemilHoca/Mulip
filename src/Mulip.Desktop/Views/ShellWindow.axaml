@@ -30,6 +30,9 @@
     <DataTemplate DataType="vm:CollectionViewModel">
       <views:CollectionView />
     </DataTemplate>
+    <DataTemplate DataType="vm:SongPageViewModel">
+      <views:SongPageView />
+    </DataTemplate>
     <DataTemplate DataType="vm:CollectionFormViewModel">
       <views:CollectionFormView />
     </DataTemplate>

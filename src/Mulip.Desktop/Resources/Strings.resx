@@ -47,6 +47,13 @@
   <data name="Song_Duration" xml:space="preserve"><value>Süre</value></data>
   <data name="Song_AddedAt" xml:space="preserve"><value>Eklenme</value></data>
   <data name="Song_AddedToList" xml:space="preserve"><value>Eklendi</value></data>
+  <data name="Nav_Song" xml:space="preserve"><value>Şarkı</value></data>
+  <data name="Menu_OpenSong" xml:space="preserve"><value>Şarkı bilgileri</value></data>
+  <data name="Song_Plays" xml:space="preserve"><value>Dinlenme sayısı</value></data>
+  <data name="Song_LastListened" xml:space="preserve"><value>Son dinleme</value></data>
+  <data name="Song_NeverListened" xml:space="preserve"><value>Henüz dinlenmedi</value></data>
+  <data name="Song_File" xml:space="preserve"><value>Müzik dosyası</value></data>
+  <data name="Song_LyricsVersion" xml:space="preserve"><value>Şarkı sözleri</value></data>
   <data name="Song_ModifiedAt" xml:space="preserve"><value>Son değişiklik</value></data>
   <data name="Song_Id" xml:space="preserve"><value>Kayıt kimliği (UUID)</value></data>
   <data name="Form_EditTitle" xml:space="preserve"><value>Şarkıyı güncelle</value></data>
@@ -110,6 +117,7 @@
   <data name="Welcome_AddFolder" xml:space="preserve"><value>Mevcut Hesap Klasörünü Aç</value></data>
   <data name="Welcome_Demo" xml:space="preserve"><value>Demo'yu aç</value></data>
   <data name="Welcome_Back" xml:space="preserve"><value>Geri</value></data>
+  <data name="Welcome_Palette" xml:space="preserve"><value>Renk paleti</value></data>
   <data name="Welcome_Language" xml:space="preserve"><value>English</value></data>
   <data name="Welcome_ReduceMotion" xml:space="preserve"><value>Hareketi azalt</value></data>
   <data name="Welcome_LastOpened" xml:space="preserve"><value>Son açılış: {0}</value></data>
@@ -343,12 +351,12 @@ SkiaSharp: MIT, Skia: BSD 3-Clause
 Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Panel_NowPlaying" xml:space="preserve"><value>Şimdi Çalıyor</value></data>
   <data name="Panel_Queue" xml:space="preserve"><value>Kuyruk</value></data>
-  <data name="Panel_Empty" xml:space="preserve"><value>Henüz bir şarkı seçilmedi. Kütüphanede bir şarkıya çift tıklayın.</value></data>
+  <data name="Panel_Empty" xml:space="preserve"><value>Henüz bir şarkı seçilmedi. Kütüphanede bir şarkının kapağındaki oynat düğmesine basın.</value></data>
   <data name="Panel_PlayingFrom" xml:space="preserve"><value>Nereden çalınıyor</value></data>
   <data name="Panel_OpenSource" xml:space="preserve"><value>Listeyi açar ve şarkının satırına gider</value></data>
   <data name="Panel_AddedByHand" xml:space="preserve"><value>Kuyruğa elle eklendi</value></data>
   <data name="Panel_SourcePlaying" xml:space="preserve"><value>Bu liste çalıyor; duraklatmak veya sürdürmek için basın</value></data>
-  <data name="Player_Empty" xml:space="preserve"><value>Çalmak için bir şarkıya çift tıklayın</value></data>
+  <data name="Player_Empty" xml:space="preserve"><value>Çalmak için bir şarkının kapağına basın</value></data>
   <data name="Player_Play" xml:space="preserve"><value>Oynat</value></data>
   <data name="Player_Pause" xml:space="preserve"><value>Duraklat</value></data>
   <data name="Player_Next" xml:space="preserve"><value>Sonraki şarkı</value></data>
@@ -417,6 +425,7 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Normalization_Album" xml:space="preserve"><value>Albüm içi farkları koru</value></data>
   <data name="Settings_ArtworkBackground" xml:space="preserve"><value>Tam ekranda kapaktan renkli arka plan</value></data>
   <data name="Tray_Open" xml:space="preserve"><value>Mulip'i aç</value></data>
+  <data name="Tray_Notice" xml:space="preserve"><value>Mulip sistem tepsisinde çalışmaya devam ediyor. Açmak için simgesine tıklayın.</value></data>
   <data name="Tray_Exit" xml:space="preserve"><value>Çıkış</value></data>
   <data name="Tray_VolumeUp" xml:space="preserve"><value>Sesi artır</value></data>
   <data name="Tray_VolumeDown" xml:space="preserve"><value>Sesi azalt</value></data>
@@ -707,6 +716,9 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Operation_EditVideo" xml:space="preserve"><value>video düzenleme</value></data>
   <data name="Operation_VideoLinks" xml:space="preserve"><value>video bağlama</value></data>
   <data name="Operation_EditCanvas" xml:space="preserve"><value>Canvas değişikliği</value></data>
+  <data name="Operation_DeleteHistory" xml:space="preserve"><value>geçmişten silme</value></data>
+  <data name="Operation_HideSuggestion" xml:space="preserve"><value>öneri gizleme</value></data>
+  <data name="Operation_ResetMix" xml:space="preserve"><value>Smart Mix sıfırlama</value></data>
   <data name="Trash_KindVideo" xml:space="preserve"><value>Video</value></data>
   <data name="Trash_KindCanvas" xml:space="preserve"><value>Canvas</value></data>
   <data name="Trash_KindLyrics" xml:space="preserve"><value>Şarkı sözü</value></data>
@@ -833,7 +845,7 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="History_To" xml:space="preserve"><value>Bitiş</value></data>
   <data name="History_Damaged" xml:space="preserve"><value>Dinleme geçmişinin {0} aylık dosyası okunamadı. Bozuk dosyalar silinmedi, yanına ayrıldı; diğer aylar duruyor.</value></data>
   <data name="Confirm_ClearHistoryTitle" xml:space="preserve"><value>Dinleme geçmişi silinsin mi?</value></data>
-  <data name="Confirm_ClearHistoryText" xml:space="preserve"><value>{0} dinlemenin hepsi silinecek ve istatistikler sıfırdan başlayacak. Şarkılarınız etkilenmez. Hemen ardından çıkan mesajdan geri alabilirsiniz.</value></data>
+  <data name="Confirm_ClearHistoryText" xml:space="preserve"><value>{0} dinlemenin hepsi silinecek ve istatistikler sıfırdan başlayacak. Şarkılarınız etkilenmez. Mulip'i kapatmadan önce Ctrl+Z ile geri alabilirsiniz.</value></data>
   <data name="Message_HistoryDeleted" xml:space="preserve"><value>{0} dinleme silindi</value></data>
   <data name="Stats_PeriodDay" xml:space="preserve"><value>Bugün</value></data>
   <data name="Stats_PeriodWeek" xml:space="preserve"><value>Bu hafta</value></data>
@@ -1250,7 +1262,7 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Contrast_On" xml:space="preserve"><value>Açık</value></data>
   <data name="Contrast_Off" xml:space="preserve"><value>Kapalı</value></data>
   <data name="Settings_Notices" xml:space="preserve"><value>Bildirimler</value></data>
-  <data name="Settings_NoticesHint" xml:space="preserve"><value>Kapattığınız tür ekrana gelmez ama geçmişe yazılır. Veri kaybına yol açabilecek sorunlar ve yalnız mesajdan geri alınabilen işlemler her zaman gösterilir.</value></data>
+  <data name="Settings_NoticesHint" xml:space="preserve"><value>Kapattığınız tür ekrana gelmez ama geçmişe yazılır. Veri kaybına yol açabilecek sorunlar her zaman gösterilir.</value></data>
   <data name="Settings_ShowsInfo" xml:space="preserve"><value>Bilgileri göster</value></data>
   <data name="Settings_ShowsWarnings" xml:space="preserve"><value>Uyarıları göster</value></data>
   <data name="Settings_ShowsErrors" xml:space="preserve"><value>Hataları göster</value></data>
@@ -1328,7 +1340,7 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Hint_Player1Title" xml:space="preserve"><value>Karıştırma</value></data>
   <data name="Hint_Player1" xml:space="preserve"><value>Her tıklayışta değişir: kapalı, rastgele, Smart Mix.</value></data>
   <data name="Hint_Player2Title" xml:space="preserve"><value>Kuyruk</value></data>
-  <data name="Hint_Player2" xml:space="preserve"><value>Sıradaki şarkıları görün, sürükleyerek sıralayın.</value></data>
+  <data name="Hint_Player2" xml:space="preserve"><value>Sağ paneldeki Kuyruk sekmesinde sıradaki şarkıları görün, tıklayarak geçin, sürükleyerek sıralayın.</value></data>
   <data name="Hint_Player3Title" xml:space="preserve"><value>Uyku zamanlayıcısı</value></data>
   <data name="Hint_Player3" xml:space="preserve"><value>Müzik seçtiğiniz süre sonunda yavaşça kısılıp durur.</value></data>
   <data name="Settings_Storage" xml:space="preserve"><value>Hesap klasörü ve silme</value></data>

@@ -5,7 +5,7 @@
              x:Class="Mulip.Desktop.Views.HelpView"
              x:DataType="vm:HelpViewModel">
   <ScrollViewer Classes="page">
-    <StackPanel Margin="{DynamicResource Padding.Page}" MaxWidth="720" HorizontalAlignment="Left" Spacing="{DynamicResource Space.L}">
+    <StackPanel Margin="{DynamicResource Padding.ScrollingPage}" MaxWidth="720" HorizontalAlignment="Left" Spacing="{DynamicResource Space.L}">
       <TextBlock Classes="h1" Text="{DynamicResource Str.Nav_Help}" />
       <TextBox x:Name="HelpSearch" MinHeight="{DynamicResource Density.ControlHeight}" VerticalContentAlignment="Center" Text="{Binding Query}"
                PlaceholderText="{DynamicResource Str.Help_Search}" AutomationProperties.Name="{DynamicResource Str.Help_Search}" />

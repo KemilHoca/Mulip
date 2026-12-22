@@ -21,6 +21,19 @@ public sealed class ThemeService
         "FontSize.Badge", "FontSize.Lyric", "FontSize.LyricLarge",
     ];
 
+    /// <summary>Fluent denetimlerinin vurgu renkli fırçaları; kaydırıcı oynarken bunlar da rengi hemen izler.</summary>
+    private static readonly string[] FluentAccents =
+    [
+        "SliderThumbBackground", "SliderThumbBackgroundPointerOver", "SliderThumbBackgroundPressed",
+        "SliderTrackValueFill", "SliderTrackValueFillPointerOver", "SliderTrackValueFillPressed",
+        "CheckBoxCheckBackgroundFillChecked", "CheckBoxCheckBackgroundStrokeChecked",
+        "RadioButtonOuterEllipseCheckedFill", "RadioButtonOuterEllipseCheckedStroke",
+        "TabItemHeaderSelectedPipeFill", "TextControlBorderBrushFocused", "SystemControlHighlightAccentBrush",
+    ];
+
+    /// <summary>Ekrandaki renk bir ön izleme; kayıtlı renk uygulanınca biter.</summary>
+    private bool _isPreviewing;
+
     private Overrides? _overrides;
     private AppPreferences _current = AppPreferences.Default;
     private object? _applied;
@@ -88,10 +101,73 @@ public sealed class ThemeService
             application.Styles.Add(_motion);
         }
 
-        var isHighContrast = preferences.HighContrast == HighContrastMode.On
-            || (preferences.HighContrast == HighContrastMode.System && SystemWantsHighContrast());
+        ApplyLook(application, preferences);
+    }
+
+    /// <summary>
+    /// Renk kaydırıcısı oynarken rengi hemen gösterir. Kaynakları değiştirmek bütün ekranı yeniden hesaplattığı için (kaydırıcı
+    /// takılır) burada yalnız kullanılan fırçaların rengi değişir. Kaydetmez; pencere simgesi kaydırıcı durunca değişir.
+    /// </summary>
+    public void PreviewAccent(string accent)
+    {
+        if (_application is not { } application || _overrides is not { } overrides)
+        {
+            return;
+        }
+
+        _isPreviewing = true;
+        var theme = application.ActualThemeVariant;
+        var isDark = theme == ThemeVariant.Dark;
+        var colors = ColorsOf(accent, isDark, IsHighContrast(_current), _current.TintsSurfaces);
+        foreach (var key in isDark ? (ThemeVariant[])[ThemeVariant.Dark] : [ThemeVariant.Light, ThemeVariant.Default])
+        {
+            var shown = (ResourceDictionary)overrides.ThemeDictionaries[key];
+            foreach (var (name, value) in colors)
+            {
+                Recolor(shown[name], value);
+            }
+        }
+
+        foreach (var name in FluentAccents)
+        {
+            if (application.TryGetResource(name, theme, out var brush) && brush is SolidColorBrush solid)
+            {
+                var shade = name.EndsWith("BackgroundPointerOver", StringComparison.Ordinal) ? "Light1"
+                    : name.EndsWith("BackgroundPressed", StringComparison.Ordinal) ? "Dark1" : "";
+                solid.SetCurrentValue(SolidColorBrush.ColorProperty, (Color)colors[$"SystemAccentColor{shade}"]!);
+            }
+        }
+
+        static void Recolor(object? shown, object? wanted)
+        {
+            if (shown is SolidColorBrush solid && wanted is SolidColorBrush other)
+            {
+                solid.Color = other.Color;
+            }
+            else if (shown is GradientBrush gradient && wanted is GradientBrush source)
+            {
+                for (var i = 0; i < gradient.GradientStops.Count; i++)
+                {
+                    gradient.GradientStops[i].Color = source.GradientStops[i].Color;
+                }
+            }
+        }
+    }
+
+    private bool IsHighContrast(AppPreferences preferences) => preferences.HighContrast == HighContrastMode.On
+        || (preferences.HighContrast == HighContrastMode.System && SystemWantsHighContrast());
+
+    private void ApplyLook(Avalonia.Application application, AppPreferences preferences)
+    {
+        var isHighContrast = IsHighContrast(preferences);
         var look = (preferences.Accent, preferences.Scale, preferences.Density, preferences.TextSize, isHighContrast, preferences.TintsSurfaces,
             preferences.ReduceMotion);
+        if (_isPreviewing)
+        {
+            PreviewAccent(preferences.Accent);
+            (_isPreviewing, _applied) = (false, null);
+        }
+
         if (look.Equals(_applied) && _overrides is not null && application.Resources.MergedDictionaries.Contains(_overrides))
         {
             return;
@@ -126,42 +202,50 @@ public sealed class ThemeService
 
     private static void AddColors(ResourceDictionary resources, string accent, bool isHighContrast, bool tints)
     {
-        foreach (var isDark in (bool[])[true, false])
+        // Fluent'in kendi fırçaları (kaydırıcı, işaret kutusu, sekme çizgisi) açık temada "Default" adlı bölümden okur; açık temanın
+        // renkleri oraya da yazılmazsa bu denetimler yeşil kalır.
+        foreach (var (key, isDark) in ((ThemeVariant, bool)[])[(ThemeVariant.Dark, true), (ThemeVariant.Light, false), (ThemeVariant.Default, false)])
         {
-            var surfaces = SurfacesOf(isDark, isHighContrast, accent, tints);
-            var shades = AccentPalette.For(Color.Parse(accent), isDark, [.. surfaces.Values], isHighContrast ? 7 : 4.5);
-            var variant = new ResourceDictionary
-            {
-                ["Brush.Accent"] = new SolidColorBrush(shades.Accent),
-                ["Brush.AccentHover"] = new SolidColorBrush(shades.Hover),
-                ["Brush.AccentText"] = new SolidColorBrush(shades.Text),
-                ["Brush.OnAccent"] = new SolidColorBrush(shades.OnAccent),
-                ["SystemAccentColor"] = shades.Accent,
-                ["SystemAccentColorLight1"] = AccentPalette.Mix(shades.Accent, Colors.White, 0.12),
-                ["SystemAccentColorLight2"] = AccentPalette.Mix(shades.Accent, Colors.White, 0.3),
-                ["SystemAccentColorLight3"] = AccentPalette.Mix(shades.Accent, Colors.White, 0.5),
-                ["SystemAccentColorDark1"] = AccentPalette.Mix(shades.Accent, Colors.Black, 0.15),
-                ["SystemAccentColorDark2"] = AccentPalette.Mix(shades.Accent, Colors.Black, 0.28),
-                ["SystemAccentColorDark3"] = AccentPalette.Mix(shades.Accent, Colors.Black, 0.45),
-            };
-            if (isHighContrast)
-            {
-                AddHighContrast(variant, surfaces, isDark);
-                variant["Brush.Glow"] = Brushes.Transparent;
-                variant["Brush.WelcomeGlow"] = Brushes.Transparent;
-            }
-            else
-            {
-                AddSurfaces(variant, Color.Parse(accent), isDark, tints);
-            }
-
-            resources.ThemeDictionaries[isDark ? ThemeVariant.Dark : ThemeVariant.Light] = variant;
+            resources.ThemeDictionaries[key] = ColorsOf(accent, isDark, isHighContrast, tints);
         }
 
         if (isHighContrast)
         {
             resources["Border.Outline"] = new Thickness(1);
         }
+    }
+
+    /// <summary>Bir temanın vurgu renginden türeyen bütün renkleri.</summary>
+    private static ResourceDictionary ColorsOf(string accent, bool isDark, bool isHighContrast, bool tints)
+    {
+        var surfaces = SurfacesOf(isDark, isHighContrast, accent, tints);
+        var shades = AccentPalette.For(Color.Parse(accent), isDark, [.. surfaces.Values], isHighContrast ? 7 : 4.5);
+        var variant = new ResourceDictionary
+        {
+            ["Brush.Accent"] = new SolidColorBrush(shades.Accent),
+            ["Brush.AccentHover"] = new SolidColorBrush(shades.Hover),
+            ["Brush.AccentText"] = new SolidColorBrush(shades.Text),
+            ["Brush.OnAccent"] = new SolidColorBrush(shades.OnAccent),
+            ["SystemAccentColor"] = shades.Accent,
+            ["SystemAccentColorLight1"] = AccentPalette.Mix(shades.Accent, Colors.White, 0.12),
+            ["SystemAccentColorLight2"] = AccentPalette.Mix(shades.Accent, Colors.White, 0.3),
+            ["SystemAccentColorLight3"] = AccentPalette.Mix(shades.Accent, Colors.White, 0.5),
+            ["SystemAccentColorDark1"] = AccentPalette.Mix(shades.Accent, Colors.Black, 0.15),
+            ["SystemAccentColorDark2"] = AccentPalette.Mix(shades.Accent, Colors.Black, 0.28),
+            ["SystemAccentColorDark3"] = AccentPalette.Mix(shades.Accent, Colors.Black, 0.45),
+        };
+        if (isHighContrast)
+        {
+            AddHighContrast(variant, surfaces, isDark);
+            variant["Brush.Glow"] = Brushes.Transparent;
+            variant["Brush.WelcomeGlow"] = Brushes.Transparent;
+        }
+        else
+        {
+            AddSurfaces(variant, Color.Parse(accent), isDark, tints);
+        }
+
+        return variant;
     }
 
     /// <summary>Vurgu renginin üzerinde yazı olarak göründüğü zeminler.</summary>

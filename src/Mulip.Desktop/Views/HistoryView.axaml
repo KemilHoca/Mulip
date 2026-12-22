@@ -36,7 +36,7 @@
                 DisplayMemberBinding="{Binding Label, DataType={x:Type vm:IChoice}}" AutomationProperties.Name="{DynamicResource Str.Import_Album}" />
       <TextBlock Classes="muted caption" VerticalAlignment="Center" Text="{Binding CountText}" />
     </WrapPanel>
-    <ListBox x:Name="HistoryList" Grid.Row="2" Classes="rows" SelectionMode="Multiple" ItemsSource="{Binding Items}" IsVisible="{Binding Items.Count}"
+    <ListBox x:Name="HistoryList" Grid.Row="2" Classes="rows fills" SelectionMode="Multiple" ItemsSource="{Binding Items}" IsVisible="{Binding Items.Count}"
              ScrollViewer.HorizontalScrollBarVisibility="Disabled" SelectionChanged="OnSelectionChanged" DoubleTapped="OnDoubleTapped"
              AutomationProperties.Name="{DynamicResource Str.Nav_History}">
       <ListBox.DataTemplates>
@@ -47,7 +47,7 @@
           <!-- Sağdaki boşluk, kaydırma çubuğu genişlediğinde süreleri örtmesin diye. -->
           <Grid ColumnDefinitions="Auto,3*,2*,2*,56,56" ColumnSpacing="12" Margin="0,0,14,0" Background="Transparent">
             <views:ArtworkView Width="{DynamicResource Density.RowArtwork}" Height="{DynamicResource Density.RowArtwork}" Margin="0,4" Source="{Binding Artwork}" />
-            <TextBlock Grid.Column="1" VerticalAlignment="Center" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding Title}" />
+            <views:LinkedTextBlock Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Left" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Links="{Binding TitleLink}" />
             <views:LinkedTextBlock Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Left" TextTrimming="CharacterEllipsis" Links="{Binding Artist}" />
             <views:LinkedTextBlock Grid.Column="3" VerticalAlignment="Center" HorizontalAlignment="Left" Classes="muted" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Links="{Binding Album}" />
             <TextBlock Grid.Column="4" VerticalAlignment="Center" Classes="muted" Text="{Binding Time}" />
@@ -64,7 +64,7 @@
       <TextBlock Classes="muted" Text="{DynamicResource Str.History_NoResults}" />
       <Button HorizontalAlignment="Center" Classes="link" Content="{DynamicResource Str.History_ClearFilters}" Command="{Binding ClearFiltersCommand}" />
     </StackPanel>
-    <Button x:Name="ShowMoreHistory" Grid.Row="3" HorizontalAlignment="Center" Classes="link" Content="{DynamicResource Str.History_ShowMore}" Command="{Binding ShowMoreCommand}"
+    <Button x:Name="ShowMoreHistory" Grid.Row="3" Margin="0,0,0,12" HorizontalAlignment="Center" Classes="link" Content="{DynamicResource Str.History_ShowMore}" Command="{Binding ShowMoreCommand}"
             IsVisible="{Binding HasMore}" />
   </Grid>
 </UserControl>

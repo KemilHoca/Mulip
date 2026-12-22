@@ -583,6 +583,19 @@ public sealed class ImportSessionTests : IDisposable
         }
     }
 
+    /// <summary>Hesap daha yüklenirken kapatılabilir. Bu bir iptaldir; hata olarak arayüze çıkarsa uygulamayı kapatır.</summary>
+    [Fact]
+    public async Task Closing_while_loading_is_not_an_error()
+    {
+        using var app = new TestApp(_paths, _clock, new AudioConverter(MediaFixture.Runner));
+        await app.Library.LoadAsync(Token);
+        app.Import.Dispose();
+
+        await app.Import.LoadAsync();
+
+        Assert.Equal(ImportState.Idle, app.Import.State);
+    }
+
     private async Task<TestApp> OpenAsync(IAudioConverter? converter = null)
     {
         var app = new TestApp(_paths, _clock, converter ?? new AudioConverter(MediaFixture.Runner));

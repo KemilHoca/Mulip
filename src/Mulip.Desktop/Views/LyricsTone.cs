@@ -37,12 +37,12 @@ public static class LyricsTone
         return Color.FromRgb(ToByte(mixed[0]), ToByte(mixed[1]), ToByte(mixed[2]));
     }
 
-    /// <returns>Kapağın ortalama renginden zemin; kapak yoksa veya okunamıyorsa varsayılan.</returns>
-    public static Color From(ArtworkSource? source)
+    /// <returns>Kapağın ortalama renginden zemin; kapak yoksa veya okunamıyorsa boş.</returns>
+    public static Color? From(ArtworkSource? source)
     {
         if (source is null || ArtworkView.TryDecode(source, 16) is not { } bitmap)
         {
-            return Default;
+            return null;
         }
 
         using (bitmap)

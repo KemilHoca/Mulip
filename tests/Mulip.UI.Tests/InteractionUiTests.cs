@@ -201,7 +201,7 @@ public sealed class InteractionUiTests
         shell.ViewModel.Settings.ReduceMotion = true;
         await shell.WaitAsync(() => RowShift.IsMotionReduced(shell.Window));
         shell.Library.List.Actions.Play([.. shell.Library.Songs.Select(row => row.Id)], shell.Library.Songs[0].Id);
-        shell.Click("QueueToggle");
+        shell.OpenQueue();
         var list = shell.Find<ListBox>("QueueList");
         Point Handle(int index) => list.ContainerFromIndex(index)!.TranslatePoint(new(12, 20), shell.Window)!.Value;
         var places = Enumerable.Range(0, 4).Select(index => list.ContainerFromIndex(index)!.Bounds.Top).ToList();
@@ -244,11 +244,10 @@ public sealed class InteractionUiTests
         var lowest = 1.0;
         host.PropertyChanged += (_, e) => lowest = e.Property == Visual.OpacityProperty ? Math.Min(lowest, host.Opacity) : lowest;
 
-        // Yeni sayfa saydam başlar, 0,2 saniyede belirir.
+        // Yeni sayfa saydam başlar, çizilince 0,2 saniyede belirir.
         shell.ViewModel.SelectedNavigationItem = shell.Page(AppPage.Albums);
         Dispatcher.UIThread.RunJobs();
         Assert.True(lowest < 1, $"Geçiş başlamadı: {lowest}");
-        Assert.NotNull(host.Transitions);
         for (var frame = 0; frame < 100 && host.Opacity < 1; frame++)
         {
             await Task.Delay(20, TestContext.Current.CancellationToken);
@@ -256,6 +255,7 @@ public sealed class InteractionUiTests
         }
 
         Assert.Equal(1, host.Opacity);
+        Assert.NotNull(host.Transitions);
 
         // Hareket azaltma: sayfa doğrudan görünür, menü animasyonu kalkar.
         shell.ViewModel.Settings.ReduceMotion = true;

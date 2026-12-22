@@ -225,6 +225,9 @@ public sealed class SongActions(
         return newId;
     }
 
+    /// <summary>Şarkının bütün bilgilerini gösteren sayfayı açar.</summary>
+    public void OpenSong(Guid songId) => navigation.OpenDetail(AppPage.Song, songId);
+
     /// <summary>Şarkının birincil sanatçısının sayfasını açar.</summary>
     public void OpenArtist(Guid songId) =>
         navigation.OpenDetail(AppPage.Artist, LibraryIndex.Of(library.Current).PrimaryArtistOf(songId).Id);

@@ -35,7 +35,7 @@ internal interface IAudioOutput : IDisposable
 
     void Stop();
 
-    /// <summary>Çıkış açıkken kullanılan aygıt hâlâ var ve ses istiyor mu?</summary>
+    /// <summary>Çıkış açıkken kullanılan aygıt hâlâ var ve ses istiyor mu? Beklemeden yanıtlar; kaybolan aygıt bir sonraki soruda bildirilebilir.</summary>
     bool IsHealthy();
 }
 

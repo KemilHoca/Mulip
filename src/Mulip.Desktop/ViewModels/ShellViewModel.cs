@@ -35,6 +35,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         FavoritesViewModel favorites,
         ArtistViewModel artistPage,
         CollectionViewModel collectionPage,
+        SongPageViewModel songPage,
         LibraryService service,
         ImportViewModel import,
         TrashViewModel trash,
@@ -65,6 +66,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         Favorites = favorites;
         ArtistPage = artistPage;
         CollectionPage = collectionPage;
+        SongPage = songPage;
         _service = service;
         Import = import;
         Trash = trash;
@@ -100,6 +102,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
             RememberPlaylist();
         };
         _service.Changed += (_, _) => RefreshUndo();
+        _service.StepsChanged += (_, _) => RefreshUndo();
         Notifications.UndoRequested += OnUndoRequested;
         ShowPage();
         _localization.LanguageChanged += OnLanguageChanged;
@@ -171,6 +174,8 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
 
     public CollectionViewModel CollectionPage { get; }
 
+    public SongPageViewModel SongPage { get; }
+
     public VideosViewModel Videos { get; }
 
     public SearchViewModel Search { get; }
@@ -226,6 +231,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         AppPage.Shelf => Shelf,
         AppPage.Artist => ArtistPage,
         AppPage.Album or AppPage.Playlist => CollectionPage,
+        AppPage.Song => SongPage,
         AppPage.Import => Import,
         AppPage.Trash => Trash,
         AppPage.Settings => Settings,
@@ -252,7 +258,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsSidePanelVisible), nameof(SidePanelToggleToolTip))]
-    [NotifyCanExecuteChangedFor(nameof(ToggleSidePanelCommand), nameof(ToggleQueueCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ToggleSidePanelCommand))]
     public partial bool HasRoomForSidePanel { get; private set; } = true;
 
     public bool IsSidePanelVisible => IsSidePanelOpen && HasRoomForSidePanel;
@@ -317,7 +323,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         if (!ReferenceEquals(_service.UndoStep, _undoStep))
         {
             _undoStep = _service.UndoStep;
-            if (Notifications.Current is { CanUndo: true, Undo: null })
+            if (Notifications.Current is { CanUndo: true })
             {
                 Notifications.Dismiss();
             }
@@ -332,7 +338,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     private void ShowPage()
     {
         // Görünmeyen sayfalar kütüphane değişince yeniden hesaplanmaz.
-        foreach (var page in (LibraryPageViewModel[])[Collections, Favorites, ArtistPage, CollectionPage, Videos, Search, Statistics, History, Mix, Home, Shelf])
+        foreach (var page in (LibraryPageViewModel[])[Collections, Favorites, ArtistPage, CollectionPage, SongPage, Videos, Search, Statistics, History, Mix, Home, Shelf])
         {
             page.SetActive(page == CurrentPage);
         }
@@ -394,12 +400,19 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
 
     private bool CanGoForward() => _navigation.CanGoForward;
 
-    /// <summary>Yazıdaki sanatçı veya albüm adına tıklandı (özellik turu 2, 12. madde).</summary>
+    /// <summary>Yazıdaki şarkı, sanatçı, albüm veya liste adına tıklandı (özellik turu 2, 12. madde).</summary>
     public void OpenLink(TextLink link)
     {
         // Silinmiş kaydın adı dinleme geçmişinde kalır ama sayfası yoktur.
         var index = LibraryIndex.Of(_service.Current);
-        if (link.Page == AppPage.Artist ? !index.Artists.ContainsKey(link.Id) : !index.Albums.ContainsKey(link.Id))
+        var exists = link.Page switch
+        {
+            AppPage.Artist => index.Artists.ContainsKey(link.Id),
+            AppPage.Album => index.Albums.ContainsKey(link.Id),
+            AppPage.Playlist => index.Playlists.ContainsKey(link.Id),
+            _ => index.Songs.ContainsKey(link.Id),
+        };
+        if (!exists)
         {
             return;
         }
@@ -490,24 +503,6 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     {
         IsSidePanelOpen = !IsSidePanelOpen;
         return _preferences.UpdateAsync(current => current with { IsSidePanelOpen = IsSidePanelOpen });
-    }
-
-    /// <summary>Kuyruğu gösterir; zaten görünüyorsa paneli kapatır.</summary>
-    [RelayCommand(CanExecute = nameof(HasRoomForSidePanel))]
-    private async Task ToggleQueueAsync()
-    {
-        var isShown = IsSidePanelOpen && SelectedTab?.Kind == SidePanelTab.Queue;
-        if (Tabs.All(tab => tab.Kind != SidePanelTab.Queue))
-        {
-            // Sekme gizlenmiş olsa da bu düğme kuyruğu açmak içindir.
-            await _preferences.UpdateAsync(current => current with { SidePanelTabs = [.. current.SidePanelTabs, SidePanelTab.Queue] });
-        }
-
-        SelectedTab = Tabs.First(tab => tab.Kind == SidePanelTab.Queue);
-        if (!IsSidePanelOpen || isShown)
-        {
-            await ToggleSidePanelAsync();
-        }
     }
 
     private void RefreshTabs()

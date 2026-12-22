@@ -11,8 +11,8 @@ using System.ComponentModel;
 namespace Mulip.Desktop.Views;
 
 /// <summary>
-/// Çalan şarkının kapağındaki hoparlör. Çalarken ses dalgaları açılıp kısılıyormuş gibi sırayla belirir; duraklatılınca
-/// veya hareket azaltma açıkken durgun çizilir.
+/// Çalan şarkının kapağındaki hoparlör. Çalarken ses dalgaları açılıp kısılıyormuş gibi sırayla belirir; hareket azaltma
+/// açıkken durgun çizilir. Şarkı duraklatılınca hoparlörün yerini oynat üçgeni alır.
 /// </summary>
 public sealed class PlayingIndicator : Control
 {
@@ -32,6 +32,9 @@ public sealed class PlayingIndicator : Control
     private static readonly Geometry Body = Geometry.Parse("M4,9.5 L7.5,9.5 L12,5.5 L12,18.5 L7.5,14.5 L4,14.5 Z");
     private static readonly Geometry Near = Geometry.Parse("M15.5,9 A4.5,4.5 0 0 1 15.5,15");
     private static readonly Geometry Far = Geometry.Parse("M18,6.5 A8,8 0 0 1 18,17.5");
+
+    /// <summary>Icon.Play ile aynı üçgen.</summary>
+    private static readonly Geometry Triangle = Geometry.Parse("M8,5 L19,12 L8,19 Z");
 
     private long? _start;
     private TimeSpan _elapsed;
@@ -138,6 +141,12 @@ public sealed class PlayingIndicator : Control
         var scale = Math.Min(Bounds.Width, Bounds.Height) / 24;
         using var _ = context.PushTransform(Matrix.CreateScale(scale, scale)
             * Matrix.CreateTranslation((Bounds.Width - (24 * scale)) / 2, (Bounds.Height - (24 * scale)) / 2));
+        if (!IsActive)
+        {
+            context.DrawGeometry(brush, null, Triangle);
+            return;
+        }
+
         context.DrawGeometry(brush, null, Body);
         var (near, far) = Waves;
         Wave(Near, near);

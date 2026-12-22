@@ -28,7 +28,7 @@ public sealed class PreferencesService(IPreferencesStore store, TimeProvider clo
     public async Task LoadAsync(CancellationToken cancellationToken = default)
     {
         var result = await store.LoadAsync(cancellationToken);
-        Current = result.Preferences;
+        Current = WithTrayDefault(result.Preferences);
         _canSave = result.Status != PreferencesLoadStatus.Unavailable;
         SetProblem(result.Status switch
         {
@@ -80,6 +80,13 @@ public sealed class PreferencesService(IPreferencesStore store, TimeProvider clo
             _saveLock.Release();
         }
     }
+
+    /// <summary>
+    /// Tepsiye küçültme eskiden kapalı başlıyordu ve dosyaya öyle yazıldı. Değişme zamanı yoksa bunu kullanıcı seçmemiştir ve
+    /// yeni varsayılan geçerli olur; kullanıcının kapattığı ayar kapalı kalır.
+    /// </summary>
+    private static AppPreferences WithTrayDefault(AppPreferences preferences) =>
+        preferences.ChangedAt?.ContainsKey(nameof(AppPreferences.ClosesToTray)) == true ? preferences : preferences with { ClosesToTray = true };
 
     private void SetProblem(PreferencesProblem problem)
     {

@@ -10,7 +10,7 @@ using Mulip.Desktop.ViewModels;
 
 namespace Mulip.Desktop.Views;
 
-/// <summary>Kuyruk listesinin çift tıklama ve sıralama hareketlerini ViewModel'e iletir.</summary>
+/// <summary>Kuyruk listesinin tıklama ve sıralama hareketlerini ViewModel'e iletir.</summary>
 public sealed partial class QueueView : UserControl
 {
     private readonly QueueRows _rows;
@@ -18,14 +18,16 @@ public sealed partial class QueueView : UserControl
     private ObservableCollection<QueueRow>? _watchedQueue;
     private Guid? _draggedId;
     private int _dropIndex = -1;
+    private int _clickCount;
 
     public QueueView()
     {
         InitializeComponent();
-        _rows = new QueueRows(QueueList);
+        _rows = new QueueRows(QueueList, Leaving);
 
         // Liste ok tuşlarını kendisi kullanır; kısayollar ondan önce yakalanır.
         QueueList.AddHandler(KeyDownEvent, OnListKeyDown, RoutingStrategies.Tunnel);
+        QueueList.AddHandler(PointerPressedEvent, (_, e) => _clickCount = e.ClickCount, RoutingStrategies.Tunnel);
         QueueList.AddHandler(PointerReleasedEvent, OnDragReleased, RoutingStrategies.Tunnel, handledEventsToo: true);
     }
 
@@ -86,9 +88,14 @@ public sealed partial class QueueView : UserControl
         }
     }
 
-    private void OnDoubleTapped(object? sender, TappedEventArgs e)
+    /// <summary>
+    /// Tıklanan şarkıya geçer (karar: 22.12.2026). Çift tıklamanın ikinci basışı sayılmaz: satırlar kaydığı için imlecin altında artık
+    /// başka bir şarkı vardır.
+    /// </summary>
+    private void OnTapped(object? sender, TappedEventArgs e)
     {
-        if ((e.Source as Control)?.DataContext is QueueRow row)
+        if (_clickCount <= 1 && e.Source is Control { DataContext: QueueRow { IsCurrent: false } row } source
+            && !source.GetSelfAndVisualAncestors().Any(visual => visual is Button or Border { Name: "Handle" }))
         {
             ViewModel?.PlayQueueItemCommand.Execute(row);
         }
@@ -147,7 +154,17 @@ public sealed partial class QueueView : UserControl
         e.Handled = true;
     }
 
-    private void OnDragEnded(object? sender, PointerCaptureLostEventArgs e) => EndDrag();
+    /// <summary>
+    /// Yalnız gerçekten sürükleme varsa biter: düz tıklama da buraya düşer. Yoksa tıklanan şarkıya geçerken fare bırakılınca
+    /// satırların kayması yarıda silinirdi (22.12.2026, 10. madde).
+    /// </summary>
+    private void OnDragEnded(object? sender, PointerCaptureLostEventArgs e)
+    {
+        if (_draggedId is not null)
+        {
+            EndDrag();
+        }
+    }
 
     private void EndDrag()
     {

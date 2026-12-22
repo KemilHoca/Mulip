@@ -163,8 +163,18 @@ public sealed class SmartMixTests
         var reopened = new MixService(documents, history, library, new ManualClock { Now = Now }, new Random(1));
         await reopened.LoadAsync(TestContext.Current.CancellationToken);
         Assert.Equal((1, 1), (reopened.Settings.Links.Count, reopened.Settings.Hidden.Count));
+        await reopened.SetDiscoveryAsync(40);
+        var before = reopened.Settings;
         await reopened.ResetAsync();
         Assert.Equal((0, 1), (reopened.Settings.Links.Count, reopened.Settings.Hidden.Count));
+
+        // Sıfırlamayı geri almak, arada yapılan değişiklikleri silmez.
+        await reopened.SetExcludedAsync(Metal, true);
+        await reopened.UnhideAsync(blues);
+        Assert.True(await reopened.UndoResetAsync(before));
+        Assert.Equal((0.4, 40), (Assert.Single(reopened.Settings.Links).Strength, reopened.Settings.DiscoveryPercent));
+        Assert.Equal(Metal, Assert.Single(reopened.Settings.Excluded).GenreId);
+        Assert.Empty(reopened.Settings.Hidden);
     }
 
     [Fact]

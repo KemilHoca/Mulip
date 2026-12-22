@@ -1,11 +1,13 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using Avalonia;
+using Avalonia.Animation.Easings;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using Avalonia.Rendering.Composition;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Mulip.Desktop.Services;
@@ -75,6 +77,13 @@ public sealed partial class LyricsView : UserControl
         {
             ScrollToActive(isAnimated: e.PropertyName == nameof(LyricsViewModel.ActiveIndex));
         }
+        else if (e.PropertyName == nameof(LyricsViewModel.ReducesMotion))
+        {
+            foreach (var line in LineList.GetVisualDescendants().OfType<TextBlock>())
+            {
+                FadeSmoothly(line);
+            }
+        }
         else if (string.IsNullOrEmpty(e.PropertyName))
         {
             ShowTone();
@@ -93,7 +102,9 @@ public sealed partial class LyricsView : UserControl
 
         async Task ApplyAsync()
         {
-            var tone = await Task.Run(() => LyricsTone.From(artwork));
+            // Kapak yoksa zemin seçilen vurgu rengindedir.
+            var accent = (this.FindResource(ActualThemeVariant, "Brush.Accent") as ISolidColorBrush)?.Color;
+            var tone = await Task.Run(() => LyricsTone.From(artwork) ?? (accent is { } color ? LyricsTone.From(color) : LyricsTone.Default));
             if (_shownArtwork == artwork)
             {
                 Backdrop.Background = new SolidColorBrush(tone);
@@ -126,49 +137,82 @@ public sealed partial class LyricsView : UserControl
         }
         else
         {
-            _slide = null;
+            StopSliding();
             Scroller.Offset = new Vector(0, offset);
         }
     }, DispatcherPriority.Background);
 
-    /// <summary>Süren kaydırma: başlangıç, hedef ve başlama anı.</summary>
-    private (double From, double To, long Started)? _slide;
+    /// <summary>Süren kayma: başladığında kalan yol ve başlama anı.</summary>
+    private (double Distance, long Started)? _slide;
+
+    private static readonly TimeSpan SlideTime = TimeSpan.FromMilliseconds(400);
+    private static readonly TimeSpan FadeTime = TimeSpan.FromMilliseconds(300);
+    private static readonly Easing SlideEasing = new CubicEaseInOut();
 
     /// <summary>
-    /// Listeyi 0,4 sn'de yumuşakça kaydırır. Avalonia'nın hazır geçişi (VectorTransition) bitince değeri bırakmadığı
-    /// için sonraki kaydırmaları engelliyordu; kaydırma bu yüzden her ekran karesinde elle hesaplanır.
+    /// Listeyi yumuşakça kaydırır. Liste hemen yeni yerine konur, eski yerinden oraya kayışını ekran kartı çizer: arayüz o sırada
+    /// başka iş yapsa da (satırların rengi, oynatıcının ilerlemesi) kayma takılmaz.
     /// </summary>
     private void SlideTo(double target)
     {
-        var isRunning = _slide is not null;
-        _slide = (Scroller.Offset.Y, target, Stopwatch.GetTimestamp());
-        if (!isRunning)
-        {
-            TopLevel.GetTopLevel(this)?.RequestAnimationFrame(_ => Step());
-        }
-    }
-
-    private void Step()
-    {
-        if (_slide is not { } slide)
+        var distance = target - Scroller.Offset.Y + Remaining();
+        Scroller.Offset = new Vector(0, target);
+        if (Math.Abs(distance) < 0.5 || ElementComposition.GetElementVisual(LineList) is not { } visual)
         {
             return;
         }
 
-        var progress = Math.Min(1, Stopwatch.GetElapsedTime(slide.Started).TotalMilliseconds / SlideMilliseconds);
-        var eased = progress < 0.5 ? 4 * progress * progress * progress : 1 - (Math.Pow((-2 * progress) + 2, 3) / 2);
-        Scroller.Offset = new Vector(0, slide.From + ((slide.To - slide.From) * eased));
-        if (progress < 1 && TopLevel.GetTopLevel(this) is { } top)
-        {
-            top.RequestAnimationFrame(_ => Step());
-        }
-        else
-        {
-            _slide = null;
-        }
+        _slide = (distance, Stopwatch.GetTimestamp());
+        var slide = visual.Compositor.CreateVector3DKeyFrameAnimation();
+        slide.Duration = SlideTime;
+        slide.InsertKeyFrame(0, new Vector3D(0, distance, 0));
+        slide.InsertKeyFrame(1, new Vector3D(0, 0, 0), SlideEasing);
+        visual.StartAnimation("Translation", slide);
     }
 
-    private const double SlideMilliseconds = 400;
+    /// <summary>Önceki kaymanın daha gidilmemiş yolu; yeni kayma oradan sürer.</summary>
+    private double Remaining() => _slide is { } slide
+        ? slide.Distance * (1 - SlideEasing.Ease(Math.Min(1, Stopwatch.GetElapsedTime(slide.Started) / SlideTime)))
+        : 0;
+
+    private void StopSliding()
+    {
+        if (_slide is not null && ElementComposition.GetElementVisual(LineList) is { } visual)
+        {
+            // Süren hareket, bitmiş bir hareketle değiştirilir; liste yerinde kalır.
+            var stop = visual.Compositor.CreateVector3DKeyFrameAnimation();
+            stop.Duration = TimeSpan.FromMilliseconds(1);
+            stop.InsertKeyFrame(1, new Vector3D(0, 0, 0));
+            visual.StartAnimation("Translation", stop);
+        }
+
+        _slide = null;
+    }
+
+    private void OnLineAttached(object? sender, VisualTreeAttachmentEventArgs e) => FadeSmoothly((TextBlock)sender!);
+
+    /// <summary>Satırın görünürlüğü değişince geçişi ekran kartı yapar; bütün satırlar her karede yeniden hesaplanmaz.</summary>
+    private void FadeSmoothly(TextBlock line)
+    {
+        if (ElementComposition.GetElementVisual(line) is not { } visual)
+        {
+            return;
+        }
+
+        if (_viewModel?.ReducesMotion ?? (DataContext as LyricsViewModel)?.ReducesMotion ?? true)
+        {
+            visual.ImplicitAnimations = null;
+            return;
+        }
+
+        var fade = visual.Compositor.CreateScalarKeyFrameAnimation();
+        fade.Target = "Opacity";
+        fade.Duration = FadeTime;
+        fade.InsertExpressionKeyFrame(1, "this.FinalValue");
+        var animations = visual.Compositor.CreateImplicitAnimationCollection();
+        animations["Opacity"] = fade;
+        visual.ImplicitAnimations = animations;
+    }
 
     private Size _laidOut;
 
@@ -185,7 +229,7 @@ public sealed partial class LyricsView : UserControl
 
     private void StopFollowing()
     {
-        _slide = null;
+        StopSliding();
         _viewModel?.StopFollowing();
     }
 

@@ -34,7 +34,7 @@ public sealed partial class HintsViewModel : ObservableObject, IDisposable
         new("mix", AppPage.Mix, [new("Mix1", "StartMix"), new("Mix2", "GenreGraph")]),
         new("statistics", AppPage.Statistics, [new("Statistics1", "StatsPeriod"), new("Statistics2", "AddGoal")]),
         new("trash", AppPage.Trash, [new("Trash1", "TrashList")]),
-        new("player", null, [new("Player1", "Shuffle"), new("Player2", "QueueToggle"), new("Player3", "SleepTimer")]),
+        new("player", null, [new("Player1", "Shuffle"), new("Player2", "SidePanelToggle"), new("Player3", "SleepTimer")]),
     ];
 
     private readonly HashSet<string> _closed = [];

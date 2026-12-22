@@ -131,7 +131,7 @@ public sealed class OrganizationUiTests : IDisposable
         Assert.Equal(["1.01", "1.02", "1.03", "1.04"], page.List.Songs.Select(song => song.TrackNumber));
 
         // Eski mesajdaki "Geri al" artık bu işleme ait olmadığı için görünmez.
-        Assert.DoesNotContain("“Yol Albümü” oluşturuldu.", shell.VisibleTexts());
+        await shell.WaitAsync(() => !shell.VisibleTexts().Contains("“Yol Albümü” oluşturuldu."));
 
         // İkinci diske taşınan şarkı ayrı başlık altında görünür.
         page.List.Select(before[0]);

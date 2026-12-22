@@ -12,6 +12,8 @@ public sealed partial class App : Avalonia.Application
     /// <summary>XAML ön izleyicisinde boştur.</summary>
     public IServiceProvider? Services { get; init; }
 
+    static App() => ClickThrough.SetToolTipDefaults();
+
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
 
     public override void OnFrameworkInitializationCompleted()

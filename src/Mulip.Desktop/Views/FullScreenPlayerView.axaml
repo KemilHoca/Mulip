@@ -31,17 +31,17 @@
             <views:ArtworkView Width="480" Height="480" DecodeWidth="1000" Source="{Binding Song.Artwork, FallbackValue={x:Null}}" />
           </Viewbox>
           <StackPanel x:Name="StageText" Grid.Row="1" Spacing="4" HorizontalAlignment="Center">
-            <TextBlock Classes="h1" TextAlignment="Center" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"
-                       Text="{Binding Song.Title, FallbackValue=''}" />
+            <views:LinkedTextBlock x:Name="FullScreenTitle" Classes="h1" TextAlignment="Center" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"
+                       Links="{Binding Song.TitleLink, FallbackValue={x:Null}}" />
             <views:LinkedTextBlock x:Name="FullScreenArtists" FontSize="{DynamicResource FontSize.H3}" TextAlignment="Center" TextWrapping="Wrap" Links="{Binding Song.ArtistLinks, FallbackValue={x:Null}}" />
             <views:LinkedTextBlock TextAlignment="Center" TextWrapping="Wrap" Links="{Binding Song.ProfileLinks, FallbackValue={x:Null}}"
                        IsVisible="{Binding Song.Profile, Converter={x:Static StringConverters.IsNotNullOrEmpty}, FallbackValue=False}" />
           </StackPanel>
         </Grid>
-        <Border x:Name="QueuePanel" Width="320" HorizontalAlignment="Left" Classes="card" IsVisible="False" views:Presence.IsOpen="{Binding IsFullScreenQueueOpen}">
+        <Border x:Name="QueuePanel" HorizontalAlignment="Left" Classes="card" IsVisible="False" views:Presence.IsOpen="{Binding IsFullScreenQueueOpen}">
           <views:QueueView />
         </Border>
-        <ContentControl x:Name="LyricsPanel" Width="460" HorizontalAlignment="Right" IsVisible="False" views:Presence.Content="{Binding FullScreenLyrics}"
+        <ContentControl x:Name="LyricsPanel" HorizontalAlignment="Right" IsVisible="False" views:Presence.Content="{Binding FullScreenLyrics}"
                         HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
           <ContentControl.ContentTemplate>
             <DataTemplate DataType="vm:LyricsViewModel">
@@ -52,7 +52,6 @@
       </Panel>
 
       <StackPanel Grid.Row="2" MaxWidth="760">
-        <views:NotificationToast DataContext="{Binding Notifications}" HorizontalAlignment="Center" Margin="0,0,0,12" />
         <Grid ColumnDefinitions="52,*,52" ColumnSpacing="8">
           <TextBlock TextAlignment="Right" VerticalAlignment="Center" Text="{Binding PositionText}" />
           <views:SeekSlider Grid.Column="1" Maximum="{Binding DurationSeconds}" Position="{Binding PositionSeconds}"
@@ -154,5 +153,9 @@
         </Grid>
       </StackPanel>
     </Grid>
+
+    <!-- Bildirim içeriğin önünde, üstte durur; kapağın ve düğmelerin yerini değiştirmez. -->
+    <views:NotificationToast x:Name="FullScreenToast" Floats="True" views:Presence.Slide="0,-48" DataContext="{Binding Notifications}"
+                             HorizontalAlignment="Center" VerticalAlignment="Top" MaxWidth="640" Margin="80,20" />
   </Panel>
 </UserControl>

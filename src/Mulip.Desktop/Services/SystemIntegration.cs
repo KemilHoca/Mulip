@@ -37,6 +37,9 @@ public sealed class SystemIntegration(
     /// <summary>Tepsi simgesinin menüsü; tepsi kapalıyken boştur.</summary>
     public NativeMenu? TrayMenu => _tray?.Menu;
 
+    /// <summary>Tepsiye küçülünce görünen kısa bildirim; görünmüyorsa boştur.</summary>
+    public TrayNoticeWindow? TrayNotice { get; private set; }
+
     public void Attach(Window window)
     {
         _window = window;
@@ -127,11 +130,32 @@ public sealed class SystemIntegration(
             }
 
             _window!.Hide();
+            if (host.ShowsInfoNotices)
+            {
+                ShowTrayNotice();
+            }
         }
+    }
+
+    private void ShowTrayNotice()
+    {
+        TrayNotice?.Close();
+        var notice = new TrayNoticeWindow { FontFamily = _window!.FontFamily };
+        TrayNotice = notice;
+        notice.PointerPressed += (_, _) => ShowWindow();
+        notice.Closed += (_, _) =>
+        {
+            if (TrayNotice == notice)
+            {
+                TrayNotice = null;
+            }
+        };
+        notice.Show();
     }
 
     private void ShowWindow()
     {
+        TrayNotice?.Close();
         if (_window is not { } window)
         {
             return;
@@ -234,6 +258,7 @@ public sealed class SystemIntegration(
 
     private void RemoveTray()
     {
+        TrayNotice?.Close();
         if (_tray is not { } tray)
         {
             return;

@@ -37,6 +37,11 @@
     <Setter Property="CornerRadius" Value="{DynamicResource Radius.Control}" />
   </Style>
 
+  <!-- Düğmenin adını gösteren ipucu tıklamayı engellemez. -->
+  <Style Selector="ToolTip">
+    <Setter Property="views:ClickThrough.IsEnabled" Value="True" />
+  </Style>
+
   <Style Selector="TextBlock.h1">
     <Setter Property="FontSize" Value="{DynamicResource FontSize.H1}" />
     <Setter Property="TextTrimming" Value="CharacterEllipsis" />
@@ -294,14 +299,6 @@
     <Setter Property="Margin" Value="0,0,20,0" />
   </Style>
 
-  <!-- Yalnız çalan şarkıda görünen hoparlör -->
-  <Style Selector=":is(Panel).song Path.playing">
-    <Setter Property="IsVisible" Value="False" />
-  </Style>
-  <Style Selector=":is(Panel).song.current Path.playing">
-    <Setter Property="IsVisible" Value="True" />
-  </Style>
-
   <!-- Oynatıcıdaki şarkı ve dosyası olmayan kayıt -->
   <Style Selector=":is(Panel).current TextBlock, :is(Panel).current Path">
     <Setter Property="TextElement.Foreground" Value="{DynamicResource Brush.AccentText}" />
@@ -472,6 +469,10 @@
   <Style Selector="ListBox.rows">
     <Setter Property="Background" Value="Transparent" />
   </Style>
+  <!-- Sayfanın altına kadar uzanan liste: sonuna gelince son satır oynatıcıya yapışmaz. -->
+  <Style Selector="ListBox.fills, views|SongListView.fills ListBox.rows, views|CardGridView.fills ListBox.rows">
+    <Setter Property="Padding" Value="{DynamicResource Padding.ScrollEnd}" />
+  </Style>
   <Style Selector="ListBox.rows ListBoxItem">
     <Setter Property="Padding" Value="12,0" />
     <Setter Property="MinHeight" Value="{DynamicResource Density.ControlHeight}" />
@@ -535,6 +536,7 @@
   </Style>
 
   <Style Selector="views|ChartView">
+    <Setter Property="Accent" Value="{DynamicResource Brush.Accent}" />
     <Setter Property="TextSize" Value="{DynamicResource FontSize.Caption}" />
   </Style>
   <Style Selector="views|GenreGraphView">
@@ -547,5 +549,10 @@
   </Style>
   <Style Selector="CalendarDatePicker /template/ TextBox#PART_TextBox">
     <Setter Property="AutomationProperties.Name" Value="{Binding (AutomationProperties.Name), RelativeSource={RelativeSource TemplatedParent}}" />
+  </Style>
+
+  <!-- Tam ekranda imleç en üste gelince Avalonia kendi gri başlık şeridini açar; Mulip'te çıkış düğmesi zaten vardır. -->
+  <Style Selector="WindowDrawnDecorations /template/ Panel[(WindowDecorationProperties.ElementRole)=DecorationsElement]">
+    <Setter Property="IsVisible" Value="False" />
   </Style>
 </Styles>

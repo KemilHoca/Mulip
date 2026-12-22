@@ -221,7 +221,7 @@ public sealed partial class SongListViewModel : ObservableObject, IDisposable
         OnPropertyChanged(string.Empty);
         foreach (var command in (IRelayCommand[])
             [PlayCommand, PlayNextCommand, EnqueueCommand, EditCommand, TrashCommand, ToggleFavoriteCommand, RemoveFromAlbumCommand,
-                RemoveFromPlaylistCommand, OpenArtistCommand, OpenAlbumCommand, ExportCommand])
+                RemoveFromPlaylistCommand, OpenSongCommand, OpenArtistCommand, OpenAlbumCommand, ExportCommand])
         {
             command.NotifyCanExecuteChanged();
         }
@@ -330,6 +330,9 @@ public sealed partial class SongListViewModel : ObservableObject, IDisposable
 
     [RelayCommand]
     private Task EditLyricsAsync() => Selected.Count == 1 ? _actions.Lyrics.EditSongAsync(Selected[0].Id) : Task.CompletedTask;
+
+    [RelayCommand(CanExecute = nameof(HasSelection))]
+    private void OpenSong() => _actions.OpenSong(Selected[0].Id);
 
     [RelayCommand(CanExecute = nameof(HasSelection))]
     private void OpenArtist() => _actions.OpenArtist(Selected[0].Id);

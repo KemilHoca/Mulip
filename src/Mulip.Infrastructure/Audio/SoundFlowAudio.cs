@@ -22,6 +22,9 @@ internal sealed class SoundFlowAudio : IAudioOutput, IAudioDecoderFactory
     private SourceComponent? _component;
     private string? _deviceName;
 
+    /// <summary>Arka planda süren veya biten son aygıt denetimi; aygıt kapanınca sonucu sayılmaz.</summary>
+    private Task<bool>? _check;
+
     public IAudioDecoder Open(Stream stream)
     {
         // Biçim söylenmezse kitaplık sesi kendi basit süzgeciyle 48 kHz stereo yapar; özgün hızı açıkça istenir.
@@ -81,17 +84,47 @@ internal sealed class SoundFlowAudio : IAudioOutput, IAudioDecoderFactory
         }
     }
 
+    /// <summary>
+    /// Aygıt listesini okumak yaklaşık 50 ms sürer. Arayüzde yapılınca ekrandaki her hareket 2 saniyede bir takılıyordu
+    /// (22.12.2026, 4. madde); liste bu yüzden arka planda okunur ve burada bir önceki denetimin sonucu söylenir.
+    /// </summary>
     public bool IsHealthy()
+    {
+        if (_component is not { } component || component.SinceLastCall > StallLimit)
+        {
+            return false;
+        }
+
+        if (_check is { IsCompleted: false })
+        {
+            return true;
+        }
+
+        var isHealthy = _check?.Result ?? true;
+        _check = Task.Run(() => IsDevicePresent(component));
+        return isHealthy;
+    }
+
+    /// <summary>Kullanılan aygıt listeden kaybolduysa (kulaklık çıkarıldı) ses hoparlörden devam etmemelidir.</summary>
+    private bool IsDevicePresent(SourceComponent component)
     {
         lock (_lock)
         {
-            if (_device is null || _component is null || _engine is null || _component.SinceLastCall > StallLimit)
+            if (_engine is null || _component != component)
             {
-                return false;
+                return true;
             }
 
-            // Kullanılan aygıt listeden kaybolduysa (kulaklık çıkarıldı) ses hoparlörden devam etmemelidir.
-            _engine.UpdateAudioDevicesInfo();
+            try
+            {
+                _engine.UpdateAudioDevicesInfo();
+            }
+            catch (Exception exception) when (exception is not OutOfMemoryException)
+            {
+                // Liste okunamadıysa bir şey söylenemez; ses kesilirse bunu süre sınırı (StallLimit) yakalar.
+                return true;
+            }
+
             if (_deviceName is not null && _engine.PlaybackDevices.All(device => device.Name != _deviceName))
             {
                 return false;
@@ -159,6 +192,7 @@ internal sealed class SoundFlowAudio : IAudioOutput, IAudioDecoderFactory
 
         _device = null;
         _component = null;
+        _check = null;
     }
 
     private sealed class SourceComponent(AudioEngine engine, AudioFormat format, IAudioSource source) : SoundComponent(engine, format)

@@ -32,8 +32,9 @@ public sealed record AccentSwatch(string Color, string Name, IBrush Brush, IBrus
 /// <summary>Ayarlar'daki görünüm seçenekleri. Her değişiklik hemen uygulanır.</summary>
 public sealed partial class AppearanceViewModel : ObservableObject, IDisposable
 {
-    /// <summary>Kaydırıcı sürüklenirken her adım ayrı ayrı kaydedilmesin.</summary>
-    private readonly DispatcherTimer _apply = new() { Interval = TimeSpan.FromMilliseconds(120) };
+    /// <summary>Kaydırıcı oynarken renk hemen görünür; her adım ayrı ayrı kaydedilmesin diye kayıt, kaydırıcı durunca yapılır.</summary>
+    private readonly DispatcherTimer _apply = new() { Interval = TimeSpan.FromMilliseconds(300) };
+    private readonly ThemeService _theme;
     private readonly PreferencesService _preferences;
 
     /// <summary>Açılış ekranının tercihleri: ana renk ve bütün hesaplarda ortak olan kayıtlı renkler buradadır.</summary>
@@ -46,9 +47,9 @@ public sealed partial class AppearanceViewModel : ObservableObject, IDisposable
     private double _saturation;
     private double _lightness;
 
-    public AppearanceViewModel(PreferencesService preferences, WelcomePreferences welcome, LocalizationService localization)
+    public AppearanceViewModel(PreferencesService preferences, WelcomePreferences welcome, LocalizationService localization, ThemeService theme)
     {
-        (_preferences, _shared, _localization) = (preferences, welcome.Service, localization);
+        (_preferences, _shared, _localization, _theme) = (preferences, welcome.Service, localization, theme);
         _shownAccent = preferences.Current.Accent;
         _shownMain = _shared.Current.Accent;
         _shownSaved = _shared.Current.SavedAccents;
@@ -267,6 +268,7 @@ public sealed partial class AppearanceViewModel : ObservableObject, IDisposable
         OnPropertyChanged(name);
         _apply.Stop();
         _apply.Start();
+        _theme.PreviewAccent(ToHex(SliderColor));
         OnPropertyChanged(nameof(Preview));
         RefreshSaved();
     }

@@ -65,6 +65,9 @@ public sealed class WorkspaceHost(
 
     public event EventHandler? PreferencesChanged;
 
+    /// <summary>Kullanıcı bilgi bildirimlerini görmek istiyor mu?</summary>
+    public bool ShowsInfoNotices => _preferences?.Current.ShowsInfoNotices == true;
+
     /// <summary>Açık alanda X düğmesi tepsiye mi küçültüyor? Karşılama ekranında her zaman çıkar.</summary>
     public bool ClosesToTray => _preferences?.Current.ClosesToTray == true;
 
@@ -91,6 +94,7 @@ public sealed class WorkspaceHost(
         _preferences = scope.ServiceProvider.GetRequiredService<PreferencesService>();
         await _preferences.LoadAsync();
         await ShareSavedAccentsAsync(_preferences);
+        await FollowWelcomeLanguageAsync(_preferences);
         _preferences.Changed += OnPreferencesChanged;
         Apply(_preferences.Current);
         notifications.Use(scope.ServiceProvider.GetRequiredService<NotificationLog>(), _preferences);
@@ -136,6 +140,22 @@ public sealed class WorkspaceHost(
             var shared = welcome.Service.Current.SavedAccents;
             await account.UpdateAsync(current => current with { SavedAccents = [.. own.Where(color => !shared.Contains(color))] });
         }
+    }
+
+    /// <summary>
+    /// Açılış ekranında seçilen dil bütün hesaplara geçer (karar: 22.12.2026). Hesabın içinden sonradan seçilen dil yalnız o
+    /// hesapta kalır: hangisi daha yeniyse o geçerlidir. Açılış ekranında hiç dil seçilmediyse hesabın dili değişmez.
+    /// </summary>
+    private async Task FollowWelcomeLanguageAsync(PreferencesService account)
+    {
+        if (welcome.Service.Current.Language is { } language && ChosenAt(welcome.Service) is { } chosen
+            && !(ChosenAt(account) >= chosen))
+        {
+            await account.UpdateAsync(current => current with { Language = language });
+        }
+
+        static DateTimeOffset? ChosenAt(PreferencesService preferences) =>
+            preferences.Current.ChangedAt?.TryGetValue(nameof(AppPreferences.Language), out var time) == true ? time : null;
     }
 
     private async Task RestoreFullScreenAsync(Task loading, ShellViewModel shell)

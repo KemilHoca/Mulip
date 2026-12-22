@@ -49,6 +49,9 @@ public sealed class SplashScreen : Control
     /// <summary>Oynatılan süre (ms).</summary>
     public double Elapsed => _drawing.Elapsed;
 
+    /// <summary>Logo resminin, tasarımın bir birimine düşen ekran pikseli.</summary>
+    public double LogoDensity { get; private set; }
+
     public bool IsBursting => _isSkipped || Elapsed >= SplashDrawing.BurstStart;
 
     /// <summary>Beklemeden dağılma aşamasına geçer.</summary>
@@ -83,16 +86,25 @@ public sealed class SplashScreen : Control
     {
         base.OnSizeChanged(e);
         _visual?.Size = new Vector(e.NewSize.Width, e.NewSize.Height);
-        if (e.PreviousSize == default && e.NewSize.Width > 0)
+        if (e.NewSize.Width <= 0)
         {
-            var scale = SplashDrawing.LogoScale(e.NewSize.Width);
+            return;
+        }
+
+        // Pencere önce küçük açılıp sonra ekranı kaplayabilir. Resim ilk boyutta kalsaydı büyütülür ve bulanık görünürdü.
+        var pixels = TopLevel.GetTopLevel(this)?.RenderScaling ?? 1;
+        var density = SplashDrawing.LogoScale(e.NewSize.Width) * pixels;
+        if (density != LogoDensity)
+        {
+            LogoDensity = density;
             _visual?.SendHandlerMessage(new SplashDrawing.Logo(
-                Picture(LogoArt.MarkArea, scale, context => LogoArt.DrawMark(context, _accent, isShaded: true)),
-                Picture(SplashDrawing.WordArea, scale, context =>
+                Draw(LogoArt.MarkArea, density, context => LogoArt.DrawMark(context, _accent, isShaded: true)),
+                Draw(SplashDrawing.WordArea, density, context =>
                 {
                     LogoArt.DrawWord(context, Brushes.White, _accent);
                     LogoArt.DrawSubtitle(context, _accent);
-                })));
+                }),
+                pixels));
         }
     }
 
@@ -115,16 +127,21 @@ public sealed class SplashScreen : Control
         }
     }
 
-    /// <summary>Logonun parçaları bir kez, ekranın gerçek çözünürlüğünde resme çevrilir; her karede yeniden çizilmez.</summary>
-    private RenderTargetBitmap Picture(Rect area, double scale, Action<DrawingContext> draw)
+    /// <summary>
+    /// Logonun parçaları, ekranın gerçek çözünürlüğünde resme çevrilir; her karede yeniden çizilmez. Kenarlar tam piksele denk
+    /// getirilir, böylece duran logoda resmin her pikseli ekranın bir pikselidir.
+    /// </summary>
+    private static SplashDrawing.Picture Draw(Rect area, double density, Action<DrawingContext> draw)
     {
         area = area.Inflate(SplashDrawing.Margin);
-        var density = scale * (TopLevel.GetTopLevel(this)?.RenderScaling ?? 1);
-        var picture = new RenderTargetBitmap(new PixelSize((int)Math.Ceiling(area.Width * density), (int)Math.Ceiling(area.Height * density)));
+        var (left, top) = (Math.Floor(area.X * density), Math.Floor(area.Y * density));
+        var size = new PixelSize((int)(Math.Ceiling(area.Right * density) - left), (int)(Math.Ceiling(area.Bottom * density) - top));
+        area = new Rect(left / density, top / density, size.Width / density, size.Height / density);
+        var picture = new RenderTargetBitmap(size);
         using var context = picture.CreateDrawingContext();
         using var placed = context.PushTransform(Matrix.CreateTranslation(-area.X, -area.Y) * Matrix.CreateScale(density, density));
         draw(context);
-        return picture;
+        return new(picture, area);
     }
 }
 
@@ -190,8 +207,12 @@ internal sealed class SplashDrawing : CompositionCustomVisualHandler
         switch (message)
         {
             case Logo logo:
+                if (_logo is null)
+                {
+                    RegisterForNextAnimationFrameUpdate();
+                }
+
                 _logo = logo;
-                RegisterForNextAnimationFrameUpdate();
                 break;
             case Landing landing:
                 _flights = CreateFlights(landing.Specks);
@@ -292,15 +313,21 @@ internal sealed class SplashDrawing : CompositionCustomVisualHandler
         var reveal = Smooth(Phase(RevealStart, RevealEnd));
         var middle = LogoArt.MarkCentre.X + ((LogoArt.Lockup.Center.X - LogoArt.MarkCentre.X) * reveal);
         var growth = scale * (0.82 + (0.18 * Smooth(Phase(0, FadeInEnd * 1.6)))) * (1 + (Phase(BurstStart, UncoverEnd) * 0.12));
-        var place = Matrix.CreateTranslation(-middle, -LogoArt.MarkCentre.Y) * Matrix.CreateScale(growth, growth) * Matrix.CreateTranslation(centre.X, centre.Y);
+        var corner = new Point(centre.X - (middle * growth), centre.Y - (LogoArt.MarkCentre.Y * growth));
+        if (_elapsed is >= RevealEnd and <= BurstStart)
+        {
+            // Duran logo ekranın piksellerine oturur; yarım piksel kayması yazıyı bulanıklaştırırdı.
+            corner = new Point(Math.Round(corner.X * logo.Pixels) / logo.Pixels, Math.Round(corner.Y * logo.Pixels) / logo.Pixels);
+        }
+
+        var place = Matrix.CreateScale(growth, growth) * Matrix.CreateTranslation(corner.X, corner.Y);
         using var faded = context.PushOpacity(opacity, new Rect(size));
         if (reveal > 0)
         {
             // Yazı işaretin sağ kenarından doğar: solunda kalan kısmı görünmez.
             using var placed = context.PushPreTransform(place);
             using var clip = context.PushClip(new Rect(WordArea.X, 0, 2000, 1000));
-            var moved = WordArea.Translate(new Vector((WordArea.X - LogoArt.Lockup.Right) * (1 - reveal), 0));
-            context.DrawBitmap(logo.Word, moved.Inflate(Margin));
+            context.DrawBitmap(logo.Word.Image, logo.Word.Area.Translate(new Vector((WordArea.X - LogoArt.Lockup.Right) * (1 - reveal), 0)));
         }
 
         var turn = Matrix.CreateTranslation(-LogoArt.MarkCentre.X, -LogoArt.MarkCentre.Y)
@@ -308,7 +335,7 @@ internal sealed class SplashDrawing : CompositionCustomVisualHandler
             * Matrix.CreateTranslation(LogoArt.MarkCentre.X, LogoArt.MarkCentre.Y);
         using (context.PushPreTransform(turn * place))
         {
-            context.DrawBitmap(logo.Mark, LogoArt.MarkArea.Inflate(Margin));
+            context.DrawBitmap(logo.Mark.Image, logo.Mark.Area);
         }
     }
 
@@ -380,7 +407,11 @@ internal sealed class SplashDrawing : CompositionCustomVisualHandler
         (byte)(from.B + ((to.B - from.B) * amount)));
 
     /// <summary>Logonun çizilmiş parçaları.</summary>
-    public sealed record Logo(Bitmap Mark, Bitmap Word);
+    /// <param name="Pixels">Ekranın ölçeği: arayüzün bir birimine düşen piksel.</param>
+    public sealed record Logo(Picture Mark, Picture Word, double Pixels);
+
+    /// <param name="Area">Resmin, logonun kendi ölçülerindeki yeri.</param>
+    public sealed record Picture(Bitmap Image, Rect Area);
 
     /// <summary>Arkadaki ekranın hazır olduğunu ve parçacıklarının yerini bildirir.</summary>
     public sealed record Landing(IReadOnlyList<Speck> Specks);

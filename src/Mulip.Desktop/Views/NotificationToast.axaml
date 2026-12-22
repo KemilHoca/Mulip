@@ -5,7 +5,7 @@
              xmlns:services="using:Mulip.Desktop.Services"
              x:Class="Mulip.Desktop.Views.NotificationToast"
              x:DataType="services:NotificationService"
-             IsVisible="{Binding Current, Converter={x:Static ObjectConverters.IsNotNull}}">
+             x:Name="Root" IsVisible="False">
   <UserControl.Styles>
     <Style Selector="Border#Toast">
       <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
@@ -17,24 +17,26 @@
       <Setter Property="BorderBrush" Value="{DynamicResource Brush.Error}" />
     </Style>
   </UserControl.Styles>
-  <Border x:Name="Toast" HorizontalAlignment="Left" Padding="12,0,4,0"
-          Background="{DynamicResource Brush.SurfaceHover}" BorderThickness="1"
+  <Panel HorizontalAlignment="Left">
+  <!-- Zemin, simge ve yazı tıklamayı altındakine geçirir; yalnız düğmeler tıklanır. Zemin ayrıdır: yüzerken yalnız o saydamlaşır, yazı ve düğmeler okunur kalır. -->
+  <Border x:Name="ToastFill" IsHitTestVisible="False" Background="{DynamicResource Brush.SurfaceHover}" CornerRadius="{DynamicResource Radius.Panel}" />
+  <Border x:Name="Toast" Padding="12,0,4,0" BorderThickness="1"
           CornerRadius="{DynamicResource Radius.Panel}"
-          Classes.warning="{Binding Current.IsWarning, FallbackValue=False}"
-          Classes.failed="{Binding Current.IsError, FallbackValue=False}">
+          Classes.warning="{Binding #Root.Shown.IsWarning, FallbackValue=False}"
+          Classes.failed="{Binding #Root.Shown.IsError, FallbackValue=False}">
     <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12">
-      <Panel Grid.Column="0" VerticalAlignment="Center">
+      <Panel Grid.Column="0" VerticalAlignment="Center" IsHitTestVisible="False">
         <Path Classes="icon" Data="{DynamicResource Icon.Done}"
-              IsVisible="{Binding Current.IsInfo, FallbackValue=False}" />
+              IsVisible="{Binding #Root.Shown.IsInfo, FallbackValue=False}" />
         <Path Classes="icon" Data="{DynamicResource Icon.Warning}"
-              IsVisible="{Binding Current.IsWarning, FallbackValue=False}" />
+              IsVisible="{Binding #Root.Shown.IsWarning, FallbackValue=False}" />
         <Path Classes="icon" Data="{DynamicResource Icon.Error}"
-              IsVisible="{Binding Current.IsError, FallbackValue=False}" />
+              IsVisible="{Binding #Root.Shown.IsError, FallbackValue=False}" />
       </Panel>
-      <TextBlock Grid.Column="1" Margin="0,8" Text="{Binding Current.Text, FallbackValue=''}" TextWrapping="Wrap"
+      <TextBlock x:Name="ToastText" Grid.Column="1" IsHitTestVisible="False" Margin="0,8" Text="{Binding #Root.Shown.Text, FallbackValue=''}" TextWrapping="Wrap"
                  VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
       <Button x:Name="UndoLast" Grid.Column="2" Classes="link" VerticalAlignment="Center" Content="{DynamicResource Str.Undo_Undo}" Command="{Binding UndoCommand}"
-              IsVisible="{Binding Current.CanUndo, FallbackValue=False}" />
+              IsVisible="{Binding #Root.Shown.CanUndo, FallbackValue=False}" />
       <Button Grid.Column="3" Classes="icon" Command="{Binding DismissCommand}"
               ToolTip.Tip="{DynamicResource Str.Notice_Dismiss}"
               AutomationProperties.Name="{DynamicResource Str.Notice_Dismiss}">
@@ -42,4 +44,5 @@
       </Button>
     </Grid>
   </Border>
+  </Panel>
 </UserControl>
