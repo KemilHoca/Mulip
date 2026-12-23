@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using Avalonia;
@@ -166,12 +167,18 @@ internal sealed class ShellFixture : IDisposable
         Host.ShutDown();
     }
 
-    /// <summary>Dosya işlemi veya arama gecikmesi gibi arka plan işlerinin sonucunu bekler.</summary>
-    public async Task WaitAsync(Func<bool> condition, [CallerArgumentExpression(nameof(condition))] string text = "", int attempts = 500)
+    /// <summary>
+    /// Dosya işlemi veya arama gecikmesi gibi arka plan işlerinin sonucunu bekler. Durum oluşur oluşmaz sürer; sınır yalnız takılan
+    /// işi yakalar. GitHub'ın diski arada çok yavaşladığı için sınır geniştir (hesap kurma 8 saniyeyi aştı, 23.12.2026).
+    /// </summary>
+    public async Task WaitAsync(Func<bool> condition, [CallerArgumentExpression(nameof(condition))] string text = "")
     {
-        for (var attempt = 0; !condition(); attempt++)
+        var waited = Stopwatch.StartNew();
+        while (!condition())
         {
-            Assert.True(attempt < attempts, $"Beklenen durum oluşmadı: {text}");
+            Assert.True(
+                waited.Elapsed < TimeSpan.FromSeconds(45),
+                $"Beklenen durum oluşmadı: {text} (açılış adımı: {Welcome.Step?.GetType().Name}, açılıyor: {Welcome.IsOpening}, ileti: {Welcome.Message})");
             await Task.Delay(10, TestContext.Current.CancellationToken);
         }
 

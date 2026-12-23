@@ -165,7 +165,7 @@ public sealed class VideoUiTests : IDisposable
         shell.VisibleTexts();
         shell.Capture("canvas-formu");
         shell.Click("SaveForm");
-        await shell.WaitAsync(() => !shell.Dialogs.IsOpen, attempts: 3000);
+        await shell.WaitAsync(() => !shell.Dialogs.IsOpen);
         Assert.True(shell.VideoPlayers.Opened[0].IsDisposed);
         var canvas = Assert.Single(shell.Service.Current.Canvases, item => item.SongId == song);
         Assert.Equal((song, 3.5), (canvas.SongId, Math.Round(canvas.Info.Duration.TotalSeconds, 1)));
@@ -259,7 +259,7 @@ public sealed class VideoUiTests : IDisposable
     {
         shell.Files.Videos = [CreateClip("Konser.mkv", seconds: 3)];
         await shell.Player.AddVideoCommand.ExecuteAsync(null);
-        await shell.WaitAsync(() => shell.Service.Current.Videos.Any(video => video.Title == "Konser"), attempts: 3000);
+        await shell.WaitAsync(() => shell.Service.Current.Videos.Any(video => video.Title == "Konser"));
         var added = shell.Service.Current.Videos.Single(video => video.Title == "Konser");
         Assert.NotNull(added.PosterId);
         return added.Id;
