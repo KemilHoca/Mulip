@@ -5,14 +5,14 @@ Türkçe açıklaması olan önemli fonksiyonların listesi. Bu dosyayı VS Code
 > Bu dosya `tools/fonksiyon-dizini.ps1` ile otomatik oluşturulur; elle düzenlemeyin. Kod değişip bağlantılar birkaç satır kayarsa betiği yeniden çalıştırın:
 > `powershell -ExecutionPolicy Bypass -File tools/fonksiyon-dizini.ps1`
 
-Toplam **738** fonksiyon.
+Toplam **750** fonksiyon.
 
 ## İçindekiler
 
 - [Mulip.Desktop](#mulipdesktop) — Arayüz (ekranlar ve düğmelerin arkasındaki işler) (274)
 - [Mulip.Application](#mulipapplication) — Uygulama mantığı (kütüphane, oynatma, hesaplar, içe aktarma) (300)
-- [Mulip.Core](#mulipcore) — Çekirdek (temel kurallar ve veri yapıları) (30)
-- [Mulip.Infrastructure](#mulipinfrastructure) — Altyapı (dosyalar, şifreleme, ses ve video) (127)
+- [Mulip.Core](#mulipcore) — Çekirdek (temel kurallar ve veri yapıları) (31)
+- [Mulip.Infrastructure](#mulipinfrastructure) — Altyapı (dosyalar, şifreleme, ses ve video) (138)
 - [Mulip.Platform](#mulipplatform) — İşletim sistemi (Windows, Linux ve macOS bağlantıları) (7)
 
 ## Mulip.Desktop
@@ -706,9 +706,9 @@ _Uygulama mantığı (kütüphane, oynatma, hesaplar, içe aktarma)_
 
 ### [Demo/DemoWorkspaceService.cs](../src/Mulip.Application/Demo/DemoWorkspaceService.cs)
 
-- [**SeedAsync**](../src/Mulip.Application/Demo/DemoWorkspaceService.cs#L51) — Önce melodiler, sonra onları gösteren kayıtlar yazılır; kütüphanede dosyası olmayan şarkı oluşmaz.
-- [**SeedListeningAsync**](../src/Mulip.Application/Demo/DemoWorkspaceService.cs#L70) — Eski geçmiş, silinen kütüphanenin şarkılarına ait olduğu için örnekle değiştirilir.
-- [**EnsureDemo**](../src/Mulip.Application/Demo/DemoWorkspaceService.cs#L143) — Son savunma: örnek veri hiçbir koşulda gerçek hesaba yazılamaz.
+- [**SeedAsync**](../src/Mulip.Application/Demo/DemoWorkspaceService.cs#L52) — Önce melodiler, sonra onları gösteren kayıtlar yazılır; kütüphanede dosyası olmayan şarkı oluşmaz.
+- [**SeedListeningAsync**](../src/Mulip.Application/Demo/DemoWorkspaceService.cs#L71) — Eski geçmiş, silinen kütüphanenin şarkılarına ait olduğu için örnekle değiştirilir.
+- [**EnsureDemo**](../src/Mulip.Application/Demo/DemoWorkspaceService.cs#L144) — Son savunma: örnek veri hiçbir koşulda gerçek hesaba yazılamaz.
 
 ### [Diagnostics/ErrorReports.cs](../src/Mulip.Application/Diagnostics/ErrorReports.cs)
 
@@ -722,7 +722,7 @@ _Uygulama mantığı (kütüphane, oynatma, hesaplar, içe aktarma)_
 
 ### [Export/MusicExportModel.cs](../src/Mulip.Application/Export/MusicExportModel.cs)
 
-- [**ExportAsync**](../src/Mulip.Application/Export/MusicExportModel.cs#L76) — Mulip'in FLAC kopyasını istenen biçime çevirir ve etiketleri yazar. Kaynak dosya değişmez.
+- [**ExportAsync**](../src/Mulip.Application/Export/MusicExportModel.cs#L76) — Mulip'in kopyasını istenen biçime çevirir ve etiketleri yazar. Kaynak dosya değişmez.
 
 ### [Export/MusicExportService.cs](../src/Mulip.Application/Export/MusicExportService.cs)
 
@@ -735,7 +735,7 @@ _Uygulama mantığı (kütüphane, oynatma, hesaplar, içe aktarma)_
 ### [Import/ImportScanner.cs](../src/Mulip.Application/Import/ImportScanner.cs)
 
 - [**FilesIn**](../src/Mulip.Application/Import/ImportScanner.cs#L119) — Klasör düzenini korur: önce klasörün kendi dosyaları, sonra alt klasörler; ikisi de alfabetik.
-- [**EstimateArchive**](../src/Mulip.Application/Import/ImportScanner.cs#L181) — FLAC boyutu içeriğe bağlıdır; bu yalnız yer ayırmak ve kullanıcıyı uyarmak için bir tahmindir.
+- [**EstimateArchive**](../src/Mulip.Application/Import/ImportScanner.cs#L181) — MP3 ve AAC olduğu gibi kalır; FLAC'ın boyutu içeriğe bağlıdır. Bu yalnız yer ayırmak ve kullanıcıyı uyarmak için bir tahmindir.
 
 ### [Import/ImportService.cs](../src/Mulip.Application/Import/ImportService.cs)
 
@@ -759,14 +759,14 @@ _Uygulama mantığı (kütüphane, oynatma, hesaplar, içe aktarma)_
 
 ### [Import/MediaContracts.cs](../src/Mulip.Application/Import/MediaContracts.cs)
 
-- [**ConvertAsync**](../src/Mulip.Application/Import/MediaContracts.cs#L76) — Kaynağı etiketsiz FLAC'a dönüştürür ve çıktıyı baştan sona çözerek doğrular. Kaynağa yazmaz.
-- [**AnalyzeAsync**](../src/Mulip.Application/Import/MediaContracts.cs#L88) — Tek dosya için Track Gain, birden çok dosya için Album Gain.
-- [**ToJpeg**](../src/Mulip.Application/Import/MediaContracts.cs#L95) — Görseli JPG'ye dönüştürür: kalite 92, aynı çözünürlük, EXIF'siz, saydamlık siyah.
-- [**PublicPathOf**](../src/Mulip.Application/Import/MediaContracts.cs#L123) — İşletim sisteminin okuyabileceği dosya yolu; şifreli dosyada `null`.
-- [**CreateWorkFile**](../src/Mulip.Application/Import/MediaContracts.cs#L137) — Dönüştürme için benzersiz geçici dosya yolu.
-- [**Commit**](../src/Mulip.Application/Import/MediaContracts.cs#L141) — Hazır dosyayı kalıcı yerine taşır.
-- [**OpenAudio**](../src/Mulip.Application/Import/MediaContracts.cs#L147) — Müziği ileri sarılabilir akış olarak açar. Şifreli hesaplar da ileride aynı yoldan açılacak.
-- [**ClearWorkFiles**](../src/Mulip.Application/Import/MediaContracts.cs#L155) — Önceki çalışmadan kalan geçici dosyaları siler.
+- [**ConvertAsync**](../src/Mulip.Application/Import/MediaContracts.cs#L77) — Kaynağın etiketsiz kopyasını oluşturur ve baştan sona çözerek doğrular: MP3 ve AAC olduğu gibi kalır, diğerleri FLAC olur. Kaynağa yazmaz.
+- [**AnalyzeAsync**](../src/Mulip.Application/Import/MediaContracts.cs#L89) — Tek dosya için Track Gain, birden çok dosya için Album Gain.
+- [**ToJpeg**](../src/Mulip.Application/Import/MediaContracts.cs#L96) — Görseli JPG'ye dönüştürür: kalite 92, aynı çözünürlük, EXIF'siz, saydamlık siyah.
+- [**PublicPathOf**](../src/Mulip.Application/Import/MediaContracts.cs#L124) — İşletim sisteminin okuyabileceği dosya yolu; şifreli dosyada `null`.
+- [**CreateWorkFile**](../src/Mulip.Application/Import/MediaContracts.cs#L138) — Dönüştürme için benzersiz geçici dosya yolu.
+- [**Commit**](../src/Mulip.Application/Import/MediaContracts.cs#L143) — Hazır dosyayı kalıcı yerine taşır.
+- [**OpenAudio**](../src/Mulip.Application/Import/MediaContracts.cs#L150) — Müziği ileri sarılabilir akış olarak açar. Şifreli hesaplar da ileride aynı yoldan açılacak.
+- [**ClearWorkFiles**](../src/Mulip.Application/Import/MediaContracts.cs#L158) — Önceki çalışmadan kalan geçici dosyaları siler.
 
 ### [Integrity/IntegrityModel.cs](../src/Mulip.Application/Integrity/IntegrityModel.cs)
 
@@ -1075,6 +1075,10 @@ _Uygulama mantığı (kütüphane, oynatma, hesaplar, içe aktarma)_
 
 _Çekirdek (temel kurallar ve veri yapıları)_
 
+### [Library/ArchiveFormat.cs](../src/Mulip.Core/Library/ArchiveFormat.cs)
+
+- [**ExtensionOf**](../src/Mulip.Core/Library/ArchiveFormat.cs#L16) — Kaydın dosya uzantısı; kopyanın kodlamasından bulunur, ayrıca saklanmaz.
+
 ### [Library/GenreCatalog.cs](../src/Mulip.Core/Library/GenreCatalog.cs)
 
 - [**readonly**](../src/Mulip.Core/Library/GenreCatalog.cs#L62) — Müzik dosyalarında aynı tür için kullanılan başka adlar. Yalnız gerçekten aynı anlama gelenler yazılır; "Indie Pop" gibi daha dar bir tür kendi adıyla kalır.
@@ -1212,6 +1216,18 @@ _Altyapı (dosyalar, şifreleme, ses ve video)_
 
 - [**MirrorPath**](../src/Mulip.Infrastructure/Accounts/VaultManifest.cs#L20) — Aynı baytların ikinci kopyası; tek dosya bozulursa içerik buradan onarılır.
 
+### [Audio/AacDecoder.cs](../src/Mulip.Infrastructure/Audio/AacDecoder.cs)
+
+- [**Skip**](../src/Mulip.Infrastructure/Audio/AacDecoder.cs#L113) — Parçanın başı ile istenen yer arasındaki sesi atar.
+- [**Stop**](../src/Mulip.Infrastructure/Audio/AacDecoder.cs#L175) — Akışı bırakır; okuyan iş parçacığı bitmeden akışa yeniden dokunulmaz.
+
+### [Audio/AacIndex.cs](../src/Mulip.Infrastructure/Audio/AacIndex.cs)
+
+- [**WritePriming**](../src/Mulip.Infrastructure/Audio/AacIndex.cs#L59) — Yeni yazılmış dosyada baştaki dolgunun uzunluğunu düzeltir. Yalnız henüz yerine konmamış geçici dosyada kullanılır.
+- [**FragmentFor**](../src/Mulip.Infrastructure/Audio/AacIndex.cs#L81) — Konumdan en az bir paket önce başlayan parça. AAC'de bir paket ancak öncekiyle birlikte doğru çözülür; ilk paket ısınmadır.
+- [**ReadPriming**](../src/Mulip.Infrastructure/Audio/AacIndex.cs#L127) — Kodlayıcının başa eklediği, duyulmaması gereken örnek sayısı.
+- [**ReadConfig**](../src/Mulip.Infrastructure/Audio/AacIndex.cs#L140) — MPEG-4 ses ayarı: 5 bit tür (2 = LC), 4 bit hız, 4 bit kanal, 1 bit paket uzunluğu.
+
 ### [Audio/AudioContracts.cs](../src/Mulip.Infrastructure/Audio/AudioContracts.cs)
 
 - [**Render**](../src/Mulip.Infrastructure/Audio/AudioContracts.cs#L28) — Ses iş parçacığında çağrılır; beklemez ve hata fırlatmaz.
@@ -1219,6 +1235,10 @@ _Altyapı (dosyalar, şifreleme, ses ve video)_
 ### [Audio/InterfaceSounds.cs](../src/Mulip.Infrastructure/Audio/InterfaceSounds.cs)
 
 - [**Render**](../src/Mulip.Infrastructure/Audio/InterfaceSounds.cs#L57) — Bilgi tek yumuşak ton, uyarı iki eşit ton, hata alçalan iki tondur; düzeyler sesle de ayırt edilir.
+
+### [Audio/Mp3Decoder.cs](../src/Mulip.Infrastructure/Audio/Mp3Decoder.cs)
+
+- [**CountLost**](../src/Mulip.Infrastructure/Audio/Mp3Decoder.cs#L71) — Ortadan başlayınca ilk kareler, verileri önceki karelerde kaldığı için sessizce atlanır. Kısa bir bölüm sonuna kadar çözülür; eksik çıkan kare sayısı, atlananların sayısıdır.
 
 ### [Audio/PlaybackEngine.cs](../src/Mulip.Infrastructure/Audio/PlaybackEngine.cs)
 
@@ -1238,7 +1258,7 @@ _Altyapı (dosyalar, şifreleme, ses ve video)_
 
 ### [Audio/SoundFlowAudio.cs](../src/Mulip.Infrastructure/Audio/SoundFlowAudio.cs)
 
-- [**ReadFormat**](../src/Mulip.Infrastructure/Audio/SoundFlowAudio.cs#L149) — FLAC'ın zorunlu ilk bloğundan (STREAMINFO) örnekleme hızını ve kanal sayısını okur.
+- [**ReadFormat**](../src/Mulip.Infrastructure/Audio/SoundFlowAudio.cs#L155) — FLAC'ın zorunlu ilk bloğundan (STREAMINFO) veya MP3'ün ilk karesinden örnekleme hızını ve kanal sayısını okur.
 
 ### [Audio/Voice.cs](../src/Mulip.Infrastructure/Audio/Voice.cs)
 
@@ -1282,33 +1302,40 @@ _Altyapı (dosyalar, şifreleme, ses ve video)_
 
 ### [Library/JsonLibraryRepository.cs](../src/Mulip.Infrastructure/Library/JsonLibraryRepository.cs)
 
-- [**LoadAsync**](../src/Mulip.Infrastructure/Library/JsonLibraryRepository.cs#L24) — Kütüphanenin library.json dosyasını okur. Okunan içerik hatırlanır; kaydederken dosyanın dışarıdan değişip değişmediği buna bakılarak anlaşılır.
-- [**SaveAsync**](../src/Mulip.Infrastructure/Library/JsonLibraryRepository.cs#L53) — Kütüphaneyi kaydeder. Dosya bu arada başka bir program tarafından değiştirildiyse üzerine yazmaz, hata verir. Kaydetmeden önce mevcut dosya önceki sürüm olarak saklanır.
-- [**LoadPreviousAsync**](../src/Mulip.Infrastructure/Library/JsonLibraryRepository.cs#L78) — Kurtarma için saklanan önceki geçerli sürümü okur; yoksa veya o da bozuksa null döner.
-- [**ReplaceCorruptAsync**](../src/Mulip.Infrastructure/Library/JsonLibraryRepository.cs#L92) — Bozuk dosyanın tarihli kopyasını alır, sonra yeni veriyi yazar. Kopya alınamazsa bozuk dosyaya dokunulmaz.
+- [**LoadAsync**](../src/Mulip.Infrastructure/Library/JsonLibraryRepository.cs#L28) — Kütüphanenin library.json dosyasını okur. Okunan içerik hatırlanır; kaydederken dosyanın dışarıdan değişip değişmediği buna bakılarak anlaşılır.
+- [**SaveAsync**](../src/Mulip.Infrastructure/Library/JsonLibraryRepository.cs#L57) — Kütüphaneyi kaydeder. Dosya bu arada başka bir program tarafından değiştirildiyse üzerine yazmaz, hata verir. Kaydetmeden önce mevcut dosya önceki sürüm olarak saklanır.
+- [**LoadPreviousAsync**](../src/Mulip.Infrastructure/Library/JsonLibraryRepository.cs#L82) — Kurtarma için saklanan önceki geçerli sürümü okur; yoksa veya o da bozuksa null döner.
+- [**ReplaceCorruptAsync**](../src/Mulip.Infrastructure/Library/JsonLibraryRepository.cs#L96) — Bozuk dosyanın tarihli kopyasını alır, sonra yeni veriyi yazar. Kopya alınamazsa bozuk dosyaya dokunulmaz.
+
+### [Media/AsfHeader.cs](../src/Mulip.Infrastructure/Media/AsfHeader.cs)
+
+- [**UpdateFileSize**](../src/Mulip.Infrastructure/Media/AsfHeader.cs#L23) — Etiketler yazıldıktan sonra WMA başlığındaki dosya boyutunu düzeltir; sese ve etiketlere dokunmaz.
 
 ### [Media/AudioConverter.cs](../src/Mulip.Infrastructure/Media/AudioConverter.cs)
 
-- [**VerifyAsync**](../src/Mulip.Infrastructure/Media/AudioConverter.cs#L62) — FLAC'ı hata toleranssız çözer. Kayıpsız kaynakta çözülmüş sesin kaynakla aynı olduğunu, kayıplıda sürenin eksilmediğini doğrular.
-- [**ExpectedDurationAsync**](../src/Mulip.Infrastructure/Media/AudioConverter.cs#L92) — Bazı videolar yalnız dosyanın toplam süresini yazar; ses görüntüden kısaysa sağlam kopya eksik sanılırdı. Onlarda sesin gerçek uzunluğu baştan sona çözülerek ölçülür.
+- [**CopiesOf**](../src/Mulip.Infrastructure/Media/AudioConverter.cs#L92) — Kaynağın denenecek kopyalama yolları; yeniden kodlanması gereken biçimde `null`. AAC'nin yalnız yaygın türü (LC) kopyalanır: HE-AAC'de paket uzunluğu ve hız farklıdır, onlar FLAC olur.
+- [**MeasureAsync**](../src/Mulip.Infrastructure/Media/AudioConverter.cs#L193) — Çözülen sesin özeti ve gerçek uzunluğu. Dosya bozuksa kaynakta da kopyada da aynı yerde aynı sonuç çıkar.
+- [**VerifyAsync**](../src/Mulip.Infrastructure/Media/AudioConverter.cs#L223) — FLAC'ı hata toleranssız çözer. Kayıpsız kaynakta çözülmüş sesin kaynakla aynı olduğunu, kayıplıda sürenin eksilmediğini doğrular.
+- [**ExpectedDurationAsync**](../src/Mulip.Infrastructure/Media/AudioConverter.cs#L253) — Bazı videolar yalnız dosyanın toplam süresini yazar; ses görüntüden kısaysa sağlam kopya eksik sanılırdı. Bazı seslerde de süre yalnız tahmindir. Onlarda sesin gerçek uzunluğu baştan sona çözülerek ölçülür.
 
 ### [Media/AudioExporter.cs](../src/Mulip.Infrastructure/Media/AudioExporter.cs)
 
-- [**WriteAdditional**](../src/Mulip.Infrastructure/Media/AudioExporter.cs#L181) — `MediaReader` bu adları ATL'nin kendi alanlarından üretir; geri yazarken de oraya gider.
-- [**FindMissing**](../src/Mulip.Infrastructure/Media/AudioExporter.cs#L201) — Desteklenen alanlar varsayılmaz: dosya yeniden okunur ve eksikler bulunur.
+- [**WriteAdditional**](../src/Mulip.Infrastructure/Media/AudioExporter.cs#L198) — `MediaReader` bu adları ATL'nin kendi alanlarından üretir; geri yazarken de oraya gider.
+- [**FindMissing**](../src/Mulip.Infrastructure/Media/AudioExporter.cs#L218) — Desteklenen alanlar varsayılmaz: dosya yeniden okunur ve eksikler bulunur.
 
 ### [Media/AudioProbe.cs](../src/Mulip.Infrastructure/Media/AudioProbe.cs)
 
-- [**ReadTags**](../src/Mulip.Infrastructure/Media/AudioProbe.cs#L78) — OGG etiketleri akışta, diğerleri dosya düzeyinde bulunur.
+- [**ReadTags**](../src/Mulip.Infrastructure/Media/AudioProbe.cs#L85) — OGG etiketleri akışta, diğerleri dosya düzeyinde bulunur.
 
 ### [Media/FfmpegRunner.cs](../src/Mulip.Infrastructure/Media/FfmpegRunner.cs)
 
 - [**Find**](../src/Mulip.Infrastructure/Media/FfmpegRunner.cs#L26) — Yayında uygulamanın yanındaki `ffmpeg`, geliştirmede depodaki `tools/ffmpeg` klasörü.
-- [**Start**](../src/Mulip.Infrastructure/Media/FfmpegRunner.cs#L138) — Çıktısı oynatılırken okunacak süreci başlatır. Çağıran okumayı bırakınca süreç bekler; işi bitince `Release` çağrılmalıdır.
-- [**Dispose**](../src/Mulip.Infrastructure/Media/FfmpegRunner.cs#L182) — Uygulama kapanırken arkada çalışan FFmpeg süreci bırakmaz.
-- [**ThrowIfDisposed**](../src/Mulip.Infrastructure/Media/FfmpegRunner.cs#L225) — Uygulama kapandığı için kesilen iş, dosyanın hatası değildir.
-- [**StopAsync**](../src/Mulip.Infrastructure/Media/FfmpegRunner.cs#L248) — Yarım bırakılan süreç çıktı dosyasını tutmaya devam etmesin.
-- [**LastLine**](../src/Mulip.Infrastructure/Media/FfmpegRunner.cs#L265) — Hata iletisinden dosya yolunu taşımayan son satır.
+- [**Start**](../src/Mulip.Infrastructure/Media/FfmpegRunner.cs#L139) — Çıktısı oynatılırken okunacak süreci başlatır. Çağıran okumayı bırakınca süreç bekler; işi bitince `Release` çağrılmalıdır.
+- [**Kill**](../src/Mulip.Infrastructure/Media/FfmpegRunner.cs#L178) — Süreci durdurur ama boruları açık bırakır; onlara yazan iş parçacığı önce kendini bitirebilsin.
+- [**Dispose**](../src/Mulip.Infrastructure/Media/FfmpegRunner.cs#L191) — Uygulama kapanırken arkada çalışan FFmpeg süreci bırakmaz.
+- [**ThrowIfDisposed**](../src/Mulip.Infrastructure/Media/FfmpegRunner.cs#L234) — Uygulama kapandığı için kesilen iş, dosyanın hatası değildir.
+- [**StopAsync**](../src/Mulip.Infrastructure/Media/FfmpegRunner.cs#L257) — Yarım bırakılan süreç çıktı dosyasını tutmaya devam etmesin.
+- [**LastLine**](../src/Mulip.Infrastructure/Media/FfmpegRunner.cs#L274) — Hata iletisinden dosya yolunu taşımayan son satır.
 
 ### [Media/ManagedFolder.cs](../src/Mulip.Infrastructure/Media/ManagedFolder.cs)
 
@@ -1341,12 +1368,12 @@ _Altyapı (dosyalar, şifreleme, ses ve video)_
 
 ### [PlainAccounts/Backup/PlainBackupFormat.cs](../src/Mulip.Infrastructure/PlainAccounts/Backup/PlainBackupFormat.cs)
 
-- [**Finish**](../src/Mulip.Infrastructure/PlainAccounts/Backup/PlainBackupFormat.cs#L84) — Listeyi yazar ve ZIP'i tamamlar. Çağrılmadan kapanan dosya geçerli bir yedek olmaz.
-- [**Open**](../src/Mulip.Infrastructure/PlainAccounts/Backup/PlainBackupFormat.cs#L156) — Açık kaldığı sürece dosya değiştirilemez.
-- [**VerifyAsync**](../src/Mulip.Infrastructure/PlainAccounts/Backup/PlainBackupFormat.cs#L228) — Bütün parçaların boyutunu ve özetini listeyle karşılaştırır; ZIP'te fazladan parça olmadığını denetler.
-- [**ExtractAsync**](../src/Mulip.Infrastructure/PlainAccounts/Backup/PlainBackupFormat.cs#L248) — Dosyayı hesap klasöründeki aynı göreli yerine yazar ve özetini denetler.
-- [**ReadAllAsync**](../src/Mulip.Infrastructure/PlainAccounts/Backup/PlainBackupFormat.cs#L260) — Küçük bir dosyayı (ör. `account.json`) özetini denetleyerek belleğe okur.
-- [**SafePath**](../src/Mulip.Infrastructure/PlainAccounts/Backup/PlainBackupFormat.cs#L280) — Göreli ad, kökün dışına çıkamaz; ZIP'teki ad hiçbir zaman yol olarak kullanılmaz.
+- [**Finish**](../src/Mulip.Infrastructure/PlainAccounts/Backup/PlainBackupFormat.cs#L87) — Listeyi yazar ve ZIP'i tamamlar. Çağrılmadan kapanan dosya geçerli bir yedek olmaz.
+- [**Open**](../src/Mulip.Infrastructure/PlainAccounts/Backup/PlainBackupFormat.cs#L159) — Açık kaldığı sürece dosya değiştirilemez.
+- [**VerifyAsync**](../src/Mulip.Infrastructure/PlainAccounts/Backup/PlainBackupFormat.cs#L231) — Bütün parçaların boyutunu ve özetini listeyle karşılaştırır; ZIP'te fazladan parça olmadığını denetler.
+- [**ExtractAsync**](../src/Mulip.Infrastructure/PlainAccounts/Backup/PlainBackupFormat.cs#L251) — Dosyayı hesap klasöründeki aynı göreli yerine yazar ve özetini denetler.
+- [**ReadAllAsync**](../src/Mulip.Infrastructure/PlainAccounts/Backup/PlainBackupFormat.cs#L263) — Küçük bir dosyayı (ör. `account.json`) özetini denetleyerek belleğe okur.
+- [**SafePath**](../src/Mulip.Infrastructure/PlainAccounts/Backup/PlainBackupFormat.cs#L283) — Göreli ad, kökün dışına çıkamaz; ZIP'teki ad hiçbir zaman yol olarak kullanılmaz.
 
 ### [PlainAccounts/Backup/PlainBackups.cs](../src/Mulip.Infrastructure/PlainAccounts/Backup/PlainBackups.cs)
 

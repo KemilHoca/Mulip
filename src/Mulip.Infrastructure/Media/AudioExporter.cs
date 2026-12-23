@@ -7,7 +7,7 @@ using Mulip.Core.Lyrics;
 
 namespace Mulip.Infrastructure.Media;
 
-/// <summary>FLAC arşivini dışa aktarma biçimlerine çevirir. FLAC'ın kendisi yeniden kodlanmaz, kopyalanır.</summary>
+/// <summary>Mulip'in kopyasını dışa aktarma biçimlerine çevirir. Kopya zaten istenen biçimdeyse yeniden kodlanmaz.</summary>
 public sealed class AudioExporter(FfmpegRunner ffmpeg) : IAudioExporter
 {
     private readonly AudioProbe _probe = new(ffmpeg);
@@ -17,20 +17,25 @@ public sealed class AudioExporter(FfmpegRunner ffmpeg) : IAudioExporter
     public async Task<IReadOnlyList<ExportField>> ExportAsync(
         string source, string target, MusicFormat format, SongTags tags, IProgress<double>? progress = null, CancellationToken cancellationToken = default)
     {
-        if (format == MusicFormat.Flac)
+        if (CopiedFormatOf(source) == format)
         {
             await CopyAsync(source, target, cancellationToken).ConfigureAwait(false);
         }
         else
         {
             var probed = await _probe.ProbeAsync(source, cancellationToken).ConfigureAwait(false);
+
+            // Mulip'in AAC kopyası parçalıdır; ses aynı kalır, dosya her programın açabildiği sıradan M4A olur.
+            var encoding = format == MusicFormat.M4a && probed.Info.Codec == "aac"
+                ? ["-c:a", "copy", "-movflags", "+faststart", "-f", "ipod"]
+                : Encoding(format, probed.Info);
             await RunAsync(
                 ["-nostdin", "-hide_banner", "-v", "error", "-n", "-progress", "pipe:1", "-nostats",
-                    .. FfmpegRunner.Input(source, "flac"),
+                    .. FfmpegRunner.Input(source, FfmpegRunner.AudioFormats),
                     "-map", "0:a:0", "-map_metadata", "-1",
 
                     // FFmpeg kendi adını yazmaz; WAV'da bu etiket, ATL'nin zengin etiket eklemesini engelliyordu.
-                    "-fflags", "+bitexact", "-flags:a", "+bitexact", .. Encoding(format, probed.Info), $"file:{target}"],
+                    "-fflags", "+bitexact", "-flags:a", "+bitexact", .. encoding, $"file:{target}"],
                 position => progress?.Report(probed.Duration > TimeSpan.Zero ? Math.Clamp(position / probed.Duration, 0, 1) : 0),
                 cancellationToken).ConfigureAwait(false);
         }
@@ -80,8 +85,16 @@ public sealed class AudioExporter(FfmpegRunner ffmpeg) : IAudioExporter
         }
     }
 
+    private static MusicFormat? CopiedFormatOf(string source) => Path.GetExtension(source) switch
+    {
+        ArchiveFormat.Flac => MusicFormat.Flac,
+        ArchiveFormat.Mp3 => MusicFormat.Mp3,
+        _ => null,
+    };
+
     private static string[] Encoding(MusicFormat format, AudioInfo audio) => format switch
     {
+        MusicFormat.Flac => ["-c:a", "flac", "-sample_fmt", "s16", "-f", "flac"],
         MusicFormat.Mp3 => ["-c:a", "libmp3lame", "-b:a", "320k", "-f", "mp3"],
         MusicFormat.Wav => ["-c:a", audio.BitDepth > 16 ? "pcm_s24le" : "pcm_s16le", "-f", "wav"],
         MusicFormat.M4a => ["-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", "-f", "ipod"],
@@ -149,6 +162,10 @@ public sealed class AudioExporter(FfmpegRunner ffmpeg) : IAudioExporter
             if (format == MusicFormat.Wav)
             {
                 WavChunks.MoveTagsAfterAudio(path);
+            }
+            else if (format == MusicFormat.Wma)
+            {
+                AsfHeader.UpdateFileSize(path);
             }
 
             return FindMissing(new Track(path), tags);

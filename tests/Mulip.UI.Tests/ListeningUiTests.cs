@@ -239,7 +239,7 @@ public sealed class ListeningUiTests
         // Mesaj kapandıktan sonra da Ctrl+Z geri alır, Ctrl+Y yineler (23.12.2026).
         await shell.WaitAsync(() => shell.ViewModel.Notifications.Current is { CanUndo: true });
         shell.ViewModel.Notifications.Dismiss();
-        Assert.Equal("Geri al: geçmişten silme (Ctrl+Z)", shell.ViewModel.UndoText);
+        Assert.Equal(ShortcutText.For("Geri al: geçmişten silme (Ctrl+Z)", OperatingSystem.IsMacOS()), shell.ViewModel.UndoText);
         shell.Window.KeyPressQwerty(PhysicalKey.Z, RawInputModifiers.Control);
         await shell.WaitAsync(() => page.Items.OfType<HistoryRow>().Count() == all && shell.ViewModel.RedoCommand.CanExecute(null));
         shell.Window.KeyPressQwerty(PhysicalKey.Y, RawInputModifiers.Control);

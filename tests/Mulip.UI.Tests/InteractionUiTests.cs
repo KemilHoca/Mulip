@@ -240,6 +240,15 @@ public sealed class InteractionUiTests
             .Where(style => style.Source?.ToString().EndsWith("Motion.axaml", StringComparison.Ordinal) == true);
         Assert.Single(menus);
 
+        // Uygulama açılışındaki sayfa geçişi bitmeden başlanırsa saydamlık zaten sıfırdır ve değişmediği için görülmez.
+        for (var frame = 0; frame < 100 && host.Opacity < 1; frame++)
+        {
+            await Task.Delay(20, TestContext.Current.CancellationToken);
+            shell.Settle();
+        }
+
+        Assert.Equal(1, host.Opacity);
+
         // Geçiş gerçek saatle ilerler; makine meşgulken bakana kadar bitebilir. Bu yüzden görülen en düşük saydamlık izlenir.
         var lowest = 1.0;
         host.PropertyChanged += (_, e) => lowest = e.Property == Visual.OpacityProperty ? Math.Min(lowest, host.Opacity) : lowest;

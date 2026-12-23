@@ -139,10 +139,10 @@ internal sealed class GuardedMedia(IMediaStore inner, FolderGuard guard) : IMedi
         return inner.CreateWorkFile(extension);
     }
 
-    public void Commit(string workFile, Guid id)
+    public void Commit(string workFile, Guid id, string extension)
     {
         guard.Check();
-        inner.Commit(workFile, id);
+        inner.Commit(workFile, id, extension);
     }
 
     public string PathOf(Guid id) => inner.PathOf(id);

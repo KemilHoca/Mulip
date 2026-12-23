@@ -116,9 +116,11 @@ Her şarkı başlangıçta bağımsız **Single** durumundadır; bu durum otomat
 
 ### 7.1 Ses formatları ve saklama
 
-İçe alma: MP3, WAV, FLAC, M4A, OGG, WMA. Her kaynak, uygulamanın yönettiği kopyaya dönüştürülür ve arşivde FLAC olarak tutulur; kaynak dosya değiştirilmez, taşınmaz veya silinmez. İç FLAC dosyalarında açıklayıcı metadata etiketi/kapak tutulmaz; JSON kaynak kayıt kabul edilir. Dosya adı yalnız UUID'dir: `{UUID}.flac.enc`.
+İçe alma: MP3, WAV, FLAC, M4A, OGG, WMA. Her kaynağın, uygulamanın yönettiği bir kopyası oluşturulur; kaynak dosya değiştirilmez, taşınmaz veya silinmez. İç kopyalarda açıklayıcı metadata etiketi/kapak tutulmaz; JSON kaynak kayıt kabul edilir. Dosya adı yalnız UUID'dir: `{UUID}.flac`, `{UUID}.mp3` veya `{UUID}.m4a` (şifreli hesapta sonuna `.enc` gelir).
 
-Kayıplı kaynaktan FLAC'a dönüşüm kaybolmuş ses bilgisini geri getirmez; çözümlenmiş sinyali FLAC kabında saklar.
+**[ONAYLANDI — 23.12.2026] Kopyanın biçimi.** Yeni eklenen MP3 ve AAC (M4A) olduğu gibi kalır: ses yeniden sıkıştırılmaz, dosya büyümez. Diğer her şey (WAV, FLAC, OGG, WMA, ALAC) FLAC olur. Bu karardan önce eklenen şarkılara dokunulmaz; eski FLAC kopyalar ile yeni dosyalar yan yana çalışır. MP3 veya AAC kopyanın sesi kaynakla birebir aynı çıkmazsa ya da oynatıcı onu açamazsa o şarkı FLAC olarak saklanır. AAC'nin HE-AAC türü de FLAC olur.
+
+Kayıplı kaynaktan FLAC'a dönüşüm (OGG, WMA) kaybolmuş ses bilgisini geri getirmez; çözümlenmiş sinyali FLAC kabında saklar.
 
 - **[ONAYLANDI — 21.12.2026] Videodan ses alma.** İçe Aktar ekranında tek tek seçilen veya bırakılan videonun (MP4, MOV, MKV, AVI, WebM, WMV, MPEG/MPG, FLV, 3GP) ilk ses kanalı şarkı olarak eklenir; görüntüsü saklanmaz ve Videolar sayfasına girmez. Video dosyası değişmez. İçinde ses yoksa ekran bunu yazar.
 - **[KARAR — 21.12.2026]** Klasör seçilince içindeki videolar atlanır ve sayısı yazılır; klip klasörleri istenmeden şarkı listesine karışmaz.
@@ -150,7 +152,7 @@ Bulk alanlar: başlık, birincil/konuk sanatçılar, albüm, tür(ler), yayın t
 
 ### 7.5 ReplayGain ve teknik bilgi
 
-İçe aktarmada ses analizi yapılır; Track Gain varsayılan, Album Gain seçilebilir. Normalizasyon açılıp kapatılabilir; kaynak/arşiv FLAC değişmez. Analiz hatası içe aktarmayı engellemez. Albüm üyeliği sonradan kurulduğunda album gain analizi gerektiğinde yeniden hesaplanır. Kaynak ve arşiv teknik bilgileri ayrı, salt okunur tutulur; şarkı ayrıntılarında görüntülenir.
+İçe aktarmada ses analizi yapılır; Track Gain varsayılan, Album Gain seçilebilir. Normalizasyon açılıp kapatılabilir; kaynak ve arşiv dosyası değişmez. Analiz hatası içe aktarmayı engellemez. Albüm üyeliği sonradan kurulduğunda album gain analizi gerektiğinde yeniden hesaplanır. Kaynak ve arşiv teknik bilgileri ayrı, salt okunur tutulur; şarkı ayrıntılarında görüntülenir.
 
 ### 7.6 Kuyruk ve hata kurtarma
 
@@ -277,7 +279,7 @@ Grafikler: çizgi, sütun, yatay çubuk, pasta/halka, alan. Grafik tipi ve seçe
 
 Varsayılan saklama 30 gün; 7/14/30/60/90/180/sınırsız. Süre her öğenin silinme anından başlar. Öğeler en yeni silinen ilk; kalan süre; ad/sanatçı/silme tarihi sıralaması; arama ve birleşik filtre. Tekli/toplu geri yükleme ve kalıcı silme; tümünü boşaltma onay gerektirir. Toplu işlem raporu başarı/başarısız öğeleri gösterir. Süre dolan kayıtlar sonraki açılışta temizlenir ve bildirim gösterilir.
 
-Şarkı Çöp Kutusu'na taşınınca FLAC ve ilişkili medya da birlikte tutulur; albüm/liste bağlantıları kaldırılır; history snapshot korunur; istatistikler yeniden hesaplanır. Geri yüklemede önceki albüm/liste ilişkileri doğrulanır; geçersizse güvenli varsayılanlara düşülür ve raporlanır: eksik kapak varsayılan, eksik artist Unknown Artist, eksik album bağımsız Single, mevcut olmayan listeye bağlanmama.
+Şarkı Çöp Kutusu'na taşınınca müzik dosyası ve ilişkili medya da birlikte tutulur; albüm/liste bağlantıları kaldırılır; history snapshot korunur; istatistikler yeniden hesaplanır. Geri yüklemede önceki albüm/liste ilişkileri doğrulanır; geçersizse güvenli varsayılanlara düşülür ve raporlanır: eksik kapak varsayılan, eksik artist Unknown Artist, eksik album bağımsız Single, mevcut olmayan listeye bağlanmama.
 
 Albüm silme şarkıları bağımsızlaştırır; artist silme birincil ilişkiyi Unknown Artist'e taşır ve konuk ilişkiyi kaldırır; liste silme şarkıları tutar. İlgisiz kayıtlar silinmez. Undo/Redo son 20 uygun geri alınabilir işlemdir; toplu işlem tek işlem sayılır. Kalıcı silme, hesap silme ve yedekten geri yükleme Undo kapsamı dışındadır. İşlem geçmişi ayrıca son 20 işlem/30 gün saklanır.
 
@@ -288,7 +290,7 @@ Desteklenen çıktı: MP3, WAV, FLAC, M4A, OGG, WMA. JSON dışa aktarılmaz; en
 Eksik metadata alanı boş kalır; dışa aktarma sürer. İptal edilirse final ZIP oluşturulmaz ve geçici dosyalar temizlenir. Tek şarkı dönüşüm hatası diğerlerini durdurmaz; ZIP raporunda başarısızlık listelenir. Rapor tarihi, seçilen/başarılı/başarısız sayısı, nedenler ve toplam süreyi içerir. ZIP yalnız tüm işleme sonrasında geçerli biçimde hazırlanır.
 
 **[ONAYLANDI — 17.12.2026, Aşama 11]**
-- "Dışa aktar" şarkı, albüm, liste ve sanatçı menülerindedir. MP3 320, M4A 256, WMA 192 kbit/s, OGG kalite 9; FLAC yeniden kodlanmadan kopyalanır.
+- "Dışa aktar" şarkı, albüm, liste ve sanatçı menülerindedir. MP3 320, M4A 256, WMA 192 kbit/s, OGG kalite 9. Mulip'teki kopya zaten istenen biçimdeyse (FLAC, MP3 veya AAC/M4A) ses yeniden kodlanmadan aktarılır; bit hızı kaynağınki kalır (23.12.2026).
 - Şarkı kapağı yoksa albüm kapağı, birden çok söz varsa etkin olan yazılır. Hangi bilginin yazılamadığı, dosya yeniden okunarak bulunur. Kişisel notlar hiçbir biçimde yazılmaz ve raporda belirtilir.
 - Hiçbir şarkı aktarılamazsa dosya oluşturulmaz. Oluşan dosyaların şifresiz olduğu ekranda yazar. Gerçek hesaplarda müzik bulunmadığı için bu özellik şimdilik yalnız demo'da kullanılır.
 - **[ONAYLANDI — 18.12.2026, Aşama 13]** Şifresiz hesaplarda müzik bulunduğu için dışa aktarma orada da çalışır. Şifreli hesaplarda şifreli müzik gelene kadar yoktur.

@@ -70,7 +70,8 @@ public sealed record ConvertedAudio(AudioInfo Source, AudioInfo Archive, TimeSpa
 
 public interface IAudioConverter
 {
-    /// <summary>Kaynağı etiketsiz FLAC'a dönüştürür ve çıktıyı baştan sona çözerek doğrular. Kaynağa yazmaz.</summary>
+    /// <summary>Kaynağın etiketsiz kopyasını oluşturur ve baştan sona çözerek doğrular: MP3 ve AAC olduğu gibi kalır, diğerleri FLAC olur.
+    /// Kaynağa yazmaz.</summary>
     /// <param name="progress">0 ile 1 arası.</param>
     /// <exception cref="MediaException">Dönüştürme veya doğrulama başarısız; <paramref name="target"/> kullanılmamalıdır.</exception>
     Task<ConvertedAudio> ConvertAsync(
@@ -137,9 +138,11 @@ public interface IMediaStore
     string CreateWorkFile(string extension);
 
     /// <summary>Hazır dosyayı kalıcı yerine taşır.</summary>
+    /// <param name="extension">Dosyanın biçimi (<see cref="ArchiveFormat"/>).</param>
     /// <exception cref="IOException">Taşınamadı.</exception>
-    void Commit(string workFile, Guid id);
+    void Commit(string workFile, Guid id, string extension);
 
+    /// <returns>Dosyanın yolu; dosya yoksa FLAC olsaydı bulunacağı yol.</returns>
     string PathOf(Guid id);
 
     /// <summary>Müziği ileri sarılabilir akış olarak açar. Şifreli hesaplar da ileride aynı yoldan açılacak.</summary>

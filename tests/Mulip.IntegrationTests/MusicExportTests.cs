@@ -128,6 +128,30 @@ public sealed class MusicExportTests : IDisposable
         Assert.InRange(read.Duration.TotalSeconds, 1.9, 2.2);
     }
 
+    /// <summary>Etiketler dosyayı büyütür; başlıktaki boyut eski kalırsa FFmpeg kullanan programlar süreyi yanlış gösterir.</summary>
+    [Fact]
+    public async Task Wma_with_a_large_cover_shows_the_right_length()
+    {
+        var id = await AddFullSongAsync();
+        var cover = CreateLargeCover();
+        _workspace.Artwork.Save(_library.Current.Songs[0].ArtworkId!.Value, cover);
+        var path = Path.Combine(Out, "şarkı.wma");
+
+        var result = await _export.ExportAsync([id], MusicFormat.Wma, path, isArchive: false, "Bilinmeyen", _ => "", null, Token);
+
+        Assert.Equal([ExportField.Notes], Assert.Single(result.Report!.MissingTags).Fields);
+        var bytes = await File.ReadAllBytesAsync(path, Token);
+        Assert.True(bytes.Length > cover.Length);
+        var probed = await new AudioProbe(MediaFixture.Runner).ProbeAsync(path, Token);
+        Assert.False(probed.IsDurationEstimated);
+        Assert.InRange(probed.Duration.TotalSeconds, 1.9, 2.2);
+
+        // ASF dosya bilgisi nesnesi: boyut, nesnenin başından 40 bayt sonradır.
+        var at = bytes.AsSpan().IndexOf((ReadOnlySpan<byte>)[0xA1, 0xDC, 0xAB, 0x8C, 0x47, 0xA9, 0xCF, 0x11]);
+        Assert.Equal(bytes.Length, BitConverter.ToInt64(bytes, at + 40));
+        MediaFixture.Run("-xerror", "-i", path, "-map", "0:a:0", "-f", "null", "-");
+    }
+
     [Fact]
     public async Task Archive_has_folders_by_artist_unique_names_and_a_report()
     {
@@ -237,6 +261,23 @@ public sealed class MusicExportTests : IDisposable
         return data.ToArray();
     }
 
+    /// <summary>Rastgele noktalar iyi sıkışmaz; kapak, iki saniyelik sesten kat kat büyük olur.</summary>
+    private static byte[] CreateLargeCover()
+    {
+        var random = new Random(1);
+        using var bitmap = new SkiaSharp.SKBitmap(600, 600);
+        for (var y = 0; y < bitmap.Height; y++)
+        {
+            for (var x = 0; x < bitmap.Width; x++)
+            {
+                bitmap.SetPixel(x, y, new SkiaSharp.SKColor((uint)random.Next() | 0xFF000000));
+            }
+        }
+
+        using var data = bitmap.Encode(SkiaSharp.SKEncodedImageFormat.Jpeg, 95);
+        return data.ToArray();
+    }
+
     /// <summary>Bütün bilgileri dolu şarkı.</summary>
     private async Task<Guid> AddFullSongAsync()
     {
@@ -287,7 +328,7 @@ public sealed class MusicExportTests : IDisposable
         var work = _workspace.Media!.CreateWorkFile(".flac");
         MediaFixture.RequireFfmpeg();
         MediaFixture.Run(["-f", "lavfi", "-i", $"sine=frequency=440:sample_rate={sampleRate}:duration=2", "-ac", "2", "-c:a", "flac", .. codecOptions ?? [], work]);
-        _workspace.Media.Commit(work, media);
+        _workspace.Media.Commit(work, media, ArchiveFormat.Flac);
         var info = new AudioInfo { Codec = "flac", SampleRate = sampleRate, Channels = 2, BitDepth = 16, SizeBytes = 1 };
         Assert.True((await _library.ReplaceAllAsync(_library.Current with
         {

@@ -22,7 +22,7 @@ public sealed partial class MusicExportViewModel : DialogViewModel, IDisposable
     {
         (_export, _songs, _name, _files, _localization) = (export, songs, name, files, localization);
 
-        // FLAC kopyalandığı için dönüştürme aracı olmadan da aktarılabilir.
+        // FLAC olarak saklanan şarkı kopyalandığı için dönüştürme aracı olmadan da aktarılabilir.
         Formats = [.. Enum.GetValues<MusicFormat>().Where(format => hasConverter || format == MusicFormat.Flac)
             .Select(format => new Choice<MusicFormat>(format, localization[$"MusicExport_{format}"]))];
         Format = Formats[0];

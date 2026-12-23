@@ -337,7 +337,7 @@ public sealed class PlainAccountTests : IDisposable
     }
 
     /// <summary>Şarkı ve onun müzik dosyası; dosyanın içeriği yalnız baytlarıyla denetlenir.</summary>
-    internal static async Task<Guid> AddSongWithMusicAsync(IAccount account, string title, byte[] audio, TimeProvider? clock = null)
+    internal static async Task<Guid> AddSongWithMusicAsync(IAccount account, string title, byte[] audio, TimeProvider? clock = null, string codec = "flac")
     {
         var library = new LibraryService(account.Library, clock ?? TimeProvider.System, account.Media, account.Artwork, retentionDays: null, account.Lyrics, account.Videos);
         using (library)
@@ -345,10 +345,10 @@ public sealed class PlainAccountTests : IDisposable
             await library.LoadAsync(TestContext.Current.CancellationToken);
             var id = await library.AddAsync(title);
             var media = Guid.NewGuid();
+            var info = new AudioInfo { Codec = codec, SampleRate = 44100, Channels = 2, SizeBytes = audio.Length };
             var work = account.Media!.CreateWorkFile(".flac");
             await File.WriteAllBytesAsync(work, audio, TestContext.Current.CancellationToken);
-            account.Media.Commit(work, media);
-            var info = new AudioInfo { Codec = "flac", SampleRate = 44100, Channels = 2, BitDepth = 16, SizeBytes = audio.Length };
+            account.Media.Commit(work, media, ArchiveFormat.ExtensionOf(info));
             Assert.True((await library.ReplaceAllAsync(library.Current with
             {
                 Media = [.. library.Current.Media, new MediaAsset

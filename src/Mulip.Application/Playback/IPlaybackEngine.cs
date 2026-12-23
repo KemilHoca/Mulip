@@ -4,7 +4,7 @@ namespace Mulip.Application.Playback;
 
 /// <summary>Motorun çalacağı parça. Dosyanın nerede ve şifreli olup olmadığını motor bilmez.</summary>
 /// <param name="Token">Aynı şarkı kuyrukta iki kez bulunabilir; parça bununla ayırt edilir.</param>
-/// <param name="Open">Okunabilir ve ileri sarılabilir FLAC akışı.</param>
+/// <param name="Open">Okunabilir ve ileri sarılabilir müzik akışı (FLAC, MP3 veya AAC).</param>
 /// <param name="Gain">Ses dengeleme çarpanı; 1 değişiklik yok.</param>
 public sealed record EngineTrack(Guid Token, Func<Stream> Open, double Gain);
 

@@ -107,8 +107,8 @@ Uygulamayı normal kapatıp açınca sorulmaz. Bilgisayar yeniden başlarsa, uyg
 # Sık sorulanlar
 ## Şarkı neden soluk görünüyor?
 Müzik dosyası yoktur. Elle eklediğiniz kayıtlar böyledir; bilgileri durur ama çalınamaz.
-## MP3 dosyam neden büyüdü?
-Mulip, sesi kayıpsız FLAC olarak saklar. FLAC daha büyüktür; MP3'ten dönüştürmek kaliteyi artırmaz.
+## Şarkım neden kaynaktan büyük?
+Mulip MP3 ve AAC (M4A) dosyalarını olduğu gibi, diğerlerini kayıpsız FLAC olarak saklar. FLAC daha büyüktür; OGG veya WMA'dan dönüştürmek kaliteyi artırmaz. Eski sürümlerle eklediğiniz MP3'ler FLAC olarak kalır.
 ## Parolamı unuttum, ne yapabilirim?
 Parola ekranında Başka yolla doğrula deyin. Yedekleme parolası veya kurtarma anahtarı hesabı açar; sonra Ayarlar'dan yeni parola belirleyin.
 ## Harici diski çıkardım, hesabım nerede?

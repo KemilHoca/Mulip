@@ -54,7 +54,7 @@ internal static class PlainFolderInspector
             var file = new FileInfo(media.PathOf(item.Id));
             if (!file.Exists || file.Length != item.Archive.SizeBytes)
             {
-                findings.Add(Untouched(IntegrityProblem.MissingMedia, file.Name));
+                findings.Add(Untouched(IntegrityProblem.MissingMedia, $"{item.Id:D}{ArchiveFormat.ExtensionOf(item.Archive)}"));
             }
         }
 

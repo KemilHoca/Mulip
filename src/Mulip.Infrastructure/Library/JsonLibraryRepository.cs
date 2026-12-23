@@ -15,7 +15,11 @@ public sealed class JsonLibraryRepository(PlainFolderLayout folder) : ILibraryRe
 
     /// <summary>2: müzik dosyası, albüm, tür (Aşama 6). 3: çalma listesi, favori, sanatçı profili, özel sıra (Aşama 8).
     /// 4: söz, video, Canvas (Aşama 9).</summary>
-    private const int CurrentSchemaVersion = 4;
+    /// <summary>
+    /// Sürüm 5'te yeni bölüm yoktur; müzik kopyası MP3 ve AAC de olabilir. Numara, bunu bilmeyen eski Mulip dosyayı açıp müzikleri
+    /// kayıp sanmasın diye artırıldı.
+    /// </summary>
+    private const int CurrentSchemaVersion = 5;
 
     /// <summary>Son okunan veya yazılan sağlam içerik; dışarıdan değişikliği fark etmek ve önceki sürümü saklamak için.</summary>
     private byte[]? _lastKnownContent;

@@ -35,6 +35,15 @@ Bu dosya, son Windows kurulum paketinden (`Mulip-0.12.0-windows-x64-kurulum.exe`
 - Aynı ok, şarkı, sanatçı ve video düzenleme formlarındaki kutulara da eklendi.
 - Bir video dosyası seçilirse yalnız sesi şarkı olarak eklenir. Video dosyası değişmez. Klasör seçilince içindeki videolar atlanır.
 
+## Yeni özellik: MP3 ve AAC olduğu gibi saklanır
+
+- Eklenen MP3 ve AAC (M4A) şarkılar artık FLAC'a çevrilmez. Ses aynı kalır ve dosya büyümez; önceden kopya yaklaşık dört kat büyük oluyordu.
+- WAV, FLAC, OGG, WMA ve diğerleri yine FLAC olarak saklanır.
+- Mulip her kopyanın sesini kaynakla karşılaştırır. Birebir aynı değilse o şarkıyı FLAC olarak saklar.
+- Önceden eklenen şarkılara dokunulmaz; ikisi aynı kütüphanede birlikte çalışır.
+- MP3 veya M4A olarak saklanan bir şarkı aynı biçimde dışa aktarılırsa sesi yeniden sıkıştırılmaz.
+- Düzeltme: büyük kapaklı bir şarkı WMA olarak dışa aktarılınca bazı programlar süresini yanlış gösteriyordu.
+
 ## Yeni özellik: Gezinme ve kuyruk
 
 - Her sayfanın sol üstünde önceki ve sonraki sayfa düğmeleri (‹ ›) var. Farenin yan tuşları ve **Alt + Sol/Sağ** da aynı işi yapar. Albüm ve sanatçı sayfalarındaki ayrı geri düğmesi kalktı. Düğmeler zeminsizdir; Ana Ekran'ın renkleri arkalarına kadar uzanır.
@@ -117,10 +126,13 @@ Bu dosya, son Windows kurulum paketinden (`Mulip-0.12.0-windows-x64-kurulum.exe`
 
 - Şifresiz hesaplar için otomatik testler eklendi: hesap açma, parola, güvenlik sorusu, yedek, birleştirme ve yarıda kesilme.
 - Yumuşak geçiş, istatistik tıklamaları, Boşluk tuşu, tür adları, tam ekran yerleşimi, listeden seçme, dokuz video biçiminden ses alma, geri/ileri gezinme, kuyruk hareketleri ve mono ses için testler eklendi.
+- MP3 ve AAC saklama için testler eklendi: sesin kaynakla aynı olması, doğru yere sarma, bozuk dosya, silme, yedek, dışa aktarma ve eski kütüphanenin açılması.
 - Bazen gereksiz yere başarısız olan bir sürükleme testi düzeltildi.
 - Kodda gezinmek için iki dizin eklendi: [Fonksiyon Dizini](docs/Fonksiyon_Dizini.md) ve [Arayüz Dizini](docs/Arayuz_Dizini.md).
 - Ürün, mimari ve güvenlik belgeleri şifresiz hesaplara göre güncellendi.
 
 ## Bilinen uyumsuzluk
+
+Yeni sürümle değiştirilen kütüphane ve yeni şifresiz yedekler eski sürümle (yukarıdaki .exe dahil) açılmaz; eski sürüm MP3 ve AAC kopyaları tanımaz. Eski kütüphaneler ve yedekler yeni sürümde açılır.
 
 Şifresiz hesaplar yalnız yeni sürümle açılmalıdır. Şifresiz hesap, bu özelliği bilmeyen eski sürümle (yukarıdaki .exe dahil) açılmaya çalışılırsa eski sürüm onu şifreli sanıp parola ister. Ardından yeni sürüm de hesabı açmaz ve "Bu klasör bir Mulip hesabı değil" uyarısını gösterir. İki sürümü aynı verilerle kullanmayın.

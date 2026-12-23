@@ -166,7 +166,7 @@ Search index şifreli türetilmiş veridir; source of truth değildir. Index upd
 3. Import preview ve bulk editing.
 4. Kullanıcı onayı.
 5. Conversion pipeline (en fazla 2 job).
-6. FLAC/MP4/JPG işleme ve şifreli yazma.
+6. Ses (MP3/AAC olduğu gibi, diğerleri FLAC), MP4 ve JPG işleme ve şifreli yazma.
 7. JSON record + relation yazımı.
 8. Manifest/index güncelleme.
 9. Per-file result ve session recovery.
@@ -176,8 +176,13 @@ Başarılı media ve record birlikte commit edilmiş sayılır. Media oluştu am
 **[TEKNİK KARAR — 16.12.2026, Aşama 6]**
 - Kütüphane biçimi sürüm 2'dir. Sürüm 1 dosya açılırken değişmez; ilk kayıttan önce kopyası ayrılır (`library.v1.json`, hesaplarda `Recovery/version1`).
 - Doğru durum kütüphanedir: oturum dosyası geride kalsa bile açılışta kütüphaneyle karşılaştırılır, kayda girmemiş kopyalar silinir.
-- Kayıplı kaynak 16 bit FLAC olur. Kayıpsız kaynağın çözülmüş sesi kaynakla karşılaştırılır. FLAC en çok 24 bit sakladığı için 32 bit kaynak 24 bite iner ve kayıtta "bit bit aynı değil" diye işaretlenir.
-- Gerçek hesapta `IWorkspace.Media` boştur; şifresiz müzik yazan bir kod yolu yoktur.
+- OGG ve WMA gibi kayıplı kaynak 16 bit FLAC olur. Kayıpsız kaynağın çözülmüş sesi kaynakla karşılaştırılır. FLAC en çok 24 bit sakladığı için 32 bit kaynak 24 bite iner ve kayıtta "bit bit aynı değil" diye işaretlenir.
+- **MP3 ve AAC'nin olduğu gibi saklanması (23.12.2026):**
+  - Dosya uzantısı `ArchiveFormat` ile kayıttaki codec'ten bulunur. Yalnız AAC'nin LC türü saklanır.
+  - Kopya, çözülmüş sesinin özeti ve uzunluğu kaynağınkiyle aynıysa ve oynatıcı onu açabiliyorsa kabul edilir; yoksa FLAC'a dönüştürülür. Uzunluk başlığı olmayan MP3 ve zamanı milisaniyeye yuvarlanmış MKV için ikinci birer yol denenir.
+  - AAC, yaklaşık 1 saniyelik parçalardan oluşan MP4'tür. Mulip dosyayı kendisi okur ve FFmpeg'e boru ile verir; bu yüzden çalan şarkı silinebilir ve ileride şifreli dosya diske çözülmeden çalınabilir.
+  - `library.json` sürüm 5, `.mylibrary-open` sürüm 2'dir. Alanlar aynıdır; sürüm, bu dosyaları tanımayan eski Mulip'in müziği kayıp sanmasını önlemek için arttı. Eski kütüphane ve yedekler açılır.
+- Şifreli hesapta `IWorkspace.Media` boştur; şifresiz müzik yazan bir kod yolu yoktur.
 - FFmpeg yalnız yerel dosya ve beklenen kapsayıcıları açar; PATH'teki başka bir FFmpeg kullanılmaz. Lisans ayrıntıları: `docs/licenses/THIRD_PARTY.md`.
 
 **[TEKNİK KARAR — 16.12.2026, Aşama 8]**
@@ -205,7 +210,7 @@ Ses/video dönüştürme, analiz ve görsel/video yardımcı işlemleri FFmpeg �
 
 ### 10.3 Müzik ve video motoru
 
-**[TEKNİK KARAR] (Aşama 7, kullanıcı onaylı):** Müziği VLC değil SoundFlow çalar. VLC'nin Windows çıkışında aynı uygulamadaki iki oynatıcı tek ses düzeyini paylaştığı için crossfade'de iki şarkı ayrı ayrı kısılamıyordu. SoundFlow'dan yalnız FLAC çözme ve ses aygıtına verme alınır; ikisi de `Mulip.Infrastructure/Audio/SoundFlowAudio.cs` içindedir. Karıştırma, crossfade, EQ, ses dengeleme ve örnekleme hızı dönüşümü Mulip'in kendi kodudur (48 kHz, stereo, 32 bit float). SoundFlow'un geliştiricisi Şubat 2027'ye kadar ara verdiğini duyurdu; sorun çıkarsa yalnız o dosya değişir, Windows için yedek NAudio'dur (MIT).
+**[TEKNİK KARAR] (Aşama 7, kullanıcı onaylı):** Müziği VLC değil SoundFlow çalar. VLC'nin Windows çıkışında aynı uygulamadaki iki oynatıcı tek ses düzeyini paylaştığı için crossfade'de iki şarkı ayrı ayrı kısılamıyordu. SoundFlow'dan yalnız FLAC ve MP3 çözme ile ses aygıtına verme alınır; ikisi de `Mulip.Infrastructure/Audio/SoundFlowAudio.cs` içindedir. Karıştırma, crossfade, EQ, ses dengeleme ve örnekleme hızı dönüşümü Mulip'in kendi kodudur (48 kHz, stereo, 32 bit float). MP3'te ileri sarma da Mulip'indir (`Mp3Decoder`): kitaplığın sarması değişken bit hızlı dosyada 0,2 saniye sapıyordu. AAC'yi kitaplık çözmez, FFmpeg çözer (`AacDecoder`). SoundFlow'un geliştiricisi Şubat 2027'ye kadar ara verdiğini duyurdu; sorun çıkarsa yalnız o dosya değişir, Windows için yedek NAudio'dur (MIT).
 
 Windows medya kutusu için `Mulip.Platform` ve `Mulip.Desktop`, Windows'ta `net10.0-windows10.0.19041.0` hedefiyle derlenir; diğer sistemlerde `net10.0` kalır.
 

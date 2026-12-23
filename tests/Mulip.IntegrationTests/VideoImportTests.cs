@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Mulip.Application.Import;
 using Mulip.Application.Library;
 using Mulip.Application.Videos;
@@ -184,10 +185,13 @@ public sealed class VideoImportTests : IDisposable
         Assert.Single(_workspace.Videos.List(ManagedFileKind.Canvas));
     }
 
+    /// <param name="video">Süresi <c>d=</c> ile yazılır; ses de aynı uzunlukta üretilir.</param>
     private string Create(string name, string video, params string[] output)
     {
+        // "-shortest" kullanılmaz: ses, makinenin hızına göre görüntüden 0,4 saniye kadar uzun kalabiliyor.
+        var length = Regex.Match(video, @"\bd=(\d+)").Groups[1].Value;
         var path = Path.Combine(_root, name);
-        MediaFixture.Run(["-f", "lavfi", "-i", video, "-f", "lavfi", "-i", "sine=d=30", "-shortest", .. output, path]);
+        MediaFixture.Run(["-f", "lavfi", "-i", video, "-f", "lavfi", "-i", $"sine=d={length}", .. output, path]);
         return path;
     }
 }

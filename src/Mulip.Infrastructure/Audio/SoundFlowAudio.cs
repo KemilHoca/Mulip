@@ -9,11 +9,12 @@ using SoundFlow.Structs;
 namespace Mulip.Infrastructure.Audio;
 
 /// <summary>
-/// SoundFlow (miniaudio) ile FLAC çözme ve hoparlöre verme. Kitaplığın kullanıldığı tek dosyadır;
+/// SoundFlow (miniaudio) ile FLAC ve MP3 çözme ve hoparlöre verme. Kitaplığın kullanıldığı tek dosyadır;
 /// gerekirse yalnız burası değiştirilir.
 /// </summary>
 internal sealed class SoundFlowAudio : IAudioOutput, IAudioDecoderFactory
 {
+    private const string Mp3 = "mp3";
     private static readonly TimeSpan StallLimit = TimeSpan.FromSeconds(1.5);
 
     private readonly Lock _lock = new();
@@ -28,14 +29,19 @@ internal sealed class SoundFlowAudio : IAudioOutput, IAudioDecoderFactory
     public IAudioDecoder Open(Stream stream)
     {
         // Biçim söylenmezse kitaplık sesi kendi basit süzgeciyle 48 kHz stereo yapar; özgün hızı açıkça istenir.
-        var format = ReadFormat(stream);
+        var (name, format) = ReadFormat(stream);
+        return name == Mp3 ? new Mp3Decoder(stream, part => Create(part, name, format)) : Create(stream, name, format);
+    }
+
+    private NativeDecoder Create(Stream stream, string name, AudioFormat format)
+    {
         var guarded = new GuardedStream(stream);
         ISoundDecoder decoder;
         lock (_lock)
         {
             try
             {
-                decoder = Engine().CreateDecoder(guarded, "flac", format);
+                decoder = Engine().CreateDecoder(guarded, name, format);
             }
             catch (Exception exception) when (exception is not OutOfMemoryException)
             {
@@ -43,7 +49,7 @@ internal sealed class SoundFlowAudio : IAudioOutput, IAudioDecoderFactory
             }
         }
 
-        return new FlacDecoder(decoder, format, guarded);
+        return new NativeDecoder(decoder, format, guarded);
     }
 
     public void Start(IAudioSource source)
@@ -145,33 +151,38 @@ internal sealed class SoundFlowAudio : IAudioOutput, IAudioDecoderFactory
         }
     }
 
-    /// <summary>FLAC'ın zorunlu ilk bloğundan (STREAMINFO) örnekleme hızını ve kanal sayısını okur.</summary>
-    private static AudioFormat ReadFormat(Stream stream)
+    /// <summary>FLAC'ın zorunlu ilk bloğundan (STREAMINFO) veya MP3'ün ilk karesinden örnekleme hızını ve kanal sayısını okur.</summary>
+    private static (string Name, AudioFormat Format) ReadFormat(Stream stream)
     {
         Span<byte> header = stackalloc byte[26];
         stream.Position = 0;
-        if (stream.ReadAtLeast(header, header.Length, throwOnEndOfStream: false) < header.Length
-            || !header.StartsWith("fLaC"u8)
-            || (header[4] & 0x7F) != 0)
+        var isComplete = stream.ReadAtLeast(header, header.Length, throwOnEndOfStream: false) == header.Length;
+        stream.Position = 0;
+        if (isComplete && Mp3Header.Read(header) is { } mp3)
         {
-            throw new InvalidDataException("Dosya FLAC değil.");
+            return (Mp3, CreateFormat(mp3.SampleRate, mp3.Channels));
         }
 
-        stream.Position = 0;
+        if (!isComplete || !header.StartsWith("fLaC"u8) || (header[4] & 0x7F) != 0)
+        {
+            throw new InvalidDataException("Dosya FLAC veya MP3 değil.");
+        }
 
         // 20 bit örnekleme hızı, ardından 3 bit (kanal sayısı - 1).
         var sampleRate = (header[18] << 12) | (header[19] << 4) | (header[20] >> 4);
         var channels = ((header[20] >> 1) & 0x07) + 1;
         return sampleRate > 0
-            ? new AudioFormat
-            {
-                SampleRate = sampleRate,
-                Channels = channels,
-                Format = SampleFormat.F32,
-                Layout = AudioFormat.GetLayoutFromChannels(channels),
-            }
+            ? ("flac", CreateFormat(sampleRate, channels))
             : throw new InvalidDataException("FLAC başlığı geçersiz.");
     }
+
+    private static AudioFormat CreateFormat(int sampleRate, int channels) => new()
+    {
+        SampleRate = sampleRate,
+        Channels = channels,
+        Format = SampleFormat.F32,
+        Layout = AudioFormat.GetLayoutFromChannels(channels),
+    };
 
     private static string? DefaultDeviceName(MiniAudioEngine engine) =>
         engine.PlaybackDevices.Where(device => device.IsDefault).Select(device => device.Name).FirstOrDefault();
@@ -208,7 +219,7 @@ internal sealed class SoundFlowAudio : IAudioOutput, IAudioDecoderFactory
         }
     }
 
-    private sealed class FlacDecoder(ISoundDecoder decoder, AudioFormat format, GuardedStream stream) : IAudioDecoder
+    private sealed class NativeDecoder(ISoundDecoder decoder, AudioFormat format, GuardedStream stream) : IAudioDecoder
     {
         public int SampleRate => format.SampleRate;
 

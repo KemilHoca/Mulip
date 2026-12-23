@@ -99,8 +99,11 @@ public sealed class PlainBackupTests : IDisposable
         Assert.False(File.Exists(Path.Combine(_root, "dışarı.json")));
     }
 
-    [Fact]
-    public async Task Backup_is_restored_as_the_same_or_a_separate_account()
+    [Theory]
+    [InlineData("flac", ".flac")]
+    [InlineData("mp3", ".mp3")]
+    [InlineData("aac", ".m4a")]
+    public async Task Backup_is_restored_as_the_same_or_a_separate_account(string codec, string extension)
     {
         var first = await Computer.StartAsync(_root, "bir", _clock);
         Guid id;
@@ -108,7 +111,7 @@ public sealed class PlainBackupTests : IDisposable
         await using (var account = await first.CreateAsync(PlainLock.None))
         {
             id = account.Id;
-            media = await PlainAccountTests.AddSongWithMusicAsync(account, "Taşınacak", [7, 7, 7], _clock);
+            media = await PlainAccountTests.AddSongWithMusicAsync(account, "Taşınacak", [7, 7, 7], _clock, codec);
             Assert.True((await _backups.CreateAsync(account, BackupPath, null, Token)).Succeeded);
         }
 
@@ -121,6 +124,7 @@ public sealed class PlainBackupTests : IDisposable
             Assert.Equal(id, same.Id);
             Assert.True(same.HasPassword);
             Assert.Equal([7, 7, 7], await File.ReadAllBytesAsync(same.Media!.PathOf(media), Token));
+            Assert.Equal($"{media:D}{extension}", Path.GetFileName(same.Media.PathOf(media)));
             Assert.Equal(["Taşınacak"], (await same.Library.LoadAsync(Token)).Data.Songs.Select(song => song.Title));
         }
 
@@ -171,14 +175,52 @@ public sealed class PlainBackupTests : IDisposable
         Assert.Empty(Directory.GetDirectories(data, "*.creating-copy", SearchOption.AllDirectories));
     }
 
+    /// <summary>MP3 saklamayı bilmeyen eski Mulip yedeği "yeni sürüm" diye reddeder; yeni Mulip eski yedeği açar.</summary>
     [Fact]
-    public async Task Merge_brings_new_songs_and_their_music()
+    public async Task Older_backup_version_still_opens()
+    {
+        var computer = await Computer.StartAsync(_root, "bir", _clock);
+        await using (var account = await computer.CreateAsync(PlainLock.None))
+        {
+            await PlainAccountTests.AddSongWithMusicAsync(account, "Eski yedek", [3], _clock);
+            Assert.True((await _backups.CreateAsync(account, BackupPath, null, Token)).Succeeded);
+        }
+
+        foreach (var (version, expected) in ((int, BackupError)[])[(1, BackupError.None), (3, BackupError.NewerVersion)])
+        {
+            using (var zip = ZipFile.Open(BackupPath, ZipArchiveMode.Update))
+            {
+                var entry = zip.GetEntry("mulip-open-backup.json")!;
+                JsonNode header;
+                using (var stream = entry.Open())
+                {
+                    header = JsonNode.Parse(stream)!;
+                }
+
+                Assert.Equal(version == 1 ? 2 : 1, (int)header["formatVersion"]!);
+                header["formatVersion"] = version;
+                entry.Delete();
+                using var target = zip.CreateEntry("mulip-open-backup.json").Open();
+                target.Write(Encoding.UTF8.GetBytes(header.ToJsonString()));
+            }
+
+            var opened = await _backups.OpenAsync(BackupPath, null, Token);
+            Assert.Equal(expected, opened.Error);
+            opened.Value?.Dispose();
+        }
+    }
+
+    [Theory]
+    [InlineData("flac")]
+    [InlineData("mp3")]
+    [InlineData("aac")]
+    public async Task Merge_brings_new_songs_and_their_music(string codec)
     {
         var (first, second, id) = await TwoComputersAsync();
         Guid media;
         await using (var there = (await second.Accounts.OpenPlainAsync(id, null)).Value!)
         {
-            media = await PlainAccountTests.AddSongWithMusicAsync(there, "İkinci bilgisayarda", [2, 2], _clock);
+            media = await PlainAccountTests.AddSongWithMusicAsync(there, "İkinci bilgisayarda", [2, 2], _clock, codec);
             Assert.True((await _backups.CreateAsync(there, BackupPath, null, Token)).Succeeded);
         }
 

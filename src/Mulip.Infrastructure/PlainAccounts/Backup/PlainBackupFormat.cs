@@ -23,7 +23,10 @@ internal sealed record PlainBackupManifest(Guid AccountId, DateTimeOffset Create
 internal static partial class PlainBackupFormat
 {
     public const string Name = "mulip-open-backup";
-    public const int Version = 1;
+
+    /// <summary>Sürüm 2: müzik dosyaları MP3 ve M4A da olabilir (23.12.2026). Sürüm 1 yedekler okunmaya devam eder.</summary>
+    public const int Version = 2;
+
     public const string HeaderEntry = "mulip-open-backup.json";
     public const string ManifestEntry = "manifest.json";
     public const int MaxHeaderSize = 64 * 1024;
@@ -42,7 +45,7 @@ internal static partial class PlainBackupFormat
 
     [GeneratedRegex(
         $@"^(account\.json|library(\.previous)?\.json|(settings|playback|integrity|goals|smart-mix|operations|search-index)\.json"
-        + $@"|History/\d{{4}}/\d{{2}}\.json|Music/{Id}\.flac|Artwork/{Id}\.jpg|Lyrics/{Id}\.json|Videos/{Id}\.mp4|Canvas/{Id}\.mp4)$")]
+        + $@"|History/\d{{4}}/\d{{2}}\.json|Music/{Id}\.(flac|mp3|m4a)|Artwork/{Id}\.jpg|Lyrics/{Id}\.json|Videos/{Id}\.mp4|Canvas/{Id}\.mp4)$")]
     private static partial Regex Included();
 }
 

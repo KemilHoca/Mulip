@@ -10,7 +10,8 @@ internal sealed partial class WindowsSingleInstance : ISingleInstance
     private const int AnyProcess = -1;
 
     private readonly EventWaitHandle _signal;
-    private readonly RegisteredWaitHandle? _wait;
+    private readonly ManualResetEvent? _stop;
+    private readonly Thread? _listener;
 
     /// <param name="name">Aynı veri klasörünü kullanan süreçlerde aynı olan ad.</param>
     public WindowsSingleInstance(string name)
@@ -19,8 +20,11 @@ internal sealed partial class WindowsSingleInstance : ISingleInstance
         IsFirst = isFirst;
         if (isFirst)
         {
-            _wait = ThreadPool.RegisterWaitForSingleObject(
-                _signal, (_, _) => ActivationRequested?.Invoke(this, EventArgs.Empty), null, Timeout.Infinite, executeOnlyOnce: false);
+            // İş parçacığı havuzunun beklemesi, bırakıldıktan sonra da adı kısa süre açık tutuyor ve yeni açılan Mulip kendini
+            // ikinci sanabiliyordu. Kendi iş parçacığı bitince ad kesin olarak boşalır.
+            _stop = new ManualResetEvent(false);
+            _listener = new Thread(Listen) { IsBackground = true, Name = "Mulip tek pencere" };
+            _listener.Start();
         }
         else
         {
@@ -36,8 +40,23 @@ internal sealed partial class WindowsSingleInstance : ISingleInstance
 
     public void Dispose()
     {
-        _wait?.Unregister(null);
+        if (_listener is not null && _listener != Thread.CurrentThread)
+        {
+            _stop!.Set();
+            _listener.Join(TimeSpan.FromSeconds(2));
+        }
+
         _signal.Dispose();
+        _stop?.Dispose();
+    }
+
+    private void Listen()
+    {
+        WaitHandle[] handles = [_stop!, _signal];
+        while (WaitHandle.WaitAny(handles) != 0)
+        {
+            ActivationRequested?.Invoke(this, EventArgs.Empty);
+        }
     }
 
     [LibraryImport("user32.dll")]

@@ -62,7 +62,7 @@ Akademik çekirdek, nihai ürünün atılacak bir demosu değil; aynı mimari ve
 ### Aşama 6 — Medya içe aktarma ve dönüştürme
 
 - Metadata okuyucu, klasör tarama, üç aşamalı içe aktarma onayı, kaynak önceliği, toplu düzenleme.
-- Ses -> FLAC, artwork -> JPG, video -> MP4, isteğe bağlı ReplayGain.
+- MP3 ve AAC -> olduğu gibi (23.12.2026), diğer ses -> FLAC, artwork -> JPG, video -> MP4, isteğe bağlı ReplayGain.
 - En fazla iki eşzamanlı dönüştürme; ilerleme, durdurma/devam/iptal/aktarılanlarla bitir ve çökme kurtarma.
 - Yalnız medya + kayıt tutarlılığı doğrulanmış dosya işlemi başarılı kabul edilir.
 

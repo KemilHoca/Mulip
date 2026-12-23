@@ -24,17 +24,15 @@ public sealed class MediaConversionTests : IDisposable
     public void Dispose() => TestFolder.Delete(_root);
 
     [Theory]
-    [InlineData("a.mp3", "libmp3lame", false, 16)]
     [InlineData("a.ogg", "libvorbis", false, 16)]
     [InlineData("a.wma", "wmav2", false, 16)]
-    [InlineData("a.m4a", "aac", false, 16)]
     [InlineData("a.m4a", "alac", true, 16)]
     [InlineData("a.wav", "pcm_s16le", true, 16)]
     [InlineData("a.wav", "pcm_s24le", true, 24)]
     [InlineData("a.wav", "pcm_f32le", false, 24)]
     [InlineData("a.wav", "pcm_u8", true, 16)]
     [InlineData("a.flac", "flac", true, 16)]
-    public async Task Every_supported_format_becomes_verified_flac(string name, string codec, bool isBitExact, int archiveDepth)
+    public async Task Every_other_format_becomes_verified_flac(string name, string codec, bool isBitExact, int archiveDepth)
     {
         var source = MediaFixture.CreateAudio(_root, name, codec);
         MediaFixture.Tag(source, track =>

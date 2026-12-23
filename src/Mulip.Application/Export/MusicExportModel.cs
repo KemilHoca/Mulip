@@ -69,7 +69,7 @@ public sealed record SongTags
 
 public interface IAudioExporter
 {
-    /// <summary>Mulip'in FLAC kopyasını istenen biçime çevirir ve etiketleri yazar. Kaynak dosya değişmez.</summary>
+    /// <summary>Mulip'in kopyasını istenen biçime çevirir ve etiketleri yazar. Kaynak dosya değişmez.</summary>
     /// <param name="target">Henüz bulunmayan dosya; uzantısı biçime uygun olmalıdır.</param>
     /// <returns>Dosyadan geri okunduğunda bulunmayan, yani biçimin saklayamadığı alanlar.</returns>
     /// <exception cref="MediaException">Dönüştürülemedi; <paramref name="target"/> kullanılmamalıdır.</exception>

@@ -57,6 +57,7 @@ Akışın kendisinde fark yoktur. Mulip'e özgü olan iki karar incelenmelidir:
 - 2000 rastgele konumdan okuma özgün veriyle karşılaştırıldı.
 - 600 MB'lık dosya belleğe alınmadan işlendi.
 - Şifreli FLAC, Mulip'in oynatıcı çözücüsüyle ileri geri sarılarak aynı örnekleri verdi.
+- Olduğu gibi saklanan AAC de şifreli akıştan, diske çözülmeden ileri geri sarılarak aynı örnekleri verdi (23.12.2026, otomatik test).
 
 ## İnceleyici için kontrol listesi
 

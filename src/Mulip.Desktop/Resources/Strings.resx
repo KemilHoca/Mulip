@@ -1179,7 +1179,7 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="MusicExport_Title" xml:space="preserve"><value>Müziği dışa aktar</value></data>
   <data name="MusicExport_One" xml:space="preserve"><value>“{0}” tek bir ses dosyası olarak kaydedilecek.</value></data>
   <data name="MusicExport_Many" xml:space="preserve"><value>{0} şarkı tek bir ZIP dosyasına konacak. Şarkılar sanatçı klasörlerine ayrılır, yanlarına bir rapor eklenir.</value></data>
-  <data name="MusicExport_Hint" xml:space="preserve"><value>Şarkı bilgileri, kapak ve etkin söz dosyaya yazılır. Mulip'teki şarkılar değişmez. Oluşan dosyalar şifresizdir.</value></data>
+  <data name="MusicExport_Hint" xml:space="preserve"><value>Şarkı bilgileri, kapak ve etkin söz dosyaya yazılır. Mulip'te MP3 veya AAC olarak duran şarkı aynı biçimde aktarılırsa sesi değişmez. Mulip'teki şarkılar değişmez. Oluşan dosyalar şifresizdir.</value></data>
   <data name="MusicExport_Start" xml:space="preserve"><value>Yer Seç ve Aktar</value></data>
   <data name="MusicExport_FileName" xml:space="preserve"><value>Mulip müzik</value></data>
   <data name="MusicExport_Mp3" xml:space="preserve"><value>MP3 (320 kbit/s)</value></data>

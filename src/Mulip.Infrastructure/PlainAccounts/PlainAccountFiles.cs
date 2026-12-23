@@ -82,7 +82,7 @@ internal static partial class PlainAccountFiles
     [GeneratedRegex(
         $@"^(account\.json|library(\.previous|\.v\d+)?\.json|library\.corrupt-\d{{8}}T\d{{9}}Z\.json|({Documents}){Corrupt}\.json"
         + $@"|History/\d{{4}}/\d{{2}}{Corrupt}\.json"
-        + $@"|Music/{Id}\.flac|Artwork/{Id}\.jpg|Lyrics/{Id}\.json|Videos/{Id}\.mp4|Canvas/{Id}\.mp4"
+        + $@"|Music/{Id}\.(flac|mp3|m4a)|Artwork/{Id}\.jpg|Lyrics/{Id}\.json|Videos/{Id}\.mp4|Canvas/{Id}\.mp4"
         + @"|Import/(import-session\.json|work/[0-9a-f]{32}\.[a-z0-9]+|video/[0-9a-f]{32}\.mp4)"
         + @"|Operations/(session\.lock|merge\.json|merge-[0-9a-f]{32}/(media|data)/[A-Za-z0-9/._-]+)"
         + @"|Recovery/before-merge-[0-9TZ]+/[^/]+\.json|Recovery/before-merge-[0-9TZ]+/History/\d{4}/\d{2}\.json)"

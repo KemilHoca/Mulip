@@ -9,6 +9,7 @@ Mulip kendini güncellemez. Yeni sürümü GitHub sayfasından indirip eskisinin
 ### Yenilikler
 
 - **Şifresiz hesaplar:** Yeni hesap açarken "Hesabı şifrele" işaretini kaldırırsanız kendi müziğinizi ve videolarınızı ekleyebilirsiniz. Parola isteğe bağlıdır ve güvenlik sorusuyla kurtarılır. Yedek tek bir `.mylibrary-open` dosyasıdır.
+- **Daha küçük kütüphane:** Eklenen MP3 ve AAC (M4A) şarkılar olduğu gibi saklanır, artık büyümez. Diğer biçimler FLAC olur. Önceden eklenen şarkılar değişmez.
 - **Kullanılan alan:** Ayarlar'da şarkıların, videoların, görsellerin ve toplamın diskte ne kadar yer kapladığı yazar.
 - **İçe aktarma:** Sanatçı, albüm ve tür listeden seçilebilir. Bir videonun yalnız sesi şarkı olarak eklenebilir.
 - **Gezinme:** Sayfalarda önceki ve sonraki düğmeleri var; farenin yan tuşları da çalışır. Sanatçı, albüm ve şarkı adlarına tıklayınca sayfaları açılır.
@@ -33,9 +34,11 @@ Mulip kendini güncellemez. Yeni sürümü GitHub sayfasından indirip eskisinin
 - Şarkı çalarken animasyonlar ve tam ekrandaki sözler takılmıyor.
 - Tam ekranda pencere daralınca önce paneller, en son kapak küçülür.
 - Dosyalar İçe Aktar sayfasının her yerine bırakılabiliyor.
+- WMA olarak dışa aktarılan büyük kapaklı şarkının süresi başka programlarda doğru görünüyor.
 
 ### Bilmeniz gerekenler
 
+- Bu sürümle değiştirilen kütüphane eski sürümlerle açılmaz.
 - Şifresiz bir hesabı 0.12.0 ile açmayın. Eski sürüm bu hesap türünü tanımaz ve hesabı kullanılamaz duruma getirebilir.
 - Şifreli hesaplara henüz müzik ve video eklenemez.
 - macOS sürümü gerçek bir Mac'te denenmedi.

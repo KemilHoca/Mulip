@@ -174,7 +174,7 @@ Aynı kayıt iki yerde değiştiyse yeni olan kalır. Bu, bilgisayarların saati
 
 ## Müziği dışa aktarma
 
-Şarkının sağ tık menüsünden veya albüm, liste ve sanatçı sayfasından **Dışa aktar** deyin ve biçimi seçin. Tek şarkı tek dosya, birden çok şarkı ZIP olur. Şarkı bilgileri, kapak ve söz dosyaya yazılır; yazılamayanlar ZIP içindeki raporda belirtilir. Oluşan dosyalar şifresizdir. FLAC dışındaki biçimler FFmpeg ister.
+Şarkının sağ tık menüsünden veya albüm, liste ve sanatçı sayfasından **Dışa aktar** deyin ve biçimi seçin. Tek şarkı tek dosya, birden çok şarkı ZIP olur. Şarkı bilgileri, kapak ve söz dosyaya yazılır; yazılamayanlar ZIP içindeki raporda belirtilir. Oluşan dosyalar şifresizdir. Mulip'teki kopya zaten istediğiniz biçimdeyse ses yeniden sıkıştırılmaz. Dönüştürme gerektiren biçimler FFmpeg ister.
 
 ## Müzik içe aktarma
 
@@ -185,7 +185,7 @@ Aynı kayıt iki yerde değiştiyse yeni olan kalır. Bu, bilgisayarların saati
 
 Bir videonun yalnız sesini eklemek için videoyu **Dosya Seç** ile seçin veya pencereye bırakın. Klasör seçtiğinizde içindeki videolar atlanır.
 
-Mulip kendi FLAC kopyasını oluşturur; **kaynak dosyalarınız değişmez, taşınmaz ve silinmez.** MP3 gibi kayıplı bir dosyayı FLAC yapmak kaliteyi artırmaz, kopya genelde kaynaktan büyük olur.
+Mulip kendi kopyasını oluşturur; **kaynak dosyalarınız değişmez, taşınmaz ve silinmez.** MP3 ve AAC (M4A) olduğu gibi kopyalanır, diğer biçimler kayıpsız FLAC olur. OGG ve WMA'yı FLAC yapmak kaliteyi artırmaz, kopya kaynaktan büyük olur.
 
 ## Görünüm, bildirimler ve yardım
 
@@ -209,8 +209,8 @@ Klasör: `%LOCALAPPDATA%\Mulip\MulipData\Demo`
 | Dosya | İçerik |
 |---|---|
 | `library.json` | **Şarkılar**, sanatçılar, aralarındaki bağlar ve Çöp Kutusu |
-| `library.v1.json`, `library.v2.json`, `library.v3.json` | Eski biçimli kütüphanenin kopyası (varsa) |
-| `Music/`, `Artwork/` | Mulip'in FLAC ve kapak kopyaları |
+| `library.v1.json` … `library.v4.json` | Eski biçimli kütüphanenin kopyası (varsa) |
+| `Music/`, `Artwork/` | Mulip'in müzik (FLAC, MP3, M4A) ve kapak kopyaları |
 | `Lyrics/`, `Videos/`, `Canvas/` | Söz metinleri (JSON), videolar ve Canvas (MP4) |
 | `Import/` | Yarım kalan içe aktarmanın durumu |
 | `library.previous.json` | Son kayıttan bir önceki sağlam sürüm |
@@ -342,7 +342,7 @@ Bağımlılık yönü: `Desktop → Application → Core`. `Infrastructure` ve `
 | `src/Mulip.Infrastructure/Media/VideoConverter.cs` | Videoyu MP4 yapma |
 | `src/Mulip.Infrastructure/Videos/VideoPlayer.cs` | Görüntü ve sesi eşleme |
 | `src/Mulip.Desktop/Services/SystemIntegration.cs` | Medya tuşları, tepsi ve uyku |
-| `src/Mulip.Infrastructure/Media/AudioConverter.cs` | FLAC'a dönüştürme ve doğrulama |
+| `src/Mulip.Infrastructure/Media/AudioConverter.cs` | MP3/AAC'yi olduğu gibi alma, diğerlerini FLAC yapma ve doğrulama |
 | `src/Mulip.Infrastructure/Security/KeyEnvelope.cs` | Parolayla korunan anahtar zarfı |
 | `src/Mulip.Infrastructure/Accounts/AccountVault.cs` | Çökmeye dayanıklı şifreli dosyalar |
 | `src/Mulip.Application/Demo/DemoSeed.cs`, `DemoExtras.cs` | Örnek şarkılar, sözler ve video |

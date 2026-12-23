@@ -177,11 +177,16 @@ public sealed class ImportScanner(IMediaReader reader)
         }
     }
 
-    /// <summary>FLAC boyutu içeriğe bağlıdır; bu yalnız yer ayırmak ve kullanıcıyı uyarmak için bir tahmindir.</summary>
+    /// <summary>MP3 ve AAC olduğu gibi kalır; FLAC'ın boyutu içeriğe bağlıdır. Bu yalnız yer ayırmak ve kullanıcıyı uyarmak için bir tahmindir.</summary>
     private static long EstimateArchive(SourceMetadata metadata)
     {
         const double CompressionRatio = 0.7;
         AudioInfo audio = metadata.Audio;
+        if (ArchiveFormat.ExtensionOf(audio) != ArchiveFormat.Flac && audio.BitRateKbps is { } rate)
+        {
+            return (long)(metadata.Duration.TotalSeconds * rate * 1000 / 8);
+        }
+
         var bytesPerSample = audio.BitDepth > 16 ? 3 : 2;
         return (long)(metadata.Duration.TotalSeconds * audio.SampleRate * audio.Channels * bytesPerSample * CompressionRatio);
     }

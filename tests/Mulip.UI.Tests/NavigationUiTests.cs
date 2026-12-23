@@ -452,14 +452,51 @@ public sealed class NavigationUiTests
         var rows = shell.Player.Queue.ToList();
         var second = list.ContainerFromIndex(1)!.Bounds.Top;
 
+        // Kayma gerçek saatle ilerler; makine meşgulken bakana kadar yol alır. Bu yüzden satırın çizildiği en alt yer izlenir.
+        // Yalnız yeni yerine yerleşmiş satır ölçülür; yoksa henüz taşınmamış satır da eski yerinde görünürdü.
+        var first = list.ContainerFromIndex(0)!.Bounds.Top;
+        var lowest = double.MinValue;
+        list.LayoutUpdated += (_, _) => Track();
+        foreach (var container in list.GetRealizedContainers())
+        {
+            container.PropertyChanged += (_, e) =>
+            {
+                if (e.Property == Visual.RenderTransformProperty)
+                {
+                    Track();
+                }
+            };
+        }
+
+        void Track()
+        {
+            if (list.ItemCount == rows.Count - 1 && list.ContainerFromIndex(0) is { } row && row.Bounds.Top == first)
+            {
+                lowest = Math.Max(lowest, InteractionUiTests.DrawnTop(list, 0));
+            }
+        }
+
+        // Giden satırın görüntüsü ve belirmeye başlayan satırlar da aynı nedenle olduğu anda yazılır.
+        var left = 0;
+        shell.Find<Canvas>("Leaving").Children.CollectionChanged += (_, e) => left += e.NewItems?.Count ?? 0;
+        var faded = new HashSet<Guid>();
+        using var watch = Visual.OpacityProperty.Changed.AddClassHandler<ListBoxItem>((row, _) =>
+        {
+            if (row is { Opacity: < 1, DataContext: QueueRow item })
+            {
+                faded.Add(item.Id);
+            }
+        });
+
         shell.Player.NextCommand.Execute(null);
         Assert.Equal(rows.Skip(1), shell.Player.Queue);
         Dispatcher.UIThread.RunJobs();
 
         // Liste hemen yeni hâlindedir; giden satırın görüntüsü önde sola kayar, öteki satırlar eski yerlerinden yukarı kayar.
         Assert.Equal(rows.Count - 1, list.ItemCount);
-        Assert.Single(shell.Find<Canvas>("Leaving").Children);
-        Assert.Equal(second, InteractionUiTests.DrawnTop(list, 0), 0.5);
+        Assert.Equal(1, left);
+        Assert.Equal(second, lowest, 0.5);
+        Assert.Empty(faded);
         await SettleRowsAsync(shell, list, rows.Count - 1);
         Assert.Same(rows[1], list.Items[0]);
         Assert.True(InteractionUiTests.DrawnTop(list, 0) < second);
@@ -471,15 +508,16 @@ public sealed class NavigationUiTests
         Dispatcher.UIThread.RunJobs();
         Assert.Equal(rows.Count, list.ItemCount);
         Assert.Equal(rows[0].Id, ((QueueRow)list.Items[0]!).Id);
-        Assert.True(list.ContainerFromIndex(0)!.Opacity < 1);
+        Assert.Equal([rows[0].Id], faded);
         await SettleRowsAsync(shell, list, rows.Count);
         Assert.Equal(1, list.ContainerFromIndex(0)!.Opacity);
 
         // Kuyruğa ekleme de aynı hareketledir.
+        faded.Clear();
         shell.Library.List.Actions.PlayNext([shell.Library.Songs.Last(row => row.CanPlay)]);
         Dispatcher.UIThread.RunJobs();
         Assert.Equal(rows.Count + 1, list.ItemCount);
-        Assert.True(list.ContainerFromIndex(1)!.Opacity < 1);
+        Assert.Equal([((QueueRow)list.Items[1]!).Id], faded);
         await SettleRowsAsync(shell, list, rows.Count + 1);
 
         // Art arda geçişte bekleyen hareket bitirilir; hiçbir satır takılı kalmaz.
@@ -738,8 +776,28 @@ public sealed class NavigationUiTests
     /// <summary>Adın tam üstüne gerçek fareyle tıklar.</summary>
     private static void ClickLink(ShellFixture shell, Control root, TextLinkRange link)
     {
-        var text = root as LinkedTextBlock ?? root.GetVisualDescendants().OfType<LinkedTextBlock>().First(item => item.Links?.Links.Contains(link) == true);
-        var point = text.TranslatePoint(text.BoundsOf(link)[0].Center, shell.Window)!.Value;
+        LinkedTextBlock Text() => root as LinkedTextBlock
+            ?? root.GetVisualDescendants().OfType<LinkedTextBlock>().First(item => item.Links?.Links.Contains(link) == true);
+
+        // Sayfa açılırken 0,2 saniye boyunca kayar; ad yerine oturmadan basılırsa tıklama boşa gider. Dinleme kaydı gibi arka plan
+        // işleri bu arada yazıyı yeniden oluşturabilir; bu yüzden her seferinde yeniden bulunur.
+        var text = Text();
+        Point? place = null;
+        for (var attempt = 0; attempt < 100; attempt++)
+        {
+            shell.Settle();
+            text = Text();
+            var previous = place;
+            place = text.TranslatePoint(text.BoundsOf(link)[0].Center, shell.Window);
+            if (place is { } now && now == previous && shell.Window.InputHitTest(now) == text)
+            {
+                break;
+            }
+
+            Thread.Sleep(10);
+        }
+
+        var point = place!.Value;
         shell.Window.MouseMove(point);
         Assert.NotNull(text.Cursor);
         shell.Window.MouseDown(point, MouseButton.Left);

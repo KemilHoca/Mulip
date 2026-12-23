@@ -2,6 +2,7 @@ using Mulip.Application.Library;
 using Mulip.Application.Listening;
 using Mulip.Application.Mix;
 using Mulip.Application.Workspaces;
+using Mulip.Core.Library;
 
 namespace Mulip.Application.Demo;
 
@@ -110,13 +111,13 @@ public sealed class DemoWorkspaceService(
                 }
 
                 await using var audio = media.OpenAudio(track);
-                var workFile = store.CreateWorkFile(".flac");
+                var workFile = store.CreateWorkFile(ArchiveFormat.Flac);
                 await using (var target = File.Create(workFile))
                 {
                     await audio.CopyToAsync(target, cancellationToken);
                 }
 
-                store.Commit(workFile, files.AudioId);
+                store.Commit(workFile, files.AudioId, ArchiveFormat.Flac);
                 installed[track.Name] = files with { SizeBytes = audio.Length };
             }
 

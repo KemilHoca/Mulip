@@ -135,7 +135,8 @@ public sealed class FfmpegRunner(FfmpegLocation location) : IDisposable
     /// <see cref="Release"/> çağrılmalıdır.
     /// </summary>
     /// <exception cref="MediaException">Program yok veya başlatılamadı.</exception>
-    internal Process Start(IEnumerable<string> arguments)
+    /// <param name="keepsInput">Kaynağı çağıran, standart girdiye kendisi yazar.</param>
+    internal Process Start(IEnumerable<string> arguments, bool keepsInput = false)
     {
         ThrowIfDisposed();
         if (!location.IsAvailable)
@@ -155,7 +156,10 @@ public sealed class FfmpegRunner(FfmpegLocation location) : IDisposable
         }
 
         _running.TryAdd(process, 0);
-        process.StandardInput.Close();
+        if (!keepsInput)
+        {
+            process.StandardInput.Close();
+        }
 
         // Hata çıktısı okunmazsa dolan boru süreci kilitler.
         process.ErrorDataReceived += (_, _) => { };
@@ -166,16 +170,21 @@ public sealed class FfmpegRunner(FfmpegLocation location) : IDisposable
     internal void Release(Process process)
     {
         _running.TryRemove(process, out _);
+        Kill(process);
+        process.Dispose();
+    }
+
+    /// <summary>Süreci durdurur ama boruları açık bırakır; onlara yazan iş parçacığı önce kendini bitirebilsin.</summary>
+    internal void Kill(Process process)
+    {
         try
         {
             process.Kill(entireProcessTree: true);
         }
-        catch (Exception exception) when (exception is InvalidOperationException or Win32Exception)
+        catch (Exception exception) when (exception is InvalidOperationException or Win32Exception or AggregateException)
         {
             // Süreç kendiliğinden bitmiştir.
         }
-
-        process.Dispose();
     }
 
     /// <summary>Uygulama kapanırken arkada çalışan FFmpeg süreci bırakmaz.</summary>
@@ -188,9 +197,9 @@ public sealed class FfmpegRunner(FfmpegLocation location) : IDisposable
             {
                 process.Kill(entireProcessTree: true);
             }
-            catch (Exception exception) when (exception is InvalidOperationException or Win32Exception)
+            catch (Exception exception) when (exception is InvalidOperationException or Win32Exception or AggregateException)
             {
-                // Süreç bu arada bitmiş olabilir.
+                // Süreç bu arada bitmiş olabilir. Tam kapanırken Windows "erişim engellendi" der ve hata AggregateException olarak gelir.
             }
         }
     }
@@ -255,7 +264,7 @@ public sealed class FfmpegRunner(FfmpegLocation location) : IDisposable
                 await process.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(10)).ConfigureAwait(false);
             }
         }
-        catch (Exception exception) when (exception is InvalidOperationException or Win32Exception or TimeoutException)
+        catch (Exception exception) when (exception is InvalidOperationException or Win32Exception or AggregateException or TimeoutException)
         {
             // Süreç bu arada kendiliğinden bitmiş olabilir.
         }

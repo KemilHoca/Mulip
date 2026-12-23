@@ -52,7 +52,7 @@ public sealed class ImportSessionTests : IDisposable
         Assert.Equal(3, library.SongArtists.Count(relation => relation.Role == ArtistRole.Guest));
         Assert.All(library.Media, media =>
         {
-            var file = _paths.DemoMusicDirectory + Path.DirectorySeparatorChar + $"{media.Id:D}.flac";
+            var file = _paths.DemoMusicDirectory + Path.DirectorySeparatorChar + $"{media.Id:D}{ArchiveFormat.ExtensionOf(media.Archive)}";
             Assert.Equal(media.Sha256, Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(file))));
             Assert.NotNull(media.TrackGain);
         });
@@ -165,7 +165,7 @@ public sealed class ImportSessionTests : IDisposable
         Assert.Equal("klip", song.Title);
         Assert.InRange(song.Duration.TotalSeconds, 2, 3);
         var media = Assert.Single(app.Library.Current.Media);
-        Assert.Equal("flac", media.Archive.Codec);
+        Assert.Equal(audio switch { "aac" => "aac", "libmp3lame" => "mp3", _ => "flac" }, media.Archive.Codec);
         Assert.Empty(app.Library.Current.Videos);
         Assert.Equal(before, Fingerprint(_music));
         Assert.Empty(await app.Demo.InspectAllAsync(Token));
@@ -329,7 +329,7 @@ public sealed class ImportSessionTests : IDisposable
             var converted = await new AudioConverter(MediaFixture.Runner).ConvertAsync(second.SourcePath, work, cancellationToken: Token);
             if (step is "commit-audio" or "save-library")
             {
-                app.Demo.Media.Commit(work, second.MediaId);
+                app.Demo.Media.Commit(work, second.MediaId, ArchiveFormat.ExtensionOf(converted.Archive));
             }
 
             if (step == "save-library")
@@ -475,6 +475,7 @@ public sealed class ImportSessionTests : IDisposable
     [InlineData(1)]
     [InlineData(2)]
     [InlineData(3)]
+    [InlineData(4)]
     public async Task Older_library_is_upgraded_only_when_saved_and_a_copy_is_kept(int version)
     {
         using (var app = await OpenAsync())
@@ -496,7 +497,8 @@ public sealed class ImportSessionTests : IDisposable
         {
             1 => [.. addedInVersion4, .. addedInVersion3, "media", "albums", "albumTracks", "genres", "songGenres"],
             2 => [.. addedInVersion4, .. addedInVersion3],
-            _ => addedInVersion4,
+            3 => addedInVersion4,
+            _ => [],
         };
         foreach (var name in removed)
         {
@@ -509,7 +511,8 @@ public sealed class ImportSessionTests : IDisposable
             json["genres"] = new JsonArray();
         }
 
-        foreach (var name in version == 3 ? (string[])["lyrics", "videos", "canvases"] : ["playlists", "favorite", "lyrics", "videos", "canvases"])
+        string[] trashFields = version switch { 4 => [], 3 => ["lyrics", "videos", "canvases"], _ => ["playlists", "favorite", "lyrics", "videos", "canvases"] };
+        foreach (var name in trashFields)
         {
             Assert.True(json["trash"]![0]!.AsObject().Remove(name));
         }
@@ -530,7 +533,12 @@ public sealed class ImportSessionTests : IDisposable
         using var upgraded = await OpenAsync();
         Assert.Equal(["Eski Şarkı", "Yeni Şarkı"], upgraded.Library.Titles().Order());
         Assert.Single(upgraded.Library.Current.PlaylistTracks);
-        Assert.Equal(4, (int)JsonNode.Parse(await File.ReadAllTextAsync(_paths.DemoLibraryFile, Token))!["schemaVersion"]!);
+        Assert.Equal(5, (int)JsonNode.Parse(await File.ReadAllTextAsync(_paths.DemoLibraryFile, Token))!["schemaVersion"]!);
+
+        if (version == 4)
+        {
+            return;
+        }
 
         // Sürümünde bulunması gereken bir bölüm eksikse bu eski sürüm değil, bozulmadır.
         json["schemaVersion"] = version + 1;

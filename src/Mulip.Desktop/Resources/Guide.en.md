@@ -107,8 +107,8 @@ Not after closing and reopening the app normally. It is asked if the computer re
 # Frequently asked questions
 ## Why does a song look faded?
 It has no music file. Entries you add by hand are like this; their details are kept but they cannot be played.
-## Why did my MP3 get bigger?
-Mulip stores audio as lossless FLAC. FLAC is larger; converting from MP3 does not improve quality.
+## Why is my song bigger than the original?
+Mulip keeps MP3 and AAC (M4A) files as they are and stores the rest as lossless FLAC. FLAC is larger; converting from OGG or WMA does not improve quality. MP3s added with earlier versions stay as FLAC.
 ## I forgot my password. What can I do?
 On the password screen choose Verify another way. The backup password or the recovery key opens the account; then set a new password in Settings.
 ## I removed my external disk. Where is my account?

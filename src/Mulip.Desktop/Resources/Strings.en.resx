@@ -1179,7 +1179,7 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="MusicExport_Title" xml:space="preserve"><value>Export music</value></data>
   <data name="MusicExport_One" xml:space="preserve"><value>“{0}” will be saved as a single audio file.</value></data>
   <data name="MusicExport_Many" xml:space="preserve"><value>{0} songs will be put into one ZIP file, sorted into artist folders, with a report.</value></data>
-  <data name="MusicExport_Hint" xml:space="preserve"><value>Song details, cover and active lyrics are written to the file. Songs in Mulip do not change. The exported files are not encrypted.</value></data>
+  <data name="MusicExport_Hint" xml:space="preserve"><value>Song details, cover and active lyrics are written to the file. A song kept as MP3 or AAC in Mulip keeps its exact sound when exported in the same format. Songs in Mulip do not change. The exported files are not encrypted.</value></data>
   <data name="MusicExport_Start" xml:space="preserve"><value>Choose Location and Export</value></data>
   <data name="MusicExport_FileName" xml:space="preserve"><value>Mulip music</value></data>
   <data name="MusicExport_Mp3" xml:space="preserve"><value>MP3 (320 kbit/s)</value></data>

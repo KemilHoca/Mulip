@@ -87,7 +87,7 @@ internal static class PlainContent
     /// <summary>Kayıtların kullandığı medya dosyaları, hesap klasörüne göreli adlarıyla (<c>/</c> ile).</summary>
     public static HashSet<string> MediaOf(LibraryData library, Guid? photoId)
     {
-        var paths = library.AllMedia().Select(media => $"Music/{media.Id:D}.flac").ToHashSet(StringComparer.Ordinal);
+        var paths = library.AllMedia().Select(media => $"Music/{media.Id:D}{ArchiveFormat.ExtensionOf(media.Archive)}").ToHashSet(StringComparer.Ordinal);
         foreach (var file in library.AllFiles())
         {
             paths.Add(PathOf(file));

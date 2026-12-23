@@ -576,7 +576,7 @@ public sealed class PlaybackTests
 
         public string CreateWorkFile(string extension) => throw new NotSupportedException();
 
-        public void Commit(string workFile, Guid id) => throw new NotSupportedException();
+        public void Commit(string workFile, Guid id, string extension) => throw new NotSupportedException();
 
         public string PathOf(Guid id) => throw new NotSupportedException();
 

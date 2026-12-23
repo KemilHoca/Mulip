@@ -103,7 +103,7 @@ MulipData/
     header
     account.json.enc
     manifest.json.enc
-    Music/{UUID}.flac.enc
+    Music/{UUID}.flac.enc   (MP3 ve AAC için .mp3.enc, .m4a.enc)
     Artwork/{UUID}.jpg.enc
     Videos/{UUID}.mp4.enc
     Canvas/{UUID}.mp4.enc
@@ -158,7 +158,7 @@ Kapsayıcı sürümlüdür. Yeni yazılım eski yedeği kopya üzerinde okuyup t
 - Yedekte yalnız yedekleme parolası zarfı bulunur. Ayrıntılar ve inceleme listesi: `docs/security/Yedek_Bicimi.md`.
 
 **[TEKNİK KARAR — 18.12.2026, Aşama 13] Şifresiz hesap dosyaları ve `.mylibrary-open`.**
-- Şifresiz hesap klasörü: `account.json` (biçim, sürüm, kimlik, profil, parola ve cevap zarfları), `library.json` ve `library.previous.json`, `settings.json`, `playback.json`, geçmiş/hedef/Mix belgeleri, `Music/{UUID}.flac`, `Videos/`, `Canvas/`, `Artwork/`, `Lyrics/`, `Operations/`, `Recovery/`. Yazma yine geçici dosya + doğrulama + güvenli değiştirme ile yapılır.
+- Şifresiz hesap klasörü: `account.json` (biçim, sürüm, kimlik, profil, parola ve cevap zarfları), `library.json` ve `library.previous.json`, `settings.json`, `playback.json`, geçmiş/hedef/Mix belgeleri, `Music/{UUID}.flac|.mp3|.m4a`, `Videos/`, `Canvas/`, `Artwork/`, `Lyrics/`, `Operations/`, `Recovery/`. Yazma yine geçici dosya + doğrulama + güvenli değiştirme ile yapılır.
 - `.mylibrary-open` sıkıştırmasız ZIP64'tür: `mulip-open-backup.json` (biçim, sürüm, hesap kimliği, ad, tarih), `files/NNNNNN` parçaları ve sonda `manifest.json` (göreli ad, boyut, SHA-256). Okuyucu her parçayı özetiyle karşılaştırır; biçim adı, sürümü veya özet tutmazsa yedek "bozuk" veya "daha yeni sürüm" sayılır. Parola ve cevap zarfları yedeğe girmez.
 - Birleştirme: yeni medya `Operations/merge-*` hazırlık klasörüne yazılıp doğrulanır → değişecek JSON'ların kopyası `Recovery/before-merge-*` içine alınır → `Operations/merge.json` günlüğüne "uygulandı" yazılır (geri dönülmez nokta) → dosyalar yerine konur → temizlik. Açılışta günlük "uygulandı" diyorsa iş tamamlanır, demiyorsa hazırlık silinir.
 

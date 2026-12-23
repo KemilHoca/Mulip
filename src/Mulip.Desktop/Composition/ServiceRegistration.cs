@@ -77,7 +77,8 @@ public static class ServiceRegistration
         services.AddSingleton<IReportRenderer>(_ => new ReportRenderer(isBold => AssetLoader.Open(
             new Uri($"avares://Mulip.Desktop/Assets/Fonts/PlusJakartaSans-{(isBold ? "SemiBold" : "Regular")}.ttf"))));
         services.AddSingleton<IDemoMedia, EmbeddedDemoMedia>();
-        services.AddSingleton(provider => PlaybackEngineFactory.Create(provider.GetRequiredService<TimeProvider>()));
+        services.AddSingleton(provider => PlaybackEngineFactory.Create(
+            provider.GetRequiredService<TimeProvider>(), provider.GetRequiredService<FfmpegRunner>()));
         services.AddSingleton<Func<IWorkspace>>(_ => () => new DemoWorkspace(paths));
 
         services.AddSingleton(new LocalizationService(systemCulture));

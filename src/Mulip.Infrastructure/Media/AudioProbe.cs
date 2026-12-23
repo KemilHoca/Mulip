@@ -5,9 +5,12 @@ using Mulip.Core.Library;
 
 namespace Mulip.Infrastructure.Media;
 
+/// <param name="Profile">Kodlamanın alt türü; AAC'de "LC", "HE-AAC" gibi.</param>
+/// <param name="Padding">Kodlayıcının başa eklediği, çalınmayan örnek sayısı; bildirilmiyorsa 0.</param>
+/// <param name="IsDurationEstimated">Dosyada süre yazmıyor ve bit hızından tahmin edildi; dakikalarca yanlış olabilir.</param>
 /// <param name="IsDurationExact">Süre ses akışından mı geldi? Değilse (WMV'de her zaman) bütün dosyanın süresidir; videoda görüntü sesten uzun olabilir.</param>
 internal sealed record ProbedAudio(
-    AudioInfo Info, TimeSpan Duration, bool IsDurationExact, bool IsLossless, IReadOnlyDictionary<string, string> Tags);
+    AudioInfo Info, string? Profile, int Padding, TimeSpan Duration, bool IsDurationEstimated, bool IsDurationExact, bool IsLossless, IReadOnlyDictionary<string, string> Tags);
 
 /// <summary>Dosyanın uzantısına değil içeriğine bakarak ilk ses akışını tanır.</summary>
 internal sealed class AudioProbe(FfmpegRunner ffmpeg)
@@ -18,11 +21,12 @@ internal sealed class AudioProbe(FfmpegRunner ffmpeg)
     public async Task<ProbedAudio> ProbeAsync(string path, CancellationToken cancellationToken)
     {
         string json;
+        string warnings;
         try
         {
-            (json, _) = await ffmpeg.RunAsync(
+            (json, warnings) = await ffmpeg.RunAsync(
                 "ffprobe",
-                ["-v", "error", "-select_streams", "a:0", "-show_streams", "-show_format", "-of", "json",
+                ["-v", "warning", "-select_streams", "a:0", "-show_streams", "-show_format", "-of", "json",
                     .. FfmpegRunner.Input(path, FfmpegRunner.SourceFormats)],
                 onProgress: null,
                 cancellationToken).ConfigureAwait(false);
@@ -68,7 +72,10 @@ internal sealed class AudioProbe(FfmpegRunner ffmpeg)
                 BitRateKbps = bitRate is { } rate ? (int)Math.Round(rate / 1000) : null,
                 SizeBytes = new FileInfo(path).Length,
             },
+            Text(stream, "profile"),
+            (int)(Positive(Number(stream, "initial_padding")) ?? 0),
             TimeSpan.FromSeconds(Math.Min(seconds, TimeSpan.FromDays(30).TotalSeconds)),
+            warnings.Contains("Estimating duration from bitrate", StringComparison.Ordinal),
             streamSeconds is not null && Text(format, "format_name") != "asf",
             isLossless,
             ReadTags(format, stream));

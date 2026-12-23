@@ -17,7 +17,7 @@ internal interface IAudioDecoder : IDisposable
 
 internal interface IAudioDecoderFactory
 {
-    /// <exception cref="InvalidDataException">Akış FLAC değil veya okunamıyor.</exception>
+    /// <exception cref="InvalidDataException">Akış Mulip'in sakladığı biçimlerden (FLAC, MP3, AAC) değil veya okunamıyor.</exception>
     IAudioDecoder Open(Stream stream);
 }
 

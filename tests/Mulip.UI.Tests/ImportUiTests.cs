@@ -62,7 +62,7 @@ public sealed class ImportUiTests : IDisposable
         var song = shell.Library.SelectedSong!;
         Assert.Contains("Gece Albümü (disk 1, parça 1)", song.Profile);
         Assert.Contains("Kaynak: MP3, 44,1 kHz", song.Technical.Replace("44.1", "44,1"));
-        Assert.Contains("FLAC", song.Technical);
+        Assert.Contains("Mulip kopyası: MP3", song.Technical);
         shell.Capture("kutuphane-kapakli");
 
         // Süre dosyadan gelir; formda değiştirilemez.

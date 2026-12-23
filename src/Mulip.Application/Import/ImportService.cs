@@ -338,7 +338,7 @@ public sealed class ImportService(
                 return ImportError.SourceChanged;
             }
 
-            audioFile = _store!.CreateWorkFile(".flac");
+            audioFile = _store!.CreateWorkFile(".audio");
             var progress = new Progress<double>(value => SetActive(item, ImportStage.Converting, value, onlyIfActive: true));
             var converted = await converter.ConvertAsync(item.SourcePath, audioFile, progress, token);
 
@@ -372,7 +372,7 @@ public sealed class ImportService(
         await _saveLock.WaitAsync(_shutdown.Token);
         try
         {
-            _store!.Commit(audioFile, item.MediaId);
+            _store!.Commit(audioFile, item.MediaId, ArchiveFormat.ExtensionOf(converted.Archive));
             if (artwork is not null)
             {
                 _artwork.Save(item.ArtworkId, artwork);
