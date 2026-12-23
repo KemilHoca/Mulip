@@ -1,8 +1,5 @@
 <h1 align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/ekranlar/logo-koyu.png">
-    <img src="docs/ekranlar/logo-acik.png" alt="Mulip" width="420">
-  </picture>
+  <img src="docs/ekranlar/logo.png" alt="Mulip" width="420">
 </h1>
 
 Mulip (Music Library), kendi müzik koleksiyonunu bilgisayarında düzenlemek isteyenler için C# ve Avalonia ile geliştirilen, internetsiz çalışan bir masaüstü müzik kütüphanesidir.
