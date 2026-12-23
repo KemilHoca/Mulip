@@ -147,12 +147,12 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 ### [Services/WorkspaceHost.cs](../src/Mulip.Desktop/Services/WorkspaceHost.cs)
 
 - [**ApplyWelcomePreferences**](../src/Mulip.Desktop/Services/WorkspaceHost.cs#L78) — Açılış ekranının görünümü; bir alan açıksa veya açılıyorsa onun görünümüne karışılmaz.
-- [**ShareSavedAccentsAsync**](../src/Mulip.Desktop/Services/WorkspaceHost.cs#L130) — Kaydedilen renkler bu bilgisayarda ortaktır. Hesabın kendi tercihlerinde duranlar ortak listeye taşınır; yer kalmadıysa hesapta bekler.
-- [**FollowWelcomeLanguageAsync**](../src/Mulip.Desktop/Services/WorkspaceHost.cs#L149) — Açılış ekranında seçilen dil bütün hesaplara geçer (karar: 22.12.2026). Hesabın içinden sonradan seçilen dil yalnız o hesapta kalır: hangisi daha yeniyse o geçerlidir. Açılış ekranında hiç dil seçilmediyse hesabın dili değişmez.
-- [**CloseAsync**](../src/Mulip.Desktop/Services/WorkspaceHost.cs#L172) — Demo'dan çıkar veya hesabı kilitler; ana parola bir sonraki açılışta yeniden istenir.
-- [**RunLockedAsync**](../src/Mulip.Desktop/Services/WorkspaceHost.cs#L190) — Kütüphaneyi ve oynatıcıyı kapatır, işi yalnız başına çalıştırır ve hesabı yeniden açar. Anahtar bu sırada bellekte kaldığı için parola yeniden sorulmaz.
-- [**RunAndReplaceAsync**](../src/Mulip.Desktop/Services/WorkspaceHost.cs#L202) — `RunLockedAsync` gibidir; iş, hesabın oturumunu değiştirebilir veya hesabı silebilir.
-- [**ShutDown**](../src/Mulip.Desktop/Services/WorkspaceHost.cs#L259) — Uygulama normal kapanırken: oturumu hatırla, süren kaydı bitir, anahtarı bellekten sil.
+- [**ShareSavedAccentsAsync**](../src/Mulip.Desktop/Services/WorkspaceHost.cs#L147) — Kaydedilen renkler bu bilgisayarda ortaktır. Hesabın kendi tercihlerinde duranlar ortak listeye taşınır; yer kalmadıysa hesapta bekler.
+- [**FollowWelcomeLanguageAsync**](../src/Mulip.Desktop/Services/WorkspaceHost.cs#L166) — Açılış ekranında seçilen dil bütün hesaplara geçer (karar: 22.12.2026). Hesabın içinden sonradan seçilen dil yalnız o hesapta kalır: hangisi daha yeniyse o geçerlidir. Açılış ekranında hiç dil seçilmediyse hesabın dili değişmez.
+- [**CloseAsync**](../src/Mulip.Desktop/Services/WorkspaceHost.cs#L189) — Demo'dan çıkar veya hesabı kilitler; ana parola bir sonraki açılışta yeniden istenir.
+- [**RunLockedAsync**](../src/Mulip.Desktop/Services/WorkspaceHost.cs#L207) — Kütüphaneyi ve oynatıcıyı kapatır, işi yalnız başına çalıştırır ve hesabı yeniden açar. Anahtar bu sırada bellekte kaldığı için parola yeniden sorulmaz.
+- [**RunAndReplaceAsync**](../src/Mulip.Desktop/Services/WorkspaceHost.cs#L219) — `RunLockedAsync` gibidir; iş, hesabın oturumunu değiştirebilir veya hesabı silebilir.
+- [**ShutDown**](../src/Mulip.Desktop/Services/WorkspaceHost.cs#L279) — Uygulama normal kapanırken: oturumu hatırla, süren kaydı bitir, anahtarı bellekten sil.
 
 ### [ViewModels/AccountSettingsViewModel.cs](../src/Mulip.Desktop/ViewModels/AccountSettingsViewModel.cs)
 

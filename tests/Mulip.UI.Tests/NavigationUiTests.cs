@@ -363,6 +363,14 @@ public sealed class NavigationUiTests
         await form.SaveCommand.ExecuteAsync(null);
         await shell.WaitAsync(() => shell.Find<TextBlock>("SongPageTitle").Text == "Yeni Ad");
 
+        // Başka bir şarkı değişince sayfa yenilenir ama yazılar yeniden kurulmaz; o anki tıklama kaybolmaz.
+        var facts = page.Facts;
+        var refreshed = 0;
+        page.PropertyChanged += (_, e) => refreshed += string.IsNullOrEmpty(e.PropertyName) ? 1 : 0;
+        await shell.Service.SetFavoriteAsync(LibraryEntity.Song, [shell.Library.Songs.First(row => row.Id != song.Id && !row.IsFavorite).Id], true);
+        await shell.WaitAsync(() => refreshed > 0);
+        Assert.Same(facts, page.Facts);
+
         // Albümün adı albümü açar; geri dönünce şarkının sayfası gelir.
         var album = index.AlbumOf(song.Id)!;
         ClickLink(shell, shell.Find<ItemsControl>("SongFacts"), page.Facts.SelectMany(fact => fact.Value.Links).First(link => link.Link.Page == AppPage.Album));

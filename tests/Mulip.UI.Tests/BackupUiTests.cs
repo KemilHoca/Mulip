@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.VisualTree;
 using Mulip.Application.Library;
+using Mulip.Application.Workspaces;
 using Mulip.Desktop.Services;
 using Mulip.Desktop.ViewModels;
 
@@ -235,6 +236,20 @@ public sealed class BackupUiTests : IDisposable
         shell.ExitNormally();
 
         Assert.DoesNotContain(Directory.GetFiles(_root), file => file.EndsWith(".tmp", StringComparison.Ordinal));
+    }
+
+    /// <summary>Yedek tam biterken çıkılırsa hesap yeniden açılmaya çalışılıyordu ve kapanan uygulamada hata oluşuyordu.</summary>
+    [AvaloniaFact]
+    public async Task Account_is_not_opened_again_after_the_app_is_closed()
+    {
+        using var shell = await CreateAccountAsync("ilk");
+        var account = (IWorkspace)shell.Host.Account!;
+        shell.ExitNormally();
+
+        await shell.Host.OpenAsync(account);
+
+        Assert.Null(shell.Host.Shell);
+        Assert.Null(shell.Host.Account);
     }
 
     private static string[] SelectableTexts(ShellFixture shell) =>

@@ -85,7 +85,24 @@ public sealed class WorkspaceHost(
 
     public async Task OpenAsync(IWorkspace workspace)
     {
+        try
+        {
+            await OpenScopeAsync(workspace);
+        }
+        catch (ObjectDisposedException) when (_isShuttingDown)
+        {
+            // Uygulama, hesap açılırken kapandı (ör. yedek biter bitmez). Ekran kurulmaz; hesabın anahtarı bellekten silinir.
+            if (workspace is IAccount account)
+            {
+                await account.DisposeAsync();
+            }
+        }
+    }
+
+    private async Task OpenScopeAsync(IWorkspace workspace)
+    {
         await CloseScopeAsync();
+        ObjectDisposedException.ThrowIf(_isShuttingDown, this);
 
         var scope = scopes.CreateAsyncScope();
         scope.ServiceProvider.GetRequiredService<CurrentWorkspace>().Value = workspace;
@@ -248,7 +265,10 @@ public sealed class WorkspaceHost(
             else
             {
                 await OpenAsync(result);
-                await accounts.RememberAsync(result);
+                if (!_isShuttingDown)
+                {
+                    await accounts.RememberAsync(result);
+                }
             }
         }
 
@@ -258,10 +278,10 @@ public sealed class WorkspaceHost(
     /// <summary>Uygulama normal kapanırken: oturumu hatırla, süren kaydı bitir, anahtarı bellekten sil.</summary>
     public void ShutDown()
     {
+        _isShuttingDown = true;
         if (Operation is { } operation && _locked is { } locked)
         {
             // Süren iş durur ve artıklarını siler; hesap ya eski ya yeni hâliyle kalır.
-            _isShuttingDown = true;
             operation.Cancel();
             operation.Work.ContinueWith(_ => { }, TaskScheduler.Default).Wait(TimeSpan.FromSeconds(30));
             locked.DisposeAsync().AsTask().Wait(TimeSpan.FromSeconds(5));

@@ -87,7 +87,9 @@ public sealed partial class SongPageViewModel : LibraryPageViewModel
         List.Show([Song]);
         List.Select(id);
         (Description, Notes) = (summary.Song.Description, summary.Song.Notes);
-        Facts = [.. FactsOf(Song).Where(fact => fact.Value.Text.Length > 0)];
+
+        // Bilgiler aynıysa liste değişmez: dinleme kaydı gibi bir arka plan yenilemesi yazıları yeniden kursaydı o anki tıklama kaybolurdu.
+        Facts = Facts.Keep([.. FactsOf(Song).Where(fact => fact.Value.Text.Length > 0)]);
 
         var listening = _insights.Songs.GetValueOrDefault(id);
         PlaysText = (listening?.Plays ?? 0).ToString("N0", Localization.Culture);

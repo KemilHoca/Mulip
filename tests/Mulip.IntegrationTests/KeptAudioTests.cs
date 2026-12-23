@@ -25,6 +25,8 @@ public sealed class KeptAudioTests : IDisposable
 
     public KeptAudioTests()
     {
+        // ATL ayarı bütün süreçte ortaktır; başka bir testin önce çalışıp çalışmamasına bağlı kalınmaz.
+        AtlDefaults.Apply();
         MediaFixture.RequireFfmpeg();
         _decoders = new AudioDecoders(_audio, MediaFixture.Runner);
     }
@@ -75,8 +77,7 @@ public sealed class KeptAudioTests : IDisposable
         Assert.InRange(kept.Duration.TotalSeconds, 5.95, 6.15);
         Assert.Equal((1, true), (progress[^1], progress.SequenceEqual(progress.Order())));
 
-        // Başlığı olmayan dosyada ATL dosya adını döndürür.
-        Assert.Equal(("kopya", ""), (new Track(Target).Title, new Track(Target).Artist));
+        Assert.Equal(("", ""), (new Track(Target).Title, new Track(Target).Artist));
         Assert.Equal(before, await File.ReadAllBytesAsync(source, Token));
     }
 
