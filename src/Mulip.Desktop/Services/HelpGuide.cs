@@ -24,9 +24,17 @@ public sealed record HelpBlock(string? Lead, string Text, bool IsKey = false)
 /// </summary>
 public static class HelpGuide
 {
-    public static IReadOnlyList<HelpSection> Read(UiLanguage language)
+    public static IReadOnlyList<HelpSection> Read(UiLanguage language) => Read("Guide", language);
+
+    /// <summary>
+    /// Uygulamada gösterilen kısa sürüm notları (<c>Resources/Notes.*.md</c>): her bölüm bir sürümdür, en yenisi en üsttedir.
+    /// Yalnız son iki sürüm yazılır; ayrıntılısı kök dizindeki <c>Güncelleme Notları.md</c> dosyasındadır.
+    /// </summary>
+    public static IReadOnlyList<HelpSection> ReadNotes(UiLanguage language) => Read("Notes", language);
+
+    private static IReadOnlyList<HelpSection> Read(string file, UiLanguage language)
     {
-        var name = language == UiLanguage.Turkish ? "Guide.tr.md" : "Guide.en.md";
+        var name = $"{file}.{(language == UiLanguage.Turkish ? "tr" : "en")}.md";
         using var stream = typeof(HelpGuide).Assembly.GetManifestResourceStream(name)
             ?? throw new InvalidOperationException($"Kılavuz bulunamadı: {name}");
         using var reader = new StreamReader(stream, Encoding.UTF8);

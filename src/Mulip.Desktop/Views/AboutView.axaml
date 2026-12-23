@@ -1,0 +1,89 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mulip.Desktop.ViewModels"
+             xmlns:views="using:Mulip.Desktop.Views"
+             xmlns:services="using:Mulip.Desktop.Services"
+             x:Class="Mulip.Desktop.Views.AboutView"
+             x:DataType="vm:AboutViewModel">
+  <ScrollViewer Classes="page">
+    <StackPanel Margin="{DynamicResource Padding.ScrollingPage}" MaxWidth="720" HorizontalAlignment="Left" Spacing="{DynamicResource Space.L}">
+      <TextBlock Classes="h1" Text="{DynamicResource Str.Nav_About}" />
+
+      <Border Classes="card">
+        <StackPanel Spacing="{DynamicResource Space.S}">
+          <views:MulipLogo Height="44" Margin="0,0,0,8" HorizontalAlignment="Left" Accent="{DynamicResource Brush.Accent}" Ink="{DynamicResource Brush.Text}" />
+          <SelectableTextBlock x:Name="AppVersion" FontWeight="SemiBold" Text="{Binding VersionText}" />
+          <TextBlock Classes="muted" TextWrapping="Wrap" Text="{Binding Technology}" />
+          <WrapPanel Margin="0,8,0,0" ItemSpacing="8" LineSpacing="8">
+            <Button x:Name="OpenRepository" Classes="action" Content="{DynamicResource Str.Help_Repository}" Command="{Binding OpenRepositoryCommand}" />
+            <Button x:Name="HelpMail" Classes="action" Content="{DynamicResource Str.Help_Mail}" Command="{Binding SendMailCommand}" IsVisible="{Binding HasContact}" />
+          </WrapPanel>
+          <!-- "Built by" ve GitHub işareti iki dilde de aynıdır. -->
+          <Button x:Name="BuiltBy" Classes="link" Margin="0,8,0,0" Command="{Binding OpenDeveloperPageCommand}"
+                  ToolTip.Tip="{DynamicResource Str.Help_BuiltByAction}" AutomationProperties.Name="{DynamicResource Str.Help_BuiltByAction}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str.Help_BuiltBy}" />
+              <Path Width="18" Height="18" Stretch="Uniform" VerticalAlignment="Center" Data="{DynamicResource Icon.GitHub}"
+                    Fill="{DynamicResource Brush.AccentText}" />
+              <TextBlock VerticalAlignment="Center" FontWeight="SemiBold" Text="KemilHoca" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card">
+        <StackPanel Spacing="{DynamicResource Space.S}">
+          <TextBlock Classes="h3" Text="{DynamicResource Str.About_Notes}" />
+          <ItemsControl x:Name="ReleaseNotes" ItemsSource="{Binding Notes}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:ReleaseNote">
+                <Expander HorizontalAlignment="Stretch" Margin="0,0,0,8" IsExpanded="{Binding IsOpen, Mode=OneTime}" AutomationProperties.Name="{Binding Version}">
+                  <Expander.Header>
+                    <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding Version}" />
+                  </Expander.Header>
+                  <ItemsControl ItemsSource="{Binding Topics}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="services:HelpTopic">
+                        <StackPanel Margin="0,0,0,12">
+                          <TextBlock Classes="label" Margin="0,0,0,4" Text="{Binding Title}" />
+                          <ItemsControl ItemsSource="{Binding Blocks}">
+                            <ItemsControl.ItemTemplate>
+                              <DataTemplate x:DataType="services:HelpBlock">
+                                <Grid ColumnDefinitions="Auto,*" Margin="0,3">
+                                  <TextBlock MinWidth="20" Text="{Binding Lead}" />
+                                  <TextBlock Grid.Column="1" TextWrapping="Wrap" Text="{Binding Text}" />
+                                </Grid>
+                              </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                          </ItemsControl>
+                        </StackPanel>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </Expander>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <WrapPanel ItemSpacing="8" LineSpacing="8">
+            <Button x:Name="ShowChanges" Classes="action" Content="{DynamicResource Str.About_ShowChanges}" Command="{Binding ShowChangesCommand}" />
+            <Button x:Name="OpenNotes" Classes="action quiet" Content="{DynamicResource Str.About_AllNotes}" Command="{Binding OpenNotesCommand}" />
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card">
+        <StackPanel Spacing="{DynamicResource Space.S}">
+          <TextBlock Classes="h3" Text="{DynamicResource Str.Help_Licenses}" />
+          <TextBlock x:Name="MulipLicense" FontWeight="SemiBold" TextWrapping="Wrap" Text="{DynamicResource Str.Help_License}" />
+          <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource Str.Help_LicenseText}" />
+          <TextBlock Margin="0,12,0,0" FontWeight="SemiBold" TextWrapping="Wrap" Text="{DynamicResource Str.About_Components}" />
+          <SelectableTextBlock TextWrapping="Wrap" Text="{DynamicResource Str.About_ComponentsText}" />
+          <SelectableTextBlock TextWrapping="Wrap" LineHeight="20" Text="{DynamicResource Str.About_ComponentsList}" />
+          <Button x:Name="ShowLicenses" Classes="action" Margin="0,8,0,0" Content="{DynamicResource Str.About_ShowLicenses}" Command="{Binding ShowLicensesCommand}" />
+        </StackPanel>
+      </Border>
+
+      <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource Str.Help_LinkHint}" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

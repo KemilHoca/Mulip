@@ -236,6 +236,30 @@
   <Style Selector="Button.link:pointerover TextBlock, Button.text:pointerover TextBlock">
     <Setter Property="TextDecorations" Value="Underline" />
   </Style>
+  <!-- Ayarlar'ın sağındaki bölüm adları; bulunulan bölüm vurgu renginde ve solunda çizgiyle. -->
+  <Style Selector="Button.index">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Setter Property="Padding" Value="12,5" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSize.Caption}" />
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="BorderThickness" Value="2,0,0,0" />
+  </Style>
+  <Style Selector="Button.index /template/ ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.TextMuted}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector="Button.index:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Brush.SurfaceHover}" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
+  </Style>
+  <Style Selector="Button.index.current /template/ ContentPresenter">
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.AccentText}" />
+  </Style>
   <Style Selector="Button.small">
     <Setter Property="Width" Value="24" />
     <Setter Property="Height" Value="24" />
@@ -343,6 +367,57 @@
     <Setter Property="StrokeThickness" Value="1" />
   </Style>
 
+  <!--
+    Kaydırma çubuğu (23.12.2026): ince ve yuvarlak uçlu; üzerine gelince kalınlaşır. Ok düğmeleri ve zemin yoktur, tutulan alan
+    çizilenden geniştir. Fluent'in ölçekleyerek inceltmesi köşeleri ezdiği için kullanılmaz; kalınlık kenar boşluğuyla değişir.
+  -->
+  <Style Selector="ScrollBar /template/ RepeatButton#PART_LineUpButton, ScrollBar /template/ RepeatButton#PART_LineDownButton">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+  <Style Selector="ScrollBar /template/ Rectangle#TrackRect">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+  <!-- Şablondaki değeri yalnız koşullu stil ezebildiği için yön yazılıdır. -->
+  <Style Selector="ScrollBar:vertical /template/ Thumb">
+    <Setter Property="RenderTransform" Value="none" />
+    <Setter Property="MinHeight" Value="40" />
+  </Style>
+  <Style Selector="ScrollBar:horizontal /template/ Thumb">
+    <Setter Property="RenderTransform" Value="none" />
+    <Setter Property="MinWidth" Value="40" />
+  </Style>
+  <Style Selector="ScrollBar:vertical /template/ Thumb /template/ Border, ScrollBar:horizontal /template/ Thumb /template/ Border">
+    <Setter Property="Background" Value="{DynamicResource Brush.TextMuted}" />
+    <Setter Property="Opacity" Value="0.5" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <ThicknessTransition Property="Margin" Duration="0:0:0.12" />
+        <DoubleTransition Property="Opacity" Duration="0:0:0.12" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="ScrollBar:vertical /template/ Thumb /template/ Border">
+    <Setter Property="Margin" Value="9,3,3,3" />
+  </Style>
+  <Style Selector="ScrollBar:horizontal /template/ Thumb /template/ Border">
+    <Setter Property="Margin" Value="3,9,3,3" />
+  </Style>
+  <Style Selector="ScrollBar:vertical[IsExpanded=True] /template/ Thumb /template/ Border">
+    <Setter Property="Margin" Value="5,3,3,3" />
+  </Style>
+  <Style Selector="ScrollBar:horizontal[IsExpanded=True] /template/ Thumb /template/ Border">
+    <Setter Property="Margin" Value="3,5,3,3" />
+  </Style>
+  <Style Selector="ScrollBar:vertical /template/ Thumb:pointerover /template/ Border, ScrollBar:horizontal /template/ Thumb:pointerover /template/ Border">
+    <Setter Property="Background" Value="{DynamicResource Brush.TextMuted}" />
+    <Setter Property="Opacity" Value="0.75" />
+  </Style>
+  <Style Selector="ScrollBar:vertical /template/ Thumb:pressed /template/ Border, ScrollBar:horizontal /template/ Thumb:pressed /template/ Border">
+    <Setter Property="Background" Value="{DynamicResource Brush.TextMuted}" />
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+
   <!-- Pencerenin tepesinden başlayan sayfalar: kaydırma çubuğu pencere düğmelerinin altında kalmaz. -->
   <Style Selector="ScrollViewer.page /template/ ScrollBar#PART_VerticalScrollBar">
     <Setter Property="Margin" Value="0,32,0,0" />
@@ -407,6 +482,13 @@
 
   <Style Selector="TabControl.panel">
     <Setter Property="Padding" Value="0,12,0,0" />
+  </Style>
+  <!-- Panelin çerçevesi zaten kırpar; içerik, kaydırma çubuğu için kenar boşluğuna taşabilir. Koşullu seçici şablondaki değeri ezer. -->
+  <Style Selector="TabControl.panel[TabStripPlacement=Top]">
+    <Setter Property="ClipToBounds" Value="False" />
+  </Style>
+  <Style Selector="TabControl.panel[TabStripPlacement=Top] /template/ DockPanel > Panel">
+    <Setter Property="ClipToBounds" Value="False" />
   </Style>
   <Style Selector="TabControl.panel TabItem">
     <Setter Property="FontSize" Value="{DynamicResource FontSize.Body}" />

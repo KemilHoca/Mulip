@@ -99,8 +99,14 @@
     <DataTemplate DataType="vm:HelpViewModel">
       <views:HelpView />
     </DataTemplate>
+    <DataTemplate DataType="vm:AboutViewModel">
+      <views:AboutView />
+    </DataTemplate>
     <DataTemplate DataType="vm:SongFormViewModel">
       <views:SongFormView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:ReleaseChangesViewModel">
+      <views:ReleaseChangesView />
     </DataTemplate>
     <DataTemplate DataType="vm:LicensesViewModel">
       <views:LicensesView />

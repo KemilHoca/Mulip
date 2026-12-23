@@ -8,7 +8,7 @@ Mulip'in kaynak kodu görülebilir, ama Mulip açık kaynak değildir; koşullar
 
 [Issues](https://github.com/KemilHoca/Mulip/issues) sayfasında yeni bir kayıt açın.
 
-- **Hata için:** Mulip'in sürümü (Yardım > Mulip hakkında), işletim sisteminiz, ne yaptığınız, ne beklediğiniz ve ne olduğu.
+- **Hata için:** Mulip'in sürümü (Hakkında sayfası), işletim sisteminiz, ne yaptığınız, ne beklediğiniz ve ne olduğu.
 - **Fikir için:** Neye ihtiyaç duyduğunuz ve nerede kullanacağınız.
 - **Güvenlik sorunu için:** Ayrıntıyı herkese açık yazmayın. Yalnız "güvenlik sorunu buldum" diyen bir kayıt açın; size nasıl ileteceğiniz yazılır.
 
@@ -46,7 +46,7 @@ Mulip's source code can be viewed, but Mulip is not open source; the terms are i
 
 Open a new entry on the [Issues](https://github.com/KemilHoca/Mulip/issues) page.
 
-- **For a bug:** the Mulip version (Help > About Mulip), your operating system, what you did, what you expected and what happened.
+- **For a bug:** the Mulip version (About page), your operating system, what you did, what you expected and what happened.
 - **For an idea:** what you need and where you would use it.
 - **For a security problem:** do not post the details publicly. Open an entry that only says you found a security problem; you will be told how to send it.
 

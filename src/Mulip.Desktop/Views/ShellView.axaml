@@ -107,8 +107,13 @@
       <!-- İçerik. Sol üstteki önceki/sonraki sayfa düğmeleri sayfanın üstünde, sayfa başlığıyla aynı hizada durur; sayfanın zemini
            (ör. Ana Ekran'ın renkleri) arkalarına kadar uzanır. -->
       <Panel Grid.Column="1">
-          <ContentControl x:Name="PageHost" Content="{Binding CurrentPage}" views:PageEntrance.Key="{Binding PageKey}"
-                          HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+          <!-- Ana Ekran bir kez kurulur, başka sayfadayken gizli bekler: her açılışta baştan kurmak yarım saniyeyi buluyordu (23.12.2026). -->
+          <Panel x:Name="PageHost" views:PageEntrance.Key="{Binding PageKey}">
+            <ContentControl x:Name="HomeHost" Content="{Binding ShownHome}" IsVisible="{Binding IsHome}"
+                            HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+            <ContentControl Content="{Binding OtherPage}" IsVisible="{Binding !IsHome}"
+                            HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+          </Panel>
 
           <!-- Uygulama içi video, sayfanın yerini alır; sayfa değişince küçük pencereye geçer. Üstünde sayfa ve pencere düğmeleri kalır. -->
           <ContentControl x:Name="VideoHost" Margin="0,48,0,0" Content="{Binding Video.Inline}" IsVisible="{Binding Video.Inline, Converter={x:Static ObjectConverters.IsNotNull}}"

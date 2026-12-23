@@ -406,7 +406,7 @@ public sealed class ThemeService
         {
             InterfaceDensity.Comfortable => (46, 40, 44, 36, 112, 10, 14, 28, 24),
             InterfaceDensity.Compact => (34, 30, 28, 25, 92, 6, 9, 16, 14),
-            _ => (40, 34, 36, 30, 104, 8, 12, 24, 20),
+            _ => (40, 32, 36, 30, 104, 8, 12, 24, 20),
         };
         resources["Density.ControlHeight"] = (double)control;
         resources["Density.RowArtwork"] = (double)artwork;

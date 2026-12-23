@@ -3,7 +3,7 @@ using Mulip.Desktop.Services;
 
 namespace Mulip.Desktop.ViewModels;
 
-/// <summary>Yardım sayfasından açılan üçüncü taraf lisansları.</summary>
+/// <summary>Hakkında sayfasından açılan üçüncü taraf lisansları.</summary>
 public sealed partial class LicensesViewModel : DialogViewModel
 {
     public LicensesViewModel(LocalizationService localization)

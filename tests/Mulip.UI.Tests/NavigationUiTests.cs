@@ -581,6 +581,74 @@ public sealed class NavigationUiTests
         Assert.True(farthest <= -list.Bounds.Width + 2, $"{farthest}");
     }
 
+    /// <summary>Liste baştayken önceki şarkıya dönülünce o şarkı görünür; aşağı kaydırıldıysa bakılan yer korunur (23.12.2026, 6. madde).</summary>
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Going_back_to_the_previous_song_keeps_the_queue_at_the_top(bool isAtTop)
+    {
+        using var shell = await ShellFixture.OpenAsync();
+        shell.Library.List.PlayRowCommand.Execute(shell.Library.Songs.First(row => row.CanPlay));
+        shell.Library.List.SetSelection(shell.Library.Songs.Where(row => row.CanPlay).Select(row => row.Id));
+        for (var time = 0; time < 3; time++)
+        {
+            shell.Library.List.EnqueueCommand.Execute(null);
+        }
+
+        shell.OpenQueue();
+        shell.VisibleTexts();
+        var list = shell.Find<ListBox>("QueueList");
+        list.MaxHeight = 200;
+        var first = ((QueueRow)list.Items[0]!).Id;
+        shell.Player.NextCommand.Execute(null);
+        shell.Settle();
+        var scroller = Assert.IsType<ScrollViewer>(list.Scroll);
+        Assert.True(scroller.Extent.Height > scroller.Viewport.Height + 60, $"Liste kaymıyor: {list.ItemCount} satır, {scroller.Extent} / {scroller.Viewport}");
+        scroller.Offset = new Vector(0, isAtTop ? 0 : 60);
+        shell.Settle();
+
+        shell.Player.PreviousCommand.Execute(null);
+        shell.Settle();
+        Assert.Equal(first, ((QueueRow)list.Items[0]!).Id);
+        Assert.Equal(isAtTop, scroller.Offset.Y == 0);
+    }
+
+    /// <summary>
+    /// Ana Ekran bir kez kurulur, başka sayfadayken gizli bekler ve her açılışta baştan başlar (23.12.2026, 9. madde).
+    /// </summary>
+    [AvaloniaFact]
+    public async Task Home_is_kept_and_opens_at_the_top_with_fresh_content()
+    {
+        using var shell = await ShellFixture.OpenAsync(page: AppPage.Home);
+        shell.Settle();
+        var home = shell.Window.GetVisualDescendants().OfType<HomeView>().Single();
+        var scroller = home.GetVisualDescendants().OfType<ScrollViewer>().First(item => item.Classes.Contains("page"));
+        scroller.Offset = new Vector(0, 200);
+        shell.Settle();
+        Assert.True(scroller.Offset.Y > 0);
+
+        shell.ViewModel.SelectedNavigationItem = shell.Page(AppPage.Library);
+        shell.Settle();
+        Assert.False(home.IsEffectivelyVisible);
+        shell.Library.List.PlayRowCommand.Execute(shell.Library.Songs.First(row => row.CanPlay));
+
+        shell.ViewModel.SelectedNavigationItem = shell.Page(AppPage.Home);
+        shell.Settle();
+        Assert.Same(home, shell.Window.GetVisualDescendants().OfType<HomeView>().Single());
+        Assert.True(home.IsEffectivelyVisible);
+        Assert.Equal(0, scroller.Offset.Y);
+
+        // Gizliyken duran çalma göstergesi yeniden hareket eder.
+        var speaker = home.GetVisualDescendants().OfType<PlayingIndicator>().First(item => item.IsWaving);
+        var waves = speaker.Waves;
+        await shell.WaitAsync(() => speaker.Waves != waves);
+
+        // Hesap kapanınca sayfa da gider.
+        await shell.Host.CloseAsync();
+        shell.Settle();
+        Assert.Empty(shell.Window.GetVisualDescendants().OfType<HomeView>());
+    }
+
     /// <summary>
     /// Kuyrukta tek tıklama o şarkıya geçirir; farenin bırakılması, sürükleme bitmiş sayılıp hareketi silmemelidir.
     /// Giden satırların görüntüsü de ekran ölçeği %150 iken gerçek boyunda kalmalıdır (22.12.2026, 10. madde).
@@ -645,7 +713,7 @@ public sealed class NavigationUiTests
             open();
             shell.VisibleTexts();
             Assert.InRange(Gap(), 0, 20);
-            foreach (var scroller in shell.Find<ContentControl>("PageHost").GetVisualDescendants().OfType<ScrollViewer>().Where(item => item.IsEffectivelyVisible))
+            foreach (var scroller in shell.Find<Panel>("PageHost").GetVisualDescendants().OfType<ScrollViewer>().Where(item => item.IsEffectivelyVisible))
             {
                 scroller.ScrollToEnd();
             }
@@ -672,7 +740,7 @@ public sealed class NavigationUiTests
         // Sayfa alanı ile oynatıcının üst kenarı arası (oynatıcının iç boşluğu dahil).
         double Gap()
         {
-            var host = shell.Find<ContentControl>("PageHost");
+            var host = shell.Find<Panel>("PageHost");
             return bar.TranslatePoint(default, shell.Window)!.Value.Y - host.TranslatePoint(new(0, host.Bounds.Height), shell.Window)!.Value.Y;
         }
     }
@@ -702,7 +770,7 @@ public sealed class NavigationUiTests
     public async Task Page_motion_waits_until_the_page_is_ready()
     {
         using var shell = await ShellFixture.OpenAsync();
-        var host = shell.Find<ContentControl>("PageHost");
+        var host = shell.Find<Panel>("PageHost");
         shell.ViewModel.SelectedNavigationItem = shell.Page(AppPage.Mix);
         Assert.Equal((0, true), (host.Opacity, host.Transitions is null));
         AvaloniaHeadlessPlatform.ForceRenderTimerTick();

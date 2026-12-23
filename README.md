@@ -1,10 +1,35 @@
-# Mulip
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/ekranlar/logo-koyu.png">
+    <img src="docs/ekranlar/logo-acik.png" alt="Mulip" width="420">
+  </picture>
+</h1>
 
 Mulip (Music Library), kendi müzik koleksiyonunu bilgisayarında düzenlemek isteyenler için C# ve Avalonia ile geliştirilen, internetsiz çalışan bir masaüstü müzik kütüphanesidir.
 
 > **Durum:** Şarkı, sanatçı, albüm ve çalma listesi yönetimi, şifreli hesaplar, müzik içe aktarma, oynatıcı, şarkı sözleri, video, arama, istatistikler, Smart Mix, hesap yedekleme ve müzik dışa aktarma çalışıyor. Müzik ve video dosyaları demo alanına ve şifresiz hesaplara eklenir; şifreli hesaplarda henüz yoktur.
 >
 > Şifreleme bağımsız bir güvenlik incelemesinden geçmedi. Tek kopyası Mulip'te olan önemli veri saklamayın.
+
+![Mulip'in ana ekranı](docs/ekranlar/ana-ekran.png)
+
+## İçindekiler
+
+| Kullanım | Geliştirme |
+|---|---|
+| [Özellikler](#özellikler) | [Kurulum ve çalıştırma](#kurulum-ve-çalıştırma) |
+| [Ekran görüntüleri](#ekran-görüntüleri) | [Paketler](#paketler) |
+| [Demo hesabı](#demo-hesabı) | [Veriler nerede?](#veriler-nerede) |
+| [Hesaplar](#hesaplar) | [Kod akışı](#kod-akışı) |
+| [Müzik içe aktarma](#müzik-içe-aktarma) | [Proje yapısı](#proje-yapısı) |
+| [Kütüphaneyi düzenleme](#kütüphaneyi-düzenleme) | [Lisans ve katkı](#mulipin-lisansı-ve-katkı) |
+| [Müzik dinleme](#müzik-dinleme) | [Sürümler ve lisanslar](#sürümler-ve-lisanslar) |
+| [Şarkı sözleri](#şarkı-sözleri) | |
+| [Video ve Canvas](#video-ve-canvas) | |
+| [Geçmiş, istatistik ve Smart Mix](#geçmiş-istatistik-ve-smart-mix) | |
+| [Yedekleme ve geri yükleme](#yedekleme-ve-geri-yükleme) | |
+| [Müziği dışa aktarma](#müziği-dışa-aktarma) | |
+| [Görünüm, bildirimler ve yardım](#görünüm-bildirimler-ve-yardım) | |
 
 ## Özellikler
 
@@ -46,6 +71,15 @@ Mulip (Music Library), kendi müzik koleksiyonunu bilgisayarında düzenlemek is
 **Planlananlar**
 - Şifreli hesaplarda müzik ve video (ilk dağıtımdan sonra yapılacak)
 - macOS desteği: kodu yazıldı, henüz hiçbir Mac'te denenmedi ([deneme listesi](docs/macOS_Deneme_Listesi.md))
+
+## Ekran görüntüleri
+
+Görüntülerde Mulip'in örnek demo verileri vardır.
+
+| | |
+|---|---|
+| ![Kütüphane](docs/ekranlar/kutuphane.png)<br>Kütüphane | ![Tam ekran oynatıcı](docs/ekranlar/tam-ekran.png)<br>Tam ekran oynatıcı ve sözler |
+| ![İstatistikler](docs/ekranlar/istatistikler.png)<br>İstatistikler | ![Açık tema](docs/ekranlar/acik-tema.png)<br>Açık tema ve başka bir vurgu rengi |
 
 ### Kısa kullanım örneği
 
@@ -117,7 +151,7 @@ Karşılama ekranının altındaki **Demo'yu aç** bağlantısına tıklayın; p
 1. Kütüphanede bir şarkıya çift tıklayın, seçip **Enter**'a basın veya kapağının üzerindeki oynat düğmesini kullanın. Kuyruk, ekranda gördüğünüz listenin sırasıyla kurulur.
 2. Sağ tık menüsünden **Sıradaki çalsın** veya **Kuyruğa ekle** deyin. Alt çubuktaki kuyruk düğmesiyle listeyi açıp sürükleyerek sıralayın. Çalan şarkı en üstte durur ve kapağında hareketli hoparlör görünür (çalan liste, albüm veya sanatçının kartında da); çalınanlar listeden çıkar ve **Önceki** ile geri gelir. Karıştırma açıkken kuyruktaki **Yeniden karıştır** sıradakileri yeniden karıştırır.
 3. **Boşluk** her yerde oynatır ve duraklatır (düğmelere **Enter** ile basılır), **Esc** tam ekrandan çıkar. Klavyenin medya tuşları da çalışır. Sayfanın sol üstündeki **‹ ›** düğmeleri, farenin yan tuşları ve **Alt + Sol/Sağ** önceki ve sonraki sayfaya gider.
-4. Ay simgesi uyku zamanlayıcısıdır. EQ, yumuşak geçiş, ses düzeyi eşitleme ve tepsiye küçültme **Ayarlar > Oynatıcı** bölümündedir. Tek kulaklık için oradaki **Stereo ses** kutusunu kapatın.
+4. Ay simgesi uyku zamanlayıcısıdır. EQ, yumuşak geçiş, ses düzeyi eşitleme ve tepsiye küçültme **Ayarlar > Oynatıcı** bölümündedir. Tepsiye küçültme, tepsi simgesinin sağ tık menüsünden de kapatılır. Tek kulaklık için oradaki **Stereo ses** kutusunu kapatın.
 5. Sağ panelde şarkının nereden çalındığı yazar; tıklayınca o liste açılır. Sanatçı ve albüm adlarına da her yerden tıklanır.
 
 Soluk görünen kayıtların müzik dosyası yoktur. Uygulama açılınca son şarkı ve konum geri gelir, ama müzik kendiliğinden başlamaz.
@@ -189,8 +223,9 @@ Mulip kendi kopyasını oluşturur; **kaynak dosyalarınız değişmez, taşınm
 
 ## Görünüm, bildirimler ve yardım
 
-- **Ayarlar > Görünüm:** tema, vurgu rengi (hazır veya özel), arayüz ölçeği, yoğunluk, yazı boyutu ve yüksek kontrast. Değişiklik hemen uygulanır. Pencerenin yeri ve boyutu her hesapta ayrı hatırlanır.
+- **Ayarlar > Görünüm:** tema, vurgu rengi (hazır veya özel), arayüz ölçeği, yoğunluk, yazı boyutu ve yüksek kontrast. Değişiklik hemen uygulanır. Sayfanın sağındaki bölüm adlarına tıklayınca o ayara gidilir. Pencerenin yeri ve boyutu her hesapta ayrı hatırlanır.
 - **Ayarlar > Bildirimler:** hangi düzeylerin görüneceği, bildirim sesi ve son 7 günün geçmişi.
+- **Hakkında:** sürüm, lisanslar ve son iki sürümün notları; **Daha fazla detay görüntüle** seçilen sürümün bütün değişikliklerini açar.
 - **Yardım (F1):** internetsiz kılavuz, klavye kısayolları ve sık sorulanlar. Bir özelliği ilk açtığınızda çıkan balonlar da buradan yeniden başlatılır.
 - **Ayarlar > Hata raporları:** teknik hata kayıtlarını görün, dosyaya aktarın veya silin. Hiçbir şey kendiliğinden gönderilmez.
 
@@ -350,6 +385,8 @@ Bağımlılık yönü: `Desktop → Application → Core`. `Infrastructure` ve `
 | `src/Mulip.Desktop/Styles/Tokens.axaml` | Renk, yazı, boşluk ve simge tanımları |
 | `src/Mulip.Desktop/Resources/Strings*.resx` | Türkçe ve İngilizce metinler |
 | `src/Mulip.Desktop/Resources/Guide.*.md` | Yardım sayfasındaki kılavuz |
+| `src/Mulip.Desktop/Resources/Notes.*.md` | Hakkında sayfasındaki kısa sürüm notları |
+| `Güncelleme Notları.md`, `src/Mulip.Desktop/Resources/Changes.en.md` | Uygulamada da açılan ayrıntılı sürüm notları |
 | `src/Mulip.Desktop/Services/ThemeService.cs` | Renk, ölçek, yoğunluk ve yazı boyutunu uygular |
 | `src/Mulip.Desktop/Services/NotificationService.cs` | Bildirimlerin gösterilmesi |
 | `src/Mulip.Desktop/Services/WindowPlacement.cs` | Pencerenin yerini hatırlar |

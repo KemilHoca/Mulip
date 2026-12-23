@@ -1,6 +1,6 @@
 # Üçüncü Taraf Bileşenler
 
-17 Aralık 2026 itibarıyla. Uygulamayla dağıtılan tam metinler `src/Mulip.Desktop/Resources/Licenses.txt` dosyasındadır; `tools/licenses/Generate.cs` üretir, Yardım > Lisanslar'da görünür ve her pakete girer. Hukuki görüş değildir; uygulama dağıtılmadan önce yeniden kontrol edilmelidir.
+17 Aralık 2026 itibarıyla. Uygulamayla dağıtılan tam metinler `src/Mulip.Desktop/Resources/Licenses.txt` dosyasındadır; `tools/licenses/Generate.cs` üretir, Hakkında > Lisanslar'da görünür ve her pakete girer. Hukuki görüş değildir; uygulama dağıtılmadan önce yeniden kontrol edilmelidir.
 
 | Bileşen | Sürüm | Lisans | Kullanım |
 |---|---|---|---|
@@ -32,7 +32,7 @@ Google Tink 1.16.1 (Apache-2.0), şifreli müzik biçimini karşılaştırmak i�
 - **Kaynak:** `FFmpeg-Builds/FFmpeg-Builds` deposunun 30 Kasım 2026 tarihli `win64-lgpl-shared` derlemesi. Adres ve SHA-256 özeti `tools/ffmpeg/Get-FFmpeg.ps1` içinde sabittir.
 - **Doğrulanan:** `--enable-gpl` ve `--enable-nonfree` yok, `--enable-version3` var. libx264 ve libfdk_aac içermiyor.
 - **Dışa aktarma kodlayıcıları:** libmp3lame (LGPL) ve libvorbis (BSD) bu derlemenin içindedir; AAC ve WMA için FFmpeg'in kendi kodlayıcıları kullanılır.
-- **Kullanım biçimi:** Ayrı program olarak çalıştırılır, uygulamaya bağlanmaz. Lisans metni `FFMPEG-LICENSE.txt` adıyla yanında durur; Yardım > Lisanslar bölümünde belirtilir.
+- **Kullanım biçimi:** Ayrı program olarak çalıştırılır, uygulamaya bağlanmaz. Lisans metni `FFMPEG-LICENSE.txt` adıyla yanında durur; Hakkında > Lisanslar bölümünde belirtilir.
 - **Linux:** Aynı derlemenin `linux64-lgpl-shared` hâli (`tools/ffmpeg/get-ffmpeg-linux.sh`).
 - **macOS:** Hazır LGPL derleme bulunamadı. `tools/ffmpeg/build-macos.sh`, FFmpeg 8.1.4'ü resmî kaynaktan libmp3lame ve libvorbis ile derler. **Denenmedi.** HDR ve AV1 video desteği yoktur.
 

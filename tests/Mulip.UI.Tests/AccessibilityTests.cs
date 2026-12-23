@@ -23,7 +23,7 @@ public sealed class AccessibilityTests
     private static readonly AppPage[] Pages =
     [
         AppPage.Home, AppPage.Search, AppPage.Library, AppPage.Artists, AppPage.Albums, AppPage.Playlists, AppPage.Favorites, AppPage.Videos,
-        AppPage.Mix, AppPage.Statistics, AppPage.Import, AppPage.Trash, AppPage.Settings, AppPage.Help,
+        AppPage.Mix, AppPage.Statistics, AppPage.Import, AppPage.Trash, AppPage.Settings, AppPage.Help, AppPage.About,
     ];
 
     public static TheoryData<bool, string, bool> Looks

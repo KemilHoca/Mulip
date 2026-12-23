@@ -261,7 +261,7 @@ This key opens your account without a password. Do not share it.</value></data>
   <data name="Song_AlbumTrack" xml:space="preserve"><value>{0} (disc {1}, track {2})</value></data>
   <data name="Form_DurationFromFile" xml:space="preserve"><value>The duration comes from the music file.</value></data>
   <data name="Import_AccountTitle" xml:space="preserve"><value>Music files cannot be added to this account yet</value></data>
-  <data name="Import_AccountText" xml:space="preserve"><value>Your music files can only be stored encrypted here, and the encrypted music format is awaiting a security review. You can add song details in the Library and try file import in the demo.</value></data>
+  <data name="Import_AccountText" xml:space="preserve"><value>Music files cannot be added to encrypted accounts yet; encrypted music storage is being prepared. You can add your music to an unencrypted account or to the demo. Song details can still be entered here in the Library.</value></data>
   <data name="Import_NoFfmpegTitle" xml:space="preserve"><value>The conversion tool (FFmpeg) was not found</value></data>
   <data name="Import_NoFfmpegText" xml:space="preserve"><value>Run this command once in the project folder, then restart the app:</value></data>
   <data name="Import_PickFiles" xml:space="preserve"><value>Choose Files</value></data>
@@ -339,9 +339,8 @@ This key opens your account without a password. Do not share it.</value></data>
   <data name="Integrity_MissingMedia" xml:space="preserve"><value>Music file missing or changed</value></data>
   <data name="Integrity_MissingArtwork" xml:space="preserve"><value>Artwork file missing</value></data>
   <data name="Integrity_OrphanedMedia" xml:space="preserve"><value>File without a song</value></data>
-  <data name="Settings_Licenses" xml:space="preserve"><value>Licenses</value></data>
-  <data name="Settings_LicensesText" xml:space="preserve"><value>Mulip uses libraries from the FFmpeg project under the LGPLv3. Source code: https://ffmpeg.org and https://github.com/FFmpeg-Builds/FFmpeg-Builds</value></data>
-  <data name="Settings_LicensesList" xml:space="preserve"><value>Avalonia, CommunityToolkit.Mvvm, .NET: MIT
+  <data name="About_ComponentsText" xml:space="preserve"><value>Mulip uses libraries from the FFmpeg project under the LGPLv3. Source code: https://ffmpeg.org and https://github.com/FFmpeg-Builds/FFmpeg-Builds</value></data>
+  <data name="About_ComponentsList" xml:space="preserve"><value>Avalonia, CommunityToolkit.Mvvm, .NET: MIT
 FFmpeg: LGPLv3
 NSec: MIT, libsodium: ISC
 SoundFlow: MIT, miniaudio: MIT
@@ -431,7 +430,7 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Tray_VolumeDown" xml:space="preserve"><value>Volume down</value></data>
   <data name="Settings_CloseToTray" xml:space="preserve"><value>Close button (X) minimizes Mulip to the system tray</value></data>
   <data name="Settings_CloseToTrayHint" xml:space="preserve"><value>Music keeps playing. To quit, right-click the tray icon and choose Exit.</value></data>
-  <data name="Playback_AccountNoFile" xml:space="preserve"><value>Adding music files to encrypted accounts is off until the encrypted music format is reviewed. You can play your music in an unencrypted account or in the demo.</value></data>
+  <data name="Playback_AccountNoFile" xml:space="preserve"><value>Music files cannot be added to encrypted accounts yet; encrypted music storage is being prepared. You can play your music in an unencrypted account or in the demo.</value></data>
   <data name="Nav_Artists" xml:space="preserve"><value>Artists</value></data>
   <data name="Nav_Albums" xml:space="preserve"><value>Albums</value></data>
   <data name="Nav_Playlists" xml:space="preserve"><value>Playlists</value></data>
@@ -729,7 +728,7 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Video_Add" xml:space="preserve"><value>Add Video</value></data>
   <data name="Video_Search" xml:space="preserve"><value>Search videos</value></data>
   <data name="Video_Empty" xml:space="preserve"><value>No videos yet. Add a concert or a clip and link it to your songs.</value></data>
-  <data name="Video_AccountClosed" xml:space="preserve"><value>Videos cannot be added to encrypted accounts yet. The encryption format for large files is waiting for an independent security review.</value></data>
+  <data name="Video_AccountClosed" xml:space="preserve"><value>Videos cannot be added to encrypted accounts yet; encrypted video storage is being prepared. You can add your videos to an unencrypted account or to the demo.</value></data>
   <data name="Video_NoTools" xml:space="preserve"><value>FFmpeg, which videos need, was not found.</value></data>
   <data name="Video_NoEncoder" xml:space="preserve"><value>Adding videos and Canvas needs the H.264 encoder of a graphics card, and none was found on this computer. Videos already added can be played.</value></data>
   <data name="Video_NoVideo" xml:space="preserve"><value>The file has no supported video in it.</value></data>
@@ -1295,7 +1294,6 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Help_ShowsHints" xml:space="preserve"><value>Show help balloons</value></data>
   <data name="Help_RestartHints" xml:space="preserve"><value>Show them again</value></data>
   <data name="Help_HintsRestarted" xml:space="preserve"><value>The balloons will appear again as you open pages.</value></data>
-  <data name="Help_About" xml:space="preserve"><value>About Mulip</value></data>
   <data name="Help_Version" xml:space="preserve"><value>Version {0}</value></data>
   <data name="Help_Technology" xml:space="preserve"><value>Built with .NET {0} and Avalonia {1}.</value></data>
   <data name="Help_LinkHint" xml:space="preserve"><value>The GitHub page opens in your browser and needs the internet.</value></data>
@@ -1308,7 +1306,7 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Hint_Finish" xml:space="preserve"><value>Got it</value></data>
   <data name="Hint_Close" xml:space="preserve"><value>Close for now</value></data>
   <data name="Hint_Home1Title" xml:space="preserve"><value>Pages</value></data>
-  <data name="Hint_Home1" xml:space="preserve"><value>Use this menu to move between pages. Help, at the bottom, has an offline guide.</value></data>
+  <data name="Hint_Home1" xml:space="preserve"><value>Use this menu to move between pages. The Help page has an offline guide.</value></data>
   <data name="Hint_Home2Title" xml:space="preserve"><value>Player</value></data>
   <data name="Hint_Home2" xml:space="preserve"><value>Control the music from here, whichever page you are on.</value></data>
   <data name="Hint_Home3Title" xml:space="preserve"><value>Arrange the home screen</value></data>
@@ -1472,4 +1470,14 @@ Size: {1}
   <data name="Help_LicenseText" xml:space="preserve"><value>Personal use is free of charge. The source code can be viewed on GitHub and changed for your own use. Distributing or selling Mulip, or using its code in another project, needs written permission.</value></data>
   <data name="Help_BuiltBy" xml:space="preserve"><value>Built by</value></data>
   <data name="Help_BuiltByAction" xml:space="preserve"><value>Open KemilHoca's GitHub page</value></data>
+  <data name="Nav_About" xml:space="preserve"><value>About</value></data>
+  <data name="About_Notes" xml:space="preserve"><value>Release notes</value></data>
+  <data name="About_ShowChanges" xml:space="preserve"><value>View more details</value></data>
+  <data name="About_ChangesText" xml:space="preserve"><value>Choose a version to see everything that changed in it, in detail.</value></data>
+  <data name="About_ChangesVersion" xml:space="preserve"><value>Version</value></data>
+  <data name="About_AllNotes" xml:space="preserve"><value>Open all notes on GitHub</value></data>
+  <data name="About_Components" xml:space="preserve"><value>Components used</value></data>
+  <data name="About_ShowLicenses" xml:space="preserve"><value>Show license texts</value></data>
+  <data name="Settings_Index" xml:space="preserve"><value>Settings sections</value></data>
+  <data name="Tray_CloseToTray" xml:space="preserve"><value>X minimizes to tray</value></data>
 </root>

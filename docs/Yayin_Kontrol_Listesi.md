@@ -10,7 +10,7 @@ Her sürümde baştan uygulanır. Sürümü GitHub'da yayımlamak size aittir; h
 - [ ] `dotnet list Mulip.sln package --vulnerable --include-transitive` açık bildirmedi.
 - [ ] Performans ölçüldü: `MULIP_PERFORMANCE=1` ile Release derlemede `PerformanceTests`.
 - [ ] README'deki özellik listesi ve bilinen sınırlar güncel.
-- [ ] `Güncelleme Notları.md` içinde "Hazırlanan sürüm" başlığına sürüm numarası ve tarih yazıldı.
+- [ ] `Güncelleme Notları.md` içinde "Hazırlanan sürüm" başlığına sürüm numarası ve tarih yazıldı. Hakkında sayfasının kısa notlarında da (`src/Mulip.Desktop/Resources/Notes.tr.md`, `Notes.en.md`) aynısı yapıldı ve yalnız son iki sürüm bırakıldı. Ayrıntılı notların İngilizcesi (`Resources/Changes.en.md`) Türkçesiyle aynı düzende.
 
 ## 2. Paketleri yapma
 

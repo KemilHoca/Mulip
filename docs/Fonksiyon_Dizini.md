@@ -5,11 +5,11 @@ Türkçe açıklaması olan önemli fonksiyonların listesi. Bu dosyayı VS Code
 > Bu dosya `tools/fonksiyon-dizini.ps1` ile otomatik oluşturulur; elle düzenlemeyin. Kod değişip bağlantılar birkaç satır kayarsa betiği yeniden çalıştırın:
 > `powershell -ExecutionPolicy Bypass -File tools/fonksiyon-dizini.ps1`
 
-Toplam **750** fonksiyon.
+Toplam **756** fonksiyon.
 
 ## İçindekiler
 
-- [Mulip.Desktop](#mulipdesktop) — Arayüz (ekranlar ve düğmelerin arkasındaki işler) (274)
+- [Mulip.Desktop](#mulipdesktop) — Arayüz (ekranlar ve düğmelerin arkasındaki işler) (280)
 - [Mulip.Application](#mulipapplication) — Uygulama mantığı (kütüphane, oynatma, hesaplar, içe aktarma) (300)
 - [Mulip.Core](#mulipcore) — Çekirdek (temel kurallar ve veri yapıları) (31)
 - [Mulip.Infrastructure](#mulipinfrastructure) — Altyapı (dosyalar, şifreleme, ses ve video) (138)
@@ -38,9 +38,9 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 
 ### [Services/AppIcon.cs](../src/Mulip.Desktop/Services/AppIcon.cs)
 
-- [**static**](../src/Mulip.Desktop/Services/AppIcon.cs#L20) — Son çizilen simge; aynı renk yeniden istenince baştan çizilmez.
-- [**Create**](../src/Mulip.Desktop/Services/AppIcon.cs#L23) — Varsayılan renkte hazır dosya kullanılır; öteki renkler çizilir.
-- [**Draw**](../src/Mulip.Desktop/Services/AppIcon.cs#L39) — Her boyu ayrı çizilmiş .ico; işletim sistemi küçük boyu büyüğünden küçültmez.
+- [**static**](../src/Mulip.Desktop/Services/AppIcon.cs#L21) — Son çizilen simge; aynı renk yeniden istenince baştan çizilmez.
+- [**Create**](../src/Mulip.Desktop/Services/AppIcon.cs#L24) — Varsayılan renkte hazır dosya kullanılır; öteki renkler çizilir.
+- [**Draw**](../src/Mulip.Desktop/Services/AppIcon.cs#L40) — Her boyu ayrı çizilmiş .ico; işletim sistemi küçük boyu büyüğünden küçültmez.
 
 ### [Services/BackupFlow.cs](../src/Mulip.Desktop/Services/BackupFlow.cs)
 
@@ -60,6 +60,10 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 
 - [**CloseCurrent**](../src/Mulip.Desktop/Services/DialogService.cs#L16) — Çalışma alanı kapanırken açık kutuyu vazgeçilmiş sayar.
 - [**ShowAsync**](../src/Mulip.Desktop/Services/DialogService.cs#L19) — Kutuyu açar ve kapanmasını bekler. Onaylandıysa `true` döner.
+
+### [Services/HelpGuide.cs](../src/Mulip.Desktop/Services/HelpGuide.cs)
+
+- [**ReadNotes**](../src/Mulip.Desktop/Services/HelpGuide.cs#L33) — Uygulamada gösterilen kısa sürüm notları (`Resources/Notes.*.md`): her bölüm bir sürümdür, en yenisi en üsttedir. Yalnız son iki sürüm yazılır; ayrıntılısı kök dizindeki `Güncelleme Notları.md` dosyasındadır.
 
 ### [Services/LibraryRunner.cs](../src/Mulip.Desktop/Services/LibraryRunner.cs)
 
@@ -82,10 +86,10 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 
 ### [Services/NavigationService.cs](../src/Mulip.Desktop/Services/NavigationService.cs)
 
-- [**StartAt**](../src/Mulip.Desktop/Services/NavigationService.cs#L71) — Hesap açılırken ilk gösterilecek sayfa; geri yolu bununla başlar.
-- [**GoBack**](../src/Mulip.Desktop/Services/NavigationService.cs#L83) — Gezilen yolda bir adım geri gider; yol boşsa ayrıntı sayfasından üst sayfasına döner.
-- [**GoForward**](../src/Mulip.Desktop/Services/NavigationService.cs#L96) — Geri gelinen sayfaya yeniden gider; öyle bir sayfa yoksa bir şey yapmaz.
-- [**LeaveMissing**](../src/Mulip.Desktop/Services/NavigationService.cs#L107) — Gösterilen kayıt silindi: sayfası gezilen yoldan da çıkarılır, yoksa geri ve ileri olmayan bir sayfayı açmaya çalışırdı.
+- [**StartAt**](../src/Mulip.Desktop/Services/NavigationService.cs#L72) — Hesap açılırken ilk gösterilecek sayfa; geri yolu bununla başlar.
+- [**GoBack**](../src/Mulip.Desktop/Services/NavigationService.cs#L84) — Gezilen yolda bir adım geri gider; yol boşsa ayrıntı sayfasından üst sayfasına döner.
+- [**GoForward**](../src/Mulip.Desktop/Services/NavigationService.cs#L97) — Geri gelinen sayfaya yeniden gider; öyle bir sayfa yoksa bir şey yapmaz.
+- [**LeaveMissing**](../src/Mulip.Desktop/Services/NavigationService.cs#L108) — Gösterilen kayıt silindi: sayfası gezilen yoldan da çıkarılır, yoksa geri ve ileri olmayan bir sayfayı açmaya çalışırdı.
 
 ### [Services/NotificationService.cs](../src/Mulip.Desktop/Services/NotificationService.cs)
 
@@ -116,6 +120,7 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 
 - [**Handle**](../src/Mulip.Desktop/Services/SystemIntegration.cs#L95) — Video açıkken medya tuşları onu yönetir.
 - [**OnClosing**](../src/Mulip.Desktop/Services/SystemIntegration.cs#L120) — X düğmesi, kullanıcı seçtiyse tepsiye küçültür. Bilgisayar kapanırken pencere her zaman kapanır.
+- [**CloseToTrayItem**](../src/Mulip.Desktop/Services/SystemIntegration.cs#L263) — "X ile tepsiye küçült": işareti kaldırınca Ayarlar'daki seçenek kapanır, simge kalkar ve pencere açılır (23.12.2026, 10. madde).
 
 ### [Services/ThemeService.cs](../src/Mulip.Desktop/Services/ThemeService.cs)
 
@@ -136,9 +141,9 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 ### [Services/WindowPlacement.cs](../src/Mulip.Desktop/Services/WindowPlacement.cs)
 
 - [**FitTo**](../src/Mulip.Desktop/Services/WindowPlacement.cs#L25) — Pencereyi bağlı ekranlardan birine sığdırır. Kayıtlı ekran artık yoksa ana ekranın ortasına alınır.
-- [**CloseAsync**](../src/Mulip.Desktop/Services/WindowPlacement.cs#L125) — Alan kapanmadan önceki son kayıt. Arayüz iş parçacığı beklerken de bitebilir.
-- [**Track**](../src/Mulip.Desktop/Services/WindowPlacement.cs#L160) — Büyütülürken yeni ölçü, "büyütüldü" bilgisinden önce gelebilir. İkisi de yerine otursun diye kayıt bir sonraki işe bırakılır.
-- [**TrackPending**](../src/Mulip.Desktop/Services/WindowPlacement.cs#L170) — Ekranı kaplayan pencerenin eski yeri korunur; küçültünce oraya döner.
+- [**CloseAsync**](../src/Mulip.Desktop/Services/WindowPlacement.cs#L134) — Alan kapanmadan önceki son kayıt. Arayüz iş parçacığı beklerken de bitebilir.
+- [**Track**](../src/Mulip.Desktop/Services/WindowPlacement.cs#L190) — Büyütülürken yeni ölçü, "büyütüldü" bilgisinden önce gelebilir. İkisi de yerine otursun diye kayıt bir sonraki işe bırakılır.
+- [**TrackPending**](../src/Mulip.Desktop/Services/WindowPlacement.cs#L200) — Ekranı kaplayan pencerenin eski yeri korunur; küçültünce oraya döner.
 
 ### [Services/WorkspaceData.cs](../src/Mulip.Desktop/Services/WorkspaceData.cs)
 
@@ -338,19 +343,19 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 
 ### [ViewModels/ShellViewModel.cs](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs)
 
-- [**OnWindowWidthChanged**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L277) — Pencere daraldığında sağ paneli gizler; böylece orta alan okunamayacak kadar daralmaz.
-- [**ResizeSidePanel**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L280) — Sağ paneli sürükleyerek genişletir veya daraltır; izin verilen en küçük ve en büyük genişlik aşılmaz.
-- [**SaveSidePanelWidthAsync**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L284) — Sürükleme bitince panel genişliğini hesabın tercihlerine kaydeder.
-- [**RememberPlaylist**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L365) — Ana ekrandaki "son açılan liste" düğmesi için.
-- [**Go**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L376) — Geri veya ileri gider. Tam ekrandayken geri, tarayıcıdaki gibi önce tam ekrandan çıkar; ileri bir şey yapmaz.
-- [**GoBack**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L397) — Sayfanın sol üstündeki ‹ düğmesi.
-- [**CanGoBack**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L400) — Gezilen yol boşken de ayrıntı sayfasından üst sayfasına dönülebilir.
-- [**GoForward**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L404) — Sayfanın sol üstündeki › düğmesi.
-- [**OpenLink**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L409) — Yazıdaki şarkı, sanatçı, albüm veya liste adına tıklandı (özellik turu 2, 12. madde).
-- [**OpenPlayingSource**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L432) — "Nereden çalınıyor" adına tıklandı: o listeyi açar ve çalan şarkının satırına gider (özellik turu 2, 6. madde).
-- [**OpenSearch**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L488) — Ctrl+F: arama sayfasını açar.
-- [**OpenHelp**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L492) — F1: yardım sayfasını açar.
-- [**LeaveAsync**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L496) — Hesabı kilitler veya demo'dan çıkar; ikisi de karşılama ekranına döner.
+- [**OnWindowWidthChanged**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L291) — Pencere daraldığında sağ paneli gizler; böylece orta alan okunamayacak kadar daralmaz.
+- [**ResizeSidePanel**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L294) — Sağ paneli sürükleyerek genişletir veya daraltır; izin verilen en küçük ve en büyük genişlik aşılmaz.
+- [**SaveSidePanelWidthAsync**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L298) — Sürükleme bitince panel genişliğini hesabın tercihlerine kaydeder.
+- [**RememberPlaylist**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L386) — Ana ekrandaki "son açılan liste" düğmesi için.
+- [**Go**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L397) — Geri veya ileri gider. Tam ekrandayken geri, tarayıcıdaki gibi önce tam ekrandan çıkar; ileri bir şey yapmaz.
+- [**GoBack**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L418) — Sayfanın sol üstündeki ‹ düğmesi.
+- [**CanGoBack**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L421) — Gezilen yol boşken de ayrıntı sayfasından üst sayfasına dönülebilir.
+- [**GoForward**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L425) — Sayfanın sol üstündeki › düğmesi.
+- [**OpenLink**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L430) — Yazıdaki şarkı, sanatçı, albüm veya liste adına tıklandı (özellik turu 2, 12. madde).
+- [**OpenPlayingSource**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L453) — "Nereden çalınıyor" adına tıklandı: o listeyi açar ve çalan şarkının satırına gider (özellik turu 2, 6. madde).
+- [**OpenSearch**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L509) — Ctrl+F: arama sayfasını açar.
+- [**OpenHelp**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L513) — F1: yardım sayfasını açar.
+- [**LeaveAsync**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L517) — Hesabı kilitler veya demo'dan çıkar; ikisi de karşılama ekranına döner.
 
 ### [ViewModels/SidePanel.cs](../src/Mulip.Desktop/ViewModels/SidePanel.cs)
 
@@ -439,6 +444,10 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 - [**OnFrame**](../src/Mulip.Desktop/Views/HintOverlay.axaml.cs#L86) — Sayfa geçişinde hedef denetim süzülerek yerine gelir; bu, yerleşimi değiştirmediği için LayoutUpdated gelmez. Çerçeve kaymasın diye balon açıkken her ekran karesinde yeniden yerleştirilir.
 - [**Beside**](../src/Mulip.Desktop/Views/HintOverlay.axaml.cs#L151) — Yer varsa altına, yoksa üstüne; uzun denetimlerde yanına.
 
+### [Views/HomeViews.axaml.cs](../src/Mulip.Desktop/Views/HomeViews.axaml.cs)
+
+- [**OnShown**](../src/Mulip.Desktop/Views/HomeViews.axaml.cs#L11) — Sayfa kaldırılmaz, gizlenir (bkz. ShellView); yeniden açılınca baştan başlar.
+
 ### [Views/ImportView.axaml.cs](../src/Mulip.Desktop/Views/ImportView.axaml.cs)
 
 - [**OnListKeyDown**](../src/Mulip.Desktop/Views/ImportView.axaml.cs#L70) — Fare kullanmadan sıralama: Alt + Yukarı/Aşağı.
@@ -502,17 +511,18 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 
 - [**public**](../src/Mulip.Desktop/Views/PlayingIndicator.cs#L70) — Yakın ve uzak dalganın o anki görünürlüğü (0–1); testler için.
 - [**FollowSource**](../src/Mulip.Desktop/Views/PlayingIndicator.cs#L121) — Bu liste çalınıyor mu? Düğmeye sınıfı önce konur ki gösterge görünür olduğunda düğme de görünür olsun.
+- [**Resume**](../src/Mulip.Desktop/Views/PlayingIndicator.cs#L163) — Gizli bekleyen sayfa yeniden gösterilince hareketi sürdürür.
 
 ### [Views/QueueRows.cs](../src/Mulip.Desktop/Views/QueueRows.cs)
 
 - [**Show**](../src/Mulip.Desktop/Views/QueueRows.cs#L49) — Listeyi verilen satırlara getirir.
-- [**Finish**](../src/Mulip.Desktop/Views/QueueRows.cs#L75) — Süren hareketi bekletmeden bitirir.
-- [**VisibleRows**](../src/Mulip.Desktop/Views/QueueRows.cs#L89) — Görünen satırlar ve listenin üst kenarına uzaklıkları; süren hareket de sayılır.
-- [**ShowLeaving**](../src/Mulip.Desktop/Views/QueueRows.cs#L100) — Giden satırların görüntüsü alınır; görüntü tam genişlikte sola kayarken solar.
-- [**Cut**](../src/Mulip.Desktop/Views/QueueRows.cs#L149) — Görüntünün bir satırını ayrı resim yapar. `CroppedBitmap` kullanılmaz: ekran ölçeği %100 değilken satırı büyütülmüş çizer.
-- [**KeepPlace**](../src/Mulip.Desktop/Views/QueueRows.cs#L160) — Listenin başındaki satır görünüyorsa liste başta durur. Kullanıcı aşağı kaydırdıysa baktığı satırlar yerinden oynamaz.
-- [**Move**](../src/Mulip.Desktop/Views/QueueRows.cs#L187) — Kalan satırlar eski yerlerinden, gelenler soldan yerlerine kayar.
-- [**Arrange**](../src/Mulip.Desktop/Views/QueueRows.cs#L229) — Satırları en az değişiklikle hedef sıraya koyar; seçim yerinde kalır.
+- [**Finish**](../src/Mulip.Desktop/Views/QueueRows.cs#L77) — Süren hareketi bekletmeden bitirir.
+- [**VisibleRows**](../src/Mulip.Desktop/Views/QueueRows.cs#L91) — Görünen satırlar ve listenin üst kenarına uzaklıkları; süren hareket de sayılır.
+- [**ShowLeaving**](../src/Mulip.Desktop/Views/QueueRows.cs#L102) — Giden satırların görüntüsü alınır; görüntü tam genişlikte sola kayarken solar.
+- [**Cut**](../src/Mulip.Desktop/Views/QueueRows.cs#L151) — Görüntünün bir satırını ayrı resim yapar. `CroppedBitmap` kullanılmaz: ekran ölçeği %100 değilken satırı büyütülmüş çizer.
+- [**KeepPlace**](../src/Mulip.Desktop/Views/QueueRows.cs#L163) — Liste baştaysa veya yeni ilk satır zaten görünüyorsa liste başta durur; önceki şarkıya dönünce o şarkı da görünür (23.12.2026). Kullanıcı aşağı kaydırdıysa baktığı satırlar yerinden oynamaz.
+- [**Move**](../src/Mulip.Desktop/Views/QueueRows.cs#L190) — Kalan satırlar eski yerlerinden, gelenler soldan yerlerine kayar.
+- [**Arrange**](../src/Mulip.Desktop/Views/QueueRows.cs#L232) — Satırları en az değişiklikle hedef sıraya koyar; seçim yerinde kalır.
 
 ### [Views/QueueView.axaml.cs](../src/Mulip.Desktop/Views/QueueView.axaml.cs)
 
@@ -535,13 +545,18 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 
 - [**OnSearchKeyDown**](../src/Mulip.Desktop/Views/SearchView.axaml.cs#L12) — Enter aramayı hatırlar, Esc kutuyu boşaltır.
 
+### [Views/SettingsView.axaml.cs](../src/Mulip.Desktop/Views/SettingsView.axaml.cs)
+
+- [**private**](../src/Mulip.Desktop/Views/SettingsView.axaml.cs#L26) — Tıklanan bölüm ve oraya gidince oluşan kaydırma yeri; sayfanın sonundaki kısa bölümler tepeye çıkamaz.
+- [**ShowCurrent**](../src/Mulip.Desktop/Views/SettingsView.axaml.cs#L63) — Ekranın üst bölümündeki kartın adı vurgulanır.
+
 ### [Views/ShellView.axaml.cs](../src/Mulip.Desktop/Views/ShellView.axaml.cs)
 
-- [**OnWindowKeyDown**](../src/Mulip.Desktop/Views/ShellView.axaml.cs#L100) — Hiçbir denetim seçili değilken tuşlar pencereye gider; kısayollar o zaman da çalışır.
-- [**OnKeyDown**](../src/Mulip.Desktop/Views/ShellView.axaml.cs#L109) — Esc tam ekrandan çıkar; geri al, ara ve yardım kısayolları. Yazı alanları kendi tuşlarını önce kullanır.
-- [**OnPreviewPointerPressed**](../src/Mulip.Desktop/Views/ShellView.axaml.cs#L154) — Farenin geri ve ileri tuşları, tarayıcıdaki gibi (özellik turu 2, 21. madde).
-- [**OnNavigationKey**](../src/Mulip.Desktop/Views/ShellView.axaml.cs#L168) — Alt + Sol/Sağ (macOS'ta Cmd) ve klavyenin geri/ileri tuşları. Sıralanabilen listede Alt + ok satırı taşır; macOS'ta Cmd + ok yazı alanının başına ve sonuna gider. Üstte bir kutu açıkken sayfa değişmez.
-- [**OnPreviewKeyDown**](../src/Mulip.Desktop/Views/ShellView.axaml.cs#L192) — Boşluk her yerde yalnız oynatır/duraklatır (özellik turu 2, 10. madde): odaktaki düğmeye basmaz, düğmeler Enter ile çalışır. Yazı alanında boşluk yazılır; çoklu seçim yapılan içe aktarma listesinde satır seçer.
+- [**OnWindowKeyDown**](../src/Mulip.Desktop/Views/ShellView.axaml.cs#L108) — Hiçbir denetim seçili değilken tuşlar pencereye gider; kısayollar o zaman da çalışır.
+- [**OnKeyDown**](../src/Mulip.Desktop/Views/ShellView.axaml.cs#L117) — Esc tam ekrandan çıkar; geri al, ara ve yardım kısayolları. Yazı alanları kendi tuşlarını önce kullanır.
+- [**OnPreviewPointerPressed**](../src/Mulip.Desktop/Views/ShellView.axaml.cs#L162) — Farenin geri ve ileri tuşları, tarayıcıdaki gibi (özellik turu 2, 21. madde).
+- [**OnNavigationKey**](../src/Mulip.Desktop/Views/ShellView.axaml.cs#L176) — Alt + Sol/Sağ (macOS'ta Cmd) ve klavyenin geri/ileri tuşları. Sıralanabilen listede Alt + ok satırı taşır; macOS'ta Cmd + ok yazı alanının başına ve sonuna gider. Üstte bir kutu açıkken sayfa değişmez.
+- [**OnPreviewKeyDown**](../src/Mulip.Desktop/Views/ShellView.axaml.cs#L200) — Boşluk her yerde yalnız oynatır/duraklatır (özellik turu 2, 10. madde): odaktaki düğmeye basmaz, düğmeler Enter ile çalışır. Yazı alanında boşluk yazılır; çoklu seçim yapılan içe aktarma listesinde satır seçer.
 
 ### [Views/ShellWindow.axaml.cs](../src/Mulip.Desktop/Views/ShellWindow.axaml.cs)
 

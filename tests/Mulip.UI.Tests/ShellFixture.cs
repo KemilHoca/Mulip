@@ -247,7 +247,11 @@ internal sealed class ShellFixture : IDisposable
     }
 
     public T Find<T>(string name) where T : Control =>
-        Window.GetVisualDescendants().OfType<T>().Single(control => control.Name == name);
+        Window.GetVisualDescendants().OfType<T>().Single(control => control.Name == name && !IsInHiddenHome(control));
+
+    /// <summary>Ana Ekran, başka sayfadayken gizli bekler; adları o sırada ekrandaki sayfanınkiyle karışmaz.</summary>
+    public static bool IsInHiddenHome(Visual control) =>
+        control.GetVisualAncestors().Any(parent => parent is ContentControl { Name: "HomeHost", IsVisible: false });
 
     public string[] VisibleTexts()
     {
@@ -277,7 +281,7 @@ internal sealed class ShellFixture : IDisposable
     public void Capture(string name)
     {
         // Sayfa geçişi (0,2 sn) bitmeden alınan görüntü soluk çıkar.
-        for (var wait = 0; wait < 30 && Window.GetVisualDescendants().OfType<ContentControl>()
+        for (var wait = 0; wait < 30 && Window.GetVisualDescendants().OfType<Control>()
             .Any(host => host.Name is "PageHost" or "MainArea" && host.Opacity < 1); wait++)
         {
             Thread.Sleep(20);

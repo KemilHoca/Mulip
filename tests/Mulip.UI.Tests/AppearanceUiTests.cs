@@ -330,7 +330,7 @@ public sealed class AppearanceUiTests : IDisposable
         // Windows meşgul uygulamadan simgeyi alamayabilir; uygulama boşa çıkınca yeniden verilir.
         await shell.WaitAsync(() => !ReferenceEquals(second, shell.Window.Icon));
 
-        // Her boyda ortası oynat üçgeni (zemin rengi), kenarı seçilen renktir.
+        // Zemin yoktur: köşeler ve ortadaki oynat üçgeni saydam, logonun kolları seçilen renktedir (23.12.2026).
         using var stream = AppIcon.Draw("#C04080");
         var bytes = stream.ToArray();
         Assert.Equal(5, BitConverter.ToInt16(bytes, 4));
@@ -339,12 +339,34 @@ public sealed class AppearanceUiTests : IDisposable
             var (length, offset) = (BitConverter.ToInt32(bytes, 6 + (index * 16) + 8), BitConverter.ToInt32(bytes, 6 + (index * 16) + 12));
             using var image = new Avalonia.Media.Imaging.Bitmap(new MemoryStream(bytes, offset, length));
             Assert.Equal(new[] { 16, 24, 32, 48, 256 }[index], image.PixelSize.Width);
+            var size = image.PixelSize.Width;
+            Assert.All((PixelPoint[])[new(0, 0), new(size - 1, 0), new(0, size - 1), new(size - 1, size - 1), new(size / 2, (int)(size * 0.55))],
+                point => Assert.Equal(0, PixelOf(image, point).A));
+            Assert.Contains(Enumerable.Range(0, size), y => PixelOf(image, new(size / 2, y)) is { A: 255 } color && color.R > color.G);
         }
 
         if (Environment.GetEnvironmentVariable("MULIP_SCREENSHOT_DIR") is { Length: > 0 } directory)
         {
             await File.WriteAllBytesAsync(Path.Combine(directory, "simge.ico"), bytes, TestContext.Current.CancellationToken);
         }
+    }
+
+    private static Color PixelOf(Avalonia.Media.Imaging.Bitmap image, PixelPoint point)
+    {
+        var pixel = new byte[4];
+        var handle = System.Runtime.InteropServices.GCHandle.Alloc(pixel, System.Runtime.InteropServices.GCHandleType.Pinned);
+        try
+        {
+            image.CopyPixels(new PixelRect(point, new PixelSize(1, 1)), handle.AddrOfPinnedObject(), 4, 4);
+        }
+        finally
+        {
+            handle.Free();
+        }
+
+        return image.Format == Avalonia.Platform.PixelFormats.Rgba8888
+            ? Color.FromArgb(pixel[3], pixel[0], pixel[1], pixel[2])
+            : Color.FromArgb(pixel[3], pixel[2], pixel[1], pixel[0]);
     }
 
     private sealed class StepClock : TimeProvider
@@ -423,6 +445,46 @@ public sealed class AppearanceUiTests : IDisposable
         Assert.False(buttons.IsVisible);
         shell.Window.WindowState = WindowState.Normal;
         Assert.True(buttons.IsVisible);
+    }
+
+    /// <summary>Hesap açılırken büyütülmüş pencere küçülüp yeniden büyümez; hesabın kendi ölçüsüne küçültünce geçer.</summary>
+    [AvaloniaFact]
+    public async Task Maximized_window_does_not_shrink_while_a_workspace_opens()
+    {
+        using var shell = await ShellFixture.OpenAsync();
+        (shell.Window.Width, shell.Window.Height) = (1000, 700);
+        shell.Settle();
+        shell.Window.WindowState = WindowState.Maximized;
+        shell.Settle();
+        shell.Click("LeaveWorkspace");
+        await shell.WaitAsync(() => shell.Host.Shell is null && shell.Welcome.Step is WelcomeHomeViewModel);
+        shell.Settle();
+
+        var states = new List<WindowState>();
+        shell.Window.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == Window.WindowStateProperty)
+            {
+                states.Add(shell.Window.WindowState);
+            }
+        };
+        await shell.OpenDemoAsync();
+        Assert.Empty(states);
+        Assert.Equal(WindowState.Maximized, shell.Window.WindowState);
+
+        shell.Window.WindowState = WindowState.Normal;
+        shell.Settle();
+        Assert.Equal((1000d, 700d), (shell.Window.Width, shell.Window.Height));
+
+        // Küçük bırakılan alan küçük açılır; giriş ekranı büyütülmüşse tek adımda küçülür.
+        shell.Click("LeaveWorkspace");
+        await shell.WaitAsync(() => shell.Host.Shell is null && shell.Welcome.Step is WelcomeHomeViewModel);
+        shell.Settle();
+        shell.Window.WindowState = WindowState.Maximized;
+        shell.Settle();
+        states.Clear();
+        await shell.OpenDemoAsync();
+        Assert.Equal([WindowState.Normal], states);
     }
 
     [AvaloniaFact]
@@ -586,6 +648,24 @@ public sealed class AppearanceUiTests : IDisposable
         Assert.True(topic.IsOpen);
         Assert.Contains(shell.VisibleTexts(), text => text.Contains("Başka yolla doğrula", StringComparison.Ordinal));
         shell.Capture("yardim-arama");
+    }
+
+    /// <summary>Yardım'ın altındaki Hakkında: sürüm, son iki sürümün notları, lisanslar ve bağlantılar (23.12.2026, 3. ve 8. madde).</summary>
+    [AvaloniaFact]
+    public async Task About_page_shows_version_notes_and_licenses()
+    {
+        using var shell = await ShellFixture.OpenAsync(page: AppPage.About);
+        var items = shell.ViewModel.NavigationItems.Select(item => item.Page).ToList();
+        Assert.Equal(AppPage.Help, items[items.IndexOf(AppPage.About) - 1]);
+        var about = Assert.IsType<AboutViewModel>(shell.ViewModel.CurrentPage);
+        shell.Settle();
+        shell.Capture("hakkinda");
+
+        // En yeni sürüm açık, önceki kapalı gelir; notlar dille birlikte değişir.
+        Assert.Equal([true, false], about.Notes.Select(note => note.IsOpen));
+        Assert.StartsWith("0.12.0", about.Notes[1].Version, StringComparison.Ordinal);
+        Assert.Contains(about.Notes[0].Topics[0].Blocks[0].Text, shell.VisibleTexts());
+        Assert.DoesNotContain(about.Notes[1].Topics[0].Title, shell.VisibleTexts());
 
         Assert.Empty(shell.Links.Opened);
         shell.Click("OpenRepository");
@@ -598,7 +678,87 @@ public sealed class AppearanceUiTests : IDisposable
         shell.Settle();
         shell.Capture("yardim-hakkinda");
         shell.Click("BuiltBy");
-        Assert.Equal([AppInfo.Repository, AppInfo.DeveloperPage], shell.Links.Opened);
+        shell.Click("OpenNotes");
+        Assert.Equal([AppInfo.Repository, AppInfo.DeveloperPage, AppInfo.ReleaseNotes], shell.Links.Opened);
+        Assert.Equal("https://github.com/KemilHoca/Mulip/blob/main/G%C3%BCncelleme%20Notlar%C4%B1.md", AppInfo.ReleaseNotes.AbsoluteUri);
+        shell.ViewModel.Settings.Language = UiLanguage.English;
+        await shell.WaitAsync(() => shell.Get<LocalizationService>().Language == UiLanguage.English);
+        Assert.Equal("New", about.Notes[0].Topics[0].Title);
+    }
+
+    /// <summary>Ayrıntılı notlarda sürüm seçilir; Türkçe ve İngilizce aynı düzendedir ve işaretler ekrana çıkmaz.</summary>
+    [AvaloniaFact]
+    public async Task Detailed_changes_open_from_the_about_page_and_follow_the_chosen_version()
+    {
+        using var shell = await ShellFixture.OpenAsync(page: AppPage.About);
+        shell.Click("ShowChanges");
+        var dialog = Assert.IsType<ReleaseChangesViewModel>(shell.Dialogs.Current);
+        shell.Settle();
+        shell.Capture("degisiklikler");
+        Assert.Contains("Yeni özellik: Şifresiz hesaplar", shell.VisibleTexts());
+        var scroller = shell.Find<ScrollViewer>("ChangesScroller");
+        scroller.Offset = new(0, 900);
+        shell.Settle();
+        shell.Capture("degisiklikler-orta");
+        Assert.True(scroller.Offset.Y > 800);
+
+        dialog.Selected = dialog.Versions[1];
+        shell.Settle();
+        Assert.Equal(0, scroller.Offset.Y);
+        Assert.Contains("Hesaplar ve yedekleme", shell.VisibleTexts());
+        shell.Click("CloseChanges");
+        Assert.False(shell.Dialogs.IsOpen);
+
+        var (turkish, english) = (ReleaseChanges.Read(UiLanguage.Turkish), ReleaseChanges.Read(UiLanguage.English));
+        Assert.StartsWith("0.12.0", turkish[^1].Version, StringComparison.Ordinal);
+        Assert.Equal(turkish.Select(Shape), english.Select(Shape));
+        Assert.All(turkish.Concat(english).SelectMany(version => version.Lines), line =>
+        {
+            Assert.DoesNotContain("`", line.Text);
+            Assert.DoesNotContain("](", line.Text);
+            Assert.False(line.Text.StartsWith('#'), line.Text);
+            Assert.True(line.Text.Split("**").Length % 2 == 1, line.Text);
+        });
+
+        static string Shape(VersionChanges version) => string.Concat(version.Lines.Select(line => (int)line.Kind));
+    }
+
+    /// <summary>Ayarlar'ın sağındaki bölüm adları kartlardan kurulur, bulunulan yeri gösterir ve tıklanan bölüme götürür (1. madde).</summary>
+    [AvaloniaFact]
+    public async Task Settings_index_follows_the_page_and_jumps_to_a_section()
+    {
+        using var shell = await ShellFixture.OpenAsync(page: AppPage.Settings);
+        shell.Settle();
+        var index = shell.Find<StackPanel>("IndexItems");
+        var scroller = shell.Find<ScrollViewer>("Scroller");
+        List<Button> Shown() => [.. index.Children.OfType<Button>().Where(item => item.IsVisible)];
+        string Current() => (string)Shown().Single(item => item.Classes.Contains("current")).Content!;
+
+        // Demo'da olmayan bölümlerin (Hesap, Güvenlik, Yedekleme) adı da yoktur; bütün görünen kartlar listededir.
+        Assert.Equal(shell.Find<StackPanel>("Cards").Children.OfType<Border>().Count(card => card.IsVisible), Shown().Count);
+        Assert.DoesNotContain("Hesap", Shown().Select(item => (string)item.Content!));
+        Assert.Equal(Shown()[0].Content, Current());
+        shell.Capture("ayarlar-bolumler");
+
+        foreach (var item in Shown())
+        {
+            shell.Click(item);
+            shell.Settle();
+            Assert.Equal(item.Content, Current());
+        }
+
+        shell.Capture("ayarlar-bolumler-son");
+        var player = shell.Find<Border>("PlayerSettings");
+        shell.Click(Shown().Single(item => (string)item.Content! == "Oynatıcı"));
+        shell.Settle();
+        Assert.Equal(56, player.TranslatePoint(default, scroller)!.Value.Y, 1.0);
+        scroller.Offset = default;
+        shell.Settle();
+        Assert.Equal(Shown()[0].Content, Current());
+
+        shell.Window.Width = 700;
+        shell.Settle();
+        Assert.False(shell.Find<ScrollViewer>("Index").IsVisible);
     }
 
     [AvaloniaFact]
@@ -626,7 +786,7 @@ public sealed class AppearanceUiTests : IDisposable
     [AvaloniaFact]
     public async Task Every_shipped_package_has_its_license_in_the_app()
     {
-        using var shell = await ShellFixture.OpenAsync(page: AppPage.Help);
+        using var shell = await ShellFixture.OpenAsync(page: AppPage.About);
         shell.Click("ShowLicenses");
         var dialog = Assert.IsType<LicensesViewModel>(shell.Dialogs.Current);
         shell.Settle();
@@ -662,6 +822,11 @@ public sealed class AppearanceUiTests : IDisposable
         var (turkish, english) = (HelpGuide.Read(UiLanguage.Turkish), HelpGuide.Read(UiLanguage.English));
         Assert.Equal(Shape(turkish), Shape(english));
         Assert.All(turkish.Concat(english).SelectMany(section => section.Topics), topic => Assert.NotEmpty(topic.Blocks));
+
+        // Uygulamada yalnız son iki sürümün notu durur.
+        var (notes, englishNotes) = (HelpGuide.ReadNotes(UiLanguage.Turkish), HelpGuide.ReadNotes(UiLanguage.English));
+        Assert.Equal(2, notes.Count);
+        Assert.Equal(Shape(notes), Shape(englishNotes));
 
         static string Shape(IReadOnlyList<HelpSection> guide) => string.Join("\n", guide.Select(section =>
             string.Join(",", section.Topics.Select(topic => string.Concat(topic.Blocks.Select(block => block.IsKey ? "k" : block.HasMark ? "m" : "p"))))));

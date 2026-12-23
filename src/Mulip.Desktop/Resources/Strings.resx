@@ -261,7 +261,7 @@ Bu anahtar hesabınızı parola olmadan açar. Kimseyle paylaşmayın.</value></
   <data name="Song_AlbumTrack" xml:space="preserve"><value>{0} (disk {1}, parça {2})</value></data>
   <data name="Form_DurationFromFile" xml:space="preserve"><value>Süre müzik dosyasından gelir.</value></data>
   <data name="Import_AccountTitle" xml:space="preserve"><value>Bu hesaba henüz müzik dosyası eklenemiyor</value></data>
-  <data name="Import_AccountText" xml:space="preserve"><value>Müzik dosyalarınız burada yalnız şifreli saklanabilir. Şifreli müzik biçimi güvenlik incelemesini bekliyor. Şarkı bilgilerini Kütüphane'den ekleyebilir, dosya aktarmayı demo alanında deneyebilirsiniz.</value></data>
+  <data name="Import_AccountText" xml:space="preserve"><value>Şifreli hesaplara müzik dosyası henüz eklenemez; şifreli müzik saklama hazırlanıyor. Müziğinizi şifresiz bir hesaba veya demo'ya ekleyebilirsiniz. Şarkı bilgilerini burada da Kütüphane'den girebilirsiniz.</value></data>
   <data name="Import_NoFfmpegTitle" xml:space="preserve"><value>Dönüştürme aracı (FFmpeg) bulunamadı</value></data>
   <data name="Import_NoFfmpegText" xml:space="preserve"><value>Proje klasöründe şu komutu bir kez çalıştırın, sonra uygulamayı yeniden açın:</value></data>
   <data name="Import_PickFiles" xml:space="preserve"><value>Dosya Seç</value></data>
@@ -339,9 +339,8 @@ Bu anahtar hesabınızı parola olmadan açar. Kimseyle paylaşmayın.</value></
   <data name="Integrity_MissingMedia" xml:space="preserve"><value>Müzik dosyası eksik veya değişmiş</value></data>
   <data name="Integrity_MissingArtwork" xml:space="preserve"><value>Kapak dosyası eksik</value></data>
   <data name="Integrity_OrphanedMedia" xml:space="preserve"><value>Şarkısı olmayan dosya</value></data>
-  <data name="Settings_Licenses" xml:space="preserve"><value>Lisanslar</value></data>
-  <data name="Settings_LicensesText" xml:space="preserve"><value>Mulip, FFmpeg projesinin kitaplıklarını LGPLv3 lisansıyla kullanır. Kaynak kodu: https://ffmpeg.org ve https://github.com/FFmpeg-Builds/FFmpeg-Builds</value></data>
-  <data name="Settings_LicensesList" xml:space="preserve"><value>Avalonia, CommunityToolkit.Mvvm, .NET: MIT
+  <data name="About_ComponentsText" xml:space="preserve"><value>Mulip, FFmpeg projesinin kitaplıklarını LGPLv3 lisansıyla kullanır. Kaynak kodu: https://ffmpeg.org ve https://github.com/FFmpeg-Builds/FFmpeg-Builds</value></data>
+  <data name="About_ComponentsList" xml:space="preserve"><value>Avalonia, CommunityToolkit.Mvvm, .NET: MIT
 FFmpeg: LGPLv3
 NSec: MIT, libsodium: ISC
 SoundFlow: MIT, miniaudio: MIT
@@ -431,7 +430,7 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Tray_VolumeDown" xml:space="preserve"><value>Sesi azalt</value></data>
   <data name="Settings_CloseToTray" xml:space="preserve"><value>Kapatma düğmesi (X) Mulip'i sistem tepsisine küçültsün</value></data>
   <data name="Settings_CloseToTrayHint" xml:space="preserve"><value>Müzik çalmaya devam eder. Tamamen çıkmak için tepsideki simgeye sağ tıklayıp Çıkış'ı seçin.</value></data>
-  <data name="Playback_AccountNoFile" xml:space="preserve"><value>Şifreli hesaplara müzik dosyası eklemek, şifreli müzik biçimi incelenene kadar kapalı. Müziğinizi şifresiz bir hesapta veya demo alanında çalabilirsiniz.</value></data>
+  <data name="Playback_AccountNoFile" xml:space="preserve"><value>Şifreli hesaplara müzik dosyası henüz eklenemez; şifreli müzik saklama hazırlanıyor. Müziğinizi şifresiz bir hesapta veya demo'da çalabilirsiniz.</value></data>
   <data name="Nav_Artists" xml:space="preserve"><value>Sanatçılar</value></data>
   <data name="Nav_Albums" xml:space="preserve"><value>Albümler</value></data>
   <data name="Nav_Playlists" xml:space="preserve"><value>Çalma Listeleri</value></data>
@@ -729,7 +728,7 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Video_Add" xml:space="preserve"><value>Video Ekle</value></data>
   <data name="Video_Search" xml:space="preserve"><value>Videolarda ara</value></data>
   <data name="Video_Empty" xml:space="preserve"><value>Henüz video yok. Konser kaydı veya klip ekleyip şarkılarınıza bağlayabilirsiniz.</value></data>
-  <data name="Video_AccountClosed" xml:space="preserve"><value>Şifreli hesaplara şimdilik video eklenemez. Büyük dosyaların şifreleme biçimi bağımsız güvenlik incelemesini bekliyor.</value></data>
+  <data name="Video_AccountClosed" xml:space="preserve"><value>Şifreli hesaplara video henüz eklenemez; şifreli video saklama hazırlanıyor. Videolarınızı şifresiz bir hesaba veya demo'ya ekleyebilirsiniz.</value></data>
   <data name="Video_NoTools" xml:space="preserve"><value>Video için gereken FFmpeg bulunamadı.</value></data>
   <data name="Video_NoEncoder" xml:space="preserve"><value>Video ve Canvas eklemek için ekran kartının H.264 kodlayıcısı gerekir; bu bilgisayarda bulunamadı. Ekli videolar oynatılabilir.</value></data>
   <data name="Video_NoVideo" xml:space="preserve"><value>Dosyanın içinde desteklenen bir görüntü yok.</value></data>
@@ -1295,7 +1294,6 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Help_ShowsHints" xml:space="preserve"><value>Yardım balonlarını göster</value></data>
   <data name="Help_RestartHints" xml:space="preserve"><value>Baştan göster</value></data>
   <data name="Help_HintsRestarted" xml:space="preserve"><value>Balonlar, sayfaları açtıkça yeniden görünecek.</value></data>
-  <data name="Help_About" xml:space="preserve"><value>Mulip hakkında</value></data>
   <data name="Help_Version" xml:space="preserve"><value>Sürüm {0}</value></data>
   <data name="Help_Technology" xml:space="preserve"><value>.NET {0} ve Avalonia {1} ile yapıldı.</value></data>
   <data name="Help_LinkHint" xml:space="preserve"><value>GitHub sayfası tarayıcınızda açılır ve internet gerektirir.</value></data>
@@ -1308,7 +1306,7 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Hint_Finish" xml:space="preserve"><value>Anladım</value></data>
   <data name="Hint_Close" xml:space="preserve"><value>Şimdilik kapat</value></data>
   <data name="Hint_Home1Title" xml:space="preserve"><value>Sayfalar</value></data>
-  <data name="Hint_Home1" xml:space="preserve"><value>Bütün sayfalara buradan geçersiniz. En alttaki Yardım sayfasında internetsiz kılavuz vardır.</value></data>
+  <data name="Hint_Home1" xml:space="preserve"><value>Bütün sayfalara buradan geçersiniz. Yardım sayfasında internetsiz kılavuz vardır.</value></data>
   <data name="Hint_Home2Title" xml:space="preserve"><value>Oynatıcı</value></data>
   <data name="Hint_Home2" xml:space="preserve"><value>Hangi sayfada olursanız olun müzik buradan yönetilir.</value></data>
   <data name="Hint_Home3Title" xml:space="preserve"><value>Ana ekranı düzenleyin</value></data>
@@ -1472,4 +1470,14 @@ Boyut: {1}
   <data name="Help_LicenseText" xml:space="preserve"><value>Kişisel kullanım ücretsizdir. Kaynak kodu GitHub'da görülebilir ve kendi kullanımınız için değiştirilebilir. Mulip'i dağıtmak, satmak veya kodunu başka bir projede kullanmak yazılı izin ister.</value></data>
   <data name="Help_BuiltBy" xml:space="preserve"><value>Built by</value></data>
   <data name="Help_BuiltByAction" xml:space="preserve"><value>KemilHoca'nın GitHub sayfasını aç</value></data>
+  <data name="Nav_About" xml:space="preserve"><value>Hakkında</value></data>
+  <data name="About_Notes" xml:space="preserve"><value>Güncelleme notları</value></data>
+  <data name="About_ShowChanges" xml:space="preserve"><value>Daha fazla detay görüntüle</value></data>
+  <data name="About_ChangesText" xml:space="preserve"><value>Bir sürüm seçin; o sürümde değişen her şey ayrıntısıyla listelenir.</value></data>
+  <data name="About_ChangesVersion" xml:space="preserve"><value>Sürüm</value></data>
+  <data name="About_AllNotes" xml:space="preserve"><value>Bütün notları GitHub'da aç</value></data>
+  <data name="About_Components" xml:space="preserve"><value>Kullanılan bileşenler</value></data>
+  <data name="About_ShowLicenses" xml:space="preserve"><value>Lisans metinlerini göster</value></data>
+  <data name="Settings_Index" xml:space="preserve"><value>Ayar bölümleri</value></data>
+  <data name="Tray_CloseToTray" xml:space="preserve"><value>X ile tepsiye küçült</value></data>
 </root>

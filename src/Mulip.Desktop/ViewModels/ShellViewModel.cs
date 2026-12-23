@@ -52,12 +52,13 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         HomeViewModel home,
         ShelfPageViewModel shelf,
         HelpViewModel help,
+        AboutViewModel about,
         HintsViewModel hints,
         PlaybackService playback,
         WorkspaceHost host)
     {
         _playback = playback;
-        (Help, Hints) = (help, hints);
+        (Help, About, Hints) = (help, about, hints);
         _preferences = preferences;
         _navigation = navigation;
         _localization = localization;
@@ -158,9 +159,12 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         new(AppPage.Trash, "Nav_Trash"),
         new(AppPage.Settings, "Nav_Settings"),
         new(AppPage.Help, "Nav_Help"),
+        new(AppPage.About, "Nav_About"),
     ];
 
     public HelpViewModel Help { get; }
+
+    public AboutViewModel About { get; }
 
     public HintsViewModel Hints { get; }
 
@@ -236,8 +240,18 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         AppPage.Trash => Trash,
         AppPage.Settings => Settings,
         AppPage.Help => Help,
+        AppPage.About => About,
         _ => Library,
     };
+
+    public bool IsHome => CurrentPage == Home;
+
+    /// <summary>İlk açılıştan sonra ekranda kalan Ana Ekran; başka sayfadayken yalnız gizlenir.</summary>
+    [ObservableProperty]
+    public partial HomeViewModel? ShownHome { get; private set; }
+
+    /// <summary>Ana Ekran dışındaki açık sayfa.</summary>
+    public PageViewModel? OtherPage => IsHome ? null : CurrentPage;
 
     [ObservableProperty]
     public partial bool IsNavigationExpanded { get; private set; }
@@ -350,6 +364,13 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
 
         OnPropertyChanged(nameof(SelectedNavigationItem));
         OnPropertyChanged(nameof(CurrentPage));
+        if (IsHome)
+        {
+            ShownHome = Home;
+        }
+
+        OnPropertyChanged(nameof(IsHome));
+        OnPropertyChanged(nameof(OtherPage));
         OnPropertyChanged(nameof(PageKey));
         GoBackCommand.NotifyCanExecuteChanged();
         GoForwardCommand.NotifyCanExecuteChanged();

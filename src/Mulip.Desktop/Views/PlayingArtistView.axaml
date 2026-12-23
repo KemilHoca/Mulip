@@ -3,9 +3,10 @@
              xmlns:vm="using:Mulip.Desktop.ViewModels"
              xmlns:views="using:Mulip.Desktop.Views"
              x:Class="Mulip.Desktop.Views.PlayingArtistView"
-             x:DataType="vm:PlayingArtistViewModel">
+             x:DataType="vm:PlayingArtistViewModel" Margin="0,0,-16,0">
+  <!-- Kaydırma çubuğu panelin kenar boşluğunda durur; içeriğin üstüne binmez. -->
   <ScrollViewer>
-    <Panel>
+    <Panel Margin="0,0,16,0">
       <TextBlock Classes="muted" Text="{DynamicResource Str.Panel_Empty}" IsVisible="{Binding !HasArtist}" />
       <StackPanel Spacing="{DynamicResource Space.S}" IsVisible="{Binding HasArtist}">
         <views:ArtworkView Width="160" Height="160" DecodeWidth="360" IsRound="True" HorizontalAlignment="Left" Source="{Binding Photo}" />

@@ -52,16 +52,41 @@
       </Panel>
 
       <StackPanel Grid.Row="2" MaxWidth="760">
-        <Grid ColumnDefinitions="52,*,52" ColumnSpacing="8">
-          <TextBlock TextAlignment="Right" VerticalAlignment="Center" Text="{Binding PositionText}" />
+        <!-- Süreler ve alttaki en dış simgeler aynı sınırda başlar ve biter. -->
+        <Grid ColumnSpacing="8">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" MinWidth="44" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" MinWidth="44" />
+          </Grid.ColumnDefinitions>
+          <TextBlock x:Name="FullScreenPosition" VerticalAlignment="Center" Text="{Binding PositionText}" />
           <views:SeekSlider Grid.Column="1" Maximum="{Binding DurationSeconds}" Position="{Binding PositionSeconds}"
                             SeekCommand="{Binding SeekCommand}" AutomationProperties.Name="{DynamicResource Str.Player_Seek}" />
-          <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="{Binding DurationText}" />
+          <TextBlock x:Name="FullScreenDuration" Grid.Column="2" TextAlignment="Right" VerticalAlignment="Center" Text="{Binding DurationText}" />
         </Grid>
         <Grid ColumnDefinitions="*,Auto,*" Margin="0,8,0,0">
-          <views:SleepTimerButton HorizontalAlignment="Left" VerticalAlignment="Center" />
+          <!-- Eksi boşluk düğmenin iç payı kadardır: en dıştaki simgelerin kendisi sürelerin dış kenarına denk gelir. -->
+          <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="-11,0,0,0">
+            <Button x:Name="FullScreenQueue" Classes="icon" VerticalAlignment="Center" Classes.active="{Binding IsFullScreenQueueOpen}" Command="{Binding ToggleFullScreenQueueCommand}"
+                    ToolTip.Tip="{DynamicResource Str.Player_QueueToggle}" AutomationProperties.Name="{DynamicResource Str.Player_QueueToggle}">
+              <Path Classes="icon" Data="{DynamicResource Icon.Queue}" />
+            </Button>
+            <views:SleepTimerButton x:Name="FullScreenSleep" VerticalAlignment="Center" />
+          </StackPanel>
+          <!-- Karıştırmanın solunda; orta sütuna girmez ki oynat düğmesi ekranın ortasında kalsın. -->
+          <Panel HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0">
+            <Button x:Name="FullScreenFavorite" Classes="icon" Classes.active="{Binding Song.IsFavorite, FallbackValue=False}" Command="{Binding ToggleFavoriteCommand}"
+                    ToolTip.Tip="{Binding FavoriteText}" AutomationProperties.Name="{Binding FavoriteText}">
+              <Panel>
+                <Path Classes="icon" Data="{DynamicResource Icon.Heart}" />
+                <Path x:Name="FavoriteFill" Classes="icon filled heart-fill" Classes.moving="{Binding !ReducesMotion}" Data="{DynamicResource Icon.Heart}" />
+              </Panel>
+            </Button>
+            <!-- Eklenince yukarı süzülen kalpler; düğmenin dışında durur ki kenarında kesilmesin. -->
+            <views:HeartBurst x:Name="FavoriteBurst" Song="{Binding Song}" Foreground="{DynamicResource Brush.AccentText}" />
+          </Panel>
           <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12">
-            <Button Classes="icon" VerticalAlignment="Center" Classes.active="{Binding IsShuffled}" Command="{Binding CycleShuffleCommand}"
+            <Button x:Name="FullScreenShuffle" Classes="icon" VerticalAlignment="Center" Classes.active="{Binding IsShuffled}" Command="{Binding CycleShuffleCommand}"
                     ToolTip.Tip="{Binding ShuffleText}" AutomationProperties.Name="{Binding ShuffleText}">
               <Panel>
             <Path Classes="icon" Data="{DynamicResource Icon.Shuffle}" IsVisible="{Binding !IsSmart}" />
@@ -83,7 +108,7 @@
                     ToolTip.Tip="{DynamicResource Str.Player_Next}" AutomationProperties.Name="{DynamicResource Str.Player_Next}">
               <Path Classes="icon filled" Data="{DynamicResource Icon.Next}" />
             </Button>
-            <Button Classes="icon" VerticalAlignment="Center" Classes.active="{Binding IsRepeating}" Command="{Binding CycleRepeatCommand}"
+            <Button x:Name="FullScreenRepeat" Classes="icon" VerticalAlignment="Center" Classes.active="{Binding IsRepeating}" Command="{Binding CycleRepeatCommand}"
                     ToolTip.Tip="{Binding RepeatText}" AutomationProperties.Name="{Binding RepeatText}">
               <Panel>
                 <Path Classes="icon" Data="{DynamicResource Icon.Repeat}" />
@@ -91,65 +116,54 @@
               </Panel>
             </Button>
           </StackPanel>
-          <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-            <Button Classes="icon" Command="{Binding ToggleMuteCommand}" ToolTip.Tip="{Binding MuteText}" AutomationProperties.Name="{Binding MuteText}">
-              <Panel>
-                <Path Classes="icon" Data="{DynamicResource Icon.Volume}" IsVisible="{Binding !IsMuted}" />
-                <Path Classes="icon" Data="{DynamicResource Icon.Muted}" IsVisible="{Binding IsMuted}" />
-              </Panel>
-            </Button>
-            <Slider Width="88" VerticalAlignment="Center" Maximum="100" SmallChange="5" LargeChange="10"
-                    Value="{Binding Volume, Mode=TwoWay}" AutomationProperties.Name="{DynamicResource Str.Player_Volume}" />
-            <Panel>
-              <Button x:Name="FullScreenFavorite" Classes="icon" Classes.active="{Binding Song.IsFavorite, FallbackValue=False}" Command="{Binding ToggleFavoriteCommand}"
-                      ToolTip.Tip="{Binding FavoriteText}" AutomationProperties.Name="{Binding FavoriteText}">
+          <Grid Grid.Column="2" ColumnDefinitions="*,Auto">
+            <!-- Ses, tekrar ile Canvas düğmelerinin tam ortasındadır; pencere daralınca çubuğu kısalır. Boşluk, çubuğun düğmeler gibi iç payı olmamasını dengeler. -->
+            <Grid x:Name="FullScreenVolume" ColumnDefinitions="Auto,*" MaxWidth="120" Margin="0,0,10,0" VerticalAlignment="Center">
+              <Button x:Name="FullScreenMute" Classes="icon" Command="{Binding ToggleMuteCommand}" ToolTip.Tip="{Binding MuteText}" AutomationProperties.Name="{Binding MuteText}">
                 <Panel>
-                  <Path Classes="icon" Data="{DynamicResource Icon.Heart}" />
-                  <Path x:Name="FavoriteFill" Classes="icon filled heart-fill" Classes.moving="{Binding !ReducesMotion}" Data="{DynamicResource Icon.Heart}" />
+                  <Path Classes="icon" Data="{DynamicResource Icon.Volume}" IsVisible="{Binding !IsMuted}" />
+                  <Path Classes="icon" Data="{DynamicResource Icon.Muted}" IsVisible="{Binding IsMuted}" />
                 </Panel>
               </Button>
-              <!-- Eklenince yukarı süzülen kalpler; düğmenin dışında durur ki kenarında kesilmesin. -->
-              <views:HeartBurst x:Name="FavoriteBurst" Song="{Binding Song}" Foreground="{DynamicResource Brush.AccentText}" />
-            </Panel>
-            <Button x:Name="CanvasMenu" Classes="icon" Classes.active="{Binding Canvas.HasCanvas}" ToolTip.Tip="{DynamicResource Str.Canvas_Menu}" AutomationProperties.Name="{DynamicResource Str.Canvas_Menu}">
-              <Path Classes="icon" Data="{DynamicResource Icon.Canvas}" />
-              <Button.Flyout>
-                <Flyout Placement="TopEdgeAlignedRight">
-                  <StackPanel x:Name="CanvasPanel" Width="280" Spacing="8" DataContext="{Binding Canvas}" x:DataType="vm:CanvasViewModel">
-                    <TextBlock Classes="h3" Text="{DynamicResource Str.Canvas_Menu}" />
-                    <TextBlock Classes="muted caption" Text="{DynamicResource Str.Canvas_None}" IsVisible="{Binding !HasAny}" />
-                    <ItemsControl ItemsSource="{Binding Canvases}">
-                      <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="vm:CanvasRow">
-                          <Grid ColumnDefinitions="*,Auto">
-                            <Button Classes="action quiet" Classes.primary="{Binding IsActive}" HorizontalAlignment="Stretch" Content="{Binding Title}" CommandParameter="{Binding}"
-                                    Command="{Binding $parent[ItemsControl].((vm:CanvasViewModel)DataContext).SelectCommand}" />
-                            <Button Grid.Column="1" Classes="icon danger" CommandParameter="{Binding}" Command="{Binding $parent[ItemsControl].((vm:CanvasViewModel)DataContext).DeleteCommand}"
-                                    ToolTip.Tip="{DynamicResource Str.Library_Delete}" AutomationProperties.Name="{DynamicResource Str.Library_Delete}">
-                              <Path Classes="icon" Data="{DynamicResource Icon.Trash}" />
-                            </Button>
-                          </Grid>
-                        </DataTemplate>
-                      </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                    <Button x:Name="AddCanvas" Classes="action" Content="{DynamicResource Str.Canvas_Add}" Command="{Binding AddCommand}" />
-                    <Button x:Name="PlayCanvas" Classes="action" Content="{DynamicResource Str.Canvas_Play}" Command="{Binding PlayByHandCommand}" IsVisible="{Binding CanPlayByHand}" />
-                    <CheckBox x:Name="CanvasInFront" Content="{DynamicResource Str.Canvas_InFront}" IsChecked="{Binding IsInFront}" />
-                    <CheckBox x:Name="CanvasEnabled" Content="{DynamicResource Str.Canvas_Enabled}" IsChecked="{Binding IsEnabled}" />
-                  </StackPanel>
-                </Flyout>
-              </Button.Flyout>
-            </Button>
-            <!-- Düğmeler panellerin açıldığı tarafa uyar: sıra solda, sözler sağda. -->
-            <Button x:Name="FullScreenQueue" Classes="icon" Classes.active="{Binding IsFullScreenQueueOpen}" Command="{Binding ToggleFullScreenQueueCommand}"
-                    ToolTip.Tip="{DynamicResource Str.Player_QueueToggle}" AutomationProperties.Name="{DynamicResource Str.Player_QueueToggle}">
-              <Path Classes="icon" Data="{DynamicResource Icon.Queue}" />
-            </Button>
-            <Button x:Name="FullScreenLyrics" Classes="icon" Classes.active="{Binding IsFullScreenLyricsOpen}" Command="{Binding ToggleFullScreenLyricsCommand}"
-                    ToolTip.Tip="{DynamicResource Str.Panel_Lyrics}" AutomationProperties.Name="{DynamicResource Str.Panel_Lyrics}">
-              <Path Classes="icon" Data="{DynamicResource Icon.Lyrics}" />
-            </Button>
-          </StackPanel>
+              <Slider Grid.Column="1" VerticalAlignment="Center" Maximum="100" SmallChange="5" LargeChange="10"
+                      Value="{Binding Volume, Mode=TwoWay}" AutomationProperties.Name="{DynamicResource Str.Player_Volume}" />
+            </Grid>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" Margin="0,0,-10.6,0">
+              <Button x:Name="CanvasMenu" Classes="icon" Classes.active="{Binding Canvas.HasCanvas}" ToolTip.Tip="{DynamicResource Str.Canvas_Menu}" AutomationProperties.Name="{DynamicResource Str.Canvas_Menu}">
+                <Path Classes="icon" Data="{DynamicResource Icon.Canvas}" />
+                <Button.Flyout>
+                  <Flyout Placement="TopEdgeAlignedRight">
+                    <StackPanel x:Name="CanvasPanel" Width="280" Spacing="8" DataContext="{Binding Canvas}" x:DataType="vm:CanvasViewModel">
+                      <TextBlock Classes="h3" Text="{DynamicResource Str.Canvas_Menu}" />
+                      <TextBlock Classes="muted caption" Text="{DynamicResource Str.Canvas_None}" IsVisible="{Binding !HasAny}" />
+                      <ItemsControl ItemsSource="{Binding Canvases}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:CanvasRow">
+                            <Grid ColumnDefinitions="*,Auto">
+                              <Button Classes="action quiet" Classes.primary="{Binding IsActive}" HorizontalAlignment="Stretch" Content="{Binding Title}" CommandParameter="{Binding}"
+                                      Command="{Binding $parent[ItemsControl].((vm:CanvasViewModel)DataContext).SelectCommand}" />
+                              <Button Grid.Column="1" Classes="icon danger" CommandParameter="{Binding}" Command="{Binding $parent[ItemsControl].((vm:CanvasViewModel)DataContext).DeleteCommand}"
+                                      ToolTip.Tip="{DynamicResource Str.Library_Delete}" AutomationProperties.Name="{DynamicResource Str.Library_Delete}">
+                                <Path Classes="icon" Data="{DynamicResource Icon.Trash}" />
+                              </Button>
+                            </Grid>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                      <Button x:Name="AddCanvas" Classes="action" Content="{DynamicResource Str.Canvas_Add}" Command="{Binding AddCommand}" />
+                      <Button x:Name="PlayCanvas" Classes="action" Content="{DynamicResource Str.Canvas_Play}" Command="{Binding PlayByHandCommand}" IsVisible="{Binding CanPlayByHand}" />
+                      <CheckBox x:Name="CanvasInFront" Content="{DynamicResource Str.Canvas_InFront}" IsChecked="{Binding IsInFront}" />
+                      <CheckBox x:Name="CanvasEnabled" Content="{DynamicResource Str.Canvas_Enabled}" IsChecked="{Binding IsEnabled}" />
+                    </StackPanel>
+                  </Flyout>
+                </Button.Flyout>
+              </Button>
+              <Button x:Name="FullScreenLyrics" Classes="icon" Classes.active="{Binding IsFullScreenLyricsOpen}" Command="{Binding ToggleFullScreenLyricsCommand}"
+                      ToolTip.Tip="{DynamicResource Str.Panel_Lyrics}" AutomationProperties.Name="{DynamicResource Str.Panel_Lyrics}">
+                <Path Classes="icon" Data="{DynamicResource Icon.Lyrics}" />
+              </Button>
+            </StackPanel>
+          </Grid>
         </Grid>
       </StackPanel>
     </Grid>

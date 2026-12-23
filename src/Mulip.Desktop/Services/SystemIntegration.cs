@@ -229,6 +229,7 @@ public sealed class SystemIntegration(
             Item("Tray_VolumeDown", () => _player?.ChangeVolume(-VolumeStep)),
             Item("Player_Mute", () => _player?.ToggleMuteCommand.Execute(null)),
             new NativeMenuItemSeparator(),
+            CloseToTrayItem(),
             Item("Tray_Exit", Exit),
         ];
         RefreshTrayTexts();
@@ -253,6 +254,16 @@ public sealed class SystemIntegration(
     {
         var item = new NativeMenuItem(localization[key]);
         item.Click += (_, _) => action();
+        return item;
+    }
+
+    /// <summary>
+    /// "X ile tepsiye küçült": işareti kaldırınca Ayarlar'daki seçenek kapanır, simge kalkar ve pencere açılır (23.12.2026, 10. madde).
+    /// </summary>
+    private NativeMenuItem CloseToTrayItem()
+    {
+        var item = Item("Tray_CloseToTray", () => host.Shell?.Settings.ClosesToTray = false);
+        (item.ToggleType, item.IsChecked) = (MenuItemToggleType.CheckBox, true);
         return item;
     }
 

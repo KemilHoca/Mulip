@@ -82,6 +82,9 @@ public sealed class WindowPlacementService(IDocumentStore device)
     private WindowPlacement? _saved;
     private bool _isTrackPending;
 
+    /// <summary>Büyütülmüş pencere küçültülünce alınacak yer; hesap açılırken pencere oynamasın diye o ana bırakılır.</summary>
+    private WindowPlacement? _restore;
+
     public void Attach(Window window)
     {
         _window = window;
@@ -93,6 +96,12 @@ public sealed class WindowPlacementService(IDocumentStore device)
         window.PositionChanged += (_, _) => Track();
         window.PropertyChanged += (_, e) =>
         {
+            if (e.Property == Window.WindowStateProperty && window.WindowState == WindowState.Normal && _restore is { } restore)
+            {
+                _restore = null;
+                MoveTo(window, restore);
+            }
+
             if (e.Property == Window.WindowStateProperty || e.Property == TopLevel.ClientSizeProperty)
             {
                 Track();
@@ -139,20 +148,41 @@ public sealed class WindowPlacementService(IDocumentStore device)
         }
 
         var fitted = placement.FitTo([.. window.Screens.All.Select(screen => new ScreenArea(screen.WorkingArea, screen.Scaling, screen.IsPrimary))]);
+        _restore = null;
+        if (fitted.IsMaximized && window is { IsVisible: true, WindowState: WindowState.Normal or WindowState.Maximized } && IsOnScreenOf(window, fitted))
+        {
+            // Büyük açılacak pencere önce küçültülmez; yoksa hesap açılırken küçülüp yeniden büyür.
+            _current = fitted with { IsFullScreen = false };
+            window.WindowState = WindowState.Maximized;
+            _restore = fitted;
+            return;
+        }
+
         if (window.WindowState != WindowState.Normal)
         {
             window.WindowState = WindowState.Normal;
         }
 
         window.WindowStartupLocation = WindowStartupLocation.Manual;
-        window.Position = new PixelPoint(fitted.X, fitted.Y);
-        (window.Width, window.Height) = (fitted.Width, fitted.Height);
+        MoveTo(window, fitted);
         _current = fitted with { IsFullScreen = false };
-        if (placement.IsMaximized)
+        if (fitted.IsMaximized)
         {
             window.WindowState = WindowState.Maximized;
         }
     }
+
+    private static void MoveTo(Window window, WindowPlacement placement)
+    {
+        window.Position = new PixelPoint(placement.X, placement.Y);
+        (window.Width, window.Height) = (placement.Width, placement.Height);
+    }
+
+    /// <summary>Hesabın yeri, pencerenin şu an durduğu ekranda mı? Değilse pencere o ekrana taşınmalıdır.</summary>
+    private static bool IsOnScreenOf(Window window, WindowPlacement placement) =>
+        window.Screens.ScreenFromWindow(window) is { } screen
+        && screen.WorkingArea.Contains(new PixelPoint(
+            placement.X + (int)(placement.Width * screen.Scaling / 2), placement.Y + (int)(placement.Height * screen.Scaling / 2)));
 
     /// <summary>
     /// Büyütülürken yeni ölçü, "büyütüldü" bilgisinden önce gelebilir. İkisi de yerine otursun diye kayıt bir sonraki işe bırakılır.

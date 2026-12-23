@@ -3,9 +3,10 @@
              xmlns:vm="using:Mulip.Desktop.ViewModels"
              xmlns:views="using:Mulip.Desktop.Views"
              x:Class="Mulip.Desktop.Views.NowPlayingView"
-             x:DataType="vm:PlayerViewModel">
+             x:DataType="vm:PlayerViewModel" Margin="0,0,-16,0">
+  <!-- Kaydırma çubuğu panelin kenar boşluğunda durur; kapağın ve yazıların üstüne binmez. -->
   <ScrollViewer>
-    <Panel>
+    <Panel Margin="0,0,16,0">
       <TextBlock Classes="muted" Text="{DynamicResource Str.Panel_Empty}" IsVisible="{Binding !HasSong}" />
       <StackPanel Spacing="{DynamicResource Space.S}" IsVisible="{Binding HasSong}">
         <StackPanel x:Name="PlayingSource" Spacing="2" IsVisible="{Binding HasSource}">

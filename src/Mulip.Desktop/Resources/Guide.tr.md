@@ -1,15 +1,15 @@
 # Başlarken
 ## Hesap mı, demo mu?
 Demo parolasızdır ve örnek şarkılarla gelir. Verileri şifrelenmez; denemek içindir.
-Gerçek hesap parolayla korunur ve verileri diskte şifreli durur. Hesaplar birbirinin verisini göremez.
-Şifreli müzik biçimi henüz bağımsız bir güvenlik incelemesinden geçmediği için müzik ve video dosyaları şimdilik yalnız demo'ya eklenebilir.
+Şifreli hesap parolayla korunur ve verileri diskte şifreli durur. Şifresiz hesapta parola isteğe bağlıdır; dosyalar bilgisayarda açık durur. Hesaplar birbirinin verisini göremez.
+Kendi müziğinizi ve videolarınızı şifresiz bir hesaba veya demo'ya ekleyebilirsiniz. Şifreli hesaplara müzik ve video henüz eklenemez.
 ## Yeni hesap oluşturma
 1. Karşılama ekranında Yeni Hesap Oluştur deyin. Ekranın altındaki Renk paleti düğmesiyle temayı ve vurgu rengini seçebilir, özel renk kaydedebilirsiniz. Hesabınız bu seçimle açılır.
 2. Dört adımda hesap adını, ana parolayı, yedekleme parolasını ve hesabın saklanacağı yeri belirleyin. Geri ile önceki adıma dönebilirsiniz.
 3. Gösterilen kurtarma anahtarını bilgisayardan ayrı bir yerde saklayın. Yalnız bir kez gösterilir.
 Üç sırrın üçü de kaybolursa hesabı kimse açamaz.
 ## İlk şarkıyı ekleme
-1. Demo'da İçe Aktar sayfasını açın.
+1. Şifresiz hesabınızda veya demo'da İçe Aktar sayfasını açın.
 2. Dosya veya klasör seçin ya da pencereye sürükleyin.
 3. Bilgileri denetleyin, onaylayın ve başlatın. Sanatçı, albüm ve türü kutudaki oka basıp listeden seçebilir veya yeni bir ad yazabilirsiniz.
 Bir videonun yalnız sesini eklemek için videoyu Dosya Seç ile seçin. Klasör seçtiğinizde içindeki videolar atlanır.

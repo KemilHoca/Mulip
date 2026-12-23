@@ -196,6 +196,7 @@ public static class ServiceRegistration
         services.AddScoped<ErrorReportsViewModel>();
         services.AddScoped<SettingsViewModel>();
         services.AddScoped<HelpViewModel>();
+        services.AddScoped<AboutViewModel>();
         services.AddScoped<HintsViewModel>();
         services.AddScoped<ShellViewModel>();
 

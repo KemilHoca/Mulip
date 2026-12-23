@@ -49,7 +49,7 @@ public sealed class ShellTests
             .Where(path => path.Classes.Contains("icon") && path.IsEffectivelyVisible)
             .ToList();
 
-        Assert.InRange(icons.Count, 15, 40);
+        Assert.InRange(icons.Count, 15, 45);
         Assert.All(icons, icon =>
         {
             Assert.NotNull(icon.Data);
@@ -66,8 +66,8 @@ public sealed class ShellTests
 
         shell.Click(list.ContainerFromIndex(list.ItemCount - 1)!);
 
-        Assert.IsType<HelpViewModel>(shell.ViewModel.CurrentPage);
-        Assert.Contains("Yardım balonları", shell.VisibleTexts());
+        Assert.IsType<AboutViewModel>(shell.ViewModel.CurrentPage);
+        Assert.Contains("Güncelleme notları", shell.VisibleTexts());
     }
 
     [AvaloniaFact]
@@ -79,7 +79,7 @@ public sealed class ShellTests
 
         Assert.DoesNotContain("Ayarlar", shell.VisibleTexts());
         Assert.Equal(64, shell.Find<Border>("Navigation").Bounds.Width);
-        Assert.Equal("Yardım", ToolTip.GetTip(shell.Find<ListBox>("NavigationList").ContainerFromIndex(shell.ViewModel.NavigationItems.Count - 1)!));
+        Assert.Equal("Hakkında", ToolTip.GetTip(shell.Find<ListBox>("NavigationList").ContainerFromIndex(shell.ViewModel.NavigationItems.Count - 1)!));
         Assert.False(shell.Store.Saved!.IsNavigationExpanded);
 
         shell.Click(shell.Find<Button>("NavigationToggle"));

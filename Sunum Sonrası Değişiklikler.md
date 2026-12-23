@@ -1,4 +1,4 @@
-# Son Değişiklikler
+# Sunum Sonrası Değişiklikler
 
 Bu dosya, son Windows kurulum paketinden (`Mulip-0.12.0-windows-x64-kurulum.exe`, 18 Aralık 2026) sonra eklenenleri listeler. Buradaki yenilikler o .exe dosyasında **yoktur**; kaynak koddadır ve `dotnet run --project src/Mulip.Desktop` ile denenebilir.
 
@@ -44,13 +44,25 @@ Bu dosya, son Windows kurulum paketinden (`Mulip-0.12.0-windows-x64-kurulum.exe`
 - MP3 veya M4A olarak saklanan bir şarkı aynı biçimde dışa aktarılırsa sesi yeniden sıkıştırılmaz.
 - Düzeltme: büyük kapaklı bir şarkı WMA olarak dışa aktarılınca bazı programlar süresini yanlış gösteriyordu.
 
+## Yeni özellik: Şarkı sayfası
+
+- Şarkının adına tıklayınca (veya sağ tık > **Şarkı bilgileri**) şarkının kendi sayfası açılır.
+- Şarkı adına listeden, karttan, geçmişten, sağ panelden, alt çubuktan ve tam ekrandan tıklanabilir.
+- Kaç kez dinlendiği, toplam dinleme süresi ve son dinleme görünür. Sanatçı, albüm, tür, tarih, süre ve dosya biçimi gibi bütün bilgiler aynı sayfadadır.
+- Oynatma, favoriye ekleme, güncelleme, söz düzenleme, listeye veya albüme ekleme, dışa aktarma ve silme de buradan yapılır.
+
+## Yeni özellik: Hakkında sayfası ve Ayarlar'da bölüm adları
+
+- Sol menüde Yardım'ın altına **Hakkında** sayfası eklendi: sürüm, lisanslar, son iki sürümün notları ve **Built by KemilHoca**. **Daha fazla detay görüntüle** düğmesi, sürüm seçerek bütün değişikliklerin okunduğu ayrıntılı ekranı açar.
+- **Ayarlar** sayfasının sağında bölüm adları durur. Bulunduğunuz bölüm vurgulanır, ada tıklayınca oraya gidilir. Pencere darsa gizlenir.
+- Tepsi simgesinin sağ tık menüsünde **X ile tepsiye küçült** işareti var. Kaldırınca ayar kapanır ve pencere açılır.
+
 ## Yeni özellik: Gezinme ve kuyruk
 
 - Her sayfanın sol üstünde önceki ve sonraki sayfa düğmeleri (‹ ›) var. Farenin yan tuşları ve **Alt + Sol/Sağ** da aynı işi yapar. Albüm ve sanatçı sayfalarındaki ayrı geri düğmesi kalktı. Düğmeler zeminsizdir; Ana Ekran'ın renkleri arkalarına kadar uzanır.
 - Şarkı listelerinin başlığındaki sütun aralarında ince çizgi var. Çizgiyi sürükleyince iki yanındaki sütunlardan biri genişler, öteki daralır; çift tıklayınca sütunlar eski hâline döner. Ayar bütün listelerde geçerli ve saklanır.
 - Sol alttaki geri al ve yinele düğmeleri, sayfa okuyla karışmasın diye kıvrık ok simgesi aldı.
 - Listelerde, kartlarda, geçmişte ve oynatıcıda sanatçı veya albüm adına tıklayınca o sayfa açılır.
-- **Şarkı sayfası** eklendi. Şarkının adına tıklayınca (veya sağ tık > **Şarkı bilgileri**) açılır: kaç kez dinlendiği, toplam dinleme süresi, son dinleme ve şarkının bütün bilgileri görünür. Güncelleme, söz düzenleme, listeye ekleme ve silme de buradan yapılır.
 - Sağ panelde şarkının nereden çalındığı yazar (örneğin Favoriler veya bir liste). Tıklayınca o liste, şarkının satırında açılır.
 - Çalan şarkı kuyruğun en üstünde durur. Çalınan şarkı sola kayarak listeden çıkar, önceki şarkıya dönünce geri gelir.
 - Kuyrukta bir şarkıya **tek tıklayınca** o şarkıya geçilir. Alt çubuktaki kuyruk düğmesi kalktı; kuyruk sağ paneldeki **Kuyruk** sekmesindedir.
@@ -58,6 +70,8 @@ Bu dosya, son Windows kurulum paketinden (`Mulip-0.12.0-windows-x64-kurulum.exe`
 - Çalan şarkının kapağında oynat üçgeni yerine hareketli hoparlör durur. Üstüne basınca şarkı duraklar ve hoparlörün yerine oynat simgesi gelir; yeniden basınca sürer. Çalan liste, albüm veya sanatçının kartında ve sayfasının kapağında da aynı hoparlör var.
 - Çalma listesinde her şarkının listeye ne zaman eklendiği görünür: bir haftaya kadar "10 saniye önce", "3 gün önce" gibi, daha eskiyse tarih. Albümü olmayan şarkının Albüm sütununda kendi adı yazar.
 - **Ayarlar > Oynatıcı** bölümüne **Stereo ses** kutusu eklendi. Kapatınca sol ve sağ kanal birleşir; tek kulaklıkla dinleyenler içindir.
+- Tam ekranda kuyruk düğmesi en sola, favori düğmesi karıştırmanın soluna taşındı; ses, tekrar ile Canvas düğmelerinin ortasında durur.
+- Şarkı sözlerinin simgesi mikrofon yerine satırlar ve nota oldu.
 
 ## Yeni özellik: Animasyonlar
 
@@ -69,16 +83,17 @@ Bu dosya, son Windows kurulum paketinden (`Mulip-0.12.0-windows-x64-kurulum.exe`
 ## Yeni özellik: Görünüm
 
 - Yeni logo: birbirine geçen üç halkanın ortasında oynat üçgeni. Açılış ekranında, sol menüde ve uygulama simgesinde kullanılıyor; rengi seçilen vurgu rengine uyuyor.
+- Uygulama simgesinin koyu zemini kalktı; yalnız logo görünür, üçgenin içi ve halkaların arası saydamdır.
+- Kaydırma çubukları inceldi ve uçları yuvarlandı; üzerine gelince kalınlaşır.
 - Uygulama açılırken kısa bir giriş animasyonu oynuyor: logo dönüyor, yazısı içinden çıkıyor ve bütün ekrana yayılan parçacıklara dağılıp hesap ekranını açıyor. Parçacıkların bir kısmı açılış ekranında süzülmeye devam ediyor. Tıklayınca veya bir tuşa basınca geçilir; **Hareketi azalt** açıksa oynamaz.
 - Windows'ta üstteki pencere çubuğu kalktı. Sayfa en üste kadar uzanır; küçült, büyüt ve kapat düğmeleri sağ üstte temanın renkleriyle durur. Pencereyi üstteki boşluktan tutup taşıyabilirsin.
 - Açılış ekranının altında tek bir **Renk paleti** düğmesi var; tema, hazır renkler, kaydedilenler ve özel renk onun içinde. Özel renk seçerken kaydırıcıyı oynattıkça renk bütün ekranda anında değişir.
 - **Rengi kaydet** ile en çok 12 özel renk saklanır. Kaydedilen renkler açılış ekranında ve bütün hesapların **Ayarlar > Görünüm** bölümünde ortaktır; sağ tıklayınca silinir.
 - Açılış ekranında seçilen renk ana renktir; yeni hesap bu renkle açılır. Var olan bir hesapta **Ana rengi kullan** düğmesi aynı rengi tek tuşla uygular.
 
-## Yeni özellik: Kullanılan alan, lisans ve kurulum ekranı
+## Yeni özellik: Kullanılan alan ve kurulum ekranı
 
 - **Ayarlar > Kullanılan alan** bölümü şarkıların, videoların, görsellerin ve toplamın diskte kapladığı yeri gösterir. Hesapta da demoda da çalışır.
-- **Yardım > Mulip hakkında** bölümünde Mulip'in lisans durumu ve **Built by KemilHoca** yazar. İsme tıklayınca GitHub sayfası açılır.
 - Windows kurulum programının ekranı Mulip'in koyu zeminini, yeşil ışığını ve logosunu kullanıyor; metinleri sadeleşti.
 - Mulip'in lisansı ve katkı kuralları Türkçe ve İngilizce yazıldı: [LICENSE](LICENSE), [CONTRIBUTING.md](CONTRIBUTING.md). Tüm hakları saklıdır; kişisel kullanım ücretsizdir.
 - Sürümlerde neyin değiştiğini anlatan ayrı bir dosya eklendi: [Güncelleme Notları](G%C3%BCncelleme%20Notlar%C4%B1.md).
@@ -99,6 +114,10 @@ Bu dosya, son Windows kurulum paketinden (`Mulip-0.12.0-windows-x64-kurulum.exe`
 
 ## Düzeltilen hatalar
 
+- Büyütülmüş pencere, hesap veya Demo açılırken küçülüp yeniden büyüyordu; artık olduğu gibi kalıyor.
+- Ana Ekran'a her dönüşte yaklaşık yarım saniye bekleniyordu. Sayfa artık bir kez kurulup hazır tutuluyor ve hemen açılıyor.
+- Kuyruğun en üstündeyken önceki şarkıya dönülünce liste aşağıda kalıyordu; artık en üstte duruyor.
+- Yardım'da ve bazı uyarılarda müziğin yalnız demoya eklenebildiği yazıyordu; şifresiz hesaplar da eklendi.
 - Şarkı çalarken bütün hareketler (en çok tam ekrandaki sözler) yaklaşık 2 saniyede bir takılıyordu. Mulip kulaklığın çıkarılıp çıkarılmadığına bakarken arayüzü bekletiyordu; bu denetim arka plana alındı.
 - Açılış animasyonunda logo, pencere tam ekran boyutunda açılınca bulanık görünüyordu; artık net.
 - Büyük kütüphanede Smart Mix'e, bazen de Ana Ekran, Ayarlar ve Favoriler'e geçerken sayfanın süzülerek gelme hareketi görünmüyordu; hareket artık sayfa hazır olunca başlıyor.

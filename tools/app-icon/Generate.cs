@@ -59,15 +59,13 @@ static byte[] Draw(int size)
     using var bitmap = new SKBitmap(size, size);
     using var canvas = new SKCanvas(bitmap);
     canvas.Clear(SKColors.Transparent);
-    using var fill = new SKPaint { IsAntialias = true, Color = SKColor.Parse("#111827") };
-    canvas.DrawRoundRect(0, 0, size, size, size * 0.21f, size * 0.21f, fill);
+    using var fill = new SKPaint { IsAntialias = true, Color = SKColor.Parse("#00A878") };
 
-    // İşaret kendi 1932 birimlik alanında; sınırları 414–1509,5 × 439–1492.
-    var scale = size * 0.74f / 1095.8f;
+    // Zemin yoktur; işaret kendi 1932 birimlik alanında; sınırları 414–1509,5 × 439–1492.
+    var scale = size * 0.97f / 1095.8f;
     canvas.Translate(size / 2f, size / 2f);
     canvas.Scale(scale);
     canvas.Translate(-961.5f, -966);
-    fill.Color = SKColor.Parse("#00A878");
     using var line = new SKPaint { IsAntialias = true, Color = fill.Color, Style = SKPaintStyle.Stroke, StrokeWidth = 125 };
     using var loop = SKPath.ParseSvgPathData("M746.5,760 L746.5,745 A241.5,241.5 0 0 1 1229.5,745 L1229.5,890");
     using var end = SKPath.ParseSvgPathData("M1167,690 L1292,690 L1292,888 L1167,814 Z");

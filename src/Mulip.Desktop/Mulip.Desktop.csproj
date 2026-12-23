@@ -42,5 +42,10 @@
     <!-- WithCulture=false: ".tr" ve ".en" uydu derlemesi sanılmasın. -->
     <EmbeddedResource Include="Resources\Guide.tr.md" LogicalName="Guide.tr.md" WithCulture="false" />
     <EmbeddedResource Include="Resources\Guide.en.md" LogicalName="Guide.en.md" WithCulture="false" />
+    <!-- Ayrıntılı notların Türkçesi, GitHub'da görünen dosyanın kendisidir. -->
+    <EmbeddedResource Include="..\..\Güncelleme Notları.md" Link="Resources\Changes.tr.md" LogicalName="Changes.tr.md" WithCulture="false" />
+    <EmbeddedResource Include="Resources\Changes.en.md" LogicalName="Changes.en.md" WithCulture="false" />
+    <EmbeddedResource Include="Resources\Notes.tr.md" LogicalName="Notes.tr.md" WithCulture="false" />
+    <EmbeddedResource Include="Resources\Notes.en.md" LogicalName="Notes.en.md" WithCulture="false" />
   </ItemGroup>
 </Project>

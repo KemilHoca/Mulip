@@ -1,15 +1,15 @@
 # Getting started
 ## Account or demo?
 The demo has no password and comes with sample songs. Its data is not encrypted; it is for trying things out.
-A real account is protected by a password and its data is encrypted on disk. Accounts cannot see each other's data.
-The encrypted music format has not been independently reviewed yet, so music and video files can only be added to the demo for now.
+An encrypted account is protected by a password and its data is encrypted on disk. In an unencrypted account the password is optional and the files are readable on the computer. Accounts cannot see each other's data.
+You can add your own music and videos to an unencrypted account or to the demo. Music and videos cannot be added to encrypted accounts yet.
 ## Creating an account
 1. Choose Create New Account on the welcome screen. The Colour palette button at the bottom of the screen lets you pick the theme and accent colour and save a custom colour. Your account opens with that choice.
 2. In four steps, set the account name, the main password, the backup password and where the account is kept. Back returns to the previous step.
 3. Keep the recovery key somewhere away from this computer. It is shown only once.
 If all three secrets are lost, nobody can open the account.
 ## Adding your first song
-1. Open the Import page in the demo.
+1. Open the Import page in your unencrypted account or in the demo.
 2. Choose files or a folder, or drag them onto the window.
 3. Check the details, approve and start. Press the arrow in the box to choose an artist, album or genre from the list, or type a new name.
 To add only the audio of a video, pick the video with Choose Files. When you choose a folder, the videos in it are skipped.

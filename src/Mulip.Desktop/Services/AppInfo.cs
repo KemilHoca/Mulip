@@ -7,12 +7,14 @@ namespace Mulip.Desktop.Services;
 public static class AppInfo
 {
     /// <summary>
-    /// Geliştirici iletişim adresi, ör. <c>"destek@ornek.com"</c>. Boşken yardım sayfasındaki ve hata raporlarındaki e-posta
+    /// Geliştirici iletişim adresi, ör. <c>"destek@ornek.com"</c>. Boşken Hakkında sayfasındaki ve hata raporlarındaki e-posta
     /// düğmeleri görünmez. Buraya yazılan adres herkese açık olur.
     /// </summary>
     public static string? ContactEmail => null;
 
     public static Uri Repository { get; } = new("https://github.com/KemilHoca/Mulip");
+
+    public static Uri ReleaseNotes { get; } = new($"{Repository}/blob/main/Güncelleme Notları.md");
 
     public static Uri DeveloperPage { get; } = new("https://github.com/KemilHoca");
 

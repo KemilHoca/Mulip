@@ -44,6 +44,14 @@ public sealed partial class ShellView : UserControl
             }
         };
 
+        HomeHost.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == IsVisibleProperty && HomeHost.IsVisible)
+            {
+                HomeHost.GetVisualDescendants().OfType<HomeView>().FirstOrDefault()?.OnShown();
+            }
+        };
+
         int PlaceOf(SidePanelTabItem tab) => ViewModel?.Tabs.ToList().FindIndex(other => other.Kind == tab.Kind) ?? -1;
 
         // Farenin yan tuşları altındaki düğme veya listeye ulaşmadan yakalanır; açık kutular kabuğun dışında olduğu için etkilenmez.

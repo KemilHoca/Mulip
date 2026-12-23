@@ -159,6 +159,9 @@ public sealed class PlayingIndicator : Control
         }
     }
 
+    /// <summary>Gizli bekleyen sayfa yeniden gösterilince hareketi sürdürür.</summary>
+    public void Resume() => RequestFrame();
+
     private void RequestFrame()
     {
         if (_isFrameRequested || !IsWaving || TopLevel.GetTopLevel(this) is not { } top)

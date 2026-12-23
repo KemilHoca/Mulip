@@ -63,11 +63,13 @@ public sealed class QueueRows
             return;
         }
 
+        // Yeni satır başa gelince liste kendiliğinden aşağı kayabilir; başta olup olmadığına bu yüzden önceden bakılır.
+        var isAtTop = _list.Scroll is null || _list.Scroll.Offset.Y < 1;
         var before = VisibleRows();
         ShowLeaving([.. before.Where(place => gone.Contains(place.Row))]);
         Arrange(rows);
         _list.UpdateLayout();
-        KeepPlace(before);
+        KeepPlace(before, isAtTop);
         Move(before.ToDictionary(place => place.Row, place => place.Top), arrived);
     }
 
@@ -155,9 +157,10 @@ public sealed class QueueRows
     }
 
     /// <summary>
-    /// Listenin başındaki satır görünüyorsa liste başta durur. Kullanıcı aşağı kaydırdıysa baktığı satırlar yerinden oynamaz.
+    /// Liste baştaysa veya yeni ilk satır zaten görünüyorsa liste başta durur; önceki şarkıya dönünce o şarkı da görünür
+    /// (23.12.2026). Kullanıcı aşağı kaydırdıysa baktığı satırlar yerinden oynamaz.
     /// </summary>
-    private void KeepPlace(List<Place> before)
+    private void KeepPlace(List<Place> before, bool isAtTop)
     {
         if (_list.Scroll is not ScrollViewer scroller || _rows.Count == 0 || before.Count == 0)
         {
@@ -165,7 +168,7 @@ public sealed class QueueRows
         }
 
         var kept = before.Where(place => _rows.Contains(place.Row)).ToList();
-        if (kept.Count == 0 || kept.Any(place => place.Row == _rows[0]))
+        if (isAtTop || kept.Count == 0 || kept.Any(place => place.Row == _rows[0]))
         {
             scroller.Offset = default;
             _list.UpdateLayout();

@@ -307,11 +307,11 @@ public sealed class ImportUiTests : IDisposable
 
         // Video da aynı nedenle kapalıdır; düğmeler sahte çalışmaz, nedenini söyler.
         shell.ViewModel.SelectedNavigationItem = shell.Page(AppPage.Videos);
-        Assert.Contains(shell.VisibleTexts(), text => text.StartsWith("Şifreli hesaplara şimdilik video eklenemez."));
+        Assert.Contains(shell.VisibleTexts(), text => text.StartsWith("Şifreli hesaplara video henüz eklenemez"));
         Assert.False(shell.Find<Button>("AddVideo").IsEffectivelyEnabled);
         shell.Files.Videos = [_music];
         await shell.Library.List.Actions.Videos.AddAsync([]);
-        Assert.StartsWith("Şifreli hesaplara şimdilik", shell.ViewModel.Notifications.Current!.Text);
+        Assert.StartsWith("Şifreli hesaplara video henüz eklenemez", shell.ViewModel.Notifications.Current!.Text);
         Assert.Null(shell.Host.Account!.Videos);
     }
 

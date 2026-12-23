@@ -1,0 +1,42 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mulip.Desktop.ViewModels"
+             xmlns:views="using:Mulip.Desktop.Views"
+             xmlns:services="using:Mulip.Desktop.Services"
+             x:Class="Mulip.Desktop.Views.ReleaseChangesView"
+             x:DataType="vm:ReleaseChangesViewModel">
+  <StackPanel Spacing="12">
+    <TextBlock Classes="h3" Text="{Binding Title}" />
+    <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource Str.About_ChangesText}" />
+    <ComboBox x:Name="ChangesVersion" Classes="initial-focus" HorizontalAlignment="Stretch" ItemsSource="{Binding Versions}" SelectedItem="{Binding Selected}"
+              AutomationProperties.Name="{DynamicResource Str.About_ChangesVersion}">
+      <ComboBox.ItemTemplate>
+        <DataTemplate x:DataType="services:VersionChanges">
+          <TextBlock MaxWidth="460" TextTrimming="CharacterEllipsis" Text="{Binding Version}" />
+        </DataTemplate>
+      </ComboBox.ItemTemplate>
+    </ComboBox>
+    <Border Background="{DynamicResource Brush.Background}" CornerRadius="{DynamicResource Radius.Control}">
+      <!-- Klavyeyle de kaydırılabilsin diye odak alır. -->
+      <ScrollViewer x:Name="ChangesScroller" Height="340" Focusable="True" AutomationProperties.Name="{Binding Title}">
+        <ItemsControl x:Name="ChangeLines" Margin="16,12,24,16" ItemsSource="{Binding Selected.Lines}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="services:ChangeLine">
+              <Panel>
+                <TextBlock Classes="label" Margin="0,16,0,4" FontWeight="Bold" Foreground="{DynamicResource Brush.AccentText}" TextWrapping="Wrap"
+                           Text="{Binding Text}" IsVisible="{Binding IsTopic}" />
+                <TextBlock Margin="0,8,0,2" FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding Text}" IsVisible="{Binding IsGroup}" />
+                <Grid ColumnDefinitions="Auto,*" Margin="0,3" IsVisible="{Binding IsItem}">
+                  <TextBlock MinWidth="20" Text="•" />
+                  <views:BoldTextBlock Grid.Column="1" TextWrapping="Wrap" Marked="{Binding Text}" />
+                </Grid>
+                <views:BoldTextBlock Classes="muted" Margin="0,3" TextWrapping="Wrap" Marked="{Binding Text}" IsVisible="{Binding IsText}" />
+              </Panel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </Border>
+    <Button x:Name="CloseChanges" Classes="action" HorizontalAlignment="Right" IsCancel="True" Content="{DynamicResource Str.Common_Close}" Command="{Binding CancelCommand}" />
+  </StackPanel>
+</UserControl>

@@ -92,7 +92,7 @@ Büyük, merkezî kapak veya Canvas; altında şarkı/sanatçı/albüm; alt alan
 
 **[KARAR — 18.12.2026]** Sözler paneli sağdan, sıra paneli soldan açılır; ikisi ayrı ayrı veya birlikte açılabilir. Kapak ve altındaki yazılar ortada kalır. İçeriğin iki yanına panel genişliği kadar eşit boşluk bırakılır: geniş ekranda hiçbir şey kaymaz, dar ekranda kapak küçülür. Pencere çok darsa kapağa en az 280 piksel kalır ve panel içeriğin kenarını örter. Kapağın küçülüp büyümesi 0,25 sn sürer; "Hareketi azalt" açıkken anında olur.
 
-**[KARAR — 18.12.2026]** Alt sıradaki düğmeler panellerin açıldığı tarafa uyar: önce sıra düğmesi (sol panel), sonra sözler düğmesi (sağ panel). Sözler düğmesinin simgesi mikrofondur; sıra simgesi değişmez. Açılan panel, sayfa geçişindeki gibi 0,2 sn'de belirir ve 10 pikselden yukarı süzülür (yandan değil, aşağıdan); "Hareketi azalt" açıkken anında görünür.
+**[KARAR — 18.12.2026]** Alt sıradaki düğmeler panellerin açıldığı tarafa uyar: önce sıra düğmesi (sol panel), sonra sözler düğmesi (sağ panel). Sözler düğmesinin simgesi satırlar ve notadır (23.12.2026; önce mikrofondu); sıra simgesi değişmez. Açılan panel, sayfa geçişindeki gibi 0,2 sn'de belirir ve 10 pikselden yukarı süzülür (yandan değil, aşağıdan); "Hareketi azalt" açıkken anında görünür.
 
 ### 10.3 Canvas sunumu
 
@@ -109,6 +109,8 @@ Bağlam menüsü seçili öğeye göre davranır ve geçersiz komutları gizler.
 **[KARAR — 18.12.2026]** Tek satır sürüklenirken (çalma sırası, çalma listesi, albüm, ızgara kartları) diğer satırlar 0,18 sn'de yumuşakça kayarak yer açar; sürüklenen satır bırakılacağı yerde yarı saydam görünür. Taşıma fare bırakılınca yapılır; çalma sırası artık sürüklerken anında yer değiştirmez. Birden çok satır sürüklenirken hedef satır vurgulanır. "Hareketi azalt" açıkken satırlar beklemeden yerini alır.
 
 **[KARAR — 18.12.2026]** Orta tuşla otomatik kaydırma (tarayıcılardaki gibi): kayabilen bir alanda orta tuşa basılan yere yön okları olan yuvarlak bir işaret çıkar; fare işaretten uzaklaştıkça sayfa o yöne daha hızlı kayar. Tıklayıp bırakınca kaydırma sürer; sonraki tıklama (altındaki düğmeye ulaşmadan), tekerlek veya Esc durdurur. Basılı tutup sürükleyince tuş bırakılınca durur. İşlem sonucu ve uygun olduğunda geri alma olanağı bildirilir. Toplu metadata değişiminde etkilenecek alanlar ve kayıtlar açıkça gösterilir. Silme onayı sonuçları açıklar; örneğin albüm silinince şarkıların Single olacağı, ancak şarkıların korunacağı belirtilir.
+
+**[ONAYLANDI — 23.12.2026]** Kaydırma çubuğu ince (4 piksel) ve yuvarlak uçludur, üzerine gelince 8 piksele kalınlaşır. Ok düğmesi ve zemin yoktur; tutulabilen alan 16 pikseldir.
 
 ## 13. Formlar ve diyaloglar
 

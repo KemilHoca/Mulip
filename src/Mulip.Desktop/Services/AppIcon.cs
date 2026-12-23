@@ -9,7 +9,8 @@ using Mulip.Desktop.Views;
 namespace Mulip.Desktop.Services;
 
 /// <summary>
-/// Pencere, görev çubuğu ve tepsi simgesi: koyu zeminde logo işareti, seçilen vurgu renginde (özellik turu 2, 18. madde).
+/// Pencere, görev çubuğu ve tepsi simgesi: zeminsiz logo işareti, seçilen vurgu renginde (özellik turu 2, 18. madde;
+/// zemin 23.12.2026'da kaldırıldı). Oynat üçgeninin içi ve halkaların arası saydamdır.
 /// Program dosyasına gömülü simge (masaüstü kısayolu) değişmez.
 /// </summary>
 public static class AppIcon
@@ -68,9 +69,8 @@ public static class AppIcon
         using var bitmap = new RenderTargetBitmap(new PixelSize(size, size));
         using (var context = bitmap.CreateDrawingContext())
         {
-            context.DrawRectangle(new SolidColorBrush(Color.Parse("#111827")), null, new Rect(0, 0, size, size), size * 0.21, size * 0.21);
             var area = LogoArt.MarkArea;
-            var scale = size * 0.74 / area.Width;
+            var scale = size * 0.97 / area.Width;
             using var placed = context.PushTransform(Matrix.CreateTranslation(-area.Center.X, -area.Center.Y) * Matrix.CreateScale(scale, scale)
                 * Matrix.CreateTranslation(size / 2.0, size / 2.0));
             LogoArt.DrawMark(context, new SolidColorBrush(Color.Parse(accent)), size > LogoArt.ShadeAbove);

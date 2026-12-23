@@ -235,7 +235,7 @@ public sealed class InteractionUiTests
     public async Task Pages_fade_in_and_reduced_motion_turns_every_transition_off()
     {
         using var shell = await ShellFixture.OpenAsync();
-        var host = shell.Find<ContentControl>("PageHost");
+        var host = shell.Find<Panel>("PageHost");
         var menus = Avalonia.Application.Current!.Styles.OfType<StyleInclude>()
             .Where(style => style.Source?.ToString().EndsWith("Motion.axaml", StringComparison.Ordinal) == true);
         Assert.Single(menus);
@@ -288,7 +288,7 @@ public sealed class InteractionUiTests
         shell.Click("SkipHint");
         shell.ViewModel.SelectedNavigationItem = shell.Page(AppPage.Library);
         Dispatcher.UIThread.RunJobs();
-        var host = shell.Find<ContentControl>("PageHost");
+        var host = shell.Find<Panel>("PageHost");
         for (var frame = 0; frame < 100 && (host.Opacity < 1 || frame < 10); frame++)
         {
             await Task.Delay(20, TestContext.Current.CancellationToken);
@@ -339,6 +339,39 @@ public sealed class InteractionUiTests
         shell.Player.EnterFullScreenCommand.Execute(null);
         shell.Settle();
         var queueButton = shell.Find<Button>("FullScreenQueue");
+        // Kalp karıştırmanın hemen solunda, sıra en soldadır; oynat düğmesi yine tam ortada durur.
+        double Centre(string name) => shell.Find<Button>(name) is var item ? item.TranslatePoint(new(item.Bounds.Width / 2, 0), shell.Window)!.Value.X : 0;
+        Assert.Equal(shell.Window.Bounds.Width / 2, Centre("FullScreenPlayPause"), 1.0);
+        Assert.InRange(Centre("FullScreenShuffle") - Centre("FullScreenFavorite"), 40, 60);
+        Assert.InRange(shell.Find<Control>("FullScreenSleep").TranslatePoint(default, shell.Window)!.Value.X - Centre("FullScreenQueue"), 20, 30);
+
+        // En dıştaki simgeler sürelerin dış sınırındadır; ses, tekrar ile Canvas simgelerinin tam ortasında durur.
+        foreach (var width in new[] { 1240, 760 })
+        {
+            shell.Window.Width = width;
+            shell.Settle();
+            shell.Capture($"tam-ekran-dugmeler-{width}");
+            (double Left, double Right) Edges(Control item) =>
+                (item.TranslatePoint(default, shell.Window)!.Value.X, item.TranslatePoint(new(item.Bounds.Width, 0), shell.Window)!.Value.X);
+            (double Left, double Right) Icon(string name) => Edges(shell.Find<Button>(name).GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>().First());
+            // Simgenin çizilen yeri: çizgi kalınlığı dahil.
+            (double Left, double Right) Drawn(string name)
+            {
+                var path = shell.Find<Button>(name).GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>().First();
+                var area = path.RenderedGeometry!.Bounds.Inflate(path.StrokeThickness / 2);
+                return (path.TranslatePoint(area.TopLeft, shell.Window)!.Value.X, path.TranslatePoint(area.TopRight, shell.Window)!.Value.X);
+            }
+
+            Assert.Equal(Edges(shell.Find<TextBlock>("FullScreenPosition")).Left, Drawn("FullScreenQueue").Left, 1.0);
+            Assert.Equal(Edges(shell.Find<TextBlock>("FullScreenDuration")).Right, Drawn("FullScreenLyrics").Right, 1.0);
+            var slider = Edges(shell.Find<Grid>("FullScreenVolume").Children.OfType<Slider>().Single());
+            var (before, after) = (Icon("FullScreenMute").Left - Icon("FullScreenRepeat").Right, Icon("CanvasMenu").Left - slider.Right);
+            Assert.True(Math.Abs(before - after) <= 2 && after >= 8 && slider.Right - slider.Left >= 40, $"{width}: {before} / {after}, {slider}");
+        }
+
+        shell.Window.Width = 1240;
+        shell.Settle();
+
         var lyricsButton = shell.Find<Button>("FullScreenLyrics");
         Assert.True(queueButton.TranslatePoint(default, shell.Window)!.Value.X < lyricsButton.TranslatePoint(default, shell.Window)!.Value.X);
 

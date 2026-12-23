@@ -5,8 +5,10 @@
              xmlns:prefs="using:Mulip.Core.Preferences"
              x:Class="Mulip.Desktop.Views.SettingsView"
              x:DataType="vm:SettingsViewModel">
-  <ScrollViewer Classes="page">
-    <StackPanel Margin="{DynamicResource Padding.ScrollingPage}" MaxWidth="640" HorizontalAlignment="Left"
+  <Panel>
+  <ScrollViewer x:Name="Scroller" Classes="page">
+    <Panel x:Name="Body">
+    <StackPanel x:Name="Cards" Margin="{DynamicResource Padding.ScrollingPage}" MaxWidth="640" HorizontalAlignment="Left"
                 Spacing="{DynamicResource Space.L}">
       <TextBlock Classes="h1" Text="{DynamicResource Str.Nav_Settings}" />
 
@@ -502,13 +504,14 @@
         </StackPanel>
       </Border>
 
-      <Border Classes="card">
-        <StackPanel Spacing="{DynamicResource Space.S}">
-          <TextBlock Classes="h3" Text="{DynamicResource Str.Settings_Licenses}" />
-          <SelectableTextBlock TextWrapping="Wrap" Text="{DynamicResource Str.Settings_LicensesText}" />
-          <SelectableTextBlock TextWrapping="Wrap" LineHeight="20" Text="{DynamicResource Str.Settings_LicensesList}" />
-        </StackPanel>
-      </Border>
     </StackPanel>
+    </Panel>
   </ScrollViewer>
+
+  <!-- Bölüm adları (23.12.2026): kartların başlıklarından kurulur, kaydırma çubuğunun yanında durur. Dar sayfada gizlenir. -->
+  <ScrollViewer x:Name="Index" HorizontalAlignment="Right" VerticalAlignment="Top" Width="168" Margin="0,104,20,16"
+                VerticalScrollBarVisibility="Hidden" AutomationProperties.Name="{DynamicResource Str.Settings_Index}">
+    <StackPanel x:Name="IndexItems" />
+  </ScrollViewer>
+  </Panel>
 </UserControl>

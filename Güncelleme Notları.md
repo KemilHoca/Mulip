@@ -1,55 +1,199 @@
 # Güncelleme Notları
 
-Mulip'in sürümlerinde kullanıcı için neyin değiştiğini anlatır. En yeni sürüm en üsttedir. Sürüm numarası uygulamada **Yardım > Mulip hakkında** bölümünde yazar.
+Mulip'in sürümlerinde kullanıcı için neyin değiştiğini ayrıntılı anlatır. En yeni sürüm en üsttedir. Sürüm numarası ve son iki sürümün kısa özeti uygulamada **Hakkında** sayfasında yazar.
 
 Mulip kendini güncellemez. Yeni sürümü GitHub sayfasından indirip eskisinin üzerine kurarsınız; hesaplarınız ve demo verileriniz yerinde kalır.
 
-## Hazırlanan sürüm (henüz yayımlanmadı)
+**Sürümler:** [1.0 (hazırlanıyor)](#hazırlanan-sürüm-10-henüz-yayımlanmadı) · [0.12.0](#0120-18-aralık-2026)
 
-### Yenilikler
+## Hazırlanan sürüm: 1.0 (henüz yayımlanmadı)
 
-- **Şifresiz hesaplar:** Yeni hesap açarken "Hesabı şifrele" işaretini kaldırırsanız kendi müziğinizi ve videolarınızı ekleyebilirsiniz. Parola isteğe bağlıdır ve güvenlik sorusuyla kurtarılır. Yedek tek bir `.mylibrary-open` dosyasıdır.
-- **Daha küçük kütüphane:** Eklenen MP3 ve AAC (M4A) şarkılar olduğu gibi saklanır, artık büyümez. Diğer biçimler FLAC olur. Önceden eklenen şarkılar değişmez.
-- **Kullanılan alan:** Ayarlar'da şarkıların, videoların, görsellerin ve toplamın diskte ne kadar yer kapladığı yazar.
-- **İçe aktarma:** Sanatçı, albüm ve tür listeden seçilebilir. Bir videonun yalnız sesi şarkı olarak eklenebilir.
-- **Gezinme:** Sayfalarda önceki ve sonraki düğmeleri var; farenin yan tuşları da çalışır. Sanatçı, albüm ve şarkı adlarına tıklayınca sayfaları açılır.
-- **Şarkı sayfası:** Şarkının kaç kez dinlendiğini ve bütün bilgilerini gösterir.
-- **Kuyruk:** Çalan şarkı en üstte durur, tek tıkla başka şarkıya geçilir. Şarkının nereden çalındığı yazar.
-- **Görünüm:** Yeni logo ve açılış animasyonu, özel renk paleti, kaydedilen renkler. Windows'ta pencere çubuğu kalktı.
-- **Stereo ses:** Tek kulaklıkla dinleyenler için kapatılabilir.
-- **Kurulum ekranı:** Windows kurulum programı Mulip'in renklerini ve logosunu kullanır.
-- **Yardım:** Mulip'in lisans durumu ve geliştiricisi yazar.
+### Yeni özellik: Şifresiz hesaplar
 
-### Değişenler
+0.12.0'da bütün gerçek hesaplar şifreliydi ve içlerine müzik eklenemiyordu; müzik yalnız Demo'da çalıyordu. Artık isterseniz şifresiz bir hesap açıp kendi müziğinizi ve videolarınızı orada tutabilirsiniz.
 
-- Uygulama açılınca ve hesaptan çıkınca hesap listesi gelir.
-- Pencerenin X düğmesi Mulip'i sistem tepsisine küçültür. Ayarlar'dan kapatılabilir.
-- Bildirimler oynatıcının üstünde çıkar ve 2 saniye sonra kaybolur; hatalar siz kapatana kadar kalır.
-- Boşluk tuşu her yerde oynatır ve duraklatır. Düğmelere Enter ile basılır.
-- Geçmişten silme ile Smart Mix'te gizleme ve sıfırlama Ctrl+Z ile geri alınır.
+**Hesap oluşturma**
+- Yeni hesap ekranında **Hesabı şifrele** kutusu var. Kutu baştan işaretlidir.
+- İşareti kaldırınca ekran, dosyaların bilgisayarda açık duracağını ve korunmayacağını yazar.
+- Hesap listesinde şifresiz hesabın yanında klasör simgesi ve **Şifresiz** etiketi bulunur.
 
-### Düzeltilenler
+**Müzik ve video**
+- Şifresiz hesapta müzik ve video ekleme, oynatma ve dışa aktarma çalışır.
+- Şifreli hesaplara müzik ve video henüz eklenemez; bu, sonraki sürüm için hazırlanıyor.
 
-- Yumuşak geçiş, şarkı kendiliğinden bitince de duyuluyor.
-- Şarkı çalarken animasyonlar ve tam ekrandaki sözler takılmıyor.
-- Tam ekranda pencere daralınca önce paneller, en son kapak küçülür.
-- Dosyalar İçe Aktar sayfasının her yerine bırakılabiliyor.
-- WMA olarak dışa aktarılan büyük kapaklı şarkının süresi başka programlarda doğru görünüyor.
+**Parola ve güvenlik sorusu**
+- Parola isteğe bağlıdır. Yalnız Mulip'te hesabı açarken sorulur, dosyaları şifrelemez.
+- Parola koyarsanız bir güvenlik sorusu ve cevabı da yazarsınız. Parolanızı unutursanız **Parolamı unuttum** deyip soruyu cevaplayarak yeni parola koyabilir veya parolayı kaldırabilirsiniz.
+- Parola ve cevap düz metin olarak saklanmaz.
+- Parolayı ve güvenlik sorusunu sonradan Ayarlar'dan ekleyebilir, değiştirebilir veya kaldırabilirsiniz.
+
+**Yedekleme**
+- Hesap; müzik, video ve kapaklarla birlikte tek bir `.mylibrary-open` dosyasına yedeklenir. Yedek parolasızdır, ekran bunu önceden söyler.
+- Yedeği başka bir bilgisayarda geri yükleyebilir veya başka bir şifresiz hesapla birleştirebilirsiniz.
+- Yedekteki her dosya denetlenir; bozulmuş yedek kabul edilmez.
+- Birleştirme yarıda kesilirse hesap ya eski ya da yeni hâliyle bütün kalır.
+
+**Şifreli hesaplardan ayrım**
+- Şifreli ve şifresiz hesap birbirine dönüştürülemez ve birleştirilemez.
+- Şifreli hesapların saklama ve yedekleme biçimi değişmedi.
+
+### Yeni özellik: MP3 ve AAC olduğu gibi saklanır
+
+- Eklediğiniz MP3 ve AAC (M4A) şarkılar artık FLAC'a çevrilmez. Ses aynı kalır ve dosya büyümez; önceden kopya yaklaşık dört kat büyük oluyordu.
+- WAV, FLAC, OGG, WMA ve diğer biçimler yine FLAC olarak saklanır.
+- Mulip her kopyanın sesini kaynakla karşılaştırır. Birebir aynı değilse o şarkıyı FLAC olarak saklar.
+- MP3 veya M4A olarak saklanan bir şarkıyı aynı biçimde dışa aktarırsanız sesi yeniden sıkıştırılmaz.
+- Önceden eklediğiniz şarkılara dokunulmaz; iki tür aynı kütüphanede birlikte çalışır.
+
+### Yeni özellik: Daha kolay müzik ekleme
+
+- İçe aktarırken sanatçı, konuk sanatçı, albüm ve türü kütüphanenizdeki listeden seçebilirsiniz. Yazdıkça liste süzülür; kutudaki ok bütün listeyi açar. Yeni ad da yazabilirsiniz.
+- Aynı ok; şarkı, sanatçı ve video düzenleme formlarında da var.
+- Bir video dosyası seçerseniz yalnız sesi şarkı olarak eklenir. Video dosyanız değişmez. Klasör seçtiğinizde içindeki videolar atlanır.
+- Dosyaları İçe Aktar sayfasının her yerine bırakabilirsiniz.
+- Dosyadaki yaygın tür adları hazır türlere bağlanır. Örneğin "Hip-Hop/Rap" ayrı bir tür açmaz, **Hip Hop** olur.
+
+### Yeni özellik: Şarkı sayfası
+
+- Şarkının adına tıklayınca (veya sağ tık > **Şarkı bilgileri**) şarkının kendi sayfası açılır. Şarkı adına listeden, karttan, geçmişten, sağ panelden, alt çubuktan ve tam ekrandan tıklanabilir.
+- Kaç kez dinlediğiniz, toplam dinleme süreniz ve son dinlemeniz görünür.
+- Sanatçı, albüm, tür, tarih, süre ve dosya biçimi gibi bütün bilgiler aynı sayfadadır.
+- Oynatma, favoriye ekleme, güncelleme, söz düzenleme, listeye veya albüme ekleme, dışa aktarma ve silme de buradan yapılır.
+
+### Yeni özellik: Gezinme
+
+- Her sayfanın sol üstünde önceki ve sonraki sayfa düğmeleri (‹ ›) var. Farenin yan tuşları ve **Alt + Sol/Sağ** da aynı işi yapar.
+- Listelerde, kartlarda, geçmişte ve oynatıcıda sanatçı veya albüm adına tıklayınca o sayfa açılır.
+- İstatistiklerde sanatçı ve albüme tıklayınca sayfası açılır, şarkıya tıklayınca şarkı çalar, türe tıklayınca o türün şarkıları listelenir.
+- Şarkı listelerinin başlığındaki ince çizgiyi sürükleyince iki yanındaki sütunlardan biri genişler, öteki daralır. Çift tıklayınca sütunlar eski hâline döner. Ayar bütün listelerde geçerlidir ve saklanır.
+- Çalma listesinde her şarkının ne zaman eklendiği yazar: bir haftaya kadar "3 gün önce" gibi, daha eskiyse tarih olarak.
+
+### Yeni özellik: Kuyruk ve oynatıcı
+
+**Kuyruk**
+- Çalan şarkı en üstte durur. Çalınan şarkı sola kayarak listeden çıkar, önceki şarkıya dönünce geri gelir.
+- Bir şarkıya **tek tıklayınca** o şarkıya geçilir.
+- Kuyruk sağ paneldeki **Kuyruk** sekmesindedir; alt çubuktaki ayrı düğme kalktı.
+- Karıştırma açıkken **Yeniden karıştır**, Smart Mix açıkken **Yeniden oluştur** düğmesi sıradakileri yeniler.
+
+**Oynatıcı**
+- Sağ panelde şarkının nereden çalındığı yazar (örneğin Favoriler veya bir liste). Tıklayınca o liste, şarkının satırında açılır.
+- Çalan şarkının kapağında hareketli hoparlör durur. Üstüne basınca şarkı duraklar, yeniden basınca sürer. Çalan liste, albüm ve sanatçının kapağında da aynı hoparlör var.
+- **Ayarlar > Oynatıcı > Stereo ses** kapatılırsa sol ve sağ kanal birleşir; tek kulaklıkla dinleyenler içindir.
+- Tam ekranda kuyruk düğmesi en sola, favori düğmesi karıştırmanın soluna taşındı; ses, tekrar ile Canvas düğmelerinin ortasında durur.
+- Şarkı sözlerinin simgesi mikrofon yerine satırlar ve nota oldu.
+
+### Yeni özellik: Görünüm
+
+**Logo ve açılış**
+- Yeni logo: birbirine geçen üç halkanın ortasında oynat üçgeni. Rengi seçtiğiniz vurgu rengine uyar.
+- Uygulama simgesinin zemini yoktur; üçgenin içi ve halkaların arası saydamdır.
+- Açılışta kısa bir animasyon oynar. Tıklayınca veya bir tuşa basınca geçilir.
+
+**Renkler**
+- Açılış ekranının altındaki **Renk paleti** düğmesinde tema, hazır renkler, kaydedilenler ve özel renk bulunur. Özel renk seçerken bütün ekran anında değişir.
+- **Rengi kaydet** ile en çok 12 özel renk saklanır. Bu renkler bütün hesaplarda ortaktır; sağ tıklayınca silinir.
+- Açılış ekranında seçilen renk ana renktir; yeni hesap bu renkle açılır. Var olan hesapta **Ana rengi kullan** aynı rengi uygular.
+
+**Pencere ve kaydırma**
+- Windows'ta üstteki pencere çubuğu kalktı; sayfa en üste kadar uzanır. Pencereyi üstteki boşluktan tutup taşıyabilirsiniz.
+- Kaydırma çubukları ince ve yuvarlak uçludur; üzerine gelince kalınlaşır.
+
+**Animasyonlar**
+- Sağ panelde sekme değişince içerik, seçilen sekmenin yönünden kayarak gelir.
+- Tam ekrandaki kuyruk ve sözler panelleri yumuşakça açılıp kapanır.
+- Şarkıyı favoriye ekleyince kalbin içi dolar ve küçük kalpler yukarı süzülür.
+- **Hareketi azalt** ayarı açıksa bunların hiçbiri oynamaz.
+
+### Yeni özellik: Ayarlar ve Hakkında
+
+- **Ayarlar** sayfasının sağında bölüm adları durur. Bulunduğunuz bölüm vurgulanır, ada tıklayınca oraya gidilir. Pencere darsa gizlenir.
+- **Ayarlar > Kullanılan alan** şarkıların, videoların, görsellerin ve toplamın diskte kapladığı yeri gösterir.
+- Menüde Yardım'ın altına **Hakkında** sayfası eklendi: sürüm, son iki sürümün notları, Mulip'in lisans durumu ve kullanılan bileşenlerin lisansları.
+- Hakkında sayfasındaki **Daha fazla detay görüntüle** düğmesi bu listeyi açar; sürümü seçip o sürümde değişen her şeyi okuyabilirsiniz.
+- Tepsi simgesinin sağ tık menüsünde **X ile tepsiye küçült** işareti var. Kaldırınca ayar kapanır ve pencere açılır.
+- Windows kurulum programı Mulip'in renklerini ve logosunu kullanır; metinleri sadeleşti.
+
+### Değişen davranış
+
+- Uygulama açılınca her zaman hesap listesi gelir. Hesaptan çıkınca da parola ekranı yerine bu liste açılır.
+- Uygulamayı normal kapattıysanız listeden seçtiğiniz son şifreli hesap parola sorulmadan açılır.
+- Pencerenin **X** düğmesi Mulip'i kapatmaz, sistem tepsisine küçültür. Tepsinin yanında 2 saniyelik bir bildirim çıkar. Ayarlar'dan veya tepsi menüsünden kapatılabilir.
+- Bildirimler oynatıcının hemen üstünde, yarı saydam çıkar. Bilgi ve uyarılar 2 saniye sonra kaybolur, hatalar siz kapatana kadar kalır.
+- **Boşluk** her yerde oynatır ve duraklatır; seçili düğmeye basmaz. Düğmelere **Enter** ile basılır.
+- Dinleme geçmişinden silme, Smart Mix'te öneri gizleme ve Smart Mix'i sıfırlama **Ctrl+Z** ile geri alınır, **Ctrl+Y** ile yinelenir.
+- Açılış ekranında seçtiğiniz dil bütün hesaplarda geçerli olur. Hesabın içinden değiştirdiğiniz dil yalnız o hesapta kalır.
+- Düğmelerin adını gösteren ipuçları biraz daha geç açılır; açıkken de düğmeye tıklanabilir.
+
+### Düzeltilen hatalar
+
+**Pencere ve sayfalar**
+- Büyütülmüş pencere, hesap veya Demo açılırken küçülüp yeniden büyüyordu; artık olduğu gibi kalıyor.
+- Ana Ekran'a her dönüşte yaklaşık yarım saniye bekleniyordu; artık hemen açılıyor.
+- Büyütülmüş pencere küçültülünce bazen ekrandan taşıyordu.
+- Hesap daha yüklenirken uygulama kapatılırsa hata verebiliyordu.
+- Büyük kütüphanede bazı sayfaların geçiş animasyonu görünmüyordu.
+- Sayfaların altında, oynatıcının üstünde boş bir şerit kalıyordu.
+- Ana Ekran'da kapaktan gelen renk keskin bir çizgiyle bitiyor, kaydırma çubuğu kartların yazısını örtüyordu.
+- Açık temada bazı yerler seçilen renk yerine yeşil kalıyordu.
+
+**Oynatıcı ve kuyruk**
+- Şarkı çalarken animasyonlar ve tam ekrandaki sözler yaklaşık 2 saniyede bir takılıyordu.
+- Yumuşak geçiş, şarkı kendiliğinden bitince duyulmuyordu. Artık sesin gerçekten bittiği yere göre başlar.
+- Kuyruğun en üstündeyken önceki şarkıya dönünce liste aşağıda kalıyordu.
+- Kuyruktan şarkı seçilince satırlar titriyor, sürüklerken bazen yerine zıplıyordu.
+
+**Tam ekran**
+- Pencere daralınca önce kapak küçülüyordu; artık önce sözler ve sıra paneli daralır.
+- Sözler paneli çok geniş, kuyruk çok dardı; artık ikisi aynı genişlikte.
+- Bildirim gelince kapak yukarı kayıyordu; imleç üste gelince gri bir şerit çıkıyordu.
+
+**Dosyalar**
+- Büyük kapaklı bir şarkı WMA olarak dışa aktarılınca bazı programlar süresini yanlış gösteriyordu.
+- Müzik veya video dönüştürme iptal edilince geride bazen geçici dosya kalıyordu.
 
 ### Bilmeniz gerekenler
 
-- Bu sürümle değiştirilen kütüphane eski sürümlerle açılmaz.
-- Şifresiz bir hesabı 0.12.0 ile açmayın. Eski sürüm bu hesap türünü tanımaz ve hesabı kullanılamaz duruma getirebilir.
-- Şifreli hesaplara henüz müzik ve video eklenemez.
+- Bu sürümle değiştirilen kütüphane ve yeni şifresiz yedekler 0.12.0 ile açılmaz. Eski kütüphaneler ve yedekler bu sürümde açılır.
+- Şifresiz bir hesabı 0.12.0 ile açmayın. Eski sürüm onu şifreli sanıp parola ister ve hesabı kullanılamaz duruma getirebilir.
+- Şifreleme bağımsız bir güvenlik incelemesinden geçmedi. Önemli verinin tek kopyasını Mulip'te tutmayın.
+- Paketler imzasızdır; Windows ve macOS ilk açılışta uyarı verir.
 - macOS sürümü gerçek bir Mac'te denenmedi.
 
 ## 0.12.0 (18 Aralık 2026)
 
 İlk kurulum paketi; yalnız deneme için yapıldı.
 
-- Şarkı, sanatçı, albüm ve çalma listesi yönetimi; arama, filtreler, çöp kutusu, geri al ve yinele
-- Parolayla korunan şifreli hesaplar, yedekleme, geri yükleme ve birleştirme
-- Demo'da müzik ve video içe aktarma, oynatıcı, şarkı sözleri, Canvas
-- Dinleme geçmişi, istatistikler, hedefler, Smart Mix
-- Müziği ve istatistikleri dışa aktarma
-- Türkçe ve İngilizce arayüz, koyu ve açık tema, internetsiz yardım
+### Kütüphane
+
+- Şarkı ekleme, güncelleme ve onaylı silme; sanatçı, albüm, çalma listesi ve favori sayfaları
+- Türkçe karaktere duyarsız arama (`sarki` yazınca `Şarkı` bulunur) ve birleşik filtreler
+- Çoklu seçim, toplu düzenleme ve sürükleyerek sıralama
+- 48 hazır tür ve kendi türleriniz
+- Çöp Kutusu; son 20 işlem için geri al ve yinele
+
+### Hesaplar ve yedekleme
+
+- Parolayla korunan şifreli hesaplar, kurtarma anahtarı ve parolasız Demo
+- Şifreli `.mylibrary` yedeği, geri yükleme ve ön izlemeli birleştirme
+- Hesap klasörünü taşıma, ana şifreleme anahtarını yenileme ve hesabı silme
+
+### Müzik, söz ve video (yalnız Demo'da)
+
+- MP3, WAV, FLAC, M4A, OGG ve WMA içe aktarma; yarım kalan aktarmaya devam etme
+- Kuyruk, karıştırma, tekrar, tam ekran, EQ, yumuşak geçiş, ses düzeyi eşitleme ve uyku zamanlayıcısı
+- Çalarken eşlenebilen şarkı sözleri, TXT ve LRC desteği
+- Video oynatma, küçük pencere ve tam ekranda dönen Canvas
+- Müziği MP3, WAV, FLAC, M4A, OGG veya WMA olarak dışa aktarma
+
+### İstatistik ve öneriler
+
+- Dinleme geçmişi, düzenlenebilir grafikler, hedefler ve yıl özeti
+- İstatistikleri PDF, PNG, CSV veya JSON olarak dışa aktarma
+- Smart Mix: nedenini yazan, internetsiz öneriler
+
+### Görünüm ve yardım
+
+- Koyu, açık ve sistem teması; vurgu rengi, arayüz ölçeği, yazı boyutu ve yüksek kontrast
+- Türkçe ve İngilizce arayüz
+- İnternetsiz kılavuz, yardım balonları ve hata raporları

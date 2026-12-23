@@ -371,8 +371,11 @@ public sealed class PlayerUiTests
         shell.Window.Hide();
         shell.System.OpenAgain();
         Assert.True(shell.Window.IsVisible);
+        // Tepsi menüsündeki işaret kaldırılınca Ayarlar'daki seçenek de kapanır (23.12.2026, 10. madde).
         shell.Window.Hide();
-        shell.ViewModel.Settings.ClosesToTray = false;
+        Assert.True(Item("X ile tepsiye küçült").IsChecked);
+        Click("X ile tepsiye küçült");
+        Assert.False(shell.ViewModel.Settings.ClosesToTray);
         Assert.Empty(TrayIcon.GetIcons(Avalonia.Application.Current!)!);
         Assert.Null(shell.Integration.TrayMenu);
         Assert.True(shell.Window.IsVisible);
