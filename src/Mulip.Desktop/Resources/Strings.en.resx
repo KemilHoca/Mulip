@@ -111,7 +111,7 @@
   <data name="Settings_DemoHint" xml:space="preserve"><value>Brings back the sample songs. Your changes are only reset with this button.</value></data>
   <data name="Settings_DemoReset" xml:space="preserve"><value>Reset Demo Data</value></data>
   <data name="Welcome_Title" xml:space="preserve"><value>Welcome to Mulip</value></data>
-  <data name="Welcome_Intro" xml:space="preserve"><value>Your music library lives on this computer, in an encrypted account only you can open.</value></data>
+  <data name="Welcome_Intro" xml:space="preserve"><value>Your music library lives on this computer and works without the internet.</value></data>
   <data name="Welcome_Accounts" xml:space="preserve"><value>Accounts</value></data>
   <data name="Welcome_Create" xml:space="preserve"><value>Create New Account</value></data>
   <data name="Welcome_AddFolder" xml:space="preserve"><value>Open Existing Account Folder</value></data>

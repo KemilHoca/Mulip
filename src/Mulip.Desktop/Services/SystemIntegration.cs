@@ -210,15 +210,19 @@ public sealed class SystemIntegration(
 
         if (_tray is null)
         {
-            _tray = new TrayIcon { Icon = _window!.Icon, ToolTipText = "Mulip", IsVisible = true };
+            // Menü baştan verilir ve bir daha değiştirilmez, yalnız içi yenilenir: Avalonia'nın macOS kodu simgenin menüsü başka bir
+            // menüyle değişince hata fırlatıyor ve uygulama demo açılırken çöküyordu (24.12.2026).
+            _tray = new TrayIcon { Icon = _window!.Icon, ToolTipText = "Mulip", IsVisible = true, Menu = [] };
             _tray.Clicked += (_, _) => ShowWindow();
 
             // Simge uygulamanın listesine eklenmezse Avalonia onu işletim sistemine hiç göndermez.
             TrayIcon.SetIcons(Avalonia.Application.Current!, [_tray]);
         }
 
-        _tray.Menu =
-        [
+        var items = _tray.Menu!.Items;
+        items.Clear();
+        foreach (var item in new NativeMenuItemBase[]
+        {
             Item("Tray_Open", ShowWindow),
             new NativeMenuItemSeparator(),
             Item("Player_Play", () => _player?.TogglePlayCommand.Execute(null)),
@@ -231,7 +235,11 @@ public sealed class SystemIntegration(
             new NativeMenuItemSeparator(),
             CloseToTrayItem(),
             Item("Tray_Exit", Exit),
-        ];
+        })
+        {
+            items.Add(item);
+        }
+
         RefreshTrayTexts();
     }
 

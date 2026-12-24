@@ -4,7 +4,14 @@ Mulip'in sürümlerinde kullanıcı için neyin değiştiğini ayrıntılı anla
 
 Mulip kendini güncellemez. Yeni sürümü GitHub sayfasından indirip eskisinin üzerine kurarsınız; hesaplarınız ve demo verileriniz yerinde kalır.
 
-**Sürümler:** [1.0.0](#100-24-aralık-2026) · [0.12.0](#0120-18-aralık-2026)
+**Sürümler:** [1.0.1](#101-24-aralık-2026) · [1.0.0](#100-24-aralık-2026) · [0.12.0](#0120-18-aralık-2026)
+
+## 1.0.1 (24 Aralık 2026)
+
+### Düzeltmeler
+
+- Mac'te Demo veya bir hesap açılırken Mulip kapanıyordu; düzeltildi.
+- Açılış ekranı bütün hesapların şifreli olduğunu söylüyordu; yazı düzeltildi.
 
 ## 1.0.0 (24 Aralık 2026)
 

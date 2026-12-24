@@ -381,6 +381,28 @@ public sealed class PlayerUiTests
         Assert.True(shell.Window.IsVisible);
     }
 
+    /// <summary>
+    /// macOS'ta simgenin menüsü başka bir menüyle değiştirilirse Avalonia hata fırlatır ve Mulip kapanır (24.12.2026, demo açılırken).
+    /// Simge listeye menüsüyle girmeli, sonra yalnız menünün içi yenilenmelidir.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task Tray_icon_keeps_the_same_menu_for_its_whole_life()
+    {
+        var replaced = 0;
+        using var watch = TrayIcon.MenuProperty.Changed.Subscribe(new Avalonia.Reactive.AnonymousObserver<AvaloniaPropertyChangedEventArgs<NativeMenu?>>(e =>
+            replaced += TrayIcon.GetIcons(Avalonia.Application.Current!)?.Contains((TrayIcon)e.Sender) == true || e.OldValue.GetValueOrDefault() is not null ? 1 : 0));
+        using var shell = await ShellFixture.OpenAsync();
+        var menu = shell.Integration.TrayMenu!;
+        var count = menu.Items.Count;
+        Assert.Same(menu, Assert.Single(TrayIcon.GetIcons(Avalonia.Application.Current!)!).Menu);
+
+        shell.ViewModel.Settings.Notices.ShowsInfo = false;
+        shell.VisibleTexts();
+        Assert.Same(menu, shell.Integration.TrayMenu);
+        Assert.Equal(count, menu.Items.Count);
+        Assert.Equal(0, replaced);
+    }
+
     /// <summary>Tepsi altta ise bildirim sağ altta, üstte ise (macOS) sağ üstte çıkar.</summary>
     [Fact]
     public void Tray_notice_opens_on_the_side_of_the_tray()

@@ -1,3 +1,7 @@
+# 1.0.1 (24 December 2026)
+## Fixes
+- On a Mac, Mulip quit while opening the demo or an account; fixed.
+- The welcome screen said that every account is encrypted; the text is corrected.
 # 1.0.0 (24 December 2026)
 ## New
 - You can add your own music and videos to unencrypted accounts.
@@ -14,9 +18,3 @@
 - A library changed with this version cannot be opened with older versions.
 - Music and videos cannot be added to encrypted accounts yet.
 - The macOS version has not been tried on a real Mac.
-# 0.12.0 (18 December 2026)
-## First installer
-- Songs, artists, albums and playlists; search, filters, trash.
-- Password-protected encrypted accounts, backup and restore.
-- Music and video import in the demo, player, lyrics.
-- Listening history, statistics and Smart Mix.

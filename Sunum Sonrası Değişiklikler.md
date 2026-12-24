@@ -150,6 +150,7 @@ Bu dosya, son Windows kurulum paketinden (`Mulip-0.12.0-windows-x64-kurulum.exe`
 - Müzik veya video dönüştürme iptal edilince geride bazen geçici dosya kalabiliyordu. Windows dosyayı kısa süre kilitli tuttuğu için silme artık birkaç kez deneniyor.
 - İçe Aktar sayfasında dosyalar yalnız yazıların üstüne bırakılabiliyordu; artık sayfanın her yerine bırakılabilir.
 - Çalma sırasında bir şarkı sürüklenirken Mulip arka planda kayıt yaparsa satırlar yerine zıplıyordu; düzeltildi.
+- Mac'te Demo veya bir hesap açılırken uygulama kapanıyordu (menü çubuğu simgesi yüzünden); 1.0.1'de düzeltildi.
 - macOS için FFmpeg derleme betiği düzeltildi; GitHub'ın Mac bilgisayarında derleniyor (kullanıcı Mac'inde henüz denenmedi).
 
 ## Testler ve belgeler

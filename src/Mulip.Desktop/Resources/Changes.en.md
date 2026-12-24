@@ -1,5 +1,12 @@
 # Release notes
 
+## 1.0.1 (24 December 2026)
+
+### Fixes
+
+- On a Mac, Mulip quit while opening the demo or an account; fixed.
+- The welcome screen said that every account is encrypted; the text is corrected.
+
 ## 1.0.0 (24 December 2026)
 
 ### New: Unencrypted accounts

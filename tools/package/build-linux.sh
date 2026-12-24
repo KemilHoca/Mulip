@@ -68,8 +68,8 @@ Installed-Size: $(du -sk "$deb/usr" | cut -f1)
 Depends: libc6 (>= 2.31), libstdc++6, zlib1g, libfontconfig1, libx11-6, libice6, libsm6, libasound2t64 | libasound2, libicu78 | libicu76 | libicu74 | libicu72 | libicu71 | libicu70 | libicu67
 Recommends: libpulse0, libgl1, gnome-keyring | kwalletmanager
 Description: Local, offline music library
- Mulip keeps your music library on your own computer, in encrypted accounts.
- It imports music as FLAC, plays it, shows lyrics and videos and keeps
+ Mulip keeps your music library on your own computer.
+ It imports your music, plays it, shows lyrics and videos and keeps
  statistics. It never connects to the internet.
 CONTROL
 dpkg-deb --build --root-owner-group -Zxz "$deb" "$artifacts/$name.deb" > /dev/null
