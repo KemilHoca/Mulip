@@ -52,6 +52,10 @@ internal sealed class ShellFixture : IDisposable
     /// <summary>Demo alanının tercihleri.</summary>
     public MemoryPreferencesStore Store { get; }
 
+    /// <summary>Kısayolların ana tuşu, uygulamanın okuduğu ayardan. Test ortamında macOS'ta da Ctrl'dir; gerçek Mac'te Cmd olur.</summary>
+    public static RawInputModifiers CommandKey =>
+        (RawInputModifiers)(Avalonia.Application.Current?.PlatformSettings?.HotkeyConfiguration.CommandModifiers ?? KeyModifiers.Control);
+
     public ShellWindow Window { get; }
 
     public MainViewModel Main => (MainViewModel)Window.DataContext!;

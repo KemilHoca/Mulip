@@ -192,7 +192,7 @@ public sealed class ImportUiTests : IDisposable
         }
     }
 
-    private static RawInputModifiers RowKeys => (OperatingSystem.IsMacOS() ? RawInputModifiers.Meta : RawInputModifiers.Control) | RawInputModifiers.Shift;
+    private static RawInputModifiers RowKeys => ShellFixture.CommandKey | RawInputModifiers.Shift;
 
     [AvaloniaFact]
     public async Task Rows_can_be_reordered_by_dragging_and_keyboard()

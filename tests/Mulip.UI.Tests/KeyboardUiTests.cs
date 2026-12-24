@@ -16,7 +16,7 @@ public sealed class KeyboardUiTests
     private const RawInputModifiers Alt = RawInputModifiers.Alt;
     private const RawInputModifiers Shift = RawInputModifiers.Shift;
 
-    private static RawInputModifiers Command => OperatingSystem.IsMacOS() ? RawInputModifiers.Meta : RawInputModifiers.Control;
+    private static RawInputModifiers Command => ShellFixture.CommandKey;
 
     private static RawInputModifiers Song => OperatingSystem.IsMacOS() ? RawInputModifiers.Alt : RawInputModifiers.Control;
 

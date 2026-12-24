@@ -167,7 +167,7 @@ public sealed class OrganizationUiTests : IDisposable
         page.List.Select(page.List.Songs[3].Id);
         shell.VisibleTexts();
         shell.Find<ListBox>("SongList").ContainerFromIndex(3)!.Focus();
-        var keys = (OperatingSystem.IsMacOS() ? RawInputModifiers.Meta : RawInputModifiers.Control) | RawInputModifiers.Shift;
+        var keys = ShellFixture.CommandKey | RawInputModifiers.Shift;
         shell.Window.KeyPressQwerty(PhysicalKey.ArrowUp, keys);
         await shell.WaitAsync(() => page.List.Songs[2].Title == "Kâğıttan Gemiler");
 
