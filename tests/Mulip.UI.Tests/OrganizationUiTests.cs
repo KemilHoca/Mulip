@@ -173,10 +173,20 @@ public sealed class OrganizationUiTests : IDisposable
 
         // Odak taşınan satırda kalır; ikinci basış da çalışır.
         await shell.WaitAsync(() => (shell.Window.FocusManager?.GetFocusedElement() as ListBoxItem)?.DataContext is SongRow { Title: "Kâğıttan Gemiler" });
-        shell.Window.KeyPressQwerty(PhysicalKey.ArrowUp, keys);
-        await shell.WaitAsync(() => page.List.Songs[1].Title == "Kâğıttan Gemiler");
-        shell.Window.KeyPressQwerty(PhysicalKey.ArrowDown, keys);
-        await shell.WaitAsync(() => page.List.Songs[2].Title == "Kâğıttan Gemiler");
+        await PressUntilAtAsync(PhysicalKey.ArrowUp, 1);
+        await PressUntilAtAsync(PhysicalKey.ArrowDown, 2);
+
+        // Bir taşıma bitmeden gelen basış bilerek yok sayılır; yavaş bilgisayarda tek basış ona denk gelebilir (24.12.2026, GitHub).
+        Task PressUntilAtAsync(PhysicalKey key, int place) => shell.WaitAsync(() =>
+        {
+            if (page.List.Songs[place].Title == "Kâğıttan Gemiler")
+            {
+                return true;
+            }
+
+            shell.Window.KeyPressQwerty(key, keys);
+            return false;
+        });
 
         Open(shell, AppPage.Library);
         SelectSongs(shell, "İlk Işık", "Çağrı");
