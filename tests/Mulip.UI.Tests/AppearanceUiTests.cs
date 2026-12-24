@@ -457,7 +457,7 @@ public sealed class AppearanceUiTests : IDisposable
         shell.Window.WindowState = WindowState.Maximized;
         shell.Settle();
         shell.Click("LeaveWorkspace");
-        await shell.WaitAsync(() => shell.Host.Shell is null && shell.Welcome.Step is WelcomeHomeViewModel);
+        await shell.WaitAsync(() => shell.IsWorkspaceClosed && shell.Welcome.Step is WelcomeHomeViewModel);
         shell.Settle();
 
         var states = new List<WindowState>();
@@ -478,7 +478,7 @@ public sealed class AppearanceUiTests : IDisposable
 
         // Küçük bırakılan alan küçük açılır; giriş ekranı büyütülmüşse tek adımda küçülür.
         shell.Click("LeaveWorkspace");
-        await shell.WaitAsync(() => shell.Host.Shell is null && shell.Welcome.Step is WelcomeHomeViewModel);
+        await shell.WaitAsync(() => shell.IsWorkspaceClosed && shell.Welcome.Step is WelcomeHomeViewModel);
         shell.Settle();
         shell.Window.WindowState = WindowState.Maximized;
         shell.Settle();

@@ -194,7 +194,7 @@ public sealed class BackupUiTests : IDisposable
         Assert.Equal("Ada (yedek)", shell.Host.Account.Profile.Name);
         Assert.Single(shell.Service.Current.Songs);
         shell.Click("LeaveWorkspace");
-        await shell.WaitAsync(() => shell.Host.Shell is null);
+        await shell.WaitForCloseAsync();
         Assert.Equal(2, Assert.IsType<WelcomeHomeViewModel>(shell.Welcome.Step).Accounts.Count);
     }
 
@@ -205,7 +205,7 @@ public sealed class BackupUiTests : IDisposable
         await AddAsync(shell, "Şarkı");
         await BackUpAsync(shell);
         shell.Click("LeaveWorkspace");
-        await shell.WaitAsync(() => shell.Host.Shell is null);
+        await shell.WaitForCloseAsync();
 
         await OpenOnWelcomeAsync(shell);
         Assert.True(shell.Find<RadioButton>("MergeChoice").IsChecked);

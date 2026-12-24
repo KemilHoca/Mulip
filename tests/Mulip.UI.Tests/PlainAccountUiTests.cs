@@ -65,7 +65,7 @@ public sealed class PlainAccountUiTests : IDisposable
 
         // Fotoğraf yokken baş harf, konunca hesap açılmadan listede fotoğraf görünür.
         shell.Click("LeaveWorkspace");
-        await shell.WaitAsync(() => shell.Host.Shell is null);
+        await shell.WaitForCloseAsync();
         Assert.Equal("A", Assert.IsType<WelcomeHomeViewModel>(shell.Welcome.Step).Accounts.Single().Initial);
         await shell.OpenOnlyAccountAsync();
         await shell.WaitForLibraryAsync();
@@ -74,7 +74,7 @@ public sealed class PlainAccountUiTests : IDisposable
         Assert.Equal(AccountError.None, await shell.Host.Account.SetPhotoAsync(photo));
 
         shell.Click("LeaveWorkspace");
-        await shell.WaitAsync(() => shell.Host.Shell is null);
+        await shell.WaitForCloseAsync();
         var home = Assert.IsType<WelcomeHomeViewModel>(shell.Welcome.Step);
         await shell.WaitAsync(() => home.Accounts.Single().HasPhoto);
         await shell.WaitAsync(() => shell.Find<Panel>("AccountAvatar").GetVisualDescendants().OfType<ArtworkView>().Single().HasImage);

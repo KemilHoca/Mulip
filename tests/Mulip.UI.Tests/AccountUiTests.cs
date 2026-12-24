@@ -42,7 +42,7 @@ public sealed class AccountUiTests : IDisposable
         Assert.True(shell.ViewModel.IsDemo);
 
         shell.Click("LeaveWorkspace");
-        await shell.WaitAsync(() => shell.Host.Shell is null);
+        await shell.WaitForCloseAsync();
         Assert.Contains("Yeni Hesap Oluştur", shell.VisibleTexts());
     }
 
@@ -56,7 +56,7 @@ public sealed class AccountUiTests : IDisposable
         await AddSongAsync(shell, "Gizli Şarkı");
 
         shell.Click("LeaveWorkspace");
-        await shell.WaitAsync(() => shell.Host.Shell is null);
+        await shell.WaitForCloseAsync();
 
         // Hesaptan çıkınca parola ekranı değil hesap listesi gelir (karar: 21.12.2026).
         Assert.IsType<WelcomeHomeViewModel>(shell.Welcome.Step);
@@ -171,7 +171,7 @@ public sealed class AccountUiTests : IDisposable
         using var shell = await StartAsync();
         var recoveryKey = await CreateAccountAsync(shell);
         shell.Click("LeaveWorkspace");
-        await shell.WaitAsync(() => shell.Host.Shell is null);
+        await shell.WaitForCloseAsync();
         await shell.OpenOnlyAccountAsync();
 
         var unlock = Assert.IsType<UnlockViewModel>(shell.Welcome.Step);
@@ -194,7 +194,7 @@ public sealed class AccountUiTests : IDisposable
         Assert.Contains("Ana parola değiştirildi.", shell.VisibleTexts());
 
         shell.Click("LeaveWorkspace");
-        await shell.WaitAsync(() => shell.Host.Shell is null);
+        await shell.WaitForCloseAsync();
         await shell.OpenOnlyAccountAsync();
         await UnlockAsync(shell, Password, expectSuccess: false);
         await UnlockAsync(shell, "yepyeni parola");
@@ -259,7 +259,7 @@ public sealed class AccountUiTests : IDisposable
         {
             await CreateAccountAsync(shell);
             shell.Click("LeaveWorkspace");
-            await shell.WaitAsync(() => shell.Host.Shell is null);
+            await shell.WaitForCloseAsync();
             shell.ExitNormally();
         }
 
@@ -280,7 +280,7 @@ public sealed class AccountUiTests : IDisposable
         shell.Capture("hesap-ayarlari");
 
         shell.Click("LeaveWorkspace");
-        await shell.WaitAsync(() => shell.Host.Shell is null);
+        await shell.WaitForCloseAsync();
         shell.Capture("hesap-listesi");
         await shell.OpenDemoAsync();
 
@@ -331,7 +331,7 @@ public sealed class AccountUiTests : IDisposable
 
         OpenSettings(shell);
         shell.Click(shell.Find<RadioButton>("LightTheme"));
-        await shell.WaitAsync(() => shell.Host.Shell is null && shell.Welcome.Message is not null);
+        await shell.WaitAsync(() => shell.IsWorkspaceClosed && shell.Welcome.Message is not null);
 
         Assert.StartsWith("Hesap klasörüne erişilemiyor.", shell.Welcome.Message);
     }
@@ -386,7 +386,7 @@ public sealed class AccountUiTests : IDisposable
         await shell.WaitAsync(() => shell.ViewModel.WorkspaceName == "Ada Yeni");
 
         shell.Click("LeaveWorkspace");
-        await shell.WaitAsync(() => shell.Host.Shell is null);
+        await shell.WaitForCloseAsync();
         Assert.Contains("Ada Yeni", shell.VisibleTexts());
     }
 
@@ -419,7 +419,7 @@ public sealed class AccountUiTests : IDisposable
         shell.Settle();
         Assert.Equal(UiLanguage.English, shell.Get<LocalizationService>().Language);
         shell.Click("LeaveWorkspace");
-        await shell.WaitAsync(() => shell.Host.Shell is null);
+        await shell.WaitForCloseAsync();
         Assert.Equal(UiLanguage.Turkish, shell.Get<LocalizationService>().Language);
         await OpenDemo();
         Assert.Equal(UiLanguage.Turkish, shell.Get<LocalizationService>().Language);

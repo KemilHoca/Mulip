@@ -164,6 +164,26 @@ internal sealed class ShellFixture : IDisposable
     public Task WaitForLibraryAsync() =>
         WaitAsync(() => Host.Shell is { } shell && !shell.Library.IsLoading && !shell.Library.LoadCommand.IsRunning);
 
+    /// <summary>
+    /// Demo veya hesap kapandı ve ekranı da gitti mi? Kapanırken alan önce bırakılır, ekran biraz sonra değişir; yalnız alana bakan test
+    /// arada eski ekranı görebilir (24.12.2026, GitHub).
+    /// </summary>
+    public bool IsWorkspaceClosed
+    {
+        get
+        {
+            if (Host.Shell is not null)
+            {
+                return false;
+            }
+
+            Settle();
+            return !Window.GetVisualDescendants().OfType<ShellView>().Any();
+        }
+    }
+
+    public Task WaitForCloseAsync() => WaitAsync(() => IsWorkspaceClosed);
+
     /// <summary>Pencereyi kapatıp uygulamadan çıkmaya karşılık gelir; oturum hatırlanır.</summary>
     public void ExitNormally()
     {
