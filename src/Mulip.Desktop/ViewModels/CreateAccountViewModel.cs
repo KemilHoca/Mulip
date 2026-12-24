@@ -45,7 +45,7 @@ public enum CreateStage
 /// <summary>
 /// Yeni hesap, adım adım (özellik turu, 11. madde): ad → ana parola → yedekleme parolası → görünüm ve konum. Her adımda yalnız
 /// o adımın alanları sınanır; Geri bir önceki adıma döner. Son adımdan sonra kurtarma anahtarı gösterilir.
-/// Ad adımında "Hesabı şifrele" işareti kaldırılırsa (Belge 01 §3.1, Aşama 13) yol şudur: ad → isteğe bağlı parola ve
+/// Ad adımında "Hesabı şifrele" işaretli değilse (Belge 01 §3.1; şimdilik varsayılan budur) yol şudur: ad → isteğe bağlı parola ve
 /// güvenlik sorusu → görünüm ve konum; hesap kurulunca doğrudan açılır.
 /// </summary>
 public sealed partial class CreateAccountViewModel(
@@ -66,10 +66,13 @@ public sealed partial class CreateAccountViewModel(
     [ObservableProperty]
     public partial string? NameError { get; private set; }
 
-    /// <summary>Varsayılan işaretli; kaldırılınca dosyaların korunmayacağı uyarısı görünür.</summary>
+    /// <summary>
+    /// Şifreli hesaplara müzik eklenemediği sürece işaretsiz başlar, işaretlenince bunu söyleyen uyarı görünür. Şifreli müzik
+    /// gelince yeniden işaretli başlayacak ve uyarı kalkacak (karar: 24.12.2026).
+    /// </summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsPlain), nameof(StageCount), nameof(StageText))]
-    public partial bool Encrypt { get; set; } = true;
+    public partial bool Encrypt { get; set; }
 
     public bool IsPlain => !Encrypt;
 

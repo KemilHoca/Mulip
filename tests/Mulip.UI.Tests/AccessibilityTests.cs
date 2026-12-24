@@ -269,6 +269,7 @@ public sealed class AccessibilityTests
     {
         Assert.Equal("Geri al (Cmd+Z), yinele (Cmd+Shift+Z)", ShortcutText.For("Geri al (Ctrl+Z), yinele (Ctrl+Y)", isMac: true));
         Assert.Equal("Ctrl+F", ShortcutText.For("Ctrl+F", isMac: false));
+        Assert.Equal("Option+← → Cmd+← → Option+↑ ↓ Control+Tab", ShortcutText.For("Ctrl+← → Alt+← → Alt+↑ ↓ Ctrl+Tab", isMac: true));
     }
 
     private static async Task ShowAsync(ShellFixture shell, AppPage page)

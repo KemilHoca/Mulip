@@ -31,6 +31,7 @@ public sealed partial class SongListView : UserControl
         InitializeComponent();
         SongList.AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Tunnel);
         SongList.ContainerPrepared += (_, e) => e.Container.Classes.Set("group", SongList.Items[e.Index] is SongGroup);
+        RowFocus.Keep(SongList);
         DragReorder.Attach(SongList, () => _viewModel?.CanArrange == true, (dragged, target) =>
             target is SongRow other ? _viewModel!.MoveAsync([.. dragged.OfType<SongRow>().Select(row => row.Id)], other.Id) : Task.CompletedTask,
             dragged => _viewModel!.DescribeDrag([.. dragged.OfType<SongRow>()]));
@@ -169,12 +170,28 @@ public sealed partial class SongListView : UserControl
         }
     }
 
-    /// <summary>Enter çalar, Delete siler.</summary>
+    /// <summary>Enter çalar, Shift + Enter sıradaki yapar, Ctrl + Enter kuyruğa ekler, F2 düzenler, Delete siler.</summary>
     private void OnPreviewKeyDown(object? sender, KeyEventArgs e)
     {
         if (e.Key == Key.Enter && _viewModel?.SelectedSong is { } song)
         {
-            _viewModel.PlayRowCommand.Execute(song);
+            var command = e.KeyModifiers == KeyModifiers.Shift ? _viewModel.PlayNextCommand
+                : e.KeyModifiers == ShellView.CommandKey ? _viewModel.EnqueueCommand
+                : null;
+            if (command is null)
+            {
+                _viewModel.PlayRowCommand.Execute(song);
+            }
+            else if (command.CanExecute(null))
+            {
+                command.Execute(null);
+            }
+
+            e.Handled = true;
+        }
+        else if (e.Key == Key.F2 && _viewModel?.HasSelection == true)
+        {
+            _viewModel.EditCommand.Execute(null);
             e.Handled = true;
         }
         else if (e.Key == Key.Delete && _viewModel?.HasSelection == true)

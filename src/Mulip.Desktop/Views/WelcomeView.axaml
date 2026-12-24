@@ -109,6 +109,14 @@
                                     <Path Classes="icon" Data="{DynamicResource Icon.Close}" />
                                   </Button>
                                 </StackPanel>
+                                <!-- Profil: fotoğraf, yoksa adın baş harfi. Ad yanında yazdığı için ekran okuyucuya ayrıca söylenmez. -->
+                                <Panel x:Name="AccountAvatar" DockPanel.Dock="Left" Width="40" Height="40" Margin="0,0,12,0" VerticalAlignment="Center"
+                                       AutomationProperties.AccessibilityView="Raw">
+                                  <Ellipse Fill="{DynamicResource Brush.Accent}" IsVisible="{Binding !HasPhoto}" />
+                                  <TextBlock FontWeight="Bold" FontSize="{DynamicResource FontSize.H3}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                             Foreground="{DynamicResource Brush.OnAccent}" Text="{Binding Initial}" IsVisible="{Binding !HasPhoto}" />
+                                  <views:ArtworkView IsRound="True" DecodeWidth="96" Source="{Binding Photo}" IsVisible="{Binding HasPhoto}" />
+                                </Panel>
                                 <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
                                   <StackPanel Orientation="Horizontal" Spacing="8">
                                     <TextBlock FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding Name}" />
@@ -228,19 +236,24 @@
                                    AutomationProperties.Name="{DynamicResource Str.Create_Name}" />
                           <TextBlock Classes="error" Text="{Binding NameError}"
                                      IsVisible="{Binding NameError, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                          <!-- Belge 01 §3.1, Aşama 13: varsayılan işaretli; kaldırılınca uyarı görünür. -->
+                          <!-- Belge 01 §3.1 (24.12.2026): şifreli müzik gelene kadar işaretsiz başlar; işaretlenince müzik eklenemeyeceği yazar. -->
                           <CheckBox x:Name="EncryptAccount" Margin="0,12,0,0" IsChecked="{Binding Encrypt}">
                             <StackPanel>
                               <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{DynamicResource Str.Create_Encrypt}" />
                               <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource Str.Create_EncryptHint}" />
                             </StackPanel>
                           </CheckBox>
-                          <Border x:Name="PlainWarning" Classes="card" Margin="0,4,0,0" BorderThickness="1" BorderBrush="{DynamicResource Brush.Warning}"
-                                  IsVisible="{Binding IsPlain}">
+                          <StackPanel x:Name="PlainNote" Orientation="Horizontal" Spacing="8" Margin="0,8,0,0" IsVisible="{Binding IsPlain}">
+                            <Path Classes="icon" VerticalAlignment="Top" Data="{DynamicResource Icon.Folder}" Stroke="{DynamicResource Brush.TextMuted}" />
+                            <TextBlock Classes="muted" TextWrapping="Wrap" MaxWidth="380" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"
+                                       Text="{DynamicResource Str.Create_PlainNote}" />
+                          </StackPanel>
+                          <Border x:Name="EncryptWarning" Classes="card warning" Margin="0,8,0,0"
+                                  IsVisible="{Binding Encrypt}">
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                              <Path Classes="icon" VerticalAlignment="Top" Data="{DynamicResource Icon.Folder}" Stroke="{DynamicResource Brush.Warning}" />
+                              <Path Classes="icon" VerticalAlignment="Top" Data="{DynamicResource Icon.Lock}" />
                               <TextBlock TextWrapping="Wrap" MaxWidth="380" AutomationProperties.LiveSetting="Polite"
-                                         Text="{DynamicResource Str.Create_PlainWarning}" />
+                                         Text="{DynamicResource Str.Create_EncryptWarning}" />
                             </StackPanel>
                           </Border>
                         </StackPanel>

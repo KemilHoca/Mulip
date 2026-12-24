@@ -291,6 +291,15 @@ public sealed partial class PlayerViewModel : ObservableObject, IDisposable
         RefreshPosition();
     }
 
+    /// <summary>Klavyeyle ileri veya geri sarar.</summary>
+    public void SeekBy(double seconds)
+    {
+        if (HasSong)
+        {
+            Seek(Math.Clamp(_playback.Position.TotalSeconds + seconds, 0, DurationSeconds));
+        }
+    }
+
     partial void OnIsFullScreenChanged(bool value) => Canvas.Show(value);
 
     [RelayCommand]

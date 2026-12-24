@@ -117,7 +117,7 @@
   <data name="Welcome_AddFolder" xml:space="preserve"><value>Mevcut Hesap Klasörünü Aç</value></data>
   <data name="Welcome_Demo" xml:space="preserve"><value>Demo'yu aç</value></data>
   <data name="Welcome_Back" xml:space="preserve"><value>Geri</value></data>
-  <data name="Welcome_Palette" xml:space="preserve"><value>Renk paleti</value></data>
+  <data name="Welcome_Palette" xml:space="preserve"><value>Ana Renk Paleti</value></data>
   <data name="Welcome_Language" xml:space="preserve"><value>English</value></data>
   <data name="Welcome_ReduceMotion" xml:space="preserve"><value>Hareketi azalt</value></data>
   <data name="Welcome_LastOpened" xml:space="preserve"><value>Son açılış: {0}</value></data>
@@ -275,7 +275,7 @@ Bu anahtar hesabınızı parola olmadan açar. Kimseyle paylaşmayın.</value></
   <data name="Import_Approve" xml:space="preserve"><value>Aktarmayı onayla</value></data>
   <data name="Import_ApproveAll" xml:space="preserve"><value>Tümünü Onayla</value></data>
   <data name="Import_UnapproveAll" xml:space="preserve"><value>Onayları Kaldır</value></data>
-  <data name="Import_Reorder" xml:space="preserve"><value>Sıralamak için sürükleyin (Alt + Yukarı/Aşağı)</value></data>
+  <data name="Import_Reorder" xml:space="preserve"><value>Sıralamak için sürükleyin (Ctrl + Shift + Yukarı/Aşağı)</value></data>
   <data name="Import_RemoveRow" xml:space="preserve"><value>Listeden çıkar</value></data>
   <data name="Import_AmbiguousArtist" xml:space="preserve"><value>Bu adla birden çok sanatçı var; en çok şarkısı olana bağlanacak.</value></data>
   <data name="Import_Unsupported" xml:space="preserve"><value>Desteklenmeyen dosya eklenmedi: {0}.</value></data>
@@ -372,7 +372,7 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Player_QueueClear" xml:space="preserve"><value>Temizle</value></data>
   <data name="Player_QueueClearHint" xml:space="preserve"><value>Çalan şarkı dışındakileri kaldırır</value></data>
   <data name="Player_QueueRemove" xml:space="preserve"><value>Kuyruktan çıkar</value></data>
-  <data name="Player_QueueReorder" xml:space="preserve"><value>Sürükleyerek sıralayın (Alt + Yukarı/Aşağı)</value></data>
+  <data name="Player_QueueReorder" xml:space="preserve"><value>Sürükleyerek sıralayın (Ctrl + Shift + Yukarı/Aşağı)</value></data>
   <data name="Player_QueueToggle" xml:space="preserve"><value>Kuyruğu göster veya gizle</value></data>
   <data name="Player_QueueRepeats" xml:space="preserve"><value>Tekrar açık: çalınan {0} şarkı sıra bitince yeniden gelir.</value></data>
   <data name="Player_FullScreen" xml:space="preserve"><value>Tam ekran</value></data>
@@ -531,7 +531,7 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Sort_ReleaseDate" xml:space="preserve"><value>Yayın tarihi</value></data>
   <data name="Sort_Custom" xml:space="preserve"><value>Özel sıra</value></data>
   <data name="Sort_Reverse" xml:space="preserve"><value>Ters sırala</value></data>
-  <data name="Sort_CustomHint" xml:space="preserve"><value>Sürükleyerek sıralayın (Alt + ok tuşları)</value></data>
+  <data name="Sort_CustomHint" xml:space="preserve"><value>Sürükleyerek sıralayın (Ctrl + Shift + ok tuşları)</value></data>
   <data name="Sort_Reset" xml:space="preserve"><value>Varsayılan sıraya dön</value></data>
   <data name="View_Options" xml:space="preserve"><value>Görünüm</value></data>
   <data name="View_Layout" xml:space="preserve"><value>Yerleşim</value></data>
@@ -798,7 +798,7 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Time_AgoDay" xml:space="preserve"><value>{0} gün önce</value></data>
   <data name="Time_AgoDays" xml:space="preserve"><value>{0} gün önce</value></data>
   <data name="Time_HoursMinutes" xml:space="preserve"><value>{0} sa {1} dk</value></data>
-  <data name="Search_Hint" xml:space="preserve"><value>Şarkı, sanatçı, albüm, liste veya söz</value></data>
+  <data name="Search_Hint" xml:space="preserve"><value>Şarkı, sanatçı, albüm, liste veya söz (söz için en az iki kelime)</value></data>
   <data name="Search_Clear" xml:space="preserve"><value>Aramayı temizle</value></data>
   <data name="Search_Filters" xml:space="preserve"><value>Sonuç türü</value></data>
   <data name="Search_All" xml:space="preserve"><value>Tümü</value></data>
@@ -818,7 +818,7 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Search_ForgetAll" xml:space="preserve"><value>Tümünü temizle</value></data>
   <data name="Search_Forget" xml:space="preserve"><value>Bu aramayı unut</value></data>
   <data name="Search_Start" xml:space="preserve"><value>Ne dinlemek istersiniz?</value></data>
-  <data name="Search_StartHint" xml:space="preserve"><value>Şarkı, sanatçı, albüm, tür, çalma listesi ve söz aranır. Adın bir bölümü yeter; Türkçe harfler önemli değildir: “sarki” yazınca “şarkı” da bulunur.</value></data>
+  <data name="Search_StartHint" xml:space="preserve"><value>Şarkı, sanatçı, albüm, tür, çalma listesi ve söz aranır. Sözlerde aramak için birden fazla kelime yazın; diğerlerinde adın bir bölümü yeter. Türkçe harfler önemli değildir: “sarki” yazınca “şarkı” da bulunur.</value></data>
   <data name="Search_ShowAll" xml:space="preserve"><value>Tümünü gör</value></data>
   <data name="History_Today" xml:space="preserve"><value>Bugün</value></data>
   <data name="History_Yesterday" xml:space="preserve"><value>Dün</value></data>
@@ -1424,9 +1424,10 @@ Boyut: {1}
   <data name="Account_WrongAnswer" xml:space="preserve"><value>Cevap yanlış. Yeniden deneyin.</value></data>
   <data name="Backup_ErrorDifferentKind" xml:space="preserve"><value>Şifreli hesap ile şifresiz hesabın yedeği birleştirilemez. Bu yedeği ayrı bir hesap olarak geri yükleyebilirsiniz.</value></data>
   <data name="Shell_CloseAccount" xml:space="preserve"><value>Hesabı kapat</value></data>
-  <data name="Create_Encrypt" xml:space="preserve"><value>Hesabı şifrele (önerilen)</value></data>
+  <data name="Create_Encrypt" xml:space="preserve"><value>Hesabı şifrele</value></data>
   <data name="Create_EncryptHint" xml:space="preserve"><value>Kayıtlar diskte şifreli durur; parolayı bilmeyen kimse okuyamaz.</value></data>
-  <data name="Create_PlainWarning" xml:space="preserve"><value>Şifresiz hesapta dosyalarınız korunmaz: bilgisayara erişen herkes müziklerinizi ve kayıtlarınızı okuyabilir. Buna karşılık müzik ve videolarınızı hesaba ekleyip çalabilirsiniz. Hesap daha sonra şifreli hesaba dönüştürülemez.</value></data>
+  <data name="Create_EncryptWarning" xml:space="preserve"><value>Şifreli hesaba şimdilik şarkı ve video ekleyemezsiniz: müzik şifreleme henüz hazır değil. Müzik dinlemek istiyorsanız işareti kaldırın.</value></data>
+  <data name="Create_PlainNote" xml:space="preserve"><value>Bu hesap şifrelenmez; müzikleriniz ve kayıtlarınız bilgisayarınızda normal dosyalar olarak durur.</value></data>
   <data name="Create_StagePlain" xml:space="preserve"><value>Parola (isteğe bağlı)</value></data>
   <data name="Plain_AccountIsPlain" xml:space="preserve"><value>Bu hesap şifresiz</value></data>
   <data name="Plain_AccountIsPlainText" xml:space="preserve"><value>Dosyalar diskte şifresiz durur. Parola yalnız Mulip'te hesabı açarken sorulur; dosyaları korumaz.</value></data>

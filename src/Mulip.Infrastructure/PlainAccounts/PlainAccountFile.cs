@@ -86,7 +86,7 @@ internal sealed record PlainAccountDocument
     /// <summary>Parolasız hesapta yoktur.</summary>
     public PlainLockDocument? Lock { get; init; }
 
-    public PlainAccountCard Card => new(AccountId, Profile.Name, Lock is not null, Lock?.Question);
+    public PlainAccountCard Card => new(AccountId, Profile.Name, Lock is not null, Lock?.Question, Profile.PhotoId);
 
     public static string PathIn(string folder) => Path.Combine(folder, FileName);
 

@@ -111,6 +111,15 @@
     <Setter Property="Padding" Value="{DynamicResource Padding.Panel}" />
   </Style>
 
+  <!-- Şablon içindeki kutuda doğrudan verilen renk yukarıdaki stile yenilir; uyarı kutusu bu sınıfı kullanır. -->
+  <Style Selector="Border.card.warning">
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Warning}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <Style Selector="Border.card.warning Path.icon">
+    <Setter Property="Stroke" Value="{DynamicResource Brush.Warning}" />
+  </Style>
+
   <Style Selector="Button.icon">
     <Setter Property="Width" Value="{DynamicResource Density.ControlHeight}" />
     <Setter Property="Height" Value="{DynamicResource Density.ControlHeight}" />

@@ -504,6 +504,33 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         }
     }
 
+    /// <summary>Alt + Yukarı/Aşağı: sol menüdeki önceki veya sonraki sayfa.</summary>
+    public void StepPage(int step)
+    {
+        var index = NavigationItems.ToList().IndexOf(SelectedNavigationItem!) + step;
+        if (index >= 0 && index < NavigationItems.Count)
+        {
+            SelectedNavigationItem = NavigationItems[index];
+        }
+    }
+
+    /// <summary>Ctrl + Tab: sağ panelin sonraki sekmesi; panel kapalıysa önce onu açar.</summary>
+    public void StepTab(int step)
+    {
+        if (!IsSidePanelVisible)
+        {
+            if (ToggleSidePanelCommand.CanExecute(null))
+            {
+                ToggleSidePanelCommand.Execute(null);
+            }
+
+            return;
+        }
+
+        var index = Tabs.ToList().FindIndex(tab => tab == SelectedTab) + step;
+        SelectedTab = Tabs[(index + Tabs.Count) % Tabs.Count];
+    }
+
     /// <summary>Ctrl+F: arama sayfasını açar.</summary>
     [RelayCommand]
     private void OpenSearch() => _navigation.NavigateTo(AppPage.Search);

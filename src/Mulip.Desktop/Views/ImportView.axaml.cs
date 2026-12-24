@@ -66,15 +66,15 @@ public sealed partial class ImportView : UserControl
         e.Pointer.Capture(null);
     }
 
-    /// <summary>Fare kullanmadan sıralama: Alt + Yukarı/Aşağı.</summary>
+    /// <summary>Fare kullanmadan sıralama: Ctrl + Shift + Yukarı/Aşağı.</summary>
     private void OnListKeyDown(object? sender, KeyEventArgs e)
     {
-        if (e.KeyModifiers == KeyModifiers.Alt && e.Key is (Key.Up or Key.Down) && ViewModel is { } viewModel)
+        if (RowFocus.MoveStep(e) is not 0 and var step && ImportList.SelectedIndex >= 0 && ViewModel is { } viewModel)
         {
             var index = ImportList.SelectedIndex;
-            var target = Math.Clamp(index + (e.Key == Key.Up ? -1 : 1), 0, viewModel.Rows.Count - 1);
+            var target = Math.Clamp(index + step, 0, viewModel.Rows.Count - 1);
             viewModel.Move(index, target);
-            ImportList.SelectedIndex = target;
+            RowFocus.Set(ImportList, target);
             e.Handled = true;
         }
     }

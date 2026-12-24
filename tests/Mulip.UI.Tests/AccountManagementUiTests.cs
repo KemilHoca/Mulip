@@ -232,6 +232,7 @@ public sealed class AccountManagementUiTests : IDisposable
         var shell = await ShellFixture.StartAsync(root: Path.Combine(_root, "MulipData"));
         shell.Click("CreateAccount");
         var form = Assert.IsType<CreateAccountViewModel>(shell.Welcome.Step);
+        form.Encrypt = true;
         form.Name = "Ada";
         (form.Password.Password, form.Password.Repeated) = (Password, Password);
         (form.BackupPassword.Password, form.BackupPassword.Repeated) = (Backup, Backup);

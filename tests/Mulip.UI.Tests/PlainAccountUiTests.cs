@@ -1,5 +1,8 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.Media;
+using Avalonia.Media.Imaging;
 using Avalonia.VisualTree;
 using Mulip.Application.Accounts;
 using Mulip.Desktop.Services;
@@ -20,7 +23,7 @@ public sealed class PlainAccountUiTests : IDisposable
     public void Dispose() => ShellFixture.DeleteFolder(_root);
 
     [AvaloniaFact]
-    public async Task Unchecking_encryption_warns_and_creates_an_open_account_without_a_recovery_key()
+    public async Task New_account_starts_unencrypted_and_opens_without_a_recovery_key()
     {
         using var shell = await StartAsync();
         shell.Welcome.Look.CodeText = "#C04080";
@@ -28,15 +31,19 @@ public sealed class PlainAccountUiTests : IDisposable
         shell.Click("CreateAccount");
         shell.Find<TextBox>("AccountNameBox").Text = "Ada";
         var create = Assert.IsType<CreateAccountViewModel>(shell.Welcome.Step);
-        Assert.True(create.Encrypt);
-        Assert.False(shell.Find<Border>("PlainWarning").IsEffectivelyVisible);
-        Assert.Equal("Adım 1 / 4", create.StageText);
-
-        shell.Find<CheckBox>("EncryptAccount").IsChecked = false;
-        Assert.True(shell.Find<Border>("PlainWarning").IsEffectivelyVisible);
-        Assert.Contains(shell.VisibleTexts(), text => text.StartsWith("Şifresiz hesapta dosyalarınız korunmaz", StringComparison.Ordinal));
+        Assert.False(create.Encrypt);
+        Assert.Contains(shell.VisibleTexts(), text => text.StartsWith("Bu hesap şifrelenmez", StringComparison.Ordinal));
+        Assert.False(shell.Find<Border>("EncryptWarning").IsEffectivelyVisible);
         Assert.Equal("Adım 1 / 3", create.StageText);
-        shell.Capture("sifresiz-uyari");
+        shell.Capture("yeni-hesap-sifresiz");
+
+        // Şifreli hesabı seçen kişi müzik ekleyemeyeceğini baştan görür (24.12.2026).
+        shell.Find<CheckBox>("EncryptAccount").IsChecked = true;
+        Assert.Contains(shell.VisibleTexts(), text => text.StartsWith("Şifreli hesaba şimdilik şarkı ve video ekleyemezsiniz", StringComparison.Ordinal));
+        Assert.False(shell.Find<StackPanel>("PlainNote").IsEffectivelyVisible);
+        Assert.Equal("Adım 1 / 4", create.StageText);
+        shell.Capture("yeni-hesap-sifreli");
+        shell.Find<CheckBox>("EncryptAccount").IsChecked = false;
 
         shell.Click("ContinueCreate");
         Assert.True(create.IsPlainLockStage);
@@ -56,9 +63,21 @@ public sealed class PlainAccountUiTests : IDisposable
         Assert.Equal("#C04080", shell.ViewModel.Settings.Appearance.Accent);
         Assert.Equal("#C04080", shell.ViewModel.Settings.Appearance.SavedSwatches.Single().Color);
 
+        // Fotoğraf yokken baş harf, konunca hesap açılmadan listede fotoğraf görünür.
         shell.Click("LeaveWorkspace");
         await shell.WaitAsync(() => shell.Host.Shell is null);
-        Assert.IsType<WelcomeHomeViewModel>(shell.Welcome.Step);
+        Assert.Equal("A", Assert.IsType<WelcomeHomeViewModel>(shell.Welcome.Step).Accounts.Single().Initial);
+        await shell.OpenOnlyAccountAsync();
+        await shell.WaitForLibraryAsync();
+        var photo = Guid.NewGuid();
+        shell.Host.Account!.Artwork.Save(photo, SamplePhoto());
+        Assert.Equal(AccountError.None, await shell.Host.Account.SetPhotoAsync(photo));
+
+        shell.Click("LeaveWorkspace");
+        await shell.WaitAsync(() => shell.Host.Shell is null);
+        var home = Assert.IsType<WelcomeHomeViewModel>(shell.Welcome.Step);
+        await shell.WaitAsync(() => home.Accounts.Single().HasPhoto);
+        await shell.WaitAsync(() => shell.Find<Panel>("AccountAvatar").GetVisualDescendants().OfType<ArtworkView>().Single().HasImage);
         Assert.True(shell.Find<StackPanel>("PlainBadge").IsEffectivelyVisible);
         Assert.Contains("Şifresiz", shell.VisibleTexts());
         shell.Capture("sifresiz-liste");
@@ -166,6 +185,20 @@ public sealed class PlainAccountUiTests : IDisposable
         // Vazgeçilen kutu yedeği kapatır.
         dialog.CancelCommand.Execute(null);
         dialog.Dispose();
+    }
+
+    private static byte[] SamplePhoto()
+    {
+        using var bitmap = new RenderTargetBitmap(new PixelSize(96, 96));
+        using (var context = bitmap.CreateDrawingContext())
+        {
+            context.FillRectangle(Brushes.Orange, new Rect(0, 0, 96, 96));
+            context.DrawEllipse(Brushes.White, null, new Point(48, 48), 24, 24);
+        }
+
+        using var stream = new MemoryStream();
+        bitmap.Save(stream, PngBitmapEncoderOptions.Default);
+        return stream.ToArray();
     }
 
     private static async Task CreatePlainAsync(ShellFixture shell, bool withPassword)

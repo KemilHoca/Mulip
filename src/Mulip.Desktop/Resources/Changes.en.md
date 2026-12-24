@@ -7,9 +7,10 @@
 In 0.12.0 every real account was encrypted and could not hold music; music played only in the demo. You can now open an unencrypted account and keep your own music and videos there.
 
 **Creating the account**
-- The new account screen has an **Encrypt the account** box. It is ticked at first.
-- When you untick it, the screen tells you that the files will stay readable on the computer and will not be protected.
+- The new account screen has an **Encrypt the account** box. Music cannot be added to encrypted accounts yet, so for now the box starts unticked.
+- When you tick it, the screen tells you that songs and videos cannot be added to an encrypted account yet.
 - In the account list, an unencrypted account has a folder icon and an **Unencrypted** label.
+- A profile picture stands to the left of each account in the list. Encrypted accounts and accounts without a photo show the first letter of the name.
 
 **Music and video**
 - Adding, playing and exporting music and videos works in an unencrypted account.
@@ -85,7 +86,7 @@ In 0.12.0 every real account was encrypted and could not hold music; music playe
 - A short animation plays when the app opens. A click or a key skips it.
 
 **Colours**
-- The **Colour palette** button at the bottom of the welcome screen holds the theme, built-in colours, saved colours and a custom colour. The whole screen changes at once while you pick a custom colour.
+- The **Main Colour Palette** button at the bottom of the welcome screen holds the theme, built-in colours, saved colours and a custom colour. The whole screen changes at once while you pick a custom colour.
 - **Save colour** keeps up to 12 custom colours. They are shared by all accounts; right-click one to delete it.
 - The colour chosen on the welcome screen is the main colour, and new accounts open with it. In an existing account, **Use the main colour** applies it.
 
@@ -99,6 +100,15 @@ In 0.12.0 every real account was encrypted and could not hold music; music playe
 - When you add a song to favourites, the heart fills up and small hearts float upwards.
 - None of these move when **Reduce motion** is on.
 
+### New: Using the keyboard
+
+- Mulip can now be used with the keyboard alone. All keys are listed in **Help > Keyboard shortcuts**.
+- One key is enough in full screen: **← →** seeks, **↑ ↓** changes the volume, **N** and **P** change the song, **F** adds to favorites, **S** shuffles, **R** repeats, **M** mutes, **L** opens the lyrics, **Q** the queue, **C** Canvas and **Z** the sleep timer.
+- **Alt+0…9** sets the volume directly: 0 mutes, 9 is full volume, and the rest are evenly spaced.
+- On pages **Ctrl+← →** changes the song, **Shift+← →** seeks and **Ctrl+↑ ↓** changes the volume.
+- **Alt+↑ ↓** moves between the pages in the left menu, **Ctrl+1…9** opens a page directly, and **F6** moves between the menu, the page, the side panel and the player.
+- In a list **F2** edits, **Shift+Enter** plays next, **Ctrl+Enter** adds to the queue and **Shift+F10** opens the right-click menu.
+
 ### New: Settings and About
 
 - Section names stand on the right of the **Settings** page. The section you are in is highlighted, and clicking a name takes you there. They are hidden in a narrow window.
@@ -110,6 +120,8 @@ In 0.12.0 every real account was encrypted and could not hold music; music playe
 
 ### Changed behaviour
 
+- Lists and the queue are reordered with **Ctrl+Shift + arrow** instead of **Alt + arrow**.
+- The search box says that searching in lyrics needs at least two words.
 - The app always opens with the account list. Leaving an account also opens this list instead of the password screen.
 - If you closed the app normally, the last encrypted account opens from the list without asking for its password.
 - The **X** button of the window minimizes Mulip to the system tray instead of closing it. A notice appears next to the tray for 2 seconds. You can turn this off in Settings or in the tray menu.
@@ -132,6 +144,8 @@ In 0.12.0 every real account was encrypted and could not hold music; music playe
 - In the light theme some places stayed green instead of the chosen colour.
 
 **Player and queue**
+- When reordering the queue with the keyboard, a song moved only once; it now moves on every press.
+- The keyboard lost its place in the list after a song was edited or the library was refreshed; it now continues from the same row.
 - While a song was playing, animations and the full-screen lyrics stuttered about every 2 seconds.
 - Crossfade was not heard when a song ended by itself. It now starts from where the sound really ends.
 - When you were at the top of the queue and returned to the previous song, the list stayed further down.

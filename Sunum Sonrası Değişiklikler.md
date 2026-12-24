@@ -7,8 +7,8 @@ Bu dosya, son Windows kurulum paketinden (`Mulip-0.12.0-windows-x64-kurulum.exe`
 Önceden bütün gerçek hesaplar şifreliydi ve içlerine müzik eklenemiyordu. Artık kullanıcı isterse şifresiz bir hesap açıp kendi müziğini ve videolarını orada tutabilir.
 
 **Hesap oluşturma**
-- Yeni hesap ekranına **Hesabı şifrele** kutusu eklendi. Kutu baştan işaretlidir.
-- İşaret kaldırılınca ekran, dosyaların korunmayacağını açıkça yazar.
+- Yeni hesap ekranına **Hesabı şifrele** kutusu eklendi. Şifreli hesaplara henüz müzik eklenemediği için kutu şimdilik işaretsiz gelir; işaretlenince ekran bunu açıkça yazar.
+- Hesap listesinde her hesabın solunda profil resmi durur. Fotoğrafı olmayan ve şifreli hesaplarda adın baş harfi görünür.
 
 **Müzik ve video**
 - Şifresiz hesapta müzik ve video içe aktarma, oynatma ve dışa aktarma çalışır.
@@ -73,6 +73,13 @@ Bu dosya, son Windows kurulum paketinden (`Mulip-0.12.0-windows-x64-kurulum.exe`
 - Tam ekranda kuyruk düğmesi en sola, favori düğmesi karıştırmanın soluna taşındı; ses, tekrar ile Canvas düğmelerinin ortasında durur.
 - Şarkı sözlerinin simgesi mikrofon yerine satırlar ve nota oldu.
 
+## Yeni özellik: Klavyeyle kullanım
+
+- Mulip artık baştan sona klavyeyle kullanılabilir. Bütün tuşlar **Yardım > Klavye kısayolları** bölümündedir.
+- Tam ekranda tek tuş yeter: oklar sarar ve sesi değiştirir; **N/P** şarkı, **F** favori, **S** karıştırma, **R** tekrar, **M** sessiz, **L** sözler, **Q** kuyruk, **C** Canvas, **Z** uyku zamanlayıcısı.
+- **Alt+0…9** sesi doğrudan ayarlar. Sayfalarda **Ctrl+← →** şarkı değiştirir, **Shift+← →** sarar, **Ctrl+↑ ↓** sesi değiştirir.
+- **Alt+↑ ↓** sol menüdeki sayfalar arasında gezer, **F6** menü, sayfa, sağ panel ve oynatıcı arasında geçer. Listede **F2** düzenler, **Ctrl+Enter** kuyruğa ekler.
+
 ## Yeni özellik: Animasyonlar
 
 - Sağ panelde sekme değiştirince içerik, seçilen sekmenin yönünden kayarak gelir.
@@ -87,7 +94,7 @@ Bu dosya, son Windows kurulum paketinden (`Mulip-0.12.0-windows-x64-kurulum.exe`
 - Kaydırma çubukları inceldi ve uçları yuvarlandı; üzerine gelince kalınlaşır.
 - Uygulama açılırken kısa bir giriş animasyonu oynuyor: logo dönüyor, yazısı içinden çıkıyor ve bütün ekrana yayılan parçacıklara dağılıp hesap ekranını açıyor. Parçacıkların bir kısmı açılış ekranında süzülmeye devam ediyor. Tıklayınca veya bir tuşa basınca geçilir; **Hareketi azalt** açıksa oynamaz.
 - Windows'ta üstteki pencere çubuğu kalktı. Sayfa en üste kadar uzanır; küçült, büyüt ve kapat düğmeleri sağ üstte temanın renkleriyle durur. Pencereyi üstteki boşluktan tutup taşıyabilirsin.
-- Açılış ekranının altında tek bir **Renk paleti** düğmesi var; tema, hazır renkler, kaydedilenler ve özel renk onun içinde. Özel renk seçerken kaydırıcıyı oynattıkça renk bütün ekranda anında değişir.
+- Açılış ekranının altında tek bir **Ana Renk Paleti** düğmesi var; tema, hazır renkler, kaydedilenler ve özel renk onun içinde. Özel renk seçerken kaydırıcıyı oynattıkça renk bütün ekranda anında değişir.
 - **Rengi kaydet** ile en çok 12 özel renk saklanır. Kaydedilen renkler açılış ekranında ve bütün hesapların **Ayarlar > Görünüm** bölümünde ortaktır; sağ tıklayınca silinir.
 - Açılış ekranında seçilen renk ana renktir; yeni hesap bu renkle açılır. Var olan bir hesapta **Ana rengi kullan** düğmesi aynı rengi tek tuşla uygular.
 
@@ -100,6 +107,8 @@ Bu dosya, son Windows kurulum paketinden (`Mulip-0.12.0-windows-x64-kurulum.exe`
 
 ## Değişen davranış
 
+- Listede ve kuyrukta klavyeyle sıralama **Alt + ok** yerine **Ctrl+Shift + ok** ile yapılır.
+- Arama kutusu, sözlerde aramak için en az iki kelime gerektiğini yazar.
 - Uygulama açılınca her zaman hesap listesi gelir. Şifresiz hesapların yanında klasör simgesi ve **Şifresiz** etiketi bulunur.
 - Bir hesaptan çıkınca da parola ekranı yerine hesap listesi açılır.
 - İstatistiklerde sıralamadaki bir sanatçıya veya albüme tıklayınca sayfası açılır, şarkıya tıklayınca şarkı çalar, türe tıklayınca o türün şarkıları listelenir.
@@ -114,6 +123,8 @@ Bu dosya, son Windows kurulum paketinden (`Mulip-0.12.0-windows-x64-kurulum.exe`
 
 ## Düzeltilen hatalar
 
+- Kuyrukta klavyeyle sıralarken şarkı yalnız bir kez taşınıyordu; artık her basışta taşınır.
+- Şarkı düzenlenince veya kitaplık yenilenince klavye listedeki yerini kaybediyordu; artık aynı satırdan devam eder.
 - Büyütülmüş pencere, hesap veya Demo açılırken küçülüp yeniden büyüyordu; artık olduğu gibi kalıyor.
 - Ana Ekran'a her dönüşte yaklaşık yarım saniye bekleniyordu. Sayfa artık bir kez kurulup hazır tutuluyor ve hemen açılıyor.
 - Kuyruğun en üstündeyken önceki şarkıya dönülünce liste aşağıda kalıyordu; artık en üstte duruyor.

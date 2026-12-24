@@ -117,7 +117,7 @@
   <data name="Welcome_AddFolder" xml:space="preserve"><value>Open Existing Account Folder</value></data>
   <data name="Welcome_Demo" xml:space="preserve"><value>Open the demo</value></data>
   <data name="Welcome_Back" xml:space="preserve"><value>Back</value></data>
-  <data name="Welcome_Palette" xml:space="preserve"><value>Colour palette</value></data>
+  <data name="Welcome_Palette" xml:space="preserve"><value>Main Colour Palette</value></data>
   <data name="Welcome_Language" xml:space="preserve"><value>Türkçe</value></data>
   <data name="Welcome_ReduceMotion" xml:space="preserve"><value>Reduce motion</value></data>
   <data name="Welcome_LastOpened" xml:space="preserve"><value>Last opened: {0}</value></data>
@@ -275,7 +275,7 @@ This key opens your account without a password. Do not share it.</value></data>
   <data name="Import_Approve" xml:space="preserve"><value>Approve for import</value></data>
   <data name="Import_ApproveAll" xml:space="preserve"><value>Approve All</value></data>
   <data name="Import_UnapproveAll" xml:space="preserve"><value>Remove Approvals</value></data>
-  <data name="Import_Reorder" xml:space="preserve"><value>Drag to reorder (Alt + Up/Down)</value></data>
+  <data name="Import_Reorder" xml:space="preserve"><value>Drag to reorder (Ctrl + Shift + Up/Down)</value></data>
   <data name="Import_RemoveRow" xml:space="preserve"><value>Remove from list</value></data>
   <data name="Import_AmbiguousArtist" xml:space="preserve"><value>Several artists have this name; the one with the most songs will be used.</value></data>
   <data name="Import_Unsupported" xml:space="preserve"><value>Unsupported file not added: {0}.</value></data>
@@ -372,7 +372,7 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Player_QueueClear" xml:space="preserve"><value>Clear</value></data>
   <data name="Player_QueueClearHint" xml:space="preserve"><value>Removes everything except the current song</value></data>
   <data name="Player_QueueRemove" xml:space="preserve"><value>Remove from queue</value></data>
-  <data name="Player_QueueReorder" xml:space="preserve"><value>Drag to reorder (Alt + Up/Down)</value></data>
+  <data name="Player_QueueReorder" xml:space="preserve"><value>Drag to reorder (Ctrl + Shift + Up/Down)</value></data>
   <data name="Player_QueueToggle" xml:space="preserve"><value>Show or hide the queue</value></data>
   <data name="Player_QueueRepeats" xml:space="preserve"><value>Repeat is on: {0} played songs come back when the queue ends.</value></data>
   <data name="Player_FullScreen" xml:space="preserve"><value>Full screen</value></data>
@@ -531,7 +531,7 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Sort_ReleaseDate" xml:space="preserve"><value>Release date</value></data>
   <data name="Sort_Custom" xml:space="preserve"><value>Custom order</value></data>
   <data name="Sort_Reverse" xml:space="preserve"><value>Reverse order</value></data>
-  <data name="Sort_CustomHint" xml:space="preserve"><value>Drag to reorder (Alt + arrow keys)</value></data>
+  <data name="Sort_CustomHint" xml:space="preserve"><value>Drag to reorder (Ctrl + Shift + arrow keys)</value></data>
   <data name="Sort_Reset" xml:space="preserve"><value>Reset order</value></data>
   <data name="View_Options" xml:space="preserve"><value>View</value></data>
   <data name="View_Layout" xml:space="preserve"><value>Layout</value></data>
@@ -798,7 +798,7 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Time_AgoDay" xml:space="preserve"><value>{0} day ago</value></data>
   <data name="Time_AgoDays" xml:space="preserve"><value>{0} days ago</value></data>
   <data name="Time_HoursMinutes" xml:space="preserve"><value>{0} h {1} min</value></data>
-  <data name="Search_Hint" xml:space="preserve"><value>Song, artist, album, playlist or lyrics</value></data>
+  <data name="Search_Hint" xml:space="preserve"><value>Song, artist, album, playlist or lyrics (at least two words for lyrics)</value></data>
   <data name="Search_Clear" xml:space="preserve"><value>Clear search</value></data>
   <data name="Search_Filters" xml:space="preserve"><value>Result type</value></data>
   <data name="Search_All" xml:space="preserve"><value>All</value></data>
@@ -818,7 +818,7 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Search_ForgetAll" xml:space="preserve"><value>Clear all</value></data>
   <data name="Search_Forget" xml:space="preserve"><value>Forget this search</value></data>
   <data name="Search_Start" xml:space="preserve"><value>What would you like to listen to?</value></data>
-  <data name="Search_StartHint" xml:space="preserve"><value>Songs, artists, albums, genres, playlists and lyrics are searched. A part of the name is enough, and accents don't matter.</value></data>
+  <data name="Search_StartHint" xml:space="preserve"><value>Songs, artists, albums, genres, playlists and lyrics are searched. Type more than one word to search in lyrics; for the rest, a part of the name is enough. Accents don't matter.</value></data>
   <data name="Search_ShowAll" xml:space="preserve"><value>See all</value></data>
   <data name="History_Today" xml:space="preserve"><value>Today</value></data>
   <data name="History_Yesterday" xml:space="preserve"><value>Yesterday</value></data>
@@ -1424,9 +1424,10 @@ Size: {1}
   <data name="Account_WrongAnswer" xml:space="preserve"><value>The answer is wrong. Try again.</value></data>
   <data name="Backup_ErrorDifferentKind" xml:space="preserve"><value>An encrypted account and an unencrypted account's backup cannot be merged. You can restore this backup as a separate account.</value></data>
   <data name="Shell_CloseAccount" xml:space="preserve"><value>Close account</value></data>
-  <data name="Create_Encrypt" xml:space="preserve"><value>Encrypt the account (recommended)</value></data>
+  <data name="Create_Encrypt" xml:space="preserve"><value>Encrypt the account</value></data>
   <data name="Create_EncryptHint" xml:space="preserve"><value>Records are stored encrypted on disk; nobody can read them without the password.</value></data>
-  <data name="Create_PlainWarning" xml:space="preserve"><value>In an unencrypted account your files are not protected: anyone with access to the computer can read your music and records. In return, you can add and play your music and videos in the account. The account cannot be converted to an encrypted account later.</value></data>
+  <data name="Create_EncryptWarning" xml:space="preserve"><value>You cannot add songs or videos to an encrypted account yet: music encryption is not ready. If you want to listen to music, clear this box.</value></data>
+  <data name="Create_PlainNote" xml:space="preserve"><value>This account is not encrypted; your music and records are kept as normal files on your computer.</value></data>
   <data name="Create_StagePlain" xml:space="preserve"><value>Password (optional)</value></data>
   <data name="Plain_AccountIsPlain" xml:space="preserve"><value>This account is not encrypted</value></data>
   <data name="Plain_AccountIsPlainText" xml:space="preserve"><value>Files are stored unencrypted on disk. The password is only asked when opening the account in Mulip; it does not protect the files.</value></data>

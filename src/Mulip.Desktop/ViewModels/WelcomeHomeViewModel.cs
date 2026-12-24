@@ -1,3 +1,4 @@
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Mulip.Application.Accounts;
@@ -5,10 +6,28 @@ using Mulip.Desktop.Services;
 
 namespace Mulip.Desktop.ViewModels;
 
-/// <param name="IsPlain">Şifresiz hesap: listede açık kilit ve "Şifresiz" etiketi görünür (Aşama 13).</param>
-public sealed record AccountRow(AccountEntry Entry, string Name, string Status, bool IsAvailable)
+public sealed partial class AccountRow(AccountEntry entry, string status, bool isAvailable, CultureInfo culture) : ObservableObject
 {
+    public AccountEntry Entry { get; } = entry;
+
+    public string Name => Entry.Name;
+
+    public string Status { get; } = status;
+
+    public bool IsAvailable { get; } = isAvailable;
+
+    /// <summary>Şifresiz hesap: listede klasör simgesi ve "Şifresiz" etiketi görünür (Aşama 13).</summary>
     public bool IsPlain => !Entry.IsEncrypted;
+
+    /// <summary>Fotoğraf yoksa yuvarlağın içinde görünen baş harf.</summary>
+    public string Initial { get; } = culture.TextInfo.ToUpper(StringInfo.GetNextTextElement(entry.Name.Trim()));
+
+    /// <summary>Fotoğraf arkadan okunur. Şifreli hesabınki hesap açılmadan okunamaz; onda baş harf kalır (24.12.2026).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasPhoto))]
+    public partial ArtworkSource? Photo { get; set; }
+
+    public bool HasPhoto => Photo is not null;
 }
 
 public sealed partial class WelcomeHomeViewModel : WelcomeStepViewModel
@@ -36,7 +55,24 @@ public sealed partial class WelcomeHomeViewModel : WelcomeStepViewModel
 
     public bool HasAccounts => Accounts.Count > 0;
 
-    public void Refresh() => Accounts =
+    public void Refresh()
+    {
+        Accounts = ReadAccounts();
+        foreach (var row in Accounts)
+        {
+            _ = LoadPhotoAsync(row);
+        }
+    }
+
+    private async Task LoadPhotoAsync(AccountRow row)
+    {
+        if (await _accounts.FindPhotoAsync(row.Entry) is { } photo)
+        {
+            row.Photo = new ArtworkSource(photo.Store, photo.Id);
+        }
+    }
+
+    private IReadOnlyList<AccountRow> ReadAccounts() =>
     [
         .. _accounts.Accounts.Select(entry =>
         {
@@ -45,7 +81,7 @@ public sealed partial class WelcomeHomeViewModel : WelcomeStepViewModel
                 : entry.LastOpenedAt is { } opened
                     ? _localization.Format("Welcome_LastOpened", opened.ToLocalTime().ToString("g"))
                     : _localization["Welcome_NeverOpened"];
-            return new AccountRow(entry, entry.Name, status, isAvailable);
+            return new AccountRow(entry, status, isAvailable, _localization.Culture);
         }),
     ];
 

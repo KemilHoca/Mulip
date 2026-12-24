@@ -1,4 +1,5 @@
 using Mulip.Application.Diagnostics;
+using Mulip.Application.Import;
 
 namespace Mulip.Application.Accounts;
 
@@ -133,6 +134,21 @@ public sealed class AccountService(IAccountRegistry registry, IAccountVaults vau
 
         var (error, card) = await plain.ReadCardAsync(account.Folder);
         return error == AccountError.None && card!.Id != accountId ? (AccountError.DifferentAccount, null) : (error, card);
+    }
+
+    /// <summary>
+    /// Hesap listesinde gösterilecek profil fotoğrafı. Şifreli hesabın fotoğrafı da şifrelidir ve hesap açılmadan okunamaz;
+    /// kopyası dışarıda tutulmaz.
+    /// </summary>
+    public async Task<(IFileStore Store, Guid Id)?> FindPhotoAsync(AccountEntry account)
+    {
+        if (account.IsEncrypted || !IsFolderAvailable(account))
+        {
+            return null;
+        }
+
+        var (_, card) = await plain.ReadCardAsync(account.Folder);
+        return card is { PhotoId: { } photo } && card.Id == account.Id ? (plain.ArtworkOf(account.Folder), photo) : null;
     }
 
     /// <summary>Listedeki şifresiz hesabı açar; parolasız hesapta <paramref name="password"/> boştur.</summary>

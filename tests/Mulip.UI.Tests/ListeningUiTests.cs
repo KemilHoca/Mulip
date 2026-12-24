@@ -153,7 +153,10 @@ public sealed class ListeningUiTests
         shell.Click(row);
         Assert.Equal(((ChartPoint)row.CommandParameter!).Id, shell.Player.Song?.Id);
         page.Cards.Single(card => card.Panel.Subject == "Songs").ShowsTable = false;
-        var song = Press("Songs", 0);
+        // Grafikte de dosyası olan ilk şarkıya basılır (24.12.2026'da birinci sıradakinin dosyası yoktu).
+        var first = page.Cards.Single(card => card.Panel.Subject == "Songs").Data!.Points.ToList()
+            .FindIndex(point => shell.Library.Songs.Any(song => song.CanPlay && song.Id == point.Id));
+        var song = Press("Songs", first);
         Assert.Equal(song.Id, shell.Player.Song?.Id);
         Assert.Same(page, shell.ViewModel.CurrentPage);
         var genre = Press("Genres", 0);

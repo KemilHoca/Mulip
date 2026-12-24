@@ -286,6 +286,9 @@ public sealed partial class VideoPlayerViewModel : ObservableObject, IDisposable
         Refresh();
     }
 
+    /// <summary>Klavyeyle ileri veya geri sarar.</summary>
+    public void SeekBy(double seconds) => Seek(Math.Clamp(PositionSeconds + seconds, 0, DurationSeconds));
+
     /// <summary>Nottaki zamana gider ve oynatır; bitiş sınırı oluşturmaz.</summary>
     [RelayCommand]
     private void OpenTime(NotePart part)

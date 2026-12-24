@@ -167,7 +167,15 @@ public sealed class OrganizationUiTests : IDisposable
         page.List.Select(page.List.Songs[3].Id);
         shell.VisibleTexts();
         shell.Find<ListBox>("SongList").ContainerFromIndex(3)!.Focus();
-        shell.Window.KeyPressQwerty(PhysicalKey.ArrowUp, RawInputModifiers.Alt);
+        var keys = (OperatingSystem.IsMacOS() ? RawInputModifiers.Meta : RawInputModifiers.Control) | RawInputModifiers.Shift;
+        shell.Window.KeyPressQwerty(PhysicalKey.ArrowUp, keys);
+        await shell.WaitAsync(() => page.List.Songs[2].Title == "Kâğıttan Gemiler");
+
+        // Odak taşınan satırda kalır; ikinci basış da çalışır.
+        await shell.WaitAsync(() => (shell.Window.FocusManager?.GetFocusedElement() as ListBoxItem)?.DataContext is SongRow { Title: "Kâğıttan Gemiler" });
+        shell.Window.KeyPressQwerty(PhysicalKey.ArrowUp, keys);
+        await shell.WaitAsync(() => page.List.Songs[1].Title == "Kâğıttan Gemiler");
+        shell.Window.KeyPressQwerty(PhysicalKey.ArrowDown, keys);
         await shell.WaitAsync(() => page.List.Songs[2].Title == "Kâğıttan Gemiler");
 
         Open(shell, AppPage.Library);

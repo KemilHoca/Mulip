@@ -102,6 +102,7 @@ public sealed class AccountUiTests : IDisposable
         using var shell = await StartAsync();
         shell.Click("CreateAccount");
         var form = Assert.IsType<CreateAccountViewModel>(shell.Welcome.Step);
+        form.Encrypt = true;
         var progress = shell.Welcome.Progress;
         Assert.True(progress > 0);
         Assert.Contains("Adım 1 / 4", shell.VisibleTexts());
@@ -457,6 +458,7 @@ public sealed class AccountUiTests : IDisposable
     private static async Task FillCreateFormAsync(ShellFixture shell)
     {
         shell.Click("CreateAccount");
+        shell.Find<CheckBox>("EncryptAccount").IsChecked = true;
         shell.Find<TextBox>("AccountNameBox").Text = "Ada";
         shell.Click("ContinueCreate");
         foreach (var secret in (string[])[Password, Backup])

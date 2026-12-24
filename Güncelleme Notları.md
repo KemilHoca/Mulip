@@ -13,9 +13,10 @@ Mulip kendini güncellemez. Yeni sürümü GitHub sayfasından indirip eskisinin
 0.12.0'da bütün gerçek hesaplar şifreliydi ve içlerine müzik eklenemiyordu; müzik yalnız Demo'da çalıyordu. Artık isterseniz şifresiz bir hesap açıp kendi müziğinizi ve videolarınızı orada tutabilirsiniz.
 
 **Hesap oluşturma**
-- Yeni hesap ekranında **Hesabı şifrele** kutusu var. Kutu baştan işaretlidir.
-- İşareti kaldırınca ekran, dosyaların bilgisayarda açık duracağını ve korunmayacağını yazar.
+- Yeni hesap ekranında **Hesabı şifrele** kutusu var. Şifreli hesaplara henüz müzik eklenemediği için kutu şimdilik işaretsiz gelir.
+- Kutuyu işaretlerseniz ekran, şifreli hesaba şimdilik şarkı ve video ekleyemeyeceğinizi yazar.
 - Hesap listesinde şifresiz hesabın yanında klasör simgesi ve **Şifresiz** etiketi bulunur.
+- Hesap listesinde her hesabın solunda profil resmi durur. Fotoğrafı olmayan ve şifreli hesaplarda adın baş harfi görünür.
 
 **Müzik ve video**
 - Şifresiz hesapta müzik ve video ekleme, oynatma ve dışa aktarma çalışır.
@@ -91,7 +92,7 @@ Mulip kendini güncellemez. Yeni sürümü GitHub sayfasından indirip eskisinin
 - Açılışta kısa bir animasyon oynar. Tıklayınca veya bir tuşa basınca geçilir.
 
 **Renkler**
-- Açılış ekranının altındaki **Renk paleti** düğmesinde tema, hazır renkler, kaydedilenler ve özel renk bulunur. Özel renk seçerken bütün ekran anında değişir.
+- Açılış ekranının altındaki **Ana Renk Paleti** düğmesinde tema, hazır renkler, kaydedilenler ve özel renk bulunur. Özel renk seçerken bütün ekran anında değişir.
 - **Rengi kaydet** ile en çok 12 özel renk saklanır. Bu renkler bütün hesaplarda ortaktır; sağ tıklayınca silinir.
 - Açılış ekranında seçilen renk ana renktir; yeni hesap bu renkle açılır. Var olan hesapta **Ana rengi kullan** aynı rengi uygular.
 
@@ -105,6 +106,15 @@ Mulip kendini güncellemez. Yeni sürümü GitHub sayfasından indirip eskisinin
 - Şarkıyı favoriye ekleyince kalbin içi dolar ve küçük kalpler yukarı süzülür.
 - **Hareketi azalt** ayarı açıksa bunların hiçbiri oynamaz.
 
+### Yeni özellik: Klavyeyle kullanım
+
+- Mulip artık baştan sona klavyeyle kullanılabilir. Bütün tuşlar **Yardım > Klavye kısayolları** bölümündedir.
+- Tam ekranda tek tuş yeter: **← →** sarar, **↑ ↓** sesi değiştirir, **N** ve **P** şarkı değiştirir, **F** favoriye ekler, **S** karıştırır, **R** tekrarlar, **M** sesi kapatır, **L** sözleri, **Q** kuyruğu, **C** Canvas'ı, **Z** uyku zamanlayıcısını açar.
+- **Alt+0…9** sesi doğrudan ayarlar: 0 kapatır, 9 sonuna kadar açar, aradakiler eşit aralıklıdır.
+- Sayfalarda **Ctrl+← →** şarkı değiştirir, **Shift+← →** sarar, **Ctrl+↑ ↓** sesi değiştirir.
+- **Alt+↑ ↓** sol menüdeki sayfalar arasında gezer, **Ctrl+1…9** sayfayı doğrudan açar, **F6** menü, sayfa, sağ panel ve oynatıcı arasında geçer.
+- Listede **F2** düzenler, **Shift+Enter** sıradaki yapar, **Ctrl+Enter** kuyruğa ekler, **Shift+F10** sağ tık menüsünü açar.
+
 ### Yeni özellik: Ayarlar ve Hakkında
 
 - **Ayarlar** sayfasının sağında bölüm adları durur. Bulunduğunuz bölüm vurgulanır, ada tıklayınca oraya gidilir. Pencere darsa gizlenir.
@@ -116,6 +126,8 @@ Mulip kendini güncellemez. Yeni sürümü GitHub sayfasından indirip eskisinin
 
 ### Değişen davranış
 
+- Listede ve kuyrukta klavyeyle sıralama **Alt + ok** yerine **Ctrl+Shift + ok** ile yapılır.
+- Arama kutusu, sözlerde aramak için en az iki kelime gerektiğini yazar.
 - Uygulama açılınca her zaman hesap listesi gelir. Hesaptan çıkınca da parola ekranı yerine bu liste açılır.
 - Uygulamayı normal kapattıysanız listeden seçtiğiniz son şifreli hesap parola sorulmadan açılır.
 - Pencerenin **X** düğmesi Mulip'i kapatmaz, sistem tepsisine küçültür. Tepsinin yanında 2 saniyelik bir bildirim çıkar. Ayarlar'dan veya tepsi menüsünden kapatılabilir.
@@ -138,6 +150,8 @@ Mulip kendini güncellemez. Yeni sürümü GitHub sayfasından indirip eskisinin
 - Açık temada bazı yerler seçilen renk yerine yeşil kalıyordu.
 
 **Oynatıcı ve kuyruk**
+- Kuyrukta klavyeyle sıralarken şarkı yalnız bir kez taşınıyordu; artık her basışta taşınır.
+- Şarkı düzenlenince veya kitaplık yenilenince klavye listedeki yerini kaybediyordu; artık aynı satırdan devam eder.
 - Şarkı çalarken animasyonlar ve tam ekrandaki sözler yaklaşık 2 saniyede bir takılıyordu.
 - Yumuşak geçiş, şarkı kendiliğinden bitince duyulmuyordu. Artık sesin gerçekten bittiği yere göre başlar.
 - Kuyruğun en üstündeyken önceki şarkıya dönünce liste aşağıda kalıyordu.

@@ -149,7 +149,10 @@ public sealed partial class QueueView : UserControl
         // Sürüklerken şarkı değişmiş olabilir; hedef, sıra numarasıyla değil üstüne bırakılan satırla bulunur.
         var target = _dropIndex >= 0 && _dropIndex < _rows.Shown.Count ? _rows.Shown[_dropIndex].Id : (Guid?)null;
         EndDrag();
-        Move(viewModel, IndexOf(viewModel, id), IndexOf(viewModel, target));
+        var place = Move(viewModel, IndexOf(viewModel, id), IndexOf(viewModel, target));
+
+        // Tutamağına basılan satır seçilir; sıralamaya klavyeyle de devam edilebilir.
+        RowFocus.Set(QueueList, place);
 
         e.Handled = true;
     }
@@ -174,7 +177,7 @@ public sealed partial class QueueView : UserControl
         ShowRows(animates: true);
     }
 
-    /// <summary>Enter çalar, Delete çıkarır, Alt + Yukarı/Aşağı sıralar.</summary>
+    /// <summary>Enter çalar, Delete çıkarır, Ctrl + Shift + Yukarı/Aşağı sıralar.</summary>
     private void OnListKeyDown(object? sender, KeyEventArgs e)
     {
         if (QueueList.SelectedItem is not QueueRow row || ViewModel is not { } viewModel || e.Source is Button)
@@ -188,13 +191,14 @@ public sealed partial class QueueView : UserControl
         }
         else if (e.Key == Key.Delete)
         {
+            var index = IndexOf(viewModel, row.Id);
             viewModel.RemoveQueueItemCommand.Execute(row);
+            RowFocus.Set(QueueList, Math.Min(index, viewModel.Queue.Count - 1));
         }
-        else if (e.KeyModifiers == KeyModifiers.Alt && e.Key is Key.Up or Key.Down)
+        else if (RowFocus.MoveStep(e) is not 0 and var step)
         {
             var index = IndexOf(viewModel, row.Id);
-            var target = Math.Clamp(index + (e.Key == Key.Up ? -1 : 1), 0, viewModel.Queue.Count - 1);
-            QueueList.SelectedIndex = Move(viewModel, index, target);
+            RowFocus.Set(QueueList, Move(viewModel, index, Math.Clamp(index + step, 0, viewModel.Queue.Count - 1)));
         }
         else
         {

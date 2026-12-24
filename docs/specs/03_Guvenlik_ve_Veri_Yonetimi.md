@@ -7,7 +7,7 @@
 
 Gerçek kullanıcı hesapları disk üzerinde şifreli tutulur. Hesaplar birbirinden ayrılır; parola, kurtarma anahtarı, Master Key ve DEK düz metin olarak kalıcı yazılmaz. Bütünlük doğrulanamayan dosya sessizce onarılmaz veya silinmez.
 
-**[ONAYLANDI — 18.12.2026, Aşama 13]** İstisna: kullanıcı kurulumda "Hesabı şifrele" işaretini bilerek kaldırırsa hesap **şifresiz** olur (Belge 01 §3.1). Bu hesabın dosyaları diskte düz metindir ve bilgisayara erişen herkes okuyabilir; ekran bunu söyler.
+**[ONAYLANDI — 18.12.2026, Aşama 13]** İstisna: kullanıcı kurulumda "Hesabı şifrele" kutusunu işaretsiz bırakırsa hesap **şifresiz** olur (Belge 01 §3.1; 24.12.2026'dan beri, şifreli müzik gelene kadar kutu işaretsiz gelir). Bu hesabın dosyaları diskte düz metindir ve bilgisayara erişen herkes okuyabilir; ekran bunu söyler.
 - Şifresiz hesabın isteğe bağlı parolası ve güvenlik sorusu cevabı da düz metin yazılmaz ve loglanmaz. İkisi de §4'teki Argon2id parametreleriyle mevcut anahtar zarfı (`KeyEnvelope`) ile saklanır: rastgele bir sınama değeri mühürlenir, doğrulama zarfı açabilmektir. Yeni kriptografi yoktur.
 - Bu parola yalnız uygulamanın kapısıdır, veriyi korumaz. Güvenlik sorusuyla sıfırlanabilmesi bu yüzden kabul edildi; yanlış cevap sınırı yoktur.
 - Şifresiz hesap şifreli hesabın klasörünü, anahtarlarını, cihaz kayıtlarını ve Demo'yu açamaz; şifreli hesap da şifresiz hesaba yazmaz. İki tür birbirine dönüştürülmez ve birleştirilmez.

@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using Mulip.Application.Import;
 using Mulip.Core.Preferences;
 
 namespace Mulip.Application.Accounts;
@@ -39,7 +40,7 @@ public sealed record NewPlainAccount(string Name, PlainLock Lock)
 }
 
 /// <summary>Şifresiz hesabın, açılmadan okunabilen tanıtımı. Sır içermez.</summary>
-public sealed record PlainAccountCard(Guid Id, string Name, bool HasPassword, string? Question);
+public sealed record PlainAccountCard(Guid Id, string Name, bool HasPassword, string? Question, Guid? PhotoId = null);
 
 /// <summary>Açık şifresiz hesap (Belge 01 §3.1, Aşama 13).</summary>
 public interface IPlainAccount : IAccount
@@ -64,6 +65,9 @@ public interface IPlainAccounts
 {
     /// <summary>Klasördeki şifresiz hesabı açmadan tanır; şifresiz hesap değilse <see cref="AccountError.NotAnAccount"/>.</summary>
     Task<(AccountError Error, PlainAccountCard? Card)> ReadCardAsync(string folder);
+
+    /// <summary>Hesap açılmadan profil fotoğrafını okumak için görsel klasörü.</summary>
+    IFileStore ArtworkOf(string folder);
 
     /// <summary>Boş klasörde yeni şifresiz hesap kurar ve açar.</summary>
     Task<AccountResult<IPlainAccount>> CreateAsync(NewPlainAccount account, string folder);

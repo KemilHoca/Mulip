@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using Mulip.Application.Accounts;
 using Mulip.Application.Diagnostics;
+using Mulip.Application.Import;
 using Mulip.Application.Library;
 using Mulip.Infrastructure.Accounts;
 using Mulip.Infrastructure.Library;
@@ -23,6 +24,8 @@ public sealed class PlainAccounts(TimeProvider clock) : IPlainAccounts
         var (error, document) = await PlainAccountDocument.ReadAsync(folder).ConfigureAwait(false);
         return (error, document?.Card);
     }
+
+    public IFileStore ArtworkOf(string folder) => PlainAccount.ArtworkIn(new PlainFolderLayout(folder));
 
     public Task<AccountResult<IPlainAccount>> CreateAsync(NewPlainAccount account, string folder) => Task.Run(async () =>
     {

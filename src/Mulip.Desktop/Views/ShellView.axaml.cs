@@ -72,6 +72,10 @@ public sealed partial class ShellView : UserControl
 
         // Alt + ok da burada yakalanır: odak hiçbir denetimde değilken pencere Alt'lı tuşları kendisi tüketiyor.
         _window?.AddHandler(KeyDownEvent, OnNavigationKey, RoutingStrategies.Tunnel);
+        _window?.AddHandler(KeyDownEvent, OnShortcutKey, RoutingStrategies.Tunnel);
+        _window?.AddHandler(KeyUpEvent, OnShortcutKeyUp, RoutingStrategies.Tunnel, handledEventsToo: true);
+        _window?.Deactivated += OnWindowDeactivated;
+        AddMenuKey();
         _window?.AddHandler(KeyUpEvent, OnPreviewKeyUp, RoutingStrategies.Tunnel);
         _player = ViewModel?.Player;
         _player?.PropertyChanged += OnPlayerChanged;
@@ -93,6 +97,10 @@ public sealed partial class ShellView : UserControl
         _window?.KeyDown -= OnWindowKeyDown;
         _window?.RemoveHandler(KeyDownEvent, OnPreviewKeyDown);
         _window?.RemoveHandler(KeyDownEvent, OnNavigationKey);
+        _window?.RemoveHandler(KeyDownEvent, OnShortcutKey);
+        _window?.RemoveHandler(KeyUpEvent, OnShortcutKeyUp);
+        _window?.Deactivated -= OnWindowDeactivated;
+        _heldKey = null;
         _window?.RemoveHandler(KeyUpEvent, OnPreviewKeyUp);
         _isSpaceTaken = false;
         _window = null;
@@ -170,8 +178,7 @@ public sealed partial class ShellView : UserControl
     }
 
     /// <summary>
-    /// Alt + Sol/Sağ (macOS'ta Cmd) ve klavyenin geri/ileri tuşları. Sıralanabilen listede Alt + ok satırı taşır; macOS'ta Cmd + ok
-    /// yazı alanının başına ve sonuna gider. Üstte bir kutu açıkken sayfa değişmez.
+    /// Alt + Sol/Sağ (macOS'ta Cmd) ve klavyenin geri/ileri tuşları. macOS'ta Cmd + ok yazı alanının başına ve sonuna gider. Üstte bir kutu açıkken sayfa değişmez.
     /// </summary>
     private void OnNavigationKey(object? sender, KeyEventArgs e)
     {
@@ -182,7 +189,7 @@ public sealed partial class ShellView : UserControl
 
         var modifier = OperatingSystem.IsMacOS() ? KeyModifiers.Meta : KeyModifiers.Alt;
         var isArrow = e.Key is Key.Left or Key.Right && e.KeyModifiers == modifier
-            && !(OperatingSystem.IsMacOS() && e.Source is TextBox) && !DragReorder.TakesArrows(e.Source as Visual);
+            && !(OperatingSystem.IsMacOS() && e.Source is TextBox);
         if (!e.Handled && (isArrow || e.Key is Key.BrowserBack or Key.BrowserForward))
         {
             ViewModel?.Go(isForward: e.Key is Key.Right or Key.BrowserForward);

@@ -147,7 +147,7 @@ Karşılama ekranının altındaki **Demo'yu aç** bağlantısına tıklayın; p
 
 1. Kütüphanede bir şarkıya çift tıklayın, seçip **Enter**'a basın veya kapağının üzerindeki oynat düğmesini kullanın. Kuyruk, ekranda gördüğünüz listenin sırasıyla kurulur.
 2. Sağ tık menüsünden **Sıradaki çalsın** veya **Kuyruğa ekle** deyin. Alt çubuktaki kuyruk düğmesiyle listeyi açıp sürükleyerek sıralayın. Çalan şarkı en üstte durur ve kapağında hareketli hoparlör görünür (çalan liste, albüm veya sanatçının kartında da); çalınanlar listeden çıkar ve **Önceki** ile geri gelir. Karıştırma açıkken kuyruktaki **Yeniden karıştır** sıradakileri yeniden karıştırır.
-3. **Boşluk** her yerde oynatır ve duraklatır (düğmelere **Enter** ile basılır), **Esc** tam ekrandan çıkar. Klavyenin medya tuşları da çalışır. Sayfanın sol üstündeki **‹ ›** düğmeleri, farenin yan tuşları ve **Alt + Sol/Sağ** önceki ve sonraki sayfaya gider.
+3. **Boşluk** her yerde oynatır ve duraklatır (düğmelere **Enter** ile basılır), **Esc** tam ekrandan çıkar. Klavyenin medya tuşları da çalışır. Tam ekranda **oklar** sarar ve sesi değiştirir, **F** favoriye ekler, **Q** kuyruğu açar; bütün kısayollar **Yardım**'dadır. Sayfanın sol üstündeki **‹ ›** düğmeleri, farenin yan tuşları ve **Alt + Sol/Sağ** önceki ve sonraki sayfaya gider.
 4. Ay simgesi uyku zamanlayıcısıdır. EQ, yumuşak geçiş, ses düzeyi eşitleme ve tepsiye küçültme **Ayarlar > Oynatıcı** bölümündedir. Tepsiye küçültme, tepsi simgesinin sağ tık menüsünden de kapatılır. Tek kulaklık için oradaki **Stereo ses** kutusunu kapatın.
 5. Sağ panelde şarkının nereden çalındığı yazar; tıklayınca o liste açılır. Sanatçı ve albüm adlarına da her yerden tıklanır.
 

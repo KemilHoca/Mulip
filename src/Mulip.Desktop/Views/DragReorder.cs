@@ -11,14 +11,12 @@ namespace Mulip.Desktop.Views;
 /// Liste ve ızgaralarda sürükleyerek sıralama. Satır, bırakıldığı satırın yerine geçer. Tek satır sürüklenirken diğer satırlar
 /// yumuşakça yer açar (<see cref="RowShift"/>); birden çok satır sürüklenirken hedef vurgulanır. Sürüklenenin adı veya seçili
 /// öğe sayısı imleci izler, bırakılamayan yerde imleç bunu gösterir.
-/// Klavyede karşılığı Alt + ok tuşlarıdır.
+/// Klavyede karşılığı Ctrl + Shift + ok tuşlarıdır (24.12.2026; önce Alt + oktu).
 /// </summary>
 public sealed class DragReorder
 {
     private const double Threshold = 6;
     private const string TargetClass = "drop-target";
-
-    private static readonly AttachedProperty<DragReorder?> OwnerProperty = AvaloniaProperty.RegisterAttached<DragReorder, ListBox, DragReorder?>("Owner");
 
     private readonly ListBox _list;
     private readonly Func<bool> _isEnabled;
@@ -31,6 +29,7 @@ public sealed class DragReorder
     private bool _isDragging;
     private ListBoxItem? _target;
     private bool _isShifted;
+    private bool _isMovingByKey;
 
     private DragReorder(
         ListBox list, Func<bool> isEnabled, Func<IReadOnlyList<object>, object, Task> move, Func<IReadOnlyList<object>, string> describe)
@@ -51,11 +50,7 @@ public sealed class DragReorder
     /// <param name="describe">İmleci izleyen yazı.</param>
     public static void Attach(
         ListBox list, Func<bool> isEnabled, Func<IReadOnlyList<object>, object, Task> move, Func<IReadOnlyList<object>, string> describe) =>
-        list.SetValue(OwnerProperty, new DragReorder(list, isEnabled, move, describe));
-
-    /// <summary>Alt + ok, <paramref name="source"/> denetiminin bulunduğu listede seçili öğeyi taşır mı?</summary>
-    public static bool TakesArrows(Visual? source) =>
-        source?.FindAncestorOfType<ListBox>(includeSelf: true) is { SelectedItem: not null } list && list.GetValue(OwnerProperty)?._isEnabled() == true;
+        _ = new DragReorder(list, isEnabled, move, describe);
 
     private void OnPressed(object? sender, PointerPressedEventArgs e)
     {
@@ -144,20 +139,31 @@ public sealed class DragReorder
 
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {
-        if (e.KeyModifiers != KeyModifiers.Alt || !_isEnabled() || _list.SelectedItem is not { } item)
+        if (RowFocus.MoveStep(e) is not (not 0 and var step) || !_isEnabled() || _list.SelectedItem is not { } item)
         {
             return;
         }
 
-        var step = e.Key switch { Key.Up or Key.Left => -1, Key.Down or Key.Right => 1, _ => 0 };
+        e.Handled = true;
         var target = _list.SelectedIndex + step;
-        if (step != 0)
+        if (!_isMovingByKey && target >= 0 && target < _list.ItemCount && _list.Items[target] is { } other && other.GetType() == item.GetType())
         {
-            e.Handled = true;
-            if (target >= 0 && target < _list.ItemCount && _list.Items[target] is { } other)
-            {
-                _ = _move([item], other);
-            }
+            _ = MoveByKeyAsync(item, other, target);
+        }
+    }
+
+    /// <summary>Tuş basılı tutulursa bir taşıma bitmeden ötekine başlanmaz; odak taşınan satırda kalır.</summary>
+    private async Task MoveByKeyAsync(object item, object other, int target)
+    {
+        _isMovingByKey = true;
+        try
+        {
+            await _move([item], other);
+            RowFocus.Set(_list, _list.SelectedIndex >= 0 ? _list.SelectedIndex : target);
+        }
+        finally
+        {
+            _isMovingByKey = false;
         }
     }
 

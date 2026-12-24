@@ -4,7 +4,7 @@ Demo parolasızdır ve örnek şarkılarla gelir. Verileri şifrelenmez; denemek
 Şifreli hesap parolayla korunur ve verileri diskte şifreli durur. Şifresiz hesapta parola isteğe bağlıdır; dosyalar bilgisayarda açık durur. Hesaplar birbirinin verisini göremez.
 Kendi müziğinizi ve videolarınızı şifresiz bir hesaba veya demo'ya ekleyebilirsiniz. Şifreli hesaplara müzik ve video henüz eklenemez.
 ## Yeni hesap oluşturma
-1. Karşılama ekranında Yeni Hesap Oluştur deyin. Ekranın altındaki Renk paleti düğmesiyle temayı ve vurgu rengini seçebilir, özel renk kaydedebilirsiniz. Hesabınız bu seçimle açılır.
+1. Karşılama ekranında Yeni Hesap Oluştur deyin. Ekranın altındaki Ana Renk Paleti düğmesiyle temayı ve vurgu rengini seçebilir, özel renk kaydedebilirsiniz. Hesabınız bu seçimle açılır.
 2. Dört adımda hesap adını, ana parolayı, yedekleme parolasını ve hesabın saklanacağı yeri belirleyin. Geri ile önceki adıma dönebilirsiniz.
 3. Gösterilen kurtarma anahtarını bilgisayardan ayrı bir yerde saklayın. Yalnız bir kez gösterilir.
 Üç sırrın üçü de kaybolursa hesabı kimse açamaz.
@@ -87,22 +87,64 @@ Eski bir yedeğiniz ve parolası ya da kurtarma anahtarınız başkasının elin
 Uygulamayı normal kapatıp açınca sorulmaz. Bilgisayar yeniden başlarsa, uygulama çökerse veya hesabı kilitlerseniz sorulur.
 
 # Klavye kısayolları
-## Her yerde
-`F1` Yardım sayfasını açar
+## Müzik (her sayfada)
+`Boşluk` Oynatır veya duraklatır; düğmelere `Enter` basar
+`Ctrl+← →` Önceki ve sonraki şarkıya geçer
+`Shift+← →` 5 saniye geri ve ileri sarar
+`Ctrl+↑ ↓` Sesi açar ve kısar
+`Alt+0…9` Sesi doğrudan ayarlar: 0 kapatır, 9 sonuna kadar açar, aradakiler eşit aralıklıdır
+`Ctrl+M` Sesi kapatır veya açar
+`Ctrl+D` Çalan şarkıyı favorilere ekler veya çıkarır
+`Ctrl+S` Karıştırmayı değiştirir
+`Ctrl+R` Tekrarı değiştirir
+`F11` Tam ekranı açar veya kapatır
+`Medya tuşları` Oynat, duraklat, önceki ve sonraki
+## Tam ekranda müzik
+`Boşluk` Oynatır veya duraklatır
+`← →` 5 saniye geri ve ileri sarar
+`↑ ↓` Sesi açar ve kısar
+`Alt+0…9` Sesi doğrudan ayarlar; 0 kapatır
+`N` Sonraki şarkı
+`P` Önceki şarkı
+`F` Favorilere ekler veya çıkarır
+`S` Karıştırma
+`R` Tekrar
+`M` Sesi kapatır veya açar
+`L` Şarkı sözlerini açar veya kapatır
+`Q` Kuyruğu açar veya kapatır; açıkken `↑ ↓` şarkılar arasında gezer, `Enter` çalar
+`C` Canvas menüsü
+`Z` Uyku zamanlayıcısı
+`Esc` Tam ekrandan çıkar
+## Tam ekranda video
+`← →` 5 saniye geri ve ileri sarar
+`↑ ↓` Sesi açar ve kısar
+`M` Sesi kapatır veya açar
+`F` Tam ekranı açar veya kapatır
+## Sayfalar ve paneller
+`Alt+↑ ↓` Sol menüdeki önceki ve sonraki sayfayı açar
+`Ctrl+1…9` Menüdeki ilk dokuz sayfayı açar; 1 Ana Ekran, 3 Kütüphane
+`Alt+← →` Önceki ve sonraki sayfaya gider; sayfanın sol üstündeki ‹ › düğmeleri ve farenin yan tuşları da aynı işi yapar
+`F6` Menü, sayfa, sağ panel ve oynatıcı arasında geçer; `Shift+F6` ters yönde
+`Tab` Sıradaki düğmeye veya alana geçer
+`Ctrl+Tab` Sağ panelin sonraki sekmesini açar
+`Ctrl+B` Sol menüyü daraltır veya genişletir
+`Ctrl+P` Sağ paneli açar veya kapatır
 `Ctrl+F` Arama sayfasını açar
+`Ctrl+,` Ayarlar'ı açar
+`F1` Yardım'ı açar
 `Ctrl+Z` Son işlemi geri alır
 `Ctrl+Y` Geri alınanı yineler
-`Boşluk` Her yerde oynatır veya duraklatır; düğmelere `Enter` basar
-`Alt+← →` Önceki ve sonraki sayfaya gider; sayfanın sol üstündeki ‹ › düğmeleri ve farenin yan tuşları da aynı işi yapar
-`Esc` Tam ekrandan veya açık kutudan çıkar
+`Esc` Açık kutuyu kapatır
 ## Listelerde
+`↑ ↓` Satırlar arasında gezer
 `Enter` Seçili şarkıyı çalar, kartı açar
-`Delete` Seçilenleri siler
+`Shift+Enter` Seçili şarkıyı sıradaki yapar
+`Ctrl+Enter` Seçili şarkıyı kuyruğa ekler
+`F2` Seçileni düzenler
+`Delete` Seçilenleri siler; kuyrukta yalnız kuyruktan çıkarır
 `Ctrl+A` Hepsini seçer
-`Alt+↑ ↓` Sıralanabilen listede öğeyi taşır
-## Oynatıcı ve görseller
-`← →` İlerleme çubuğunda sarar, görsellerde gezer
-`Medya tuşları` Oynat, duraklat, önceki ve sonraki
+`Ctrl+Shift+↑ ↓` Sıralanabilen listede ve kuyrukta öğeyi taşır; kartlarda `← →` de çalışır
+`Shift+F10` Sağ tık menüsünü açar
 
 # Sık sorulanlar
 ## Şarkı neden soluk görünüyor?

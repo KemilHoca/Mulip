@@ -51,6 +51,20 @@ public sealed class VideoUiTests : IDisposable
         Assert.False(shell.Find<Grid>("ShellContent").IsEnabled);
         shell.VisibleTexts();
         shell.Capture("video-tam-ekran");
+
+        // Klavye (24.12.2026): oklar ses ve konum, M sessiz, Alt + rakam doğrudan ses.
+        shell.Window.KeyPressQwerty(PhysicalKey.ArrowUp, RawInputModifiers.None);
+        Assert.Equal((85, false), player.Sound);
+        shell.Window.KeyPressQwerty(PhysicalKey.M, RawInputModifiers.None);
+        Assert.Equal((85, true), player.Sound);
+        shell.Window.KeyPressQwerty(PhysicalKey.Digit8, RawInputModifiers.Alt);
+        Assert.Equal((89, false), player.Sound);
+        shell.Window.KeyPressQwerty(PhysicalKey.ArrowRight, RawInputModifiers.None);
+        Assert.True(player.Position.TotalSeconds > 1.5);
+        shell.ViewModel.Video.SeekCommand.Execute(1.5);
+        shell.Window.KeyPressQwerty(PhysicalKey.F, RawInputModifiers.None);
+        Assert.Equal(VideoMode.Inline, shell.ViewModel.Video.Mode);
+        shell.Click("VideoFullScreen");
         shell.Window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
         Assert.Equal((WindowState.Normal, VideoMode.Inline), (shell.Window.WindowState, shell.ViewModel.Video.Mode));
 

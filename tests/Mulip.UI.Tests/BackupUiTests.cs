@@ -331,6 +331,7 @@ public sealed class BackupUiTests : IDisposable
         var shell = await ShellFixture.StartAsync(root: Path.Combine(_root, computer));
         shell.Click("CreateAccount");
         var form = Assert.IsType<CreateAccountViewModel>(shell.Welcome.Step);
+        form.Encrypt = true;
         form.Name = "Ada";
         (form.Password.Password, form.Password.Repeated) = (Password, Password);
         (form.BackupPassword.Password, form.BackupPassword.Repeated) = (Backup, Backup);

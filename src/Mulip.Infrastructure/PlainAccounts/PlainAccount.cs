@@ -41,7 +41,7 @@ internal sealed class PlainAccount : IPlainAccount, IWorkspaceInspector
         _guard.Lost += (_, _) => StorageLost?.Invoke(this, EventArgs.Empty);
         MediaFolder = new DemoMediaStore(Layout);
         VideoFolder = new DemoVideoStore(Layout);
-        ArtworkFolder = new DemoFileStore(Layout.ArtworkDirectory, ".jpg");
+        ArtworkFolder = ArtworkIn(Layout);
         LyricsFolder = new DemoFileStore(Layout.LyricsDirectory, ".json");
         Library = new GuardedLibrary(new JsonLibraryRepository(Layout), _guard);
         Preferences = new GuardedPreferences(new JsonPreferencesStore(Layout.SettingsFile), _guard);
@@ -63,6 +63,8 @@ internal sealed class PlainAccount : IPlainAccount, IWorkspaceInspector
     internal DemoVideoStore VideoFolder { get; }
 
     internal DemoFileStore ArtworkFolder { get; }
+
+    internal static DemoFileStore ArtworkIn(PlainFolderLayout layout) => new(layout.ArtworkDirectory, ".jpg");
 
     internal DemoFileStore LyricsFolder { get; }
 

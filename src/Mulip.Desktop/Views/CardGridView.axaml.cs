@@ -36,6 +36,7 @@ public sealed partial class CardGridView : UserControl
         }, dragged => (dragged[0] as CollectionCard)?.Title ?? "");
         CardList.Tapped += OnTapped;
         CardList.AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Tunnel);
+        RowFocus.Keep(CardList);
         CardList.ContextMenu!.Opening += (_, e) =>
         {
             e.Cancel = Selected is null;
@@ -92,12 +93,13 @@ public sealed partial class CardGridView : UserControl
 
     private void OnPreviewKeyDown(object? sender, KeyEventArgs e)
     {
-        if (Selected is not { } card || e.Key is not (Key.Enter or Key.Delete) || (e.Key == Key.Delete && card.IsProtected))
+        if (Selected is not { } card || e.Key is not (Key.Enter or Key.Delete or Key.F2) || (e.Key != Key.Enter && card.IsProtected))
         {
             return;
         }
 
-        (e.Key == Key.Enter ? Actions?.OpenCommand : (System.Windows.Input.ICommand?)Actions?.DeleteCommand)?.Execute(card);
+        System.Windows.Input.ICommand? command = e.Key switch { Key.Enter => Actions?.OpenCommand, Key.F2 => Actions?.EditCommand, _ => Actions?.DeleteCommand };
+        command?.Execute(card);
         e.Handled = true;
     }
 

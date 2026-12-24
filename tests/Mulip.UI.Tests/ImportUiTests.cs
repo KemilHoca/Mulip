@@ -192,6 +192,8 @@ public sealed class ImportUiTests : IDisposable
         }
     }
 
+    private static RawInputModifiers RowKeys => (OperatingSystem.IsMacOS() ? RawInputModifiers.Meta : RawInputModifiers.Control) | RawInputModifiers.Shift;
+
     [AvaloniaFact]
     public async Task Rows_can_be_reordered_by_dragging_and_keyboard()
     {
@@ -212,8 +214,12 @@ public sealed class ImportUiTests : IDisposable
 
         list.SelectedIndex = 2;
         list.ContainerFromIndex(2)!.Focus();
-        shell.Window.KeyPressQwerty(PhysicalKey.ArrowUp, RawInputModifiers.Alt);
+        shell.Window.KeyPressQwerty(PhysicalKey.ArrowUp, RowKeys);
         Assert.Equal(["Gece 2", "Gece 1", "Gece 3"], shell.ViewModel.Import.Rows.Select(row => row.Title));
+
+        // Odak satırda kalır; ikinci basış da çalışır.
+        shell.Window.KeyPressQwerty(PhysicalKey.ArrowUp, RowKeys);
+        Assert.Equal(["Gece 1", "Gece 2", "Gece 3"], shell.ViewModel.Import.Rows.Select(row => row.Title));
     }
 
     [AvaloniaFact]
@@ -289,6 +295,7 @@ public sealed class ImportUiTests : IDisposable
         using var shell = await ShellFixture.StartAsync(root: Path.Combine(_root, "MulipData"));
         shell.Welcome.ShowCreate();
         var create = (CreateAccountViewModel)shell.Welcome.Step!;
+        create.Encrypt = true;
         create.Name = "Ada";
         (create.Password.Password, create.Password.Repeated) = ("ana parola 1", "ana parola 1");
         (create.BackupPassword.Password, create.BackupPassword.Repeated) = ("yedek parola", "yedek parola");

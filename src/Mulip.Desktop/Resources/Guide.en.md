@@ -4,7 +4,7 @@ The demo has no password and comes with sample songs. Its data is not encrypted;
 An encrypted account is protected by a password and its data is encrypted on disk. In an unencrypted account the password is optional and the files are readable on the computer. Accounts cannot see each other's data.
 You can add your own music and videos to an unencrypted account or to the demo. Music and videos cannot be added to encrypted accounts yet.
 ## Creating an account
-1. Choose Create New Account on the welcome screen. The Colour palette button at the bottom of the screen lets you pick the theme and accent colour and save a custom colour. Your account opens with that choice.
+1. Choose Create New Account on the welcome screen. The Main Colour Palette button at the bottom of the screen lets you pick the theme and accent colour and save a custom colour. Your account opens with that choice.
 2. In four steps, set the account name, the main password, the backup password and where the account is kept. Back returns to the previous step.
 3. Keep the recovery key somewhere away from this computer. It is shown only once.
 If all three secrets are lost, nobody can open the account.
@@ -87,22 +87,64 @@ When someone else got hold of an old backup and its password, or your recovery k
 Not after closing and reopening the app normally. It is asked if the computer restarts, the app crashes or you lock the account.
 
 # Keyboard shortcuts
-## Everywhere
-`F1` Opens the Help page
+## Music (on every page)
+`Space` Plays or pauses; use `Enter` to press buttons
+`Ctrl+← →` Goes to the previous or next song
+`Shift+← →` Seeks 5 seconds back or forward
+`Ctrl+↑ ↓` Turns the volume up or down
+`Alt+0…9` Sets the volume directly: 0 mutes, 9 is full volume, and the rest are evenly spaced
+`Ctrl+M` Mutes or unmutes
+`Ctrl+D` Adds the playing song to favorites or removes it
+`Ctrl+S` Changes shuffle
+`Ctrl+R` Changes repeat
+`F11` Opens or closes full screen
+`Media keys` Play, pause, previous and next
+## Music in full screen
+`Space` Plays or pauses
+`← →` Seeks 5 seconds back or forward
+`↑ ↓` Turns the volume up or down
+`Alt+0…9` Sets the volume directly; 0 mutes
+`N` Next song
+`P` Previous song
+`F` Adds to favorites or removes
+`S` Shuffle
+`R` Repeat
+`M` Mutes or unmutes
+`L` Opens or closes the lyrics
+`Q` Opens or closes the queue; while it is open `↑ ↓` moves between songs and `Enter` plays
+`C` Canvas menu
+`Z` Sleep timer
+`Esc` Leaves full screen
+## Video in full screen
+`← →` Seeks 5 seconds back or forward
+`↑ ↓` Turns the volume up or down
+`M` Mutes or unmutes
+`F` Opens or closes full screen
+## Pages and panels
+`Alt+↑ ↓` Opens the previous or next page in the left menu
+`Ctrl+1…9` Opens the first nine pages in the menu; 1 is Home, 3 is Library
+`Alt+← →` Goes to the previous or next page; the ‹ › buttons at the top left of the page and the side buttons of the mouse do the same
+`F6` Moves between the menu, the page, the side panel and the player; `Shift+F6` goes the other way
+`Tab` Moves to the next button or field
+`Ctrl+Tab` Opens the next tab of the side panel
+`Ctrl+B` Narrows or widens the left menu
+`Ctrl+P` Opens or closes the side panel
 `Ctrl+F` Opens the Search page
+`Ctrl+,` Opens Settings
+`F1` Opens Help
 `Ctrl+Z` Undoes the last action
 `Ctrl+Y` Redoes it
-`Space` Plays or pauses everywhere; use `Enter` to press buttons
-`Alt+← →` Goes to the previous or next page; the ‹ › buttons at the top left of the page and the side buttons of the mouse do the same
-`Esc` Leaves full screen or an open dialog
+`Esc` Closes an open dialog
 ## In lists
+`↑ ↓` Moves between rows
 `Enter` Plays the selected song, opens a card
-`Delete` Deletes the selection
+`Shift+Enter` Plays the selected song next
+`Ctrl+Enter` Adds the selected song to the queue
+`F2` Edits the selection
+`Delete` Deletes the selection; in the queue it only removes from the queue
 `Ctrl+A` Selects everything
-`Alt+↑ ↓` Moves an item in a sortable list
-## Player and images
-`← →` Seeks on the progress bar, browses images
-`Media keys` Play, pause, previous and next
+`Ctrl+Shift+↑ ↓` Moves an item in a sortable list or the queue; on cards `← →` works too
+`Shift+F10` Opens the right-click menu
 
 # Frequently asked questions
 ## Why does a song look faded?
