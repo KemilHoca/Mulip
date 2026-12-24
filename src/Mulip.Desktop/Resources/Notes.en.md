@@ -1,4 +1,4 @@
-# Upcoming version (1.0)
+# 1.0.0 (24 December 2026)
 ## New
 - You can add your own music and videos to unencrypted accounts.
 - MP3 and AAC songs are kept as they are, so the library does not grow needlessly.

@@ -1,6 +1,6 @@
 # Release notes
 
-## Upcoming version: 1.0 (not released yet)
+## 1.0.0 (24 December 2026)
 
 ### New: Unencrypted accounts
 

@@ -1,4 +1,4 @@
-# Hazırlanan sürüm (1.0)
+# 1.0.0 (24 Aralık 2026)
 ## Yenilikler
 - Şifresiz hesaplara kendi müziğinizi ve videolarınızı ekleyebilirsiniz.
 - MP3 ve AAC şarkılar olduğu gibi saklanır; kütüphane gereksiz büyümez.

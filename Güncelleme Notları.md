@@ -4,9 +4,9 @@ Mulip'in sürümlerinde kullanıcı için neyin değiştiğini ayrıntılı anla
 
 Mulip kendini güncellemez. Yeni sürümü GitHub sayfasından indirip eskisinin üzerine kurarsınız; hesaplarınız ve demo verileriniz yerinde kalır.
 
-**Sürümler:** [1.0 (hazırlanıyor)](#hazırlanan-sürüm-10-henüz-yayımlanmadı) · [0.12.0](#0120-18-aralık-2026)
+**Sürümler:** [1.0.0](#100-24-aralık-2026) · [0.12.0](#0120-18-aralık-2026)
 
-## Hazırlanan sürüm: 1.0 (henüz yayımlanmadı)
+## 1.0.0 (24 Aralık 2026)
 
 ### Yeni özellik: Şifresiz hesaplar
 
