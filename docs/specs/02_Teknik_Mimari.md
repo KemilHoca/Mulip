@@ -275,13 +275,15 @@ Local technical logs, no secrets/content. Notification history 7d. Operation his
 
 **[TEKNİK KARAR — 17.12.2026, Aşama 12, Bölüm 3]** `Mulip.Platform`:
 
-| Servis | Windows | Linux | macOS (denenmedi) |
+| Servis | Windows | Linux | macOS (25.12.2026'da kısmen denendi) |
 |---|---|---|---|
 | Güvenli depo | DPAPI | Secret Service (D-Bus) | Anahtar Zinciri |
 | Açılış kimliği | Açılış sayacı ve oturum kimliği | `boot_id` ve `XDG_SESSION_ID` | `kern.bootsessionuuid` ve güvenlik oturumu |
 | Medya tuşları | SMTC | MPRIS (D-Bus) | MediaPlayer çatısı |
 | Uyku bildirimi | `powrprof` | systemd-logind | IOKit |
 | Tek pencere | Adlandırılmış olay | Kilit dosyası ve adlandırılmış kanal | Linux ile aynı |
+
+macOS'ta medya tuşları, medya kutusu ve uyku davranışı gerçek Mac'lerde denendi (28.12.2026); tablodaki diğer macOS satırları ayrıca denenmedi.
 
 - D-Bus için `Tmds.DBus.Protocol` kullanılır; Avalonia.Desktop zaten getirdiği için yeni bağımlılık değildir.
 - Kısayollar Avalonia'nın sistem ayarından gelir: macOS'ta Ctrl yerine Cmd. Metinleri `ShortcutText` uyarlar.

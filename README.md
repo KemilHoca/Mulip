@@ -61,13 +61,13 @@ Mulip (Music Library), kendi müzik koleksiyonunu bilgisayarında düzenlemek is
 - Müziği MP3, WAV, FLAC, M4A, OGG veya WMA olarak dışa aktarma; birden çok şarkı ZIP ve raporla
 - İşlem geçmişi: son 20 işlem
 - Kullanılan alan: şarkı, video, görsel ve toplam boyutu
+- macOS desteği: birden fazla Mac'te denendi; dışa aktarma ve Intel işlemci henüz doğrulanmadı ([sonuçlar](docs/macOS_Deneme_Listesi.md))
 - Windows ve Linux medya tuşları, medya kutusu ve isteğe bağlı sistem tepsisi
 - Her değişikliğin JSON dosyasına kaydı ve yeniden açılışta yüklenmesi
 - Koyu/açık/sistem teması, Türkçe ve İngilizce arayüz
 
 **Planlananlar**
 - Şifreli hesaplarda müzik ve video (ilk dağıtımdan sonra yapılacak)
-- macOS desteği: kodu yazıldı, henüz hiçbir Mac'te denenmedi ([deneme listesi](docs/macOS_Deneme_Listesi.md))
 
 ## Ekran görüntüleri
 
@@ -114,7 +114,7 @@ dotnet test Mulip.sln -m:1
 
 `-m:1`, test projelerini sırayla çalıştırır; hız ölçen testler aynı anda çalışınca yanılabilir.
 
-Uygulama Windows 11'de ve Ubuntu 24.04'te (WSL) denendi. macOS henüz denenmedi.
+Uygulama Windows 11'de ve Ubuntu 24.04'te (WSL) denendi. macOS'ta 1.0.1 sürümü birden fazla Mac'te denendi; dışa aktarma ve Intel işlemci henüz doğrulanmadı.
 
 Linux'ta geliştirmek için FFmpeg'i `bash tools/ffmpeg/get-ffmpeg-linux.sh` indirir; Mac'te `bash tools/ffmpeg/build-macos.sh` kaynaktan derler.
 

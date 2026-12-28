@@ -38,7 +38,8 @@ Asıl verinize dokunmadan denemek için önce `MULIP_DATA_DIRECTORY` değişkeni
 | Linux DEB: kurma, açma, şarkı çalma, medya kutusu, yeniden kurma, kaldırma; verinin kalması | Geçti (Ubuntu 24.04, WSL) |
 | Linux AppImage: açma | Geçti (aynı sistem) |
 | Linux: gerçek bilgisayarda ses, uyku, tepsi simgesi, ekran kartıyla video ekleme | **Denenmedi** |
-| macOS: hepsi ([liste](macOS_Deneme_Listesi.md)) | **Denenmedi** |
+| macOS, Apple işlemci ([liste](macOS_Deneme_Listesi.md)) | Geçti (1.0.1, 28.12.2026, birden fazla Mac); dışa aktarma ve listede boş kalanlar denenmedi |
+| macOS, Intel işlemci | **Doğrulanmadı** |
 | Eski sürümden yeni sürüme gerçek güncelleme | **Denenmedi**; yayımlanmış eski sürüm yok |
 | İki monitör, ekran okuyucuyla (Narrator, Orca, VoiceOver) kullanım | **Denenmedi** |
 
