@@ -6,7 +6,7 @@ using Mulip.Desktop.ViewModels;
 
 namespace Mulip.Desktop.Services;
 
-/// <summary>Video ve Canvas ekleme, bağlama, düzenleme ve silme. Gerçek hesapta nedenini söyler.</summary>
+/// <summary>Video ve Canvas ekleme, bağlama, düzenleme ve silme. Eklenemiyorsa nedenini söyler.</summary>
 public sealed class VideoActions : IDisposable
 {
     private readonly LibraryService _library;
@@ -18,12 +18,13 @@ public sealed class VideoActions : IDisposable
     private readonly NotificationService _notifications;
     private readonly LibraryRunner _runner;
     private readonly IFilePicker _files;
+    private readonly FirstMediaNotice _notice;
     private readonly LocalizationService _localization;
     private readonly HashSet<Guid> _reported = [];
 
     public VideoActions(
         LibraryService library, VideoImportService import, IVideoConverter converter, IVideoPlayerFactory players, IMediaToolchain toolchain,
-        DialogService dialogs, NotificationService notifications, LibraryRunner runner, IFilePicker files, LocalizationService localization)
+        DialogService dialogs, NotificationService notifications, LibraryRunner runner, IFilePicker files, FirstMediaNotice notice, LocalizationService localization)
     {
         _library = library;
         _import = import;
@@ -34,6 +35,7 @@ public sealed class VideoActions : IDisposable
         _notifications = notifications;
         _runner = runner;
         _files = files;
+        _notice = notice;
         _localization = localization;
         _import.Changed += OnImportChanged;
     }
@@ -157,11 +159,7 @@ public sealed class VideoActions : IDisposable
 
     private async Task<bool> CheckSupportAsync()
     {
-        if (!_import.IsSupported)
-        {
-            _notifications.ShowWarning(_localization["Video_AccountClosed"]);
-        }
-        else if (!_toolchain.IsAvailable)
+        if (!_toolchain.IsAvailable)
         {
             _notifications.ShowWarning(_localization["Video_NoTools"]);
         }
@@ -171,7 +169,7 @@ public sealed class VideoActions : IDisposable
         }
         else
         {
-            return true;
+            return await _notice.ConfirmAsync();
         }
 
         return false;

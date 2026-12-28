@@ -53,6 +53,16 @@ public sealed class EncryptedMediaTests : IDisposable
             written.Add(new { segmentSize, length, key = StreamKey, associatedData = Context, ciphertext = encrypted });
         }
 
+        // Bütün dosya: sarılı anahtar, bağlam ve akış. Tink bunları yalnız aşağıdaki kimliklerden yeniden kurar.
+        foreach (var kind in Enum.GetValues<EncryptedMediaKind>())
+        {
+            const int length = 2_500_000;
+            using var file = new MemoryStream();
+            EncryptedMedia.Encrypt(_key, _account, _song, new MemoryStream(Content(length)), file, kind);
+            Assert.Equal(EncryptedMedia.KeyBlobSize + length + 40 + (3 * 16), file.Length);
+            written.Add(new { segmentSize = 1 << 20, length, masterKey = _key.Bytes.ToArray(), account = _account, file = _song, kind = kind.ToString().ToLowerInvariant(), ciphertext = file.ToArray() });
+        }
+
         if (Environment.GetEnvironmentVariable("MULIP_TINK_OUTPUT") is { Length: > 0 } path)
         {
             File.WriteAllText(path, JsonSerializer.Serialize(written));
@@ -209,9 +219,12 @@ public sealed class EncryptedMediaTests : IDisposable
         }
     }
 
-    /// <summary>İnceleme bitmeden biçimin uygulamaya bağlanması bu testi bilinçli olarak bozar.</summary>
+    /// <summary>
+    /// Anahtarla medya açan veya yazan yerler azdır ve bilinir. Listeye yeni bir dosya eklemek, orada da hesap kilidinin ve
+    /// doğrulamanın korunduğunun incelendiği anlamına gelir.
+    /// </summary>
     [Fact]
-    public void Format_is_not_used_by_the_application_yet()
+    public void Only_reviewed_code_uses_the_format()
     {
         var root = new DirectoryInfo(AppContext.BaseDirectory);
         while (!File.Exists(Path.Combine(root.FullName, "Mulip.sln")))
@@ -219,13 +232,13 @@ public sealed class EncryptedMediaTests : IDisposable
             root = root.Parent!;
         }
 
-        var separator = Path.DirectorySeparatorChar;
-        var users = Directory.EnumerateFiles(Path.Combine(root.FullName, "src"), "*.cs", SearchOption.AllDirectories)
-            .Where(file => !file.Contains($"{separator}obj{separator}") && !file.Contains($"{separator}bin{separator}"))
-            .Where(file => File.ReadAllText(file).Contains("EncryptedMedia"))
-            .Select(Path.GetFileName);
+        var users = Directory.EnumerateFiles(Path.Combine(root.FullName, "src", "Mulip.Infrastructure"), "*.cs", SearchOption.AllDirectories)
+            .Where(file => !file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}"))
+            .Where(file => File.ReadAllText(file) is var text
+                && (text.Contains("EncryptedMedia.Encrypt(", StringComparison.Ordinal) || text.Contains("EncryptedMedia.OpenRead(", StringComparison.Ordinal)))
+            .Select(Path.GetFileName).Order(StringComparer.Ordinal);
 
-        Assert.Equal(["EncryptedMedia.cs"], users);
+        Assert.Equal(["BackupReader.cs", "EncryptedMediaFolder.cs", "EncryptedWork.cs"], users);
     }
 
     private static byte[] Content(int length)

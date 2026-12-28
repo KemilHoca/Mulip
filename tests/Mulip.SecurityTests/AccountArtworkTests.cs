@@ -228,7 +228,7 @@ public sealed class AccountArtworkTests : IDisposable
     }
 
     [Fact]
-    public async Task Lyrics_are_encrypted_bound_to_the_account_and_video_is_not_possible()
+    public async Task Lyrics_are_encrypted_and_bound_to_the_account()
     {
         var accounts = await StartAsync();
         var session = await CreateAsync(accounts, "Ada");
@@ -241,7 +241,6 @@ public sealed class AccountArtworkTests : IDisposable
         Assert.True((await lyrics.SaveAsync(song, null, new("GizliSürüm", "GizliDil", "GizliAçıklama", text))).Succeeded);
         var version = Assert.Single(library.Current.Lyrics);
         Assert.Equal(text, await lyrics.ReadAsync(version));
-        Assert.Null(session.Videos);
         Assert.Empty(await session.Inspector.InspectAllAsync());
 
         var path = Path.Combine(folder, EncryptedFileStore.LyricsDirectory, $"{version.TextId:D}.json.enc");

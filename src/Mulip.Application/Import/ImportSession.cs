@@ -99,5 +99,5 @@ public interface IImportSessionStore
     /// <exception cref="UnauthorizedAccessException">Klasöre yazma izni yok.</exception>
     Task SaveAsync(ImportSession session, CancellationToken cancellationToken = default);
 
-    void Delete();
+    Task DeleteAsync();
 }

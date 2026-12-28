@@ -64,7 +64,7 @@ public sealed class ImportSessionTests : IDisposable
         Assert.Empty(Directory.GetFiles(Path.Combine(_paths.DemoImportDirectory, "work")));
 
         // Yeniden açılınca bütün bilgiler yerindedir.
-        app.Import.Close();
+        await app.Import.CloseAsync();
         using var reopened = await OpenAsync();
         Assert.Equal(library.Media.Select(media => media.Sha256), reopened.Library.Current.Media.Select(media => media.Sha256));
         Assert.Equal(ImportState.Idle, reopened.Import.State);
@@ -303,7 +303,7 @@ public sealed class ImportSessionTests : IDisposable
 
         await app.Import.FinishWithImportedAsync();
         Assert.Equal(ImportState.Finished, app.Import.State);
-        app.Import.Close();
+        await app.Import.CloseAsync();
 
         using var reopened = await OpenAsync();
         Assert.Equal((imported, ImportState.Idle), (reopened.Library.Current.Songs.Count, reopened.Import.State));
@@ -459,9 +459,9 @@ public sealed class ImportSessionTests : IDisposable
         CreateAlbum("En İyiler", 2, "İkinci");
         using var app = await OpenAsync();
         await app.ImportAsync(_music + "1");
-        app.Import.Close();
+        await app.Import.CloseAsync();
         await app.ImportAsync(_music);
-        app.Import.Close();
+        await app.Import.CloseAsync();
         Assert.Equal(2, app.Library.Current.Albums.Count);
 
         // Aynı sanatçının aynı albümüne sonradan eklenen şarkı var olan albüme gider; dolu numara ezilmez.
@@ -591,6 +591,28 @@ public sealed class ImportSessionTests : IDisposable
         }
     }
 
+    /// <summary>Kapak yazılamazsa şarkı eklenmez ve müzik dosyası sahipsiz kalmaz.</summary>
+    [Fact]
+    public async Task Music_is_removed_when_its_cover_cannot_be_saved()
+    {
+        CreateAlbum("Albüm", 1);
+        using var app = await OpenAsync();
+        var before = app.Demo.Media.List().Count;
+        var covers = _paths.DemoArtworkDirectory;
+        if (Directory.Exists(covers))
+        {
+            Directory.Delete(covers, recursive: true);
+        }
+
+        Directory.CreateDirectory(Path.GetDirectoryName(covers)!);
+        await File.WriteAllTextAsync(covers, "klasör değil", Token);
+        await app.ImportAsync(_music);
+
+        Assert.Equal(ImportItemStatus.Failed, Assert.Single(app.Import.Session!.Items).Status);
+        Assert.Empty(app.Library.Current.Songs);
+        Assert.Equal(before, app.Demo.Media.List().Count);
+    }
+
     /// <summary>Hesap daha yüklenirken kapatılabilir. Bu bir iptaldir; hata olarak arayüze çıkarsa uygulamayı kapatır.</summary>
     [Fact]
     public async Task Closing_while_loading_is_not_an_error()
@@ -678,7 +700,7 @@ public sealed class ImportSessionTests : IDisposable
         public int MostParallel { get; private set; }
 
         public async Task<ConvertedAudio> ConvertAsync(
-            string source, string target, IProgress<double>? progress = null, CancellationToken cancellationToken = default)
+            string source, IMediaWork target, IProgress<double>? progress = null, CancellationToken cancellationToken = default)
         {
             MostParallel = Math.Max(MostParallel, Interlocked.Increment(ref _running));
             try

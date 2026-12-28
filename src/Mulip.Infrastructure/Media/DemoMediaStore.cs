@@ -21,11 +21,11 @@ public sealed class DemoMediaStore(PlainFolderLayout folder) : IMediaStore
 
     public long AvailableBytes => new DriveInfo(Path.GetPathRoot(folder.Directory)!).AvailableFreeSpace;
 
-    public string CreateWorkFile(string extension) => _work.Create(extension);
+    public IMediaWork CreateWork(string extension) => new FileWork(_work.Create(extension));
 
-    public void Commit(string workFile, Guid id, string extension)
+    public void Commit(IMediaWork work, Guid id, string extension)
     {
-        _music[extension].Commit(workFile, id);
+        _music[extension].Commit(((FileWork)work).Path, id);
 
         // Bir kimliğin tek dosyası vardır; yarıda kalan bir içe aktarmadan başka biçimde dosya kalmış olabilir.
         foreach (var other in _music.Where(pair => pair.Key != extension))
@@ -34,12 +34,13 @@ public sealed class DemoMediaStore(PlainFolderLayout folder) : IMediaStore
         }
     }
 
+    public MediaInput? Find(Guid id) => PathOf(id) is var path && File.Exists(path) ? MediaInput.File(path) : null;
+
+    /// <returns>Dosyanın yolu; dosya yoksa FLAC olsaydı bulunacağı yol.</returns>
     public string PathOf(Guid id) =>
         _music.Values.Select(files => files.PathOf(id)).FirstOrDefault(File.Exists) ?? _music[ArchiveFormat.Flac].PathOf(id);
 
-    // Paylaşım izni sayesinde çalan bir şarkı da kalıcı olarak silinebilir.
-    public Stream OpenAudio(Guid id) => new FileStream(
-        PathOf(id), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, 64 * 1024);
+    public Stream OpenAudio(Guid id) => MediaInput.File(PathOf(id)).Open();
 
     // Biri silinemese de ötekiler denenir.
     public bool Delete(Guid id) => _music.Values.Count(files => !files.Delete(id)) == 0;

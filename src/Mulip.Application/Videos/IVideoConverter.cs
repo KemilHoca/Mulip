@@ -21,15 +21,14 @@ public interface IVideoConverter
 
     /// <summary>Videoyu MP4 (H.264 + AAC) yapar; çözünürlüğü gereksiz yere düşürmez, uygun görüntüyü yeniden sıkıştırmaz.</summary>
     /// <exception cref="MediaException">Dönüştürülemedi veya bu sistemde H.264 kodlayıcısı yok.</exception>
-    Task<VideoInfo> ConvertAsync(string source, string target, IProgress<double>? progress = null, CancellationToken cancellationToken = default);
+    Task<VideoInfo> ConvertAsync(string source, IMediaWork target, IProgress<double>? progress = null, CancellationToken cancellationToken = default);
 
     /// <summary>Mulip'in MP4'ünden liste için küçük bir kare alır.</summary>
-    /// <param name="workFile">Geçici dosya yolu; çağıran siler.</param>
     /// <returns>JPG; alınamadıysa <c>null</c>.</returns>
-    Task<byte[]?> ReadPosterAsync(string video, VideoInfo info, string workFile, CancellationToken cancellationToken = default);
+    Task<byte[]?> ReadPosterAsync(MediaInput video, VideoInfo info, CancellationToken cancellationToken = default);
 
     /// <summary>Seçilen bölümü sessiz Canvas yapar.</summary>
     /// <exception cref="MediaException">Dönüştürülemedi.</exception>
     Task<VideoInfo> ConvertCanvasAsync(
-        string source, string target, VideoClip clip, IProgress<double>? progress = null, CancellationToken cancellationToken = default);
+        string source, IMediaWork target, VideoClip clip, IProgress<double>? progress = null, CancellationToken cancellationToken = default);
 }

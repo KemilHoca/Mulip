@@ -103,8 +103,6 @@ public sealed partial class SearchViewModel : LibraryPageViewModel
     /// <summary>Söz tek kelimeyle aranmaz; kullanıcı neden sonuç çıkmadığını bilsin.</summary>
     public bool NeedsMoreWords => HasNoResults && !Text!.Trim().Contains(' ');
 
-    public bool CanImport => _workspace.Media is not null;
-
     public string NoResultsText => Localization.Format("Search_NoResults", Text?.Trim() ?? "");
 
     public IReadOnlyList<string> Recent => _preferences.Current.RecentSearches;

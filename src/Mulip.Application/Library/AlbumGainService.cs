@@ -18,7 +18,7 @@ public sealed class AlbumGainService : IAsyncDisposable
     private readonly LibraryService _library;
     private readonly ImportService _import;
     private readonly ILoudnessAnalyzer _analyzer;
-    private readonly IMediaStore? _media;
+    private readonly IMediaStore _media;
     private readonly CancellationTokenSource _shutdown = new();
     private readonly HashSet<Guid> _pending = [];
     private Dictionary<Guid, string>? _measured;
@@ -30,10 +30,7 @@ public sealed class AlbumGainService : IAsyncDisposable
         _import = import;
         _analyzer = analyzer;
         _media = workspace.Media;
-        if (_media is not null)
-        {
-            _library.Changed += OnLibraryChanged;
-        }
+        _library.Changed += OnLibraryChanged;
     }
 
     /// <summary>Süren ölçüm; testler bitmesini bekler.</summary>
@@ -89,7 +86,7 @@ public sealed class AlbumGainService : IAsyncDisposable
                 _pending.Remove(albumId);
                 var files = FilesOf(_library.Current, albumId);
                 var loudness = files.Count is > 0 and <= MaxTracks
-                    ? await _analyzer.AnalyzeAsync([.. files.Select(id => _media!.PathOf(id))], _shutdown.Token)
+                    ? await AnalyzeAsync(_analyzer, [.. files.Select(_media.Find)], _shutdown.Token)
                     : null;
                 if (_library.Current.Albums.FirstOrDefault(album => album.Id == albumId) is { } album
                     && (album.AlbumGain, album.AlbumPeak) != (loudness?.Gain, loudness?.Peak))
@@ -103,6 +100,11 @@ public sealed class AlbumGainService : IAsyncDisposable
             // Alan kapanıyor; albüm eski ölçümüyle kalır.
         }
     }
+
+    /// <returns>Parçalardan biri eksikse <c>null</c>; eksik albümün düzeyi yanlış olurdu.</returns>
+    internal static async Task<Loudness?> AnalyzeAsync(
+        ILoudnessAnalyzer analyzer, IReadOnlyList<MediaInput?> files, CancellationToken cancellationToken) =>
+        files.Contains(null) ? null : await analyzer.AnalyzeAsync([.. files.OfType<MediaInput>()], cancellationToken);
 
     private static Dictionary<Guid, string> Signatures(LibraryData library)
     {

@@ -11,13 +11,6 @@
   <Grid RowDefinitions="Auto,*" RowSpacing="16" Margin="{DynamicResource Padding.Page}">
     <TextBlock Classes="h1" Text="{DynamicResource Str.Nav_Import}" />
 
-    <!-- Gerçek hesap -->
-    <StackPanel Grid.Row="1" MaxWidth="480" VerticalAlignment="Center" Spacing="{DynamicResource Space.S}"
-                IsVisible="{Binding IsUnsupported}">
-      <TextBlock Classes="h3" TextAlignment="Center" TextWrapping="Wrap" Text="{DynamicResource Str.Import_AccountTitle}" />
-      <TextBlock Classes="muted" TextAlignment="Center" Text="{DynamicResource Str.Import_AccountText}" />
-    </StackPanel>
-
     <!-- FFmpeg yok -->
     <StackPanel Grid.Row="1" MaxWidth="480" VerticalAlignment="Center" Spacing="{DynamicResource Space.S}"
                 IsVisible="{Binding IsToolchainMissing}">

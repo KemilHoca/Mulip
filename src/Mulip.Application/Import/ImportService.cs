@@ -52,7 +52,7 @@ public sealed class ImportService(
     private const int MaxParallelJobs = 2;
     private const long ReservedBytes = 200L * 1024 * 1024;
 
-    private readonly IMediaStore? _store = workspace.Media;
+    private readonly IMediaStore _store = workspace.Media;
     private readonly IFileStore _artwork = workspace.Artwork;
     private readonly IFileStore _lyrics = workspace.Lyrics;
     private readonly SemaphoreSlim _saveLock = new(1, 1);
@@ -60,9 +60,6 @@ public sealed class ImportService(
     private readonly Lock _stateLock = new();
     private readonly Dictionary<Guid, ActiveImport> _active = [];
     private Task _run = Task.CompletedTask;
-
-    /// <summary>Bu çalışma alanına müzik dosyası eklenebilir mi? Gerçek hesaplarda henüz hayır.</summary>
-    public bool IsSupported => _store is not null;
 
     public bool IsToolchainAvailable => toolchain.IsAvailable;
 
@@ -96,7 +93,7 @@ public sealed class ImportService(
     /// <summary>Kütüphane yüklendikten sonra çağrılır; yarım kalan oturumu bulur ve artıklarını temizler.</summary>
     public async Task LoadAsync()
     {
-        if (_store is null || State != ImportState.Idle || library.State != LibraryState.Ready)
+        if (State != ImportState.Idle || library.State != LibraryState.Ready)
         {
             return;
         }
@@ -136,7 +133,7 @@ public sealed class ImportService(
     /// <returns>Başlatılamadıysa neden; başladıysa <c>null</c>.</returns>
     public async Task<ImportError?> StartAsync(IReadOnlyList<ImportCandidate> approved)
     {
-        if (_store is null || State != ImportState.Idle || approved.Count == 0)
+        if (State != ImportState.Idle || approved.Count == 0)
         {
             return ImportError.StorageFailed;
         }
@@ -213,7 +210,7 @@ public sealed class ImportService(
         }
 
         DeleteLeftovers();
-        CloseSession();
+        await CloseSessionAsync();
         return true;
     }
 
@@ -239,11 +236,11 @@ public sealed class ImportService(
     }
 
     /// <summary>Sonuç ekranını kapatır; yeni içe aktarma başlatılabilir.</summary>
-    public void Close()
+    public async Task CloseAsync()
     {
         if (State == ImportState.Finished)
         {
-            CloseSession();
+            await CloseSessionAsync();
         }
     }
 
@@ -324,7 +321,6 @@ public sealed class ImportService(
     private async Task<ImportError?> ImportAsync(ImportItem item)
     {
         var token = _shutdown.Token;
-        string? audioFile = null;
         try
         {
             var source = new FileInfo(item.SourcePath);
@@ -338,41 +334,39 @@ public sealed class ImportService(
                 return ImportError.SourceChanged;
             }
 
-            audioFile = _store!.CreateWorkFile(".audio");
+            await using var audio = _store.CreateWork(".audio");
             var progress = new Progress<double>(value => SetActive(item, ImportStage.Converting, value, onlyIfActive: true));
-            var converted = await converter.ConvertAsync(item.SourcePath, audioFile, progress, token);
+            var converted = await converter.ConvertAsync(item.SourcePath, audio, progress, token);
 
             SetActive(item, ImportStage.Analyzing, 1);
-            var loudness = await analyzer.AnalyzeAsync([audioFile], token);
+            var loudness = await analyzer.AnalyzeAsync([audio.Content], token);
             var artwork = await PrepareArtworkAsync(item, token);
 
             SetActive(item, ImportStage.Saving, 1);
-            return await SaveAsync(item, converted, loudness, audioFile, artwork);
+            return await SaveAsync(item, converted, loudness, audio, artwork);
         }
         catch (MediaException exception)
         {
-            return _store!.AvailableBytes < ReservedBytes / 2 ? ImportError.NotEnoughSpace : exception.Error;
+            return _store.AvailableBytes < ReservedBytes / 2 ? ImportError.NotEnoughSpace : exception.Error;
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
             Errors.Report("import", exception);
-            return _store!.AvailableBytes < ReservedBytes / 2 ? ImportError.NotEnoughSpace : ImportError.StorageFailed;
-        }
-        finally
-        {
-            await WorkFile.DeleteAsync(audioFile, "import");
+            return _store.AvailableBytes < ReservedBytes / 2 ? ImportError.NotEnoughSpace : ImportError.StorageFailed;
         }
     }
 
     /// <summary>Dosyaları yerine taşır ve kaydı yazar. Kayıt yazılamazsa taşınan dosyalar geri silinir.</summary>
     private async Task<ImportError?> SaveAsync(
-        ImportItem item, ConvertedAudio converted, Loudness? loudness, string audioFile, byte[]? artwork)
+        ImportItem item, ConvertedAudio converted, Loudness? loudness, IMediaWork audio, byte[]? artwork)
     {
         // Aynı albümün iki şarkısı aynı anda biterse albüm iki kez oluşmasın.
         await _saveLock.WaitAsync(_shutdown.Token);
+        var isSaved = false;
         try
         {
-            _store!.Commit(audioFile, item.MediaId, ArchiveFormat.ExtensionOf(converted.Archive));
+            // Şifreli hesapta bütün dosya yeniden yazılıp doğrulanır; arayüz bu sırada beklemez.
+            await Task.Run(() => _store.Commit(audio, item.MediaId, ArchiveFormat.ExtensionOf(converted.Archive)));
             if (artwork is not null)
             {
                 _artwork.Save(item.ArtworkId, artwork);
@@ -421,11 +415,9 @@ public sealed class ImportService(
                 result = await library.ImportSongAsync(imported);
             }
 
-            if (!result.Succeeded)
+            isSaved = result.Succeeded;
+            if (!isSaved)
             {
-                _store.Delete(item.MediaId);
-                _artwork.Delete(item.ArtworkId);
-                _lyrics.Delete(item.SongId);
                 return ImportError.StorageFailed;
             }
 
@@ -440,6 +432,14 @@ public sealed class ImportService(
         }
         finally
         {
+            if (!isSaved)
+            {
+                // Kapak yazılırken hata çıksa da kaydı olmayan şarkı dosyası geride kalmaz.
+                _store.Delete(item.MediaId);
+                _artwork.Delete(item.ArtworkId);
+                _lyrics.Delete(item.SongId);
+            }
+
             _saveLock.Release();
         }
     }
@@ -507,11 +507,11 @@ public sealed class ImportService(
                 .OrderBy(track => (track.DiscNumber, track.TrackNumber))
                 .Select(track => current.Media.FirstOrDefault(media => media.SongId == track.SongId))
                 .OfType<MediaAsset>()
-                .Select(media => _store!.PathOf(media.Id))
+                .Select(media => _store.Find(media.Id))
                 .ToList();
             if (files.Count is > 0 and <= AlbumGainService.MaxTracks)
             {
-                await library.SetAlbumGainAsync(albumId, await analyzer.AnalyzeAsync(files, _shutdown.Token));
+                await library.SetAlbumGainAsync(albumId, await AlbumGainService.AnalyzeAsync(analyzer, files, _shutdown.Token));
             }
         }
     }
@@ -520,7 +520,7 @@ public sealed class ImportService(
     {
         try
         {
-            return _store!.AvailableBytes >= estimatedBytes + ReservedBytes;
+            return _store.AvailableBytes >= estimatedBytes + ReservedBytes;
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
@@ -556,7 +556,7 @@ public sealed class ImportService(
 
             if (!audio.Contains(item.MediaId))
             {
-                _store!.Delete(item.MediaId);
+                _store.Delete(item.MediaId);
             }
 
             if (!artwork.Contains(item.ArtworkId))
@@ -566,11 +566,11 @@ public sealed class ImportService(
         }
     }
 
-    private void CloseSession()
+    private async Task CloseSessionAsync()
     {
         try
         {
-            _store!.Sessions.Delete();
+            await _store.Sessions.DeleteAsync();
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
@@ -588,7 +588,7 @@ public sealed class ImportService(
         await _saveLock.WaitAsync(_shutdown.Token);
         try
         {
-            await _store!.Sessions.SaveAsync(Session!, _shutdown.Token);
+            await _store.Sessions.SaveAsync(Session!, _shutdown.Token);
             return true;
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)

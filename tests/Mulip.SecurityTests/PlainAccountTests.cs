@@ -348,7 +348,7 @@ public sealed class PlainAccountTests : IDisposable
             var info = new AudioInfo { Codec = codec, SampleRate = 44100, Channels = 2, SizeBytes = audio.Length };
             var work = account.Media!.CreateWorkFile(".flac");
             await File.WriteAllBytesAsync(work, audio, TestContext.Current.CancellationToken);
-            account.Media.Commit(work, media, ArchiveFormat.ExtensionOf(info));
+            account.Media!.Commit(work, media, ArchiveFormat.ExtensionOf(info));
             Assert.True((await library.ReplaceAllAsync(library.Current with
             {
                 Media = [.. library.Current.Media, new MediaAsset

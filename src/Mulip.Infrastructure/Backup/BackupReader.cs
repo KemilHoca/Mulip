@@ -117,26 +117,71 @@ internal sealed class BackupReader : IOpenedBackup
         foreach (var file in Manifest.Files)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            _ = Read(file.Kind, file.Name, file.Id);
+            if (new AccountFile(file.Kind, file.Id) is { IsMedia: true } media)
+            {
+                // Bütün baytların özeti şifreli listeyle zaten karşılaştırıldı. Burada anahtar, kimlik, tür ve dosyanın sonu sınanır.
+                Open(media).Dispose();
+            }
+            else
+            {
+                _ = Read(file.Kind, file.Name, file.Id);
+            }
         }
     }
 
-    /// <returns>Çözülmüş belge, görsel veya söz; yedekte yoksa <c>null</c>.</returns>
+    /// <summary>Çözülmüş dosya; büyük dosya belleğe alınmaz.</summary>
+    /// <exception cref="BackupException">Dosya yedekte yok, bozuk veya başka bir dosyaya ait.</exception>
+    public Stream Open(AccountFile file)
+    {
+        if (!file.IsMedia)
+        {
+            return new MemoryStream(Read(file.Kind, "", file.Id) ?? throw new BackupException(BackupError.Damaged), writable: false);
+        }
+
+        if (!_index.TryGetValue(KeyOf(file.Kind, "", file.Id), out var index))
+        {
+            throw new BackupException(BackupError.Damaged);
+        }
+
+        try
+        {
+            return EncryptedMedia.OpenRead(Key, AccountId, file.Id, SliceOf(index), AccountMedia.KindOf(file.Kind));
+        }
+        catch (Exception exception) when (exception is CryptographicException or EndOfStreamException)
+        {
+            throw new BackupException(BackupError.Damaged, exception);
+        }
+        catch (NewerFormatException exception)
+        {
+            throw new BackupException(BackupError.NewerVersion, exception);
+        }
+    }
+
+    public IReadOnlyList<AccountFile> Files => [.. Manifest.Files.Where(file => file.Kind != BackupFileKind.Document).Select(file => new AccountFile(file.Kind, file.Id))];
+
+    /// <returns>Şifreli boy.</returns>
+    public long SizeOf(AccountFile file) => EntryOf(file).Size;
+
+    /// <returns>Medyanın uzantısı; ötekilerde boş.</returns>
+    public string ExtensionOf(AccountFile file) => EntryOf(file).Name;
+
+    /// <returns>Çözülmüş belge, görsel veya söz; yedekte yoksa <c>null</c>. Medya için <see cref="Open(AccountFile)"/> kullanılır.</returns>
     /// <exception cref="BackupException">Parça bozuk.</exception>
     public byte[]? Read(BackupFileKind kind, string name, Guid id)
     {
-        if (!_index.TryGetValue((kind, name, kind == BackupFileKind.Document ? Guid.Empty : id), out var index))
+        if (!_index.TryGetValue(KeyOf(kind, name, id), out var index))
         {
             return null;
         }
 
         var file = Manifest.Files[index];
-        var blob = new byte[file.Size];
+        byte[] blob;
         lock (_lock)
         {
             try
             {
                 using var source = OpenEntry(index);
+                blob = new byte[file.Size];
                 source.ReadExactly(blob);
             }
             catch (Exception exception) when (exception is EndOfStreamException or InvalidDataException)
@@ -162,7 +207,7 @@ internal sealed class BackupReader : IOpenedBackup
 
     public byte[]? ReadDocument(string name) => Read(BackupFileKind.Document, name, default);
 
-    public bool Contains(BackupFileKind kind, Guid id) => _index.ContainsKey((kind, "", id));
+    public bool Contains(AccountFile file) => _index.ContainsKey(KeyOf(file.Kind, "", file.Id));
 
     public IEnumerable<string> Documents => Manifest.Files.Where(file => file.Kind == BackupFileKind.Document).Select(file => file.Name);
 
@@ -202,12 +247,12 @@ internal sealed class BackupReader : IOpenedBackup
                 throw new BackupException(BackupError.NotABackup);
             }
 
-            if (version.FormatVersion > BackupFormat.Version)
+            if (version.FormatVersion > BackupFormat.MediaVersion)
             {
                 throw new BackupException(BackupError.NewerVersion);
             }
 
-            return JsonSerializer.Deserialize<BackupHeader>(content, MulipJson.Options) is { FormatVersion: BackupFormat.Version } header
+            return JsonSerializer.Deserialize<BackupHeader>(content, MulipJson.Options) is { FormatVersion: BackupFormat.BasicVersion or BackupFormat.MediaVersion } header
                 ? header
                 : throw new BackupException(BackupError.Damaged);
         }
@@ -237,24 +282,68 @@ internal sealed class BackupReader : IOpenedBackup
         var (_, content) = EncryptedBlob.Decrypt(Key, AccountId, BackupFormat.ManifestType, ReadAll(entry, BackupFormat.MaxManifestSize));
         var manifest = JsonSerializer.Deserialize<BackupManifest>(content, MulipJson.Options);
         if (manifest is null || manifest.AccountId != AccountId || manifest.CreatedAt != Header.CreatedAt
-            || manifest.Files.Any(file => file is null || file.Size < 0))
+            || manifest.Files.Any(file => file is null || file.Size < 0 || !IsValid(file)))
         {
             throw new BackupException(BackupError.Damaged);
         }
 
         Manifest = manifest;
-        _index = manifest.Files.Select((file, index) => (Key: (file.Kind, file.Name, file.Kind == BackupFileKind.Document ? Guid.Empty : file.Id), index))
+        _index = manifest.Files.Select((file, index) => (Key: KeyOf(file.Kind, file.Name, file.Id), index))
             .ToDictionary(pair => pair.Key, pair => pair.index);
+    }
+
+    /// <summary>Belgeyi adı, öteki dosyaları kimliği belirler.</summary>
+    private static (BackupFileKind, string, Guid) KeyOf(BackupFileKind kind, string name, Guid id) =>
+        kind == BackupFileKind.Document ? (kind, name, Guid.Empty) : (kind, "", id);
+
+    /// <summary>
+    /// Belgenin adı ve medyanın uzantısı diske yazılacak adın parçasıdır; yalnız Mulip'in kullandığı biçim kabul edilir. Medya dışındaki
+    /// dosyalar belleğe alındığı için boyları sınırlıdır.
+    /// </summary>
+    private static bool IsValid(BackupFile file) => file.Kind switch
+    {
+        BackupFileKind.Document => VaultDocuments.IsNameValid(file.Name) && file.Size <= BackupFormat.MaxManifestSize,
+        BackupFileKind.Artwork or BackupFileKind.Lyrics => file.Size <= BackupFormat.MaxManifestSize,
+        BackupFileKind.Music or BackupFileKind.Video or BackupFileKind.Canvas => AccountMedia.ExtensionsOf(file.Kind).Contains(file.Name),
+        _ => false,
+    };
+
+    private BackupFile EntryOf(AccountFile file) =>
+        _index.TryGetValue(KeyOf(file.Kind, "", file.Id), out var index) ? Manifest.Files[index] : throw new BackupException(BackupError.Damaged);
+
+    /// <summary>
+    /// ZIP parçaları ileri sarılamaz. Parçalar sıkıştırılmadan durduğu için yeri, ilk baytı okununca belli olur ve oradan doğrudan
+    /// okunur. Yer yanlış olsaydı şifreli içerik doğrulanamazdı.
+    /// </summary>
+    private FileSlice SliceOf(int index)
+    {
+        lock (_lock)
+        {
+            using var entry = OpenEntry(index);
+            if (entry.ReadByte() < 0)
+            {
+                throw new BackupException(BackupError.Damaged);
+            }
+
+            var start = _stream.Position - 1;
+            return new FileSlice(_stream.SafeFileHandle, start, Math.Min(Manifest.Files[index].Size, _stream.Length - start));
+        }
     }
 
     private Stream OpenEntry(int index) =>
         _entries.TryGetValue(BackupFormat.FileEntry(index), out var entry) && entry.Length == Manifest.Files[index].Size
+            && IsStored(entry)
             ? entry.Open()
             : throw new BackupException(BackupError.Damaged);
 
+    /// <summary>
+    /// Mulip parçaları sıkıştırmaz. Sıkıştırılmış parça, küçük bir dosyanın belleği veya diski doldurmasına yol açabilirdi.
+    /// </summary>
+    private bool IsStored(ZipArchiveEntry entry) => entry.CompressedLength == entry.Length && entry.Length <= _stream.Length;
+
     private static byte[] ReadAll(ZipArchiveEntry entry, int limit)
     {
-        if (entry.Length > limit)
+        if (entry.Length > limit || entry.CompressedLength != entry.Length)
         {
             throw new BackupException(BackupError.Damaged);
         }

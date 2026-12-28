@@ -109,7 +109,7 @@ public sealed class CryptographyTests
     {
         using var key = MasterKey.Generate();
         var json = JsonNode.Parse(Create(key).Serialize())!;
-        json["formatVersion"] = 2;
+        json["formatVersion"] = AccountHeader.MediaVersion + 1;
 
         Assert.Throws<NewerFormatException>(() => AccountHeader.TryParse(Encoding.UTF8.GetBytes(json.ToJsonString())));
     }

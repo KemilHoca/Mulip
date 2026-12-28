@@ -14,10 +14,15 @@ internal sealed record VaultFile
 
     public required DateTimeOffset SavedAt { get; init; }
 
-    public string Path() => System.IO.Path.Combine(VaultDocuments.DirectoryOf(Name), $"{Name}.{Id:N}.json.enc");
+    /// <exception cref="InvalidDataException">Belgenin adı geçersiz.</exception>
+    public string Path()
+    {
+        var file = VaultDocuments.FileNameOf(Name, Id);
+        return System.IO.Path.Combine(VaultDocuments.DirectoryOf(Name), file);
+    }
 
     /// <summary>Aynı baytların ikinci kopyası; tek dosya bozulursa içerik buradan onarılır.</summary>
-    public string MirrorPath() => System.IO.Path.Combine(AccountVault.RecoveryDirectory, $"{Name}.{Id:N}.json.enc");
+    public string MirrorPath() => System.IO.Path.Combine(AccountVault.RecoveryDirectory, VaultDocuments.FileNameOf(Name, Id));
 }
 
 /// <summary>Hesabın hangi dosyalardan oluştuğunu söyleyen şifreli liste. Bir kayıt, manifest değişince geçerli olur.</summary>

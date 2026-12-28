@@ -1,3 +1,4 @@
+using Mulip.Application.Import;
 using Mulip.Application.Videos;
 using Mulip.Core.Library;
 using Mulip.Infrastructure.Storage;
@@ -18,9 +19,12 @@ public sealed class DemoVideoStore(PlainFolderLayout folder) : IVideoStore
 
     public long AvailableBytes => new DriveInfo(Path.GetPathRoot(folder.Directory)!).AvailableFreeSpace;
 
-    public string CreateWorkFile() => _work.Create(".mp4");
+    public IMediaWork CreateWork() => new FileWork(_work.Create(".mp4"));
 
-    public void Commit(string workFile, ManagedFileKind kind, Guid id) => FolderOf(kind).Commit(workFile, id);
+    public void Commit(IMediaWork work, ManagedFileKind kind, Guid id) => FolderOf(kind).Commit(((FileWork)work).Path, id);
+
+    public MediaInput? Find(ManagedFileKind kind, Guid id) =>
+        PathOf(kind, id) is var path && File.Exists(path) ? MediaInput.File(path) : null;
 
     public string PathOf(ManagedFileKind kind, Guid id) => FolderOf(kind).PathOf(id);
 

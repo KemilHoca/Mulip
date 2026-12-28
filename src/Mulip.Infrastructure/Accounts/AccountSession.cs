@@ -21,8 +21,6 @@ namespace Mulip.Infrastructure.Accounts;
 internal sealed class AccountSession : IAccountSession, IWorkspaceInspector
 {
     private readonly AccountVault _vault;
-    private readonly EncryptedFileStore _artwork;
-    private readonly EncryptedFileStore _lyrics;
     private readonly MasterKey _key;
     private readonly HeaderStore _headers;
     private readonly SessionTicket _ticket;
@@ -31,6 +29,7 @@ internal sealed class AccountSession : IAccountSession, IWorkspaceInspector
     private readonly SemaphoreSlim _securityLock = new(1, 1);
     private AccountHeader _header;
     private DeviceIdentity? _device;
+    private bool _isClosed;
 
     private AccountSession(
         string folder, AccountHeader header, MasterKey key, AccountVault vault, HeaderStore headers,
@@ -49,8 +48,9 @@ internal sealed class AccountSession : IAccountSession, IWorkspaceInspector
         Preferences = new EncryptedPreferencesStore(vault);
         PlaybackState = new EncryptedPlaybackStateStore(vault);
         Documents = new EncryptedDocumentStore(vault);
-        _artwork = EncryptedFileStore.ForArtwork(folder, header.AccountId, key);
-        _lyrics = EncryptedFileStore.ForLyrics(folder, header.AccountId, key);
+        Files = new AccountFileStores(folder, header.AccountId, key);
+        Media = new EncryptedMediaStore(Files.Media, Documents, () => _header.SupportsMedia, EnsureMediaFormat);
+        Videos = new EncryptedVideoStore(Files.Media, EnsureMediaFormat);
         IntegrityHistory = new EncryptedIntegrityStore(vault);
         _vault.StorageLost += (_, _) => StorageLost?.Invoke(this, EventArgs.Empty);
     }
@@ -61,15 +61,12 @@ internal sealed class AccountSession : IAccountSession, IWorkspaceInspector
 
     internal AccountHeader Header => _header;
 
-    internal EncryptedFileStore ArtworkStore => _artwork;
-
-    internal EncryptedFileStore LyricsStore => _lyrics;
+    internal AccountFileStores Files { get; }
 
     internal MasterKey Key => _key;
 
-    /// <summary>Aynı hesabın başka bir klasördeki (ör. birleştirme hazırlığı) görsel ve söz depoları.</summary>
-    internal (EncryptedFileStore Artwork, EncryptedFileStore Lyrics) OpenStores(string folder) =>
-        (EncryptedFileStore.ForArtwork(folder, Id, _key), EncryptedFileStore.ForLyrics(folder, Id, _key));
+    /// <summary>Aynı hesabın başka bir klasördeki (ör. birleştirme hazırlığı) dosyaları.</summary>
+    internal AccountFileStores OpenStores(string folder) => new(folder, Id, _key);
 
     internal void ReplaceProfile(AccountProfile profile) => Profile = profile;
 
@@ -87,15 +84,13 @@ internal sealed class AccountSession : IAccountSession, IWorkspaceInspector
 
     public IPreferencesStore Preferences { get; }
 
-    /// <summary>Şifresiz müzik yazılmasın diye, şifreli medya biçimi incelenene kadar yoktur.</summary>
-    public IMediaStore? Media => null;
+    public IMediaStore Media { get; }
 
-    public IFileStore Artwork => _artwork;
+    public IFileStore Artwork => Files.Artwork;
 
-    public IFileStore Lyrics => _lyrics;
+    public IFileStore Lyrics => Files.Lyrics;
 
-    /// <summary>Müzikle aynı nedenle yoktur.</summary>
-    public IVideoStore? Videos => null;
+    public IVideoStore Videos { get; }
 
     public IPlaybackStateStore PlaybackState { get; }
 
@@ -193,7 +188,7 @@ internal sealed class AccountSession : IAccountSession, IWorkspaceInspector
         // Önce profil yazılır; yarıda kalırsa eski fotoğraf kaybolmaz.
         if (error == AccountError.None && previous is { } old && old != photoId)
         {
-            _artwork.Delete(old);
+            Files.Artwork.Delete(old);
         }
 
         return error;
@@ -257,24 +252,79 @@ internal sealed class AccountSession : IAccountSession, IWorkspaceInspector
             _securityLock.Release();
         }
 
+        // Medyanın denetimi dakikalar sürebilir; kütüphane ondan sonra okunur ki bu sırada eklenen veya silinen şarkı sorun sanılmasın.
+        var media = await Task.Run(() => FileInspector.VerifyMedia(Files, ThrowIfUnavailable, cancellationToken), cancellationToken).ConfigureAwait(false);
+
         // Ayrı bir okuyucu kullanılır; açık kütüphanenin "son bilinen içerik" bilgisi değişmez.
         var library = await new EncryptedLibraryRepository(_vault).LoadAsync(cancellationToken).ConfigureAwait(false);
         if (library.Status == LibraryLoadStatus.Loaded)
         {
-            findings.AddRange(await Task.Run(() => FileInspector.Inspect(_artwork, _lyrics, library.Data, Profile.PhotoId).ToList(), cancellationToken).ConfigureAwait(false));
+            findings.AddRange(await Task.Run(
+                () => FileInspector.Inspect(Files.Artwork, Files.Lyrics, library.Data, Profile.PhotoId)
+                    .Concat(FileInspector.InspectMedia(Files, media, library.Data)).ToList(), cancellationToken).ConfigureAwait(false));
         }
 
         return findings;
     }
 
+    /// <summary>
+    /// İlk müzik veya video diske yazılmadan önce hesabı yeni biçime geçirir: onu tanımayan eski Mulip, dosyaları sessizce yok saymak
+    /// yerine hesabın daha yeni olduğunu söyler (Belge 03 §5).
+    /// </summary>
+    /// <exception cref="IOException">Başlık yazılamadı veya hesap kilitli; medya da yazılmamalıdır.</exception>
+    internal void EnsureMediaFormat()
+    {
+        if (_header.SupportsMedia)
+        {
+            return;
+        }
+
+        _securityLock.Wait();
+        try
+        {
+            if (_isClosed || !_headers.Exists())
+            {
+                throw new IOException("Hesap kapalı veya klasörü bulunamadı.");
+            }
+
+            if (!_header.SupportsMedia)
+            {
+                var updated = _header.WithMedia(_key);
+                _headers.WriteAsync(updated).GetAwaiter().GetResult();
+                _header = updated;
+            }
+        }
+        finally
+        {
+            _securityLock.Release();
+        }
+    }
+
+    /// <summary>Okunamayan bir dosyanın tek başına mı bozuk olduğunu, yoksa hesabın tamamının mı kaybolduğunu ayırır.</summary>
+    /// <exception cref="IOException">Hesap kilitli veya klasörüne erişilemiyor.</exception>
+    internal void ThrowIfUnavailable()
+    {
+        if (_isClosed || !_headers.Exists())
+        {
+            throw new IOException("Hesap kapalı veya klasörüne erişilemiyor.");
+        }
+    }
+
     public async ValueTask DisposeAsync()
     {
         await _securityLock.WaitAsync().ConfigureAwait(false);
-        await _vault.CloseAsync().ConfigureAwait(false);
-        _artwork.Close();
-        _lyrics.Close();
-        _key.Dispose();
-        _securityLock.Release();
+        try
+        {
+            await _vault.CloseAsync().ConfigureAwait(false);
+            Files.Close();
+        }
+        finally
+        {
+            // Yukarıda ne olursa olsun anahtar bellekte kalmaz.
+            _key.Dispose();
+            _isClosed = true;
+            _securityLock.Release();
+        }
     }
 
     /// <summary>Yeni zarfı önce bellekte sınar; sınav geçmeden eski başlık değişmez (Belge 03 §2 ve §6).</summary>

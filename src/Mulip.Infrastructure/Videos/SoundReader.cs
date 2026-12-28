@@ -14,6 +14,7 @@ internal sealed class SoundReader : IDisposable
 
     private readonly FfmpegRunner _ffmpeg;
     private readonly Process _process;
+    private readonly PipeFeeder? _feeder;
     private readonly object _lock = new();
     private readonly float[] _ring = new float[Capacity];
     private int _head;
@@ -24,16 +25,29 @@ internal sealed class SoundReader : IDisposable
     public SoundReader(FfmpegRunner ffmpeg, VideoRequest request, TimeSpan start)
     {
         _ffmpeg = ffmpeg;
-        _process = ffmpeg.Start(
-        [
-            "-hide_banner", "-v", "error",
-            .. FrameReader.SeekTo(start),
-            .. FfmpegRunner.Input(request.Path, "mov,mp4,m4a"),
-            "-map", "0:a:0", "-vn",
-            // Ses görüntüden geç başlıyorsa başına sessizlik konur; ikisi aynı sıfırdan sayılır.
-            "-af", "aresample=async=1:first_pts=0",
-            "-f", "f32le", "-ar", "48000", "-ac", "2", "pipe:1",
-        ]);
+        var input = VideoInput.Open(request.Source, start, "mov,mp4,m4a");
+        try
+        {
+            _process = ffmpeg.Start(
+            [
+                "-hide_banner", "-v", "error", .. input.Arguments,
+                "-map", "0:a:0", "-vn",
+                // Ses görüntüden geç başlıyorsa başına sessizlik konur; ikisi aynı sıfırdan sayılır.
+                "-af", $"{input.AudioFilter}aresample=async=1:first_pts=0",
+                "-f", "f32le", "-ar", "48000", "-ac", "2", "pipe:1",
+            ], keepsInput: input.Feed is not null);
+        }
+        catch
+        {
+            input.Feed?.Dispose();
+            throw;
+        }
+
+        if (input.Feed is { } feed)
+        {
+            _feeder = new PipeFeeder(feed, _process.StandardInput.BaseStream, "Mulip video sesi okuma");
+        }
+
         new Thread(Read) { IsBackground = true, Name = "Mulip video sesi" }.Start();
     }
 
@@ -79,6 +93,7 @@ internal sealed class SoundReader : IDisposable
             Monitor.PulseAll(_lock);
         }
 
+        _feeder?.Stop(() => _ffmpeg.Kill(_process));
         _ffmpeg.Release(_process);
     }
 

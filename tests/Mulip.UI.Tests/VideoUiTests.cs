@@ -255,7 +255,7 @@ public sealed class VideoUiTests : IDisposable
         MediaFixture.RequireFfmpeg();
         shell.ViewModel.Video.Open(shell.Service.Current.Videos[0].Id, null);
         var request = shell.VideoPlayers.Opened[0].Request;
-        var actual = await new Infrastructure.Media.VideoConverter(MediaFixture.Runner).ProbeAsync(request.Path, TestContext.Current.CancellationToken);
+        var actual = await new Infrastructure.Media.VideoConverter(MediaFixture.Runner).ProbeAsync(request.Source.Path!, TestContext.Current.CancellationToken);
         Assert.Equal((actual.Width, actual.Height, actual.HasAudio, actual.SizeBytes), (request.Info.Width, request.Info.Height, request.Info.HasAudio, request.Info.SizeBytes));
         Assert.Equal(actual.Duration.TotalSeconds, request.Info.Duration.TotalSeconds, 0.1);
     }

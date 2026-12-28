@@ -17,8 +17,8 @@ public interface IWorkspace
 
     IPreferencesStore Preferences { get; }
 
-    /// <summary>Müzik dosyaları. Şifreli hesaplarda şifreli medya biçimi gelene kadar <c>null</c>.</summary>
-    IMediaStore? Media { get; }
+    /// <summary>Müzik dosyaları; şifreli hesaplarda şifrelidir.</summary>
+    IMediaStore Media { get; }
 
     /// <summary>Kapak ve fotoğraflar; şifreli hesaplarda şifrelidir.</summary>
     IFileStore Artwork { get; }
@@ -26,8 +26,8 @@ public interface IWorkspace
     /// <summary>Söz metinleri; şifreli hesaplarda şifrelidir.</summary>
     IFileStore Lyrics { get; }
 
-    /// <summary>Video ve Canvas dosyaları. Şifreli hesaplarda şifreli medya biçimi gelene kadar <c>null</c>.</summary>
-    IVideoStore? Videos { get; }
+    /// <summary>Video ve Canvas dosyaları; şifreli hesaplarda şifrelidir.</summary>
+    IVideoStore Videos { get; }
 
     /// <summary>Son kuyruk, konum ve ses düzeyi.</summary>
     IPlaybackStateStore PlaybackState { get; }
@@ -38,4 +38,7 @@ public interface IWorkspace
     IWorkspaceInspector Inspector { get; }
 
     IIntegrityStore IntegrityHistory { get; }
+
+    /// <summary>Yol, hesabın kendi klasörünün içinde mi? Oraya şifresiz veya yabancı dosya konmaz.</summary>
+    bool Contains(string path) => false;
 }

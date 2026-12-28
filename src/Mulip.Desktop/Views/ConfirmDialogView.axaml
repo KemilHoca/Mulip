@@ -10,7 +10,7 @@
       <!-- Odak güvenli seçenekte başlar; Enter'a yanlışlıkla basmak silmez. -->
       <Button x:Name="CancelDialog" Classes="action initial-focus" IsCancel="True"
               Content="{DynamicResource Str.Common_Cancel}" Command="{Binding CancelCommand}" />
-      <Button x:Name="ConfirmDialog" Classes="action danger"
+      <Button x:Name="ConfirmDialog" Classes="action" Classes.danger="{Binding IsDanger}" Classes.primary="{Binding !IsDanger}"
               Content="{Binding ConfirmText}" Command="{Binding ConfirmCommand}" />
     </StackPanel>
   </StackPanel>

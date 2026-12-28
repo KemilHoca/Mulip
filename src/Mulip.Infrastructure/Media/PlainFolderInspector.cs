@@ -51,26 +51,25 @@ internal static class PlainFolderInspector
         var findings = new List<IntegrityFinding>();
         foreach (var item in library.AllMedia())
         {
-            var file = new FileInfo(media.PathOf(item.Id));
-            if (!file.Exists || file.Length != item.Archive.SizeBytes)
+            if (media.Find(item.Id) is not { Path: { } path } || new FileInfo(path).Length != item.Archive.SizeBytes)
             {
                 findings.Add(Untouched(IntegrityProblem.MissingMedia, $"{item.Id:D}{ArchiveFormat.ExtensionOf(item.Archive)}"));
             }
         }
 
         var audioIds = library.AllMedia().Select(item => item.Id).ToHashSet();
-        findings.AddRange(media.List().Where(id => !audioIds.Contains(id))
-            .Select(id => Untouched(IntegrityProblem.OrphanedMedia, media.PathOf(id))));
+        findings.AddRange(media.List().Where(id => !audioIds.Contains(id)).Select(media.Find).OfType<MediaInput>()
+            .Select(file => Untouched(IntegrityProblem.OrphanedMedia, file.Path!)));
         foreach (var kind in (ManagedFileKind[])[ManagedFileKind.Video, ManagedFileKind.Canvas])
         {
             var sizes = kind == ManagedFileKind.Video
                 ? library.AllVideos().ToDictionary(video => video.Id, video => video.Info.SizeBytes)
                 : library.AllCanvases().ToDictionary(canvas => canvas.Id, canvas => canvas.Info.SizeBytes);
-            findings.AddRange(sizes.Select(pair => (new FileInfo(videos.PathOf(kind, pair.Key)), Size: pair.Value))
-                .Where(pair => !pair.Item1.Exists || pair.Item1.Length != pair.Size)
-                .Select(pair => Untouched(IntegrityProblem.MissingVideo, pair.Item1.Name)));
+            findings.AddRange(sizes
+                .Where(pair => videos.Find(kind, pair.Key) is not { Path: { } path } || new FileInfo(path).Length != pair.Value)
+                .Select(pair => Untouched(IntegrityProblem.MissingVideo, $"{pair.Key:D}.mp4")));
             findings.AddRange(videos.List(kind).Where(id => !sizes.ContainsKey(id))
-                .Select(id => Untouched(IntegrityProblem.OrphanedMedia, videos.PathOf(kind, id))));
+                .Select(id => Untouched(IntegrityProblem.OrphanedMedia, $"{id:D}.mp4")));
         }
 
         findings.AddRange(FileInspector.Inspect(artwork, lyrics, library, photoId));

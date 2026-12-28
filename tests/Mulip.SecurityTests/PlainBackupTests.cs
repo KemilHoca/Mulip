@@ -32,6 +32,33 @@ public sealed class PlainBackupTests : IDisposable
 
     public void Dispose() => Directory.Delete(_root, recursive: true);
 
+    /// <summary>Hesabın diski yedek sürerken çıkarsa eksik yedek başarılı görünmez.</summary>
+    [Fact]
+    public async Task Backup_fails_when_the_account_disappears_while_it_is_written()
+    {
+        var computer = await Computer.StartAsync(_root, "bir", _clock);
+        await using var account = await computer.CreateAsync(PlainLock.None);
+        await PlainAccountTests.AddSongWithMusicAsync(account, "Yeni", [3, 3], _clock);
+        var isGone = false;
+        _backups.StepReached = step =>
+        {
+            if (step == "file" && !isGone)
+            {
+                isGone = true;
+                foreach (var file in Directory.GetFiles(account.Folder, "*", SearchOption.AllDirectories).Where(file => !file.EndsWith(".lock", StringComparison.Ordinal)))
+                {
+                    File.Delete(file);
+                }
+            }
+        };
+
+        var result = await _backups.CreateAsync(account, BackupPath, null, Token);
+
+        Assert.True(isGone);
+        Assert.Equal(BackupError.StorageFailed, result.Error);
+        Assert.False(File.Exists(BackupPath));
+    }
+
     [Fact]
     public async Task Backup_holds_music_but_not_the_password_or_device_files()
     {
@@ -124,7 +151,7 @@ public sealed class PlainBackupTests : IDisposable
             Assert.Equal(id, same.Id);
             Assert.True(same.HasPassword);
             Assert.Equal([7, 7, 7], await File.ReadAllBytesAsync(same.Media!.PathOf(media), Token));
-            Assert.Equal($"{media:D}{extension}", Path.GetFileName(same.Media.PathOf(media)));
+            Assert.Equal($"{media:D}{extension}", Path.GetFileName(same.Media!.PathOf(media)));
             Assert.Equal(["Taşınacak"], (await same.Library.LoadAsync(Token)).Data.Songs.Select(song => song.Title));
         }
 

@@ -13,6 +13,9 @@ internal static partial class AccountFiles
 {
     public static readonly string LockFile = Path.Combine("Operations", "session.lock");
 
+    /// <summary>Dönüştürme sırasında yazılan geçici dosya mı? Anahtarı diskte bulunmadığı için kopyalanmaz.</summary>
+    public static bool IsWork(string path) => path.Replace('\\', '/').StartsWith("Operations/work/", StringComparison.Ordinal);
+
     /// <summary>Kayıt belgesi mi? Ör. <c>Data/songs.{kimlik}.json.enc</c>.</summary>
     public static bool IsDocument(string path) => Document().IsMatch(path.Replace('\\', '/'));
 
@@ -71,7 +74,8 @@ internal static partial class AccountFiles
     }
 
     private const string DocumentName = @"[a-z][a-z0-9-]*\.[0-9a-f]{32}\.json\.enc";
-    private const string Media = @"(Artwork/[0-9a-f-]{36}\.jpg\.enc|Lyrics/[0-9a-f-]{36}\.json\.enc)";
+    private const string Media = @"(Artwork/[0-9a-f-]{36}\.jpg\.enc|Lyrics/[0-9a-f-]{36}\.json\.enc"
+        + @"|Music/[0-9a-f-]{36}\.(flac|mp3|m4a)\.enc|(Videos|Canvas)/[0-9a-f-]{36}\.mp4\.enc)";
 
     [GeneratedRegex($@"^((Data|Trash|Tombstones|Operations|Index|Recovery|History/\d{{4}}/\d{{2}})/)?{DocumentName}$")]
     private static partial Regex Document();
@@ -79,7 +83,7 @@ internal static partial class AccountFiles
     /// <summary>Sondaki seçenek, yazılırken yarım kalan geçici dosyalardır.</summary>
     [GeneratedRegex(
         $@"^(header|manifest(\.previous)?\.json\.enc|((Data|Trash|Tombstones|Operations|Index|Recovery|History/\d{{4}}/\d{{2}})/)?{DocumentName}"
-        + $@"|{Media}|Operations/(journal\.json|merge\.json|session\.lock|merge-[0-9a-f]{{32}}/{Media})"
+        + $@"|{Media}|Operations/(work/[0-9a-f]{{32}}\.enc|journal\.json|merge\.json|session\.lock|merge-[0-9a-f]{{32}}/{Media})"
         + $@"|Recovery/(header|manifest\.json\.enc|(damaged-|version|before-merge-)[^/]*/(manifest\.json\.enc|{DocumentName})))(\.[0-9a-f]{{32}}\.tmp)?$")]
     private static partial Regex OwnFile();
 }

@@ -236,7 +236,7 @@
                                    AutomationProperties.Name="{DynamicResource Str.Create_Name}" />
                           <TextBlock Classes="error" Text="{Binding NameError}"
                                      IsVisible="{Binding NameError, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                          <!-- Belge 01 §3.1 (24.12.2026): şifreli müzik gelene kadar işaretsiz başlar; işaretlenince müzik eklenemeyeceği yazar. -->
+                          <!-- Belge 01 §3.1 ve 03 §5: işaretli başlar; şifrelemenin bağımsız incelemeden geçmediği açıkça yazar. -->
                           <CheckBox x:Name="EncryptAccount" Margin="0,12,0,0" IsChecked="{Binding Encrypt}">
                             <StackPanel>
                               <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{DynamicResource Str.Create_Encrypt}" />
@@ -248,12 +248,12 @@
                             <TextBlock Classes="muted" TextWrapping="Wrap" MaxWidth="380" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"
                                        Text="{DynamicResource Str.Create_PlainNote}" />
                           </StackPanel>
-                          <Border x:Name="EncryptWarning" Classes="card warning" Margin="0,8,0,0"
+                          <Border x:Name="EncryptNote" Classes="card warning" Margin="0,8,0,0"
                                   IsVisible="{Binding Encrypt}">
                             <StackPanel Orientation="Horizontal" Spacing="8">
                               <Path Classes="icon" VerticalAlignment="Top" Data="{DynamicResource Icon.Lock}" />
                               <TextBlock TextWrapping="Wrap" MaxWidth="380" AutomationProperties.LiveSetting="Polite"
-                                         Text="{DynamicResource Str.Create_EncryptWarning}" />
+                                         Text="{DynamicResource Str.Create_EncryptNote}" />
                             </StackPanel>
                           </Border>
                         </StackPanel>

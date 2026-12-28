@@ -2,14 +2,16 @@
 ## Account or demo?
 The demo has no password and comes with sample songs. Its data is not encrypted; it is for trying things out.
 An encrypted account is protected by a password and its data is encrypted on disk. In an unencrypted account the password is optional and the files are readable on the computer. Accounts cannot see each other's data.
-You can add your own music and videos to an unencrypted account or to the demo. Music and videos cannot be added to encrypted accounts yet.
+You can add your own music and videos to every account and to the demo. The encryption has not been reviewed by an independent expert; do not delete the original files.
+When the first music or video is added to an encrypted account, or it is merged with a backup that contains music, the account changes to a new format. Mulip 1.0.1 and older versions can no longer open it.
 ## Creating an account
 1. Choose Create New Account on the welcome screen. The Main Colour Palette button at the bottom of the screen lets you pick the theme and accent colour and save a custom colour. Your account opens with that choice.
 2. In four steps, set the account name, the main password, the backup password and where the account is kept. Back returns to the previous step.
 3. Keep the recovery key somewhere away from this computer. It is shown only once.
-If all three secrets are lost, nobody can open the account.
+If all three secrets are lost, nobody can open the account or the music in it.
+While the account is open, someone who has taken over your computer can read the music being played. The number of files, their approximate sizes and dates are visible from outside.
 ## Adding your first song
-1. Open the Import page in your unencrypted account or in the demo.
+1. Open the Import page.
 2. Choose files or a folder, or drag them onto the window.
 3. Check the details, approve and start. Press the arrow in the box to choose an artist, album or genre from the list, or type a new name.
 To add only the audio of a video, pick the video with Choose Files. When you choose a folder, the videos in it are skipped.
@@ -57,7 +59,7 @@ The Undo button in the message, or Ctrl+Z, reverses the last action. The last 20
 ## Video and Canvas
 Add a video on the Videos page and link it to a song. A Canvas is a silent 3–10 second loop in the full-screen player; a song can have up to three.
 ## Exporting
-Right-click a song, album, playlist or artist and choose Export. Several songs become a ZIP file. Exported files are not encrypted.
+Right-click a song, album, playlist or artist and choose Export. Several songs become a ZIP file. Exported files are not encrypted. If the computer shuts down during an export, an unfinished file with .tmp in its name may remain in the target folder; you can delete it.
 
 # Statistics and Smart Mix
 ## When does a play count?

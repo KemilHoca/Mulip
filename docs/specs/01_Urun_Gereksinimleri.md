@@ -38,12 +38,19 @@
 - Anahtar yenilenince parolalar aynı kalır, kurtarma anahtarı değişir. Eski yedekler açılmaya ve hesapla birleşmeye devam eder.
 
 **[ONAYLANDI — 18.12.2026, Aşama 13] Şifresiz hesap.**
-- Yeni hesap formunun ilk adımında "Hesabı şifrele" kutusu vardır. **[ONAYLANDI — 24.12.2026]** Şifreli hesaplara müzik eklenemediği sürece kutu işaretsiz gelir ve ekran yalnız hesabın şifrelenmediğini bilgi olarak yazar; işaretlenirse şarkı ve video eklenemeyeceği, müzik şifrelemenin hazır olmadığı uyarısı çıkar. Şifreli müzik yayımlanınca kutu yeniden işaretli gelir ve bu uyarı kalkar. Şifresiz yol: ad → parola (isteğe bağlı) → görünüm ve konum; kurtarma anahtarı ve yedekleme parolası yoktur.
+- Yeni hesap formunun ilk adımında "Hesabı şifrele" kutusu vardır. 1.1.0'dan beri işaretli gelir; şifrelemenin bağımsız incelemeden geçmediğini ve asıl dosyaların silinmemesi gerektiğini yazar. (1.0'da şifreli hesaba müzik eklenemediği için kutu işaretsiz geliyordu; 24.12.2026 kararı.) Şifresiz yol: ad → parola (isteğe bağlı) → görünüm ve konum; kurtarma anahtarı ve yedekleme parolası yoktur.
 - Şifresiz hesapta müzik, video, görsel, söz ve kayıtlar diskte şifresiz durur; içe aktarma, oynatma ve dışa aktarma tam çalışır.
 - Parola konursa yalnız uygulamada hesabı açarken sorulur, dosyaları korumaz; ekran bunu yazar. Parola koyan bir güvenlik sorusu ve cevabı da girer. "Parolamı unuttum" soruyu gösterir; doğru cevaptan sonra yeni parola konur veya parola kaldırılır. Cevapta büyük/küçük harf ve baştaki/sondaki boşluk fark etmez.
 - Ayarlar'da parola konur, değiştirilir veya kaldırılır; güvenlik sorusu değiştirilir. Yedekleme parolası, kurtarma anahtarı, güvenilir cihazlar ve anahtar yenileme şifresiz hesapta yoktur. Taşıma ve silme şifreli hesapla aynıdır; "Bir daha kullanmayacağım" onayı hesap adıyla, parola varsa parolayla da verilir.
 - Şifreli ve şifresiz hesap birbirine dönüştürülmez, yedekleri birbirine birleştirilmez; ekran nedenini söyler.
 - Açılışta ve bir hesaptan çıkınca hesap listesi gösterilir (çıkış kısmı: 21.12.2026). Şifresiz hesabın yanında klasör simgesi (22.12.2026) ve "Şifresiz" etiketi durur. **[ONAYLANDI — 24.12.2026]** Her satırın solunda profil resmi bulunur; şifreli hesabın fotoğrafı da şifreli olduğu ve dışarıda kopyası tutulmadığı için onda, fotoğrafsız hesaptaki gibi adın baş harfi görünür. Parolasız şifresiz hesap tıklanınca açılır. Şifreli hesap seçilince, uygulama normal kapatıldıysa parola sorulmadan açılır (Belge 03 §7).
+
+**[ONAYLANDI — 28.12.2026] Şifreli hesapta müzik ve video.**
+- Şifreli hesap, şifresiz hesabın yaptığı her şeyi yapar: içe aktarma, oynatma, video, Canvas, dışa aktarma, yedekleme, birleştirme, taşıma ve silme. Müzik ve video diske hiçbir zaman şifresiz yazılmaz.
+- İlk müzik veya video eklenince hesap yeni biçime geçer ve Mulip 1.0.1 ile daha eski sürümler onu açmaz. Ekran bunu ilk eklemeden önce bir kez söyler; vazgeçilirse hiçbir şey değişmez. Müzik eklenmeyen hesap eski biçimde kalır.
+- İçinde müzik olan yedekle birleştirilen hesap da yeni biçime geçer.
+- Şifresiz hesaptaki müzik şifreli hesaba dönüştürülmez; dosyalar yeniden içe aktarılır.
+- Windows medya kutusunda şarkı adı ve sanatçı görünür, kapak görünmez.
 
 ### 3.2 Şifresiz Demo hesabı — nihai ürün özelliği
 
@@ -92,7 +99,7 @@ Ana pencere: solda sabit/daraltılabilir navigasyon, ortada içerik, altta kalı
 
 ## 6. Müzik kütüphanesi ve şarkı kayıtları
 
-**[KARAR — 18.12.2026]** Elle, müzik dosyası olmadan şarkı kaydı oluşturma kaldırıldı. Kütüphane'deki "Şarkı Ekle" düğmesi İçe Aktar sayfasını açar; şarkılar dosyasıyla birlikte eklenir. Şarkı formu yalnız güncellemede kullanılır; doğrulama kuralları (ad, süre, tarih) aynen geçerlidir. Akademik "Ekleme" ölçütü içe aktarmayla karşılanır (bkz. Belge 05 §3). Etkisi: şifreli medya etkinleşene kadar gerçek hesaplara şarkı eklenemez; İçe Aktar orada nedenini yazar.
+**[KARAR — 18.12.2026]** Elle, müzik dosyası olmadan şarkı kaydı oluşturma kaldırıldı. Kütüphane'deki "Şarkı Ekle" düğmesi İçe Aktar sayfasını açar; şarkılar dosyasıyla birlikte eklenir. Şarkı formu yalnız güncellemede kullanılır; doğrulama kuralları (ad, süre, tarih) aynen geçerlidir. Akademik "Ekleme" ölçütü içe aktarmayla karşılanır (bkz. Belge 05 §3).
 
 ### 6.1 Görünüm ve sıralama
 
@@ -293,8 +300,7 @@ Eksik metadata alanı boş kalır; dışa aktarma sürer. İptal edilirse final 
 **[ONAYLANDI — 17.12.2026, Aşama 11]**
 - "Dışa aktar" şarkı, albüm, liste ve sanatçı menülerindedir. MP3 320, M4A 256, WMA 192 kbit/s, OGG kalite 9. Mulip'teki kopya zaten istenen biçimdeyse (FLAC, MP3 veya AAC/M4A) ses yeniden kodlanmadan aktarılır; bit hızı kaynağınki kalır (23.12.2026).
 - Şarkı kapağı yoksa albüm kapağı, birden çok söz varsa etkin olan yazılır. Hangi bilginin yazılamadığı, dosya yeniden okunarak bulunur. Kişisel notlar hiçbir biçimde yazılmaz ve raporda belirtilir.
-- Hiçbir şarkı aktarılamazsa dosya oluşturulmaz. Oluşan dosyaların şifresiz olduğu ekranda yazar. Gerçek hesaplarda müzik bulunmadığı için bu özellik şimdilik yalnız demo'da kullanılır.
-- **[ONAYLANDI — 18.12.2026, Aşama 13]** Şifresiz hesaplarda müzik bulunduğu için dışa aktarma orada da çalışır. Şifreli hesaplarda şifreli müzik gelene kadar yoktur.
+- Hiçbir şarkı aktarılamazsa dosya oluşturulmaz. Oluşan dosyaların şifresiz olduğu ekranda yazar. Demo'da, şifresiz ve şifreli hesaplarda çalışır.
 
 ## 17. Yedekleme ve birleştirme
 

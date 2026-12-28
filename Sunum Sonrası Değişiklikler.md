@@ -2,12 +2,21 @@
 
 Bu dosya, son Windows kurulum paketinden (`Mulip-0.12.0-windows-x64-kurulum.exe`, 18 Aralık 2026) sonra eklenenleri listeler. Buradaki yenilikler o .exe dosyasında **yoktur**; kaynak koddadır ve `dotnet run --project src/Mulip.Desktop` ile denenebilir.
 
+## Yeni özellik: Şifreli hesaplarda müzik ve video
+
+- Şifreli hesaplara artık müzik, video ve Canvas eklenir; oynatma, ileri sarma, dışa aktarma, yedekleme, birleştirme, taşıma ve silme çalışır.
+- Müzik ve video diske hiçbir zaman şifresiz yazılmaz. Google'ın yayımlanmış Tink biçimi (AES-256-GCM) kullanılır; dosya parça parça bellekte çözülür.
+- İlk müzik eklenince hesap yeni biçime geçer ve eski sürümler onu açmaz. Ekran bunu önceden söyler.
+- Şifreleme bağımsız bir uzman tarafından incelenmedi; ekran bunu ve asıl dosyaların silinmemesi gerektiğini yazar.
+- 1.1.0 sürümünde yayımlanacak, şu an deneme aşamasında.
+- Düzeltme: yedek alınırken hesabın diski çıkarsa eksik yedek başarılı görünmez, işlem başarısız olur.
+
 ## Yeni özellik: Şifresiz hesaplar
 
 Önceden bütün gerçek hesaplar şifreliydi ve içlerine müzik eklenemiyordu. Artık kullanıcı isterse şifresiz bir hesap açıp kendi müziğini ve videolarını orada tutabilir.
 
 **Hesap oluşturma**
-- Yeni hesap ekranına **Hesabı şifrele** kutusu eklendi. Şifreli hesaplara henüz müzik eklenemediği için kutu şimdilik işaretsiz gelir; işaretlenince ekran bunu açıkça yazar.
+- Yeni hesap ekranına **Hesabı şifrele** kutusu eklendi. Kutu işaretli gelir; işareti kaldırılırsa hesap şifresiz olur.
 - Hesap listesinde her hesabın solunda profil resmi durur. Fotoğrafı olmayan ve şifreli hesaplarda adın baş harfi görünür.
 
 **Müzik ve video**
@@ -27,7 +36,6 @@ Bu dosya, son Windows kurulum paketinden (`Mulip-0.12.0-windows-x64-kurulum.exe`
 
 **Şifreli hesaplardan ayrım**
 - Şifreli ve şifresiz hesap birbirine dönüştürülemez ve birleştirilemez. Ekran nedenini yazar.
-- Şifreli hesapların saklama ve yedekleme biçimi değişmedi.
 
 ## Yeni özellik: İçe aktarırken listeden seçme ve videodan ses alma
 
@@ -155,6 +163,7 @@ Bu dosya, son Windows kurulum paketinden (`Mulip-0.12.0-windows-x64-kurulum.exe`
 
 ## Testler ve belgeler
 
+- Şifreli müzik ve video için testler eklendi: diskte açık içerik kalmaması, bozma, yer değiştirme, her adımda ani kapanma, yedek, anahtar yenileme ve sesin şifresiz hesaptakiyle aynı olması.
 - Şifresiz hesaplar için otomatik testler eklendi: hesap açma, parola, güvenlik sorusu, yedek, birleştirme ve yarıda kesilme.
 - Yumuşak geçiş, istatistik tıklamaları, Boşluk tuşu, tür adları, tam ekran yerleşimi, listeden seçme, dokuz video biçiminden ses alma, geri/ileri gezinme, kuyruk hareketleri ve mono ses için testler eklendi.
 - MP3 ve AAC saklama için testler eklendi: sesin kaynakla aynı olması, doğru yere sarma, bozuk dosya, silme, yedek, dışa aktarma ve eski kütüphanenin açılması.

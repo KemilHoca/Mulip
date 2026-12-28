@@ -56,7 +56,7 @@ public sealed class BackupTests : IDisposable
         Assert.InRange(result.Size, 1, estimate.Needed);
 
         var content = await File.ReadAllBytesAsync(BackupPath, Token);
-        foreach (var secret in new[] { "Gizli", "JFIF", "history-", "songs", "artwork", Password, BackupPassword })
+        foreach (var secret in new[] { "Gizli", "fLaC", "ftyp", ".flac", "JFIF", "history-", "songs", "artwork", Password, BackupPassword })
         {
             Assert.Equal(-1, content.AsSpan().IndexOf(Encoding.UTF8.GetBytes(secret)));
         }
@@ -276,7 +276,8 @@ public sealed class BackupTests : IDisposable
 
             _ = reopened.Inspector.TakeStartupFindings();
             Assert.Empty(await reopened.Inspector.InspectAllAsync(Token));
-            Assert.Empty(Directory.GetDirectories(Path.Combine(folder, "Operations")));
+            MediaSamples.AssertContent(reopened, library.Current);
+            Assert.DoesNotContain(Directory.GetDirectories(Path.Combine(folder, "Operations")), path => Path.GetFileName(path) != "work");
             Assert.False(File.Exists(Path.Combine(folder, "Operations", "merge.json")));
         }
 
@@ -539,7 +540,7 @@ public sealed class BackupTests : IDisposable
         await BackUpAsync(session);
         var newer = Path.Combine(_root, "yeni.mylibrary");
         Rewrite(BackupPath, newer, parts => parts[0] = (parts[0].Name,
-            Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(parts[0].Content).Replace("\"formatVersion\": 1", "\"formatVersion\": 2"))));
+            Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(parts[0].Content).Replace("\"formatVersion\": 2", "\"formatVersion\": 3"))));
         Assert.Equal(BackupError.NewerVersion, (await _backups.OpenAsync(newer, BackupPassword, null, Token)).Error);
     }
 
@@ -576,7 +577,7 @@ public sealed class BackupTests : IDisposable
         using (var writer = new BackupWriter(stream, new BackupHeader
         {
             Format = BackupFormat.Name,
-            FormatVersion = BackupFormat.Version,
+            FormatVersion = BackupFormat.BasicVersion,
             AccountId = account.Id,
             CreatedAt = _clock.Now,
             BackupPassword = account.Header.BackupPassword,
@@ -605,7 +606,7 @@ public sealed class BackupTests : IDisposable
         Assert.True(peak < 1024, $"Bellek: {peak} MB");
     }
 
-    /// <summary>Şarkı, kapak, söz, geçmiş ve ayarı olan hesap.</summary>
+    /// <summary>Şarkı, kapak, söz, müzik, video, Canvas, geçmiş ve ayarı olan hesap.</summary>
     private async Task<(Computer Computer, IAccountSession Session)> CreateAccountAsync()
     {
         var computer = new Computer(_root, "ilk", _clock);
@@ -620,6 +621,7 @@ public sealed class BackupTests : IDisposable
         session.Lyrics.Save(text, Encoding.UTF8.GetBytes("GizliSoz"));
         var lyrics = new LyricsVersion { Id = Guid.NewGuid(), SongId = song, TextId = text, Order = 0, IsActive = true, LastModifiedAt = _clock.Now };
         Assert.True((await library.ReplaceAllAsync(library.Current with { Lyrics = [lyrics] })).Succeeded);
+        await MediaSamples.AddAsync(session, library, song, _clock.Now);
         await AddListeningAsync(session, song);
         await session.Preferences.SaveAsync(AppPreferences.Default with { Theme = ThemeMode.Light }, Token);
         return (computer, session);
@@ -645,6 +647,8 @@ public sealed class BackupTests : IDisposable
                 await library.AddArtistImageAsync(library.ArtistOf(song).Id, image, asMain: true);
             }
 
+            await MediaSamples.AddAsync(there, library, song, _clock.Now);
+
             await there.UpdateProfileAsync("Ada Yeni", "");
             await BackUpAsync(there);
         }
@@ -659,6 +663,7 @@ public sealed class BackupTests : IDisposable
         Assert.Equal(("GizliSarki", "GizliSanatci"), (song.Title, library.ArtistOf(song.Id).Name));
         Assert.Equal("JFIF GizliGorsel", Read(session.Artwork, library.Current.ArtistImages[0].ArtworkId));
         Assert.Equal("GizliSoz", Read(session.Lyrics, library.Current.Lyrics[0].TextId));
+        MediaSamples.AssertContent(session, library.Current);
         var history = new ListeningHistory(session.Documents);
         await history.LoadAsync(Token);
         Assert.Equal(song.Id, Assert.Single(history.Events).SongId);

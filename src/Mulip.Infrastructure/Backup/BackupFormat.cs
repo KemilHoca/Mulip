@@ -14,7 +14,12 @@ internal sealed class BackupException(Mulip.Application.Backup.BackupError error
 internal static class BackupFormat
 {
     public const string Name = "mulip-backup";
-    public const int Version = 1;
+
+    /// <summary>Yalnız belge, görsel ve söz içeren yedek. Mulip 1.0 da açar.</summary>
+    public const int BasicVersion = 1;
+
+    /// <summary>Müzik, video veya Canvas da içeren yedek.</summary>
+    public const int MediaVersion = 2;
 
     /// <summary>İlk parça: şifresiz tanıtım ve yedekleme parolası zarfı.</summary>
     public const string HeaderEntry = "mulip-backup.json";
@@ -50,9 +55,12 @@ internal enum BackupFileKind
     Document,
     Artwork,
     Lyrics,
+    Music,
+    Video,
+    Canvas,
 }
 
-/// <param name="Name">Belgenin adı; görsel ve sözde boştur.</param>
+/// <param name="Name">Belgenin adı; müzik, video ve Canvas'ta dosyanın uzantısı; görsel ve sözde boş.</param>
 /// <param name="Id">Şifreli dosyanın kimliği.</param>
 internal sealed record BackupFile(BackupFileKind Kind, string Name, Guid Id, long Size, string Sha256);
 

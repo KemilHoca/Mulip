@@ -75,7 +75,7 @@ public interface IAudioConverter
     /// <param name="progress">0 ile 1 arası.</param>
     /// <exception cref="MediaException">Dönüştürme veya doğrulama başarısız; <paramref name="target"/> kullanılmamalıdır.</exception>
     Task<ConvertedAudio> ConvertAsync(
-        string source, string target, IProgress<double>? progress = null, CancellationToken cancellationToken = default);
+        string source, IMediaWork target, IProgress<double>? progress = null, CancellationToken cancellationToken = default);
 }
 
 /// <param name="Gain">ReplayGain 2.0 düzeltmesi (dB).</param>
@@ -86,7 +86,7 @@ public interface ILoudnessAnalyzer
 {
     /// <summary>Tek dosya için Track Gain, birden çok dosya için Album Gain.</summary>
     /// <returns>Ses sessizse veya analiz yapılamıyorsa <c>null</c>; içe aktarmayı engellemez.</returns>
-    Task<Loudness?> AnalyzeAsync(IReadOnlyList<string> files, CancellationToken cancellationToken = default);
+    Task<Loudness?> AnalyzeAsync(IReadOnlyList<MediaInput> files, CancellationToken cancellationToken = default);
 }
 
 public interface IArtworkProcessor
@@ -125,8 +125,8 @@ public interface IFileStore
 }
 
 /// <summary>
-/// Çalışma alanının yönettiği müzik dosyaları: Demo ve şifresiz hesaplarda vardır. Şifreli hesaplarda, şifreli medya
-/// biçimi incelenene kadar yoktur; böylece şifreli hesaba şifresiz müzik yazılamaz.
+/// Çalışma alanının yönettiği müzik dosyaları. Demo'da ve şifresiz hesapta düz dosyadır; şifreli hesapta diske hiçbir zaman
+/// şifresiz yazılmaz.
 /// </summary>
 public interface IMediaStore
 {
@@ -134,19 +134,22 @@ public interface IMediaStore
 
     long AvailableBytes { get; }
 
-    /// <summary>Dönüştürme için benzersiz geçici dosya yolu.</summary>
-    string CreateWorkFile(string extension);
+    /// <summary>İlk müzik veya video, hesabı eski Mulip sürümlerinin açamayacağı biçime geçirecek mi?</summary>
+    bool ChangesAccountFormat => false;
 
-    /// <summary>Hazır dosyayı kalıcı yerine taşır.</summary>
+    /// <summary>Dönüştürme için yeni bir geçici içerik.</summary>
+    IMediaWork CreateWork(string extension);
+
+    /// <summary>Hazır içeriği kalıcı yerine koyar. Büyük dosyada uzun sürebilir; arayüz iş parçacığından çağrılmaz.</summary>
     /// <param name="extension">Dosyanın biçimi (<see cref="ArchiveFormat"/>).</param>
-    /// <exception cref="IOException">Taşınamadı.</exception>
-    void Commit(string workFile, Guid id, string extension);
+    /// <exception cref="IOException">Yazılamadı.</exception>
+    void Commit(IMediaWork work, Guid id, string extension);
 
-    /// <returns>Dosyanın yolu; dosya yoksa FLAC olsaydı bulunacağı yol.</returns>
-    string PathOf(Guid id);
+    /// <returns>Dosya yoksa <c>null</c>.</returns>
+    MediaInput? Find(Guid id);
 
-    /// <summary>Müziği ileri sarılabilir akış olarak açar. Şifreli hesaplar da ileride aynı yoldan açılacak.</summary>
-    /// <exception cref="IOException">Dosya yok veya okunamıyor.</exception>
+    /// <summary>Müziği ileri sarılabilir akış olarak açar.</summary>
+    /// <exception cref="IOException">Dosya yok, okunamıyor, bozuk veya hesap kilitli.</exception>
     Stream OpenAudio(Guid id);
 
     /// <returns>Dosya artık yoksa <c>true</c>.</returns>

@@ -4,9 +4,9 @@
 
 Mulip (Music Library), kendi müzik koleksiyonunu bilgisayarında düzenlemek isteyenler için C# ve Avalonia ile geliştirilen, internetsiz çalışan bir masaüstü müzik kütüphanesidir.
 
-> **Durum:** Şarkı, sanatçı, albüm ve çalma listesi yönetimi, şifreli hesaplar, müzik içe aktarma, oynatıcı, şarkı sözleri, video, arama, istatistikler, Smart Mix, hesap yedekleme ve müzik dışa aktarma çalışıyor. Müzik ve video dosyaları demo alanına ve şifresiz hesaplara eklenir; şifreli hesaplarda henüz yoktur.
+> **Durum:** Şarkı, sanatçı, albüm ve çalma listesi yönetimi, şifreli hesaplar, müzik içe aktarma, oynatıcı, şarkı sözleri, video, arama, istatistikler, Smart Mix, hesap yedekleme ve müzik dışa aktarma çalışıyor. Müzik ve video demo alanına, şifresiz ve şifreli hesaplara eklenir.
 >
-> Şifreleme bağımsız bir güvenlik incelemesinden geçmedi. Tek kopyası Mulip'te olan önemli veri saklamayın.
+> Şifreleme bağımsız bir güvenlik incelemesinden geçmedi. Mulip'e eklediğiniz müzik ve videoların asıl dosyalarını saklayın.
 
 ![Mulip'in ana ekranı](docs/ekranlar/ana-ekran.png)
 
@@ -31,7 +31,7 @@ Mulip (Music Library), kendi müzik koleksiyonunu bilgisayarında düzenlemek is
 ## Özellikler
 
 **Çalışanlar**
-- Parolayla korunan, birbirinden ayrı şifreli hesaplar ve parolasız demo
+- Parolayla korunan, birbirinden ayrı şifreli hesaplar ve parolasız demo; müzik ve video da diskte şifreli durur
 - İsteğe bağlı şifresiz hesaplar: kendi müziğiniz ve videolarınız, isteğe bağlı parola ve güvenlik sorusu, parolasız `.mylibrary-open` yedeği
 - Ana parola, yedekleme parolası ve kurtarma anahtarı; parola değiştirme, kilitleme, güvenilir cihazlar
 - Hesap verisinin şifreli saklanması, bozulan dosyanın kopyasından onarılması, bütünlük raporları
@@ -67,7 +67,7 @@ Mulip (Music Library), kendi müzik koleksiyonunu bilgisayarında düzenlemek is
 - Koyu/açık/sistem teması, Türkçe ve İngilizce arayüz
 
 **Planlananlar**
-- Şifreli hesaplarda müzik ve video (ilk dağıtımdan sonra yapılacak)
+- Şifreli hesaplarda müzik ve video: 1.1.0 ile gelecek, deneme aşamasında
 
 ## Ekran görüntüleri
 
@@ -209,7 +209,7 @@ Aynı kayıt iki yerde değiştiyse yeni olan kalır. Bu, bilgisayarların saati
 
 ## Müzik içe aktarma
 
-1. Demo'da veya şifresiz bir hesapta **İçe Aktar** sayfasını açın; dosya veya klasör seçin ya da sürükleyip bırakın.
+1. **İçe Aktar** sayfasını açın; dosya veya klasör seçin ya da sürükleyip bırakın.
 2. Listeden şarkı seçip bilgilerini düzenleyin. Birden çok şarkı seçerseniz yalnız işaretlediğiniz alanlar değişir. Sanatçı, albüm ve türü yazarak bulabilir veya kutudaki oka basıp listeden seçebilirsiniz.
 3. Aktarmak istediklerinizi onaylayın ve başlatın. En çok iki dosya aynı anda dönüştürülür.
 4. Durdurursanız veya uygulama kapanırsa kaldığınız yerden devam edebilir, aktarılanlarla bitirebilir ya da oturumu geri alabilirsiniz.
@@ -230,7 +230,7 @@ Mulip kendi kopyasını oluşturur; **kaynak dosyalarınız değişmez, taşınm
 
 Linux'ta veri klasörü `~/.local/share/Mulip/MulipData`, macOS'ta `~/Library/Application Support/Mulip/MulipData` yoludur. Aşağıda Windows yolları yazar. `MULIP_DATA_DIRECTORY` değişkeni tanımlıysa o klasör kullanılır; denemeler içindir.
 
-Gerçek hesaplar `%LOCALAPPDATA%\Mulip\MulipData\Accounts` altında veya sizin seçtiğiniz klasörde, şifreli dosyalardadır. Dosya düzeni ve korumanın sınırları: [docs/security](docs/security/Hesap_ve_Sifreli_Depolama_Notlari.md). İncelemeyi bekleyen şifreli müzik biçimi: [Sifreli_Muzik_Bicimi.md](docs/security/Sifreli_Muzik_Bicimi.md).
+Gerçek hesaplar `%LOCALAPPDATA%\Mulip\MulipData\Accounts` altında veya sizin seçtiğiniz klasörde, şifreli dosyalardadır. Dosya düzeni ve korumanın sınırları: [docs/security](docs/security/Hesap_ve_Sifreli_Depolama_Notlari.md). Şifreli müzik ve video biçimi: [Sifreli_Muzik_Bicimi.md](docs/security/Sifreli_Muzik_Bicimi.md).
 
 `MulipData\Logs` teknik hata günlüğüdür; şarkı adı, dosya yolu veya parola içermez. `MulipData\window.json` yalnız pencerenin son yerini tutar.
 

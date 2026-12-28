@@ -70,7 +70,13 @@ public sealed class AccountVaults(ISecureKeyStore secureStore, IBootIdentity boo
         }
 
         // Hesap yan klasörde hazırlanıp sınanır, sonra adı değiştirilir; yarım hesap asla görünmez.
-        var workFolder = $"{folder}.creating-{Guid.NewGuid():N}";
+        // Yedekten kurulumda bu klasör önceden silinecekler listesine yazılmıştır; çökerse sonraki açılışta silinir.
+        var workFolder = AccountService.DraftOf(folder);
+        if (Directory.Exists(workFolder))
+        {
+            return AccountResult<IAccountSession>.Fail(AccountError.FolderNotEmpty);
+        }
+
         try
         {
             await Task.Run(() => VerifySecrets(account), cancellationToken).ConfigureAwait(false);
@@ -231,7 +237,7 @@ public sealed class AccountVaults(ISecureKeyStore secureStore, IBootIdentity boo
         {
             var key = MasterKey.Generate();
             var recoveryKey = RandomNumberGenerator.GetBytes(RecoveryKey.Size);
-            var header = AccountHeader.Create(key, session.Id, session.Header.CreatedAt, password, backupPassword, recoveryKey);
+            var header = AccountHeader.Create(key, session.Id, session.Header.CreatedAt, password, backupPassword, recoveryKey, session.Header.SupportsMedia);
             var pending = new PendingAccount(
                 header, key, RecoveryKey.Format(recoveryKey), new NewAccount(session.Profile.Name, password, backupPassword, session.Folder));
             CryptographicOperations.ZeroMemory(recoveryKey);
@@ -248,12 +254,14 @@ public sealed class AccountVaults(ISecureKeyStore secureStore, IBootIdentity boo
             throw new ArgumentException("Bu anahtar başka bir hesaba hazırlandı.", nameof(renewed));
         }
 
+        // Hazırlıktan sonra ilk şarkı eklenmiş olabilir.
+        var header = source.Header.SupportsMedia && !pending.Header.SupportsMedia ? pending.Header.WithMedia(pending.Key) : pending.Header;
         return TransferAsync(
-            folder, pending.Header, pending.Key,
+            folder, header, pending.Key,
             async () =>
             {
                 VerifySecrets(pending);
-                await AccountTransfer.RenewAsync(source, pending, folder.Draft, MeasureSpace, clock, StepReached, progress, cancellationToken)
+                await AccountTransfer.RenewAsync(source, pending, header, folder.Draft, MeasureSpace, clock, StepReached, progress, cancellationToken)
                     .ConfigureAwait(false);
             },
             cancellationToken);
@@ -405,6 +413,8 @@ internal sealed class PendingAccount(
     AccountHeader header, MasterKey key, string recoveryKey, NewAccount request, BackupReader? backup = null) : IPendingAccount
 {
     public Guid Id => header.AccountId;
+
+    public string Folder => request.Folder;
 
     public string RecoveryKey => recoveryKey;
 

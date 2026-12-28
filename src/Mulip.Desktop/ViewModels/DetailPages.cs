@@ -53,7 +53,7 @@ public abstract partial class DetailPageViewModel : LibraryPageViewModel
 
     public bool CanEdit => Card?.IsProtected == false;
 
-    public bool CanExport => HasSongs && Actions.CanExport;
+    public bool CanExport => HasSongs;
 
     protected IWorkspace Workspace { get; }
 

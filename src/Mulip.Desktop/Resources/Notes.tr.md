@@ -1,7 +1,10 @@
-# 1.0.1 (24 Aralık 2026)
-## Düzeltmeler
-- Mac'te Demo veya bir hesap açılırken Mulip kapanıyordu; düzeltildi.
-- Açılış ekranı bütün hesapların şifreli olduğunu söylüyordu; yazı düzeltildi.
+# 1.1.0 (deneme sürümü)
+## Yenilikler
+- Şifreli hesaplara müzik ve video ekleyebilirsiniz; dosyalar diske hiçbir zaman şifresiz yazılmaz.
+- Şifreli yedek müzik ve videoları da taşır.
+## Bilmeniz gerekenler
+- Şifreleme bağımsız bir uzman tarafından incelenmedi; asıl dosyalarınızı silmeyin.
+- Müzik eklenen şifreli hesabı Mulip 1.0.1 ve daha eski sürümler açmaz.
 # 1.0.0 (24 Aralık 2026)
 ## Yenilikler
 - Şifresiz hesaplara kendi müziğinizi ve videolarınızı ekleyebilirsiniz.

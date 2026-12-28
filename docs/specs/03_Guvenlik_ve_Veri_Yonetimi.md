@@ -7,7 +7,7 @@
 
 Gerçek kullanıcı hesapları disk üzerinde şifreli tutulur. Hesaplar birbirinden ayrılır; parola, kurtarma anahtarı, Master Key ve DEK düz metin olarak kalıcı yazılmaz. Bütünlük doğrulanamayan dosya sessizce onarılmaz veya silinmez.
 
-**[ONAYLANDI — 18.12.2026, Aşama 13]** İstisna: kullanıcı kurulumda "Hesabı şifrele" kutusunu işaretsiz bırakırsa hesap **şifresiz** olur (Belge 01 §3.1; 24.12.2026'dan beri, şifreli müzik gelene kadar kutu işaretsiz gelir). Bu hesabın dosyaları diskte düz metindir ve bilgisayara erişen herkes okuyabilir; ekran bunu söyler.
+**[ONAYLANDI — 18.12.2026, Aşama 13]** İstisna: kullanıcı kurulumda "Hesabı şifrele" kutusunu işaretsiz bırakırsa hesap **şifresiz** olur (Belge 01 §3.1). Bu hesabın dosyaları diskte düz metindir ve bilgisayara erişen herkes okuyabilir; ekran bunu söyler.
 - Şifresiz hesabın isteğe bağlı parolası ve güvenlik sorusu cevabı da düz metin yazılmaz ve loglanmaz. İkisi de §4'teki Argon2id parametreleriyle mevcut anahtar zarfı (`KeyEnvelope`) ile saklanır: rastgele bir sınama değeri mühürlenir, doğrulama zarfı açabilmektir. Yeni kriptografi yoktur.
 - Bu parola yalnız uygulamanın kapısıdır, veriyi korumaz. Güvenlik sorusuyla sıfırlanabilmesi bu yüzden kabul edildi; yanlış cevap sınırı yoktur.
 - Şifresiz hesap şifreli hesabın klasörünü, anahtarlarını, cihaz kayıtlarını ve Demo'yu açamaz; şifreli hesap da şifresiz hesaba yazmaz. İki tür birbirine dönüştürülmez ve birleştirilmez.
@@ -47,7 +47,7 @@ CSPRNG için işletim sisteminin güvenli rastgele sayı kaynağı veya .NET `Ra
 
 Müzik/video büyük olduğundan komple RAM'e alınmaz. Medya oynatıcı random seek gerektirir; sırf sıralı akış şifreleme bu kullanım için yeterli değildir.
 
-**[TEKNİK KARAR] (Aşama 7, kullanıcı onaylı):** Müzik dosyaları için Google Tink'in yayımlanmış ve akademik olarak incelenmiş `AES256_GCM_HKDF_1MB` akış şifrelemesi uygulandı. Dosya anahtarı Master Key ile sarılır; dosya, hesap ve dosya UUID'sine bağlanır. Parça değişikliği, sıra değişimi ve eksik son saptanır. **[DOĞRULAMA]** Aşağıdaki yayın koşulları tamamlanmadan şifreli hesaplarda müzik yayımlanmaz. Biçim, sınırlar ve inceleme listesi: `docs/security/Sifreli_Muzik_Bicimi.md`.
+**[TEKNİK KARAR] (Aşama 7, kullanıcı onaylı):** Müzik dosyaları için Google Tink'in yayımlanmış ve akademik olarak incelenmiş `AES256_GCM_HKDF_1MB` akış şifrelemesi uygulandı. Video ve Canvas aynı biçimi kullanır. Dosya anahtarı Master Key ile sarılır; dosya, hesap UUID'sine, dosya UUID'sine ve türüne bağlanır. Parça değişikliği, sıra değişimi ve eksik son saptanır. **[DOĞRULAMA]** Aşağıdaki yayın koşulları tamamlanmadan şifreli hesaplarda müzik yayımlanmaz. Biçim, sınırlar ve inceleme listesi: `docs/security/Sifreli_Muzik_Bicimi.md`.
 
 **[ONAYLANDI — 23.12.2026] Şifreli medyanın yayın koşulları.** Önceki "bağımsız inceleme şarttır" kuralının yerine geçer. Mulip'in çevresinde incelemeyi yapabilecek bağımsız bir uzman olmadığı için kullanıcı bu kararı riskini bilerek verdi.
 
@@ -64,9 +64,9 @@ Bu bir dosya formatı/protokol tasarımıdır; kodlama aracı kendi başına kri
 
 Libsodium SecretStream, sıralı ve doğrulanmış yedekleme akışı için adaydır; rastgele erişimli müzik/video kapsayıcısı yerine kullanılmaz. Her mesaj/parça doğrulanır; yedekleme biçiminde son etiket ve akışın kesilme kontrolü kullanılır.
 
-**[TEKNİK KARAR] (Aşama 8, kullanıcı onaylı):** Gerçek hesaplardaki kapak ve fotoğraflar, hesap kayıtlarını koruyan mevcut `EncryptedBlob` biçimiyle `Artwork/{UUID}.jpg.enc` dosyalarında saklanır; hesaba ve görselin kimliğine bağlıdır. Çözülmüş görsel diske yazılmaz, hesap kilitlenince önbellekten bırakılır ve Windows medya kutusuna verilmez. Görsellerin ikinci kopyası tutulmaz; bozulan görsel onarılamaz, yalnız bildirilir. Müzik dosyaları bu kararın dışındadır.
+**[TEKNİK KARAR] (Aşama 8, kullanıcı onaylı):** Gerçek hesaplardaki kapak ve fotoğraflar, hesap kayıtlarını koruyan mevcut `EncryptedBlob` biçimiyle `Artwork/{UUID}.jpg.enc` dosyalarında saklanır; hesaba ve görselin kimliğine bağlıdır. Çözülmüş görsel diske yazılmaz, hesap kilitlenince önbellekten bırakılır ve Windows medya kutusuna verilmez. Görsellerin ikinci kopyası tutulmaz; bozulan görsel onarılamaz, yalnız bildirilir. Müzik ve video ayrı biçimdedir (yukarıdaki Tink kararı).
 
-**[TEKNİK KARAR] (Aşama 9, kullanıcı onaylı):** Gerçek hesaplarda söz metinleri, görsellerle aynı `EncryptedBlob` biçimiyle `Lyrics/{UUID}.json.enc` dosyalarındadır. Video ve Canvas, müzik gibi, §5'teki yayın koşulları tamamlanana kadar hesaplara eklenemez (`IWorkspace.Videos` boştur).
+**[TEKNİK KARAR] (Aşama 9, kullanıcı onaylı):** Gerçek hesaplarda söz metinleri, görsellerle aynı `EncryptedBlob` biçimiyle `Lyrics/{UUID}.json.enc` dosyalarındadır.
 
 ## 6. Kurtarma anahtarı
 
@@ -130,6 +130,11 @@ Medya ve kayıt tutarlılığı: medya dosyası güvenli şekilde hazır olmadan
 
 **[TEKNİK KARAR — 16.12.2026]** Şifreli JSON dosyaları yerinde değiştirilmez: yeni dosyalar ve ikinci kopyaları yazılır, kayıt manifest değişince geçerli olur, işlem günlüğü yarım kalan artıkları bulur. Her yazımda yeni DEK üretilir; sarılı DEK manifestte değil dosyanın içindedir. Ayrıntılar ve bağımsız inceleme listesi: `docs/security/Hesap_ve_Sifreli_Depolama_Notlari.md`. Bu karar müzik/video kapsayıcısını kapsamaz.
 
+**[TEKNİK KARAR — 28.12.2026, kullanıcı onaylı] Müzik ve video dosyalarının yazılması.**
+- Sıra: geçici şifreli dosya → diske aktarma → dosyayı diskten çözüp SHA-256 özetini kaynakla karşılaştırma → asıl ad → kütüphane kaydı. Kayıt başarısız olursa dosya silinir. İkinci kopya tutulmaz.
+- `header` biçim sürümü 1 veya 2'dir. İlk medya dosyasından **önce** 2 yazılır ve imzası yenilenir. Sürüm 2'yi tanımayan Mulip 1.0.1 ve öncesi hesabı açmaz; böylece müziği kayıp sanıp kaydı bozamaz.
+- Tam kontrol bütün medya parçalarını çözerek doğrular; eksik, bozuk ve sahipsiz dosyayı bildirir, hiçbirini kendiliğinden silmez.
+
 ## 11. Veri bütünlüğü kontrolü ve onarım
 
 - Her açılışta hafif kontrol; haftalık kapsamlı kontrol; kullanıcı tarafından başlatılan tam kontrol; çökme/disk sorunu sonrasında etkilenen dosyalar öncelikli kontrol edilir.
@@ -154,7 +159,8 @@ Kapsayıcı sürümlüdür. Yeni yazılım eski yedeği kopya üzerinde okuyup t
 
 **[TEKNİK KARAR — 17.12.2026, Aşama 11]**
 - Yedek için SecretStream kullanılmadı: hesabın dosyaları zaten şifrelidir, ikinci bir şifreleme katmanı eklenmez. JSON bu yüzden sıkıştırılmaz.
-- Yeni hesaba yalnız DEK'i yeniden sarmak yetmez; dosyaların içeriği de hesap UUID'sine bağlıdır. Dosyalar bellekte çözülüp yeni hesap için yeniden şifrelenir. Müzik ve video bağlandığında da aynı yol gerekecektir ve büyük kütüphanede süre alır.
+- Yeni hesaba yalnız DEK'i yeniden sarmak yetmez; dosyaların içeriği de hesap UUID'sine bağlıdır. Dosyalar bellekte çözülüp yeni hesap için yeniden şifrelenir. Müzik ve video da aynı yoldan parça parça geçer; çözülmüş hâli diske yazılmaz ve büyük kütüphanede süre alır.
+- Medya içeren yedeğin biçim sürümü 2'dir; içermeyen yedek sürüm 1 kalır ve eski Mulip de onu açar. Bozuk medya yedeğe girmez, sayısı bildirilir (28.12.2026).
 - Yedekte yalnız yedekleme parolası zarfı bulunur. Ayrıntılar ve inceleme listesi: `docs/security/Yedek_Bicimi.md`.
 
 **[TEKNİK KARAR — 18.12.2026, Aşama 13] Şifresiz hesap dosyaları ve `.mylibrary-open`.**
@@ -178,7 +184,7 @@ Parola değişikliği yalnızca Master Key zarfını yeniden oluşturur. Master 
 “Başka cihazda devam et” hesap silme seçeneğinde önce `.mylibrary` oluşturulur ve bütünlüğü doğrulanır. Yedekleme başarısızsa yerel hesap korunur; başarılı olursa kullanıcıdan son onay alınır ve yerel hesap kaldırılır. “Bir daha kullanmayacağım” seçeneğinde kullanıcı doğrulanır, geri alınamaz işlem onayı alınır ve yerel hesap/kayıt defteri girdisi kaldırılır. SSD veya dosya sistemi anlık görüntülerinden adli düzeyde kesin silme garantisi verilmez.
 
 **[TEKNİK KARAR — 17.12.2026, Aşama 12, kullanıcı onaylı]**
-- **Anahtar yenilemede DEK'ler yeniden sarılmaz; dosyalar yeni DEK ile baştan şifrelenir.** Eski Master Key'i bilen biri eski DEK'leri de bilir; yalnız yeniden sarmak eski dosyaları ona açık bırakırdı. Müzik ve video hesaplara bağlanınca büyük dosyalar için bu karar yeniden değerlendirilmelidir.
+- **Anahtar yenilemede DEK'ler yeniden sarılmaz; dosyalar yeni DEK ile baştan şifrelenir.** Eski Master Key'i bilen biri eski DEK'leri de bilir; yalnız yeniden sarmak eski dosyaları ona açık bırakırdı. Müzik ve video için de aynı karar geçerlidir (28.12.2026): dosyalar baştan şifrelenir. Bu uzun sürer ve hesabın boyu kadar boş yer ister; ekran bunu önceden söyler. Medya içindeki bozukluk da yenilemeyi durdurur.
 - Ana parola ve yedekleme parolası sorulur, ikisi de aynı kalır. Kurtarma anahtarı yenilenir; kullanıcı onu sakladığını onaylamadan iş başlamaz.
 - Bozuk dosya varsa yenileme başlamaz. `Recovery` içindeki eski kopyalar yeni anahtara taşınmaz ve silinir; kullanıcıya önceden söylenir.
 - Eski yedekler tanınsın diye hesabın şifreli `former-keys` belgesinde eski anahtarın HKDF-SHA-256 özeti durur; özetten anahtar elde edilemez.

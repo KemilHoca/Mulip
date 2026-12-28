@@ -14,7 +14,7 @@ internal sealed class NewerFormatException() : Exception("Dosya daha yeni bir Mu
 /// <remarks>
 /// Düzen: imza(8) sürüm(2) anahtar sürümü(4) dosya kimliği(16) | nonce(12) sarılı DEK(48) | nonce(12) içerik etiket(16).
 /// İlk 30 bayt, hesap kimliği ve dosya türü doğrulanan bağlama (AAD) girer; dosyalar yer değiştiremez.
-/// Müzik ve video için uygun değildir: rastgele erişimli medya biçimi ayrı güvenlik incelemesi ister.
+/// Müzik ve video için uygun değildir; onlar parça parça şifrelenir (<see cref="EncryptedMedia"/>).
 /// </remarks>
 internal static class EncryptedBlob
 {

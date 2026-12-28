@@ -95,7 +95,7 @@ Akademik çekirdek, nihai ürünün atılacak bir demosu değil; aynı mimari ve
 - Dinlenme sayısına göre sıralama; sanatçı, albüm ve liste istatistikleri.
 - Hesaplara şifreli profil fotoğrafı (Belge 04 §7).
 - Kabul kapısı: tekrar/seek süre hesabı, saat dilimi davranışı, indeks kurtarma ve manuel kuyruk önceliği.
-- Gerçek hesaplara müzik eklenemediği için (Belge 03 §5) orada dinleme, istatistik ve öneri henüz oluşmaz; yapıları şifreli ve testlidir.
+- Dinleme, istatistik ve öneri yapıları gerçek hesaplarda şifreli ve testlidir.
 
 ### Aşama 11 — Yedekleme ve birleştirme
 
@@ -107,7 +107,7 @@ Akademik çekirdek, nihai ürünün atılacak bir demosu değil; aynı mimari ve
 
 - Belge 01 §16: tek şarkı ses dosyası, toplu işlem ZIP ve rapor.
 - Kalıcı işlem geçmişi (Belge 03 §17).
-- Gerçek hesaplarda müzik ve video bulunmadığı için (Belge 03 §5) yedek şimdilik kayıtları, görselleri, sözleri ve geçmişi taşır. Büyük dosya desteği yapay dosyalarla denendi.
+- Yedek; kayıtları, görselleri, sözleri, geçmişi ve Aşama 14'ten beri müzik, video ve Canvas'ı taşır.
 
 ### Aşama 12 — Yayın kalitesi ve dağıtım
 
@@ -126,6 +126,13 @@ Akademik çekirdek, nihai ürünün atılacak bir demosu değil; aynı mimari ve
 - Belge 01 §3.1 ve §17'deki 18.12.2026 kararları: sihirbazda "Hesabı şifrele", isteğe bağlı parola ve güvenlik sorusu, açılışta hesap listesi, şifresiz hesapta müzik/video ve dışa aktarma, `.mylibrary-open` yedeği, birleştirme ve geri yükleme.
 - Şifreli hesabın kodu değişmez; şifreli hesapların hiç düz metin dosya yazmadığı güvenlik testleri sürer.
 - Kabul kapısı: şifresiz hesapta içe aktarma ve oynatma; yedeğin kurcalanınca "bozuk" sayılması; birleştirmenin her adımında kesintide eski veya yeni hesabın bütün kalması; şifreli ↔ şifresiz birleştirmenin reddedilmesi; Demo ve şifreli hesap izolasyonu.
+
+### Aşama 14 — Şifreli hesaplarda müzik ve video
+
+- Belge 01 §3.1'deki 28.12.2026 kararı; teknik yol Belge 02 §10.4, koşullar Belge 03 §5.
+- Bu aşama sürerken başka yeni özellik eklenmez.
+- Kabul kapısı: Tink ile iki yönlü uyumluluk; bozma, kesme, yer değiştirme ve başka hesaba taşıma; her yazma adımında ani kapanma; diskte tanınabilir şifresiz içerik bulunmaması; çözülen sesin ve görüntünün şifresiz hesaptakiyle aynı olması; 1.0.1'in yeni hesabı açmaması; ayrı oturumda kod incelemesi; kullanıcının yaklaşık 1 haftalık denemesi.
+  - **Yazıldı ve ayrı oturumda incelendi (28.12.2026).** Bulgular, ölçümler ve sınırlar: `docs/security/Sifreli_Muzik_Bicimi.md`. **Açık kalanlar:** kullanıcının denemesi, gerçek elektrik kesintisi ve çıkarılan disk, gerçek Mac ve Linux bilgisayar. Bağımsız uzman incelemesi yapılmadı.
 
 ## 3. Üniversite değerlendirme ölçütleriyle eşleştirme
 

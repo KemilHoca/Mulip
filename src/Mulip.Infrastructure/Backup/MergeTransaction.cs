@@ -8,14 +8,16 @@ using Mulip.Infrastructure.Storage;
 
 namespace Mulip.Infrastructure.Backup;
 
-/// <param name="Files">Yedekten alınacak görsel ve sözler.</param>
+/// <param name="Files">Yedekten alınacak görsel, söz, müzik, video ve Canvas dosyaları.</param>
 /// <param name="Obsolete">Birleştirmeden sonra hiçbir kaydın kullanmadığı dosyalar.</param>
+/// <param name="ChangesAccountFormat">Hesaba ilk kez müzik veya video girecek; eski Mulip onu artık açamayacak.</param>
 internal sealed record PreparedMerge(
-    BackupReader Backup, AccountContent Content, MergeReport Report, IReadOnlyList<ManagedFile> Files, IReadOnlyList<ManagedFile> Obsolete)
+    BackupReader Backup, AccountContent Content, MergeReport Report, IReadOnlyList<AccountFile> Files, IReadOnlyList<AccountFile> Obsolete,
+    bool ChangesAccountFormat)
     : IPreparedMerge;
 
 /// <summary>Uygulanan birleştirmenin dosyaları. Yalnız kimlik içerir; çökmeden sonra artıkları bulmaya yarar.</summary>
-internal sealed record MergeJournal(string Staging, IReadOnlyList<ManagedFile> Files);
+internal sealed record MergeJournal(string Staging, IReadOnlyList<AccountFile> Files);
 
 /// <summary>
 /// Birleştirmeyi bölünmez uygular: hazırlık klasörü → anlık görüntü → günlük → yeni dosyalar → tek kasa kaydı → temizlik.
@@ -36,36 +38,31 @@ internal static class MergeTransaction
         try
         {
             Directory.CreateDirectory(staging);
-            var (artwork, lyrics) = account.OpenStores(staging);
-            for (var i = 0; i < merge.Files.Count; i++)
+            var prepared = account.OpenStores(staging);
+            var (total, done) = (Math.Max(1, merge.Files.Sum(merge.Backup.SizeOf)), 0L);
+            foreach (var file in merge.Files)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                var file = merge.Files[i];
-                var store = file.Kind == ManagedFileKind.Lyrics ? lyrics : artwork;
-                store.Save(file.Id, merge.Backup.Read(KindOf(file), "", file.Id) ?? throw new BackupException(BackupError.Damaged));
-                store.Open(file.Id).Dispose();
-                progress?.Report(0.9 * (i + 1) / merge.Files.Count);
+                prepared.Save(file, merge.Backup.ExtensionOf(file), () => merge.Backup.Open(file), cancellationToken);
+                done += merge.Backup.SizeOf(file);
+                progress?.Report(0.9 * done / total);
             }
 
             stepReached?.Invoke("staging");
             await account.Vault.SnapshotAsync().ConfigureAwait(false);
             stepReached?.Invoke("snapshot");
             cancellationToken.ThrowIfCancellationRequested();
+            if (merge.Files.Any(file => file.IsMedia))
+            {
+                account.EnsureMediaFormat();
+            }
 
             await AtomicFileWriter.WriteAsync(
                 Path.Combine(account.Folder, JournalFile), JsonSerializer.SerializeToUtf8Bytes(journal, MulipJson.Options), CancellationToken.None).ConfigureAwait(false);
             stepReached?.Invoke("journal");
             foreach (var file in merge.Files)
             {
-                if (file.Kind == ManagedFileKind.Lyrics)
-                {
-                    account.LyricsStore.TakeFrom(lyrics, file.Id);
-                }
-                else
-                {
-                    account.ArtworkStore.TakeFrom(artwork, file.Id);
-                }
-
+                account.Files.TakeFrom(prepared, file);
                 stepReached?.Invoke("file");
             }
 
@@ -95,7 +92,7 @@ internal static class MergeTransaction
             return;
         }
 
-        IReadOnlyList<ManagedFile> files = [];
+        IReadOnlyList<AccountFile> files = [];
         if (File.Exists(journalPath))
         {
             var library = await new EncryptedLibraryRepository(account.Vault).LoadAsync().ConfigureAwait(false);
@@ -105,12 +102,7 @@ internal static class MergeTransaction
                 return;
             }
 
-            var used = library.Data.AllFiles().ToHashSet();
-            if (account.Profile.PhotoId is { } photo)
-            {
-                used.Add(new ManagedFile(ManagedFileKind.Artwork, photo));
-            }
-
+            var used = AccountFileStores.UsedBy(library.Data, account.Profile.PhotoId).ToHashSet();
             files = [.. ReadJournal(await File.ReadAllBytesAsync(journalPath).ConfigureAwait(false)).Where(file => !used.Contains(file))];
         }
 
@@ -151,11 +143,13 @@ internal static class MergeTransaction
         }
     }
 
-    private static IReadOnlyList<ManagedFile> ReadJournal(byte[] content)
+    private static IReadOnlyList<AccountFile> ReadJournal(byte[] content)
     {
         try
         {
-            return JsonSerializer.Deserialize<MergeJournal>(content, MulipJson.Options)?.Files ?? [];
+            // Günlük şifresizdir; birleştirmenin hiç yazmadığı bir tür görülürse hesabın açılması engellenmez.
+            return [.. (JsonSerializer.Deserialize<MergeJournal>(content, MulipJson.Options)?.Files ?? [])
+                .Where(file => file.IsMedia || file.Kind is BackupFileKind.Artwork or BackupFileKind.Lyrics)];
         }
         catch (JsonException)
         {
@@ -163,13 +157,13 @@ internal static class MergeTransaction
         }
     }
 
-    private static void TryCleanUp(AccountSession account, string? staging, IReadOnlyList<ManagedFile> unused)
+    private static void TryCleanUp(AccountSession account, string? staging, IReadOnlyList<AccountFile> unused)
     {
         try
         {
             foreach (var file in unused)
             {
-                _ = file.Kind == ManagedFileKind.Lyrics ? account.LyricsStore.Delete(file.Id) : account.ArtworkStore.Delete(file.Id);
+                account.Files.Delete(file);
             }
 
             if (staging is not null && Directory.Exists(staging))
@@ -184,7 +178,4 @@ internal static class MergeTransaction
             // Günlük yerinde kalır; temizlik hesap yeniden açılınca tamamlanır.
         }
     }
-
-    public static BackupFileKind KindOf(ManagedFile file) =>
-        file.Kind == ManagedFileKind.Lyrics ? BackupFileKind.Lyrics : BackupFileKind.Artwork;
 }

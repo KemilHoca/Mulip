@@ -4,6 +4,7 @@ using Mulip.Application.Import;
 using Mulip.Application.Storage;
 using Mulip.Core.Library;
 using Mulip.Core.Lyrics;
+using Mulip.Infrastructure.Audio;
 
 namespace Mulip.Infrastructure.Media;
 
@@ -15,7 +16,7 @@ public sealed class AudioExporter(FfmpegRunner ffmpeg) : IAudioExporter
     static AudioExporter() => AtlDefaults.Apply();
 
     public async Task<IReadOnlyList<ExportField>> ExportAsync(
-        string source, string target, MusicFormat format, SongTags tags, IProgress<double>? progress = null, CancellationToken cancellationToken = default)
+        MediaInput source, string target, MusicFormat format, SongTags tags, IProgress<double>? progress = null, CancellationToken cancellationToken = default)
     {
         if (CopiedFormatOf(source) == format)
         {
@@ -35,7 +36,8 @@ public sealed class AudioExporter(FfmpegRunner ffmpeg) : IAudioExporter
                     "-map", "0:a:0", "-map_metadata", "-1",
 
                     // FFmpeg kendi adını yazmaz; WAV'da bu etiket, ATL'nin zengin etiket eklemesini engelliyordu.
-                    "-fflags", "+bitexact", "-flags:a", "+bitexact", .. encoding, $"file:{target}"],
+                    "-fflags", "+bitexact", "-flags:a", "+bitexact", .. TailOf(source), .. encoding, $"file:{target}"],
+                source,
                 position => progress?.Report(probed.Duration > TimeSpan.Zero ? Math.Clamp(position / probed.Duration, 0, 1) : 0),
                 cancellationToken).ConfigureAwait(false);
         }
@@ -51,6 +53,8 @@ public sealed class AudioExporter(FfmpegRunner ffmpeg) : IAudioExporter
         return missing;
     }
 
+    private static string[] TailOf(MediaInput source) => Mp3Audio.TailFilter(source).TrimEnd(',') is { Length: > 0 } filter ? ["-af", filter] : [];
+
     private async Task<bool> HasArtworkAsync(string path, byte[] artwork, CancellationToken cancellationToken)
     {
         var copy = $"{path}.jpg";
@@ -60,6 +64,7 @@ public sealed class AudioExporter(FfmpegRunner ffmpeg) : IAudioExporter
                 ["-nostdin", "-hide_banner", "-v", "error", "-n", "-progress", "pipe:1", "-nostats",
                     .. FfmpegRunner.Input(path, FfmpegRunner.AudioFormats),
                     "-map", "0:v:0", "-c:v", "copy", "-frames:v", "1", "-update", "1", "-f", "image2", $"file:{copy}"],
+                MediaInput.File(path),
                 _ => { }, cancellationToken).ConfigureAwait(false);
             return (await File.ReadAllBytesAsync(copy, cancellationToken).ConfigureAwait(false)).AsSpan().SequenceEqual(artwork);
         }
@@ -73,11 +78,12 @@ public sealed class AudioExporter(FfmpegRunner ffmpeg) : IAudioExporter
         }
     }
 
-    private async Task RunAsync(IEnumerable<string> arguments, Action<TimeSpan> onProgress, CancellationToken cancellationToken)
+    private async Task RunAsync(
+        IEnumerable<string> arguments, MediaInput source, Action<TimeSpan> onProgress, CancellationToken cancellationToken)
     {
         try
         {
-            await ffmpeg.RunAsync("ffmpeg", arguments, onProgress, cancellationToken).ConfigureAwait(false);
+            await ffmpeg.RunAsync("ffmpeg", arguments, source, onProgress, cancellationToken).ConfigureAwait(false);
         }
         catch (MediaException exception) when (exception.Message.Contains("No space left", StringComparison.OrdinalIgnoreCase))
         {
@@ -85,7 +91,7 @@ public sealed class AudioExporter(FfmpegRunner ffmpeg) : IAudioExporter
         }
     }
 
-    private static MusicFormat? CopiedFormatOf(string source) => Path.GetExtension(source) switch
+    private static MusicFormat? CopiedFormatOf(MediaInput source) => source.Extension switch
     {
         ArchiveFormat.Flac => MusicFormat.Flac,
         ArchiveFormat.Mp3 => MusicFormat.Mp3,
@@ -105,11 +111,28 @@ public sealed class AudioExporter(FfmpegRunner ffmpeg) : IAudioExporter
         _ => throw new ArgumentOutOfRangeException(nameof(format)),
     };
 
-    private static async Task CopyAsync(string source, string target, CancellationToken cancellationToken)
+    private static async Task CopyAsync(MediaInput source, string target, CancellationToken cancellationToken)
     {
-        await using var input = new FileStream(source, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 20, useAsync: true);
+        await using var input = Read(source.Open);
         await using var output = new FileStream(target, FileMode.CreateNew, FileAccess.Write, FileShare.None, 1 << 20, useAsync: true);
-        await input.CopyToAsync(output, cancellationToken).ConfigureAwait(false);
+        var buffer = new byte[1 << 20];
+        while (Read(() => input.Read(buffer)) is var count and > 0)
+        {
+            await output.WriteAsync(buffer.AsMemory(0, count), cancellationToken).ConfigureAwait(false);
+        }
+
+        // Okunamayan şarkı yalnız kendisi başarısız olur; hedefe yazılamaması ise bütün işi durdurur.
+        static T Read<T>(Func<T> action)
+        {
+            try
+            {
+                return action();
+            }
+            catch (Exception exception) when (exception is IOException or InvalidDataException or UnauthorizedAccessException)
+            {
+                throw new MediaException(ImportError.SourceUnreadable, inner: exception);
+            }
+        }
     }
 
     private static List<ExportField> Write(string path, MusicFormat format, SongTags tags)

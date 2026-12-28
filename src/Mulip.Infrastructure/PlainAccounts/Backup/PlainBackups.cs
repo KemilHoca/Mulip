@@ -275,6 +275,12 @@ public sealed class PlainBackups(TimeProvider clock) : IPlainBackups
                 }
                 catch (Exception exception) when (exception is FileNotFoundException or DirectoryNotFoundException or UnauthorizedAccessException)
                 {
+                    // Disk çıkarıldıysa kalan bütün dosyalar "eksik" görünürdü; o yedek geçerli sayılmaz.
+                    if (!File.Exists(PlainAccountDocument.PathIn(account.Folder)))
+                    {
+                        throw new IOException("Hesap klasörüne erişilemiyor.", exception);
+                    }
+
                     skipped++;
                     continue;
                 }

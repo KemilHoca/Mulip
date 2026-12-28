@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Mulip.Application.Import;
 using Mulip.Application.Videos;
 using Mulip.Core.Library;
 using Mulip.Infrastructure.Audio;
@@ -151,7 +152,7 @@ public sealed class VideoPlayerTests : IDisposable
     }
 
     private VideoRequest Request(double rate, double seconds, bool hasAudio) =>
-        new(Clip, new VideoInfo(64, 36, rate, hasAudio, TimeSpan.FromSeconds(seconds), 1));
+        new(MediaInput.File(Clip), new VideoInfo(64, 36, rate, hasAudio, TimeSpan.FromSeconds(seconds), 1));
 
     private void CreateClip(string video, string? audio = null)
     {

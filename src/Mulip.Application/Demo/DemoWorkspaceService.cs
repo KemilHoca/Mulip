@@ -92,11 +92,6 @@ public sealed class DemoWorkspaceService(
     private async Task<IReadOnlyDictionary<string, DemoMediaFiles>> InstallMediaAsync(CancellationToken cancellationToken)
     {
         var installed = new Dictionary<string, DemoMediaFiles>();
-        if (workspace.Media is not { } store)
-        {
-            return installed;
-        }
-
         try
         {
             foreach (var track in media.Tracks)
@@ -111,13 +106,9 @@ public sealed class DemoWorkspaceService(
                 }
 
                 await using var audio = media.OpenAudio(track);
-                var workFile = store.CreateWorkFile(ArchiveFormat.Flac);
-                await using (var target = File.Create(workFile))
-                {
-                    await audio.CopyToAsync(target, cancellationToken);
-                }
-
-                store.Commit(workFile, files.AudioId, ArchiveFormat.Flac);
+                await using var work = workspace.Media.CreateWork(ArchiveFormat.Flac);
+                await Task.Run(() => work.Write(audio), cancellationToken);
+                workspace.Media.Commit(work, files.AudioId, ArchiveFormat.Flac);
                 installed[track.Name] = files with { SizeBytes = audio.Length };
             }
 
@@ -135,7 +126,7 @@ public sealed class DemoWorkspaceService(
     {
         foreach (var file in files)
         {
-            workspace.Media?.Delete(file.AudioId);
+            workspace.Media.Delete(file.AudioId);
             workspace.Artwork.Delete(file.ArtworkId);
         }
     }

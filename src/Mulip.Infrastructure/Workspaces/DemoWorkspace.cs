@@ -25,7 +25,7 @@ public sealed class DemoWorkspace(MulipDataPaths paths) : IWorkspace, IWorkspace
 {
     public bool IsDemo => true;
 
-    IMediaStore? IWorkspace.Media => Media;
+    IMediaStore IWorkspace.Media => Media;
 
     public ILibraryRepository Library { get; } = new JsonLibraryRepository(paths);
 
@@ -39,7 +39,7 @@ public sealed class DemoWorkspace(MulipDataPaths paths) : IWorkspace, IWorkspace
 
     public IVideoStore Videos { get; } = new DemoVideoStore(paths);
 
-    IVideoStore? IWorkspace.Videos => Videos;
+    IVideoStore IWorkspace.Videos => Videos;
 
     public IPlaybackStateStore PlaybackState { get; } = new JsonPlaybackStateStore(paths.DemoPlaybackFile);
 

@@ -260,8 +260,6 @@ This key opens your account without a password. Do not share it.</value></data>
   <data name="Song_Technical" xml:space="preserve"><value>Source: {0} · Mulip copy: {1}</value></data>
   <data name="Song_AlbumTrack" xml:space="preserve"><value>{0} (disc {1}, track {2})</value></data>
   <data name="Form_DurationFromFile" xml:space="preserve"><value>The duration comes from the music file.</value></data>
-  <data name="Import_AccountTitle" xml:space="preserve"><value>Music files cannot be added to this account yet</value></data>
-  <data name="Import_AccountText" xml:space="preserve"><value>Music files cannot be added to encrypted accounts yet; encrypted music storage is being prepared. You can add your music to an unencrypted account or to the demo. Song details can still be entered here in the Library.</value></data>
   <data name="Import_NoFfmpegTitle" xml:space="preserve"><value>The conversion tool (FFmpeg) was not found</value></data>
   <data name="Import_NoFfmpegText" xml:space="preserve"><value>Run this command once in the project folder, then restart the app:</value></data>
   <data name="Import_PickFiles" xml:space="preserve"><value>Choose Files</value></data>
@@ -430,7 +428,6 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Tray_VolumeDown" xml:space="preserve"><value>Volume down</value></data>
   <data name="Settings_CloseToTray" xml:space="preserve"><value>Close button (X) minimizes Mulip to the system tray</value></data>
   <data name="Settings_CloseToTrayHint" xml:space="preserve"><value>Music keeps playing. To quit, right-click the tray icon and choose Exit.</value></data>
-  <data name="Playback_AccountNoFile" xml:space="preserve"><value>Music files cannot be added to encrypted accounts yet; encrypted music storage is being prepared. You can play your music in an unencrypted account or in the demo.</value></data>
   <data name="Nav_Artists" xml:space="preserve"><value>Artists</value></data>
   <data name="Nav_Albums" xml:space="preserve"><value>Albums</value></data>
   <data name="Nav_Playlists" xml:space="preserve"><value>Playlists</value></data>
@@ -728,7 +725,6 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Video_Add" xml:space="preserve"><value>Add Video</value></data>
   <data name="Video_Search" xml:space="preserve"><value>Search videos</value></data>
   <data name="Video_Empty" xml:space="preserve"><value>No videos yet. Add a concert or a clip and link it to your songs.</value></data>
-  <data name="Video_AccountClosed" xml:space="preserve"><value>Videos cannot be added to encrypted accounts yet; encrypted video storage is being prepared. You can add your videos to an unencrypted account or to the demo.</value></data>
   <data name="Video_NoTools" xml:space="preserve"><value>FFmpeg, which videos need, was not found.</value></data>
   <data name="Video_NoEncoder" xml:space="preserve"><value>Adding videos and Canvas needs the H.264 encoder of a graphics card, and none was found on this computer. Videos already added can be played.</value></data>
   <data name="Video_NoVideo" xml:space="preserve"><value>The file has no supported video in it.</value></data>
@@ -1061,7 +1057,6 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Export_Done" xml:space="preserve"><value>File saved</value></data>
   <data name="Export_Failed" xml:space="preserve"><value>The file could not be saved. Check that you can write to the folder and have free space.</value></data>
   <data name="Export_Nothing" xml:space="preserve"><value>There are no plays to export in this period.</value></data>
-  <data name="Home_OpenLibrary" xml:space="preserve"><value>Go to library</value></data>
   <data name="Welcome_Restore" xml:space="preserve"><value>Restore from Backup</value></data>
   <data name="Account_NotEnoughSpace" xml:space="preserve"><value>There is not enough free disk space.</value></data>
   <data name="Account_Cancelled" xml:space="preserve"><value>The operation was cancelled. Nothing was changed.</value></data>
@@ -1144,6 +1139,7 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Merge_NameDeleted" xml:space="preserve"><value>{0}: {1} (permanent deletion)</value></data>
   <data name="Merge_NameTrashed" xml:space="preserve"><value>{0}: {1} (Trash)</value></data>
   <data name="Merge_More" xml:space="preserve"><value>and {0} more</value></data>
+  <data name="Merge_ChangesFormat" xml:space="preserve"><value>The account will move to the new format; Mulip 1.0.1 and older will no longer be able to open it.</value></data>
   <data name="Merge_Total" xml:space="preserve"><value>{0} → {1}</value></data>
   <data name="Merge_AddedCount" xml:space="preserve"><value>{0} added</value></data>
   <data name="Merge_UpdatedCount" xml:space="preserve"><value>{0} updated</value></data>
@@ -1191,6 +1187,7 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="MusicExport_NothingExported" xml:space="preserve"><value>No song could be exported.</value></data>
   <data name="MusicExport_NotEnoughSpace" xml:space="preserve"><value>There is not enough free space on the disk you chose.</value></data>
   <data name="MusicExport_StorageFailed" xml:space="preserve"><value>The file could not be written. Check the disk and folder permission.</value></data>
+  <data name="MusicExport_InsideAccount" xml:space="preserve"><value>Files cannot be exported into the account’s own folder. Choose another place.</value></data>
   <data name="MusicExport_Partial" xml:space="preserve"><value>{0} of {1} songs were exported: {2}. The others and the reasons are in the report inside the ZIP.</value></data>
   <data name="MusicExport_DoneMany" xml:space="preserve"><value>{0} songs exported: {1}.</value></data>
   <data name="MusicExport_DoneOne" xml:space="preserve"><value>Exported: {0}.</value></data>
@@ -1369,6 +1366,7 @@ A new folder is created there. The old folder is deleted after the files are cop
   <data name="Account_RenewNotes" xml:space="preserve"><value>• Your passwords stay the same and a new recovery key is shown. The old recovery key can no longer open this account.
 • Old backups still open with their old passwords and can be merged with this account.
 • If someone knows your password, change it as well.
+• Music and videos are encrypted again too. With a large library this takes long and needs as much free space as the account.
 • Old copies kept before the last merge or set aside because of damage (Recovery folder) are deleted.</value></data>
   <data name="Account_RenewStart" xml:space="preserve"><value>Renew Key</value></data>
   <data name="Account_Renewing" xml:space="preserve"><value>Renewing the master encryption key</value></data>
@@ -1425,8 +1423,10 @@ Size: {1}
   <data name="Backup_ErrorDifferentKind" xml:space="preserve"><value>An encrypted account and an unencrypted account's backup cannot be merged. You can restore this backup as a separate account.</value></data>
   <data name="Shell_CloseAccount" xml:space="preserve"><value>Close account</value></data>
   <data name="Create_Encrypt" xml:space="preserve"><value>Encrypt the account</value></data>
-  <data name="Create_EncryptHint" xml:space="preserve"><value>Records are stored encrypted on disk; nobody can read them without the password.</value></data>
-  <data name="Create_EncryptWarning" xml:space="preserve"><value>You cannot add songs or videos to an encrypted account yet: music encryption is not ready. If you want to listen to music, clear this box.</value></data>
+  <data name="Create_EncryptHint" xml:space="preserve"><value>Your records, music and videos are stored encrypted on disk; nobody can open them without the password.</value></data>
+  <data name="Create_EncryptNote" xml:space="preserve"><value>The encryption has not been reviewed by an independent expert. Do not delete the original files of the music and videos you add.</value></data>
+  <data name="Confirm_FirstMediaTitle" xml:space="preserve"><value>Adding music or video to this account for the first time</value></data>
+  <data name="Confirm_FirstMediaText" xml:space="preserve"><value>The account will change to a new format; Mulip 1.0.1 and older versions will no longer open it. The encryption has not been reviewed by an independent expert, so do not delete the original files of what you add.</value></data>
   <data name="Create_PlainNote" xml:space="preserve"><value>This account is not encrypted; your music and records are kept as normal files on your computer.</value></data>
   <data name="Create_StagePlain" xml:space="preserve"><value>Password (optional)</value></data>
   <data name="Plain_AccountIsPlain" xml:space="preserve"><value>This account is not encrypted</value></data>

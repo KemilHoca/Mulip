@@ -171,8 +171,6 @@ public sealed partial class CollectionActions(
     [RelayCommand]
     private void Play(CollectionCard card) => songs.PlayAll(SongsOf(card.Kind, card.Id), isShuffled: false, card.PlaySource);
 
-    public bool CanExport => songs.Exports.IsAvailable;
-
     [RelayCommand]
     private Task ExportAsync(CollectionCard card) => songs.Exports.RunAsync(SongsOf(card.Kind, card.Id), card.Title);
 

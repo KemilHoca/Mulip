@@ -20,6 +20,7 @@ internal sealed class FrameReader : IDisposable
 
     private readonly FfmpegRunner _ffmpeg;
     private readonly Process _process;
+    private readonly PipeFeeder? _feeder;
     private readonly NamedPipeServerStream? _pipe;
     private readonly TimeSpan _start;
     private readonly double _frameRate;
@@ -29,6 +30,7 @@ internal sealed class FrameReader : IDisposable
     private (long Index, byte[] Pixels)? _shown;
     private bool _isDisposed;
     private bool _hasEnded;
+    private bool _isBroken;
 
     public FrameReader(FfmpegRunner ffmpeg, VideoRequest request, TimeSpan start, int width, int height)
     {
@@ -50,26 +52,32 @@ internal sealed class FrameReader : IDisposable
             output = $@"\\.\pipe\{name}";
         }
 
+        VideoInput? input = null;
         try
         {
+            // Canvas ön izlemesi kullanıcının kendi dosyasını da gösterir.
+            input = VideoInput.Open(request.Source, start, FfmpegRunner.VideoFormats, request.IsLoop);
             var rate = _frameRate.ToString("0.######", CultureInfo.InvariantCulture);
             _process = ffmpeg.Start(
             [
                 // Bellek, çözme iş parçacığı sayısıyla artar; bu kadarı 4K için de yeterlidir.
                 "-hide_banner", "-v", "error", "-y", "-threads", request.IsLoop ? "2" : "6",
-                .. request.IsLoop ? ["-stream_loop", "-1"] : Array.Empty<string>(),
-                .. SeekTo(start),
-                // Canvas ön izlemesi kullanıcının kendi dosyasını da gösterir.
-                .. FfmpegRunner.Input(request.Path, FfmpegRunner.VideoFormats),
+                .. input.Arguments,
                 "-map", "0:v:0", "-an",
-                "-vf", $"fps={rate}:start_time=0,scale={width}:{height}:flags=bilinear",
+                "-vf", $"{input.VideoFilter}fps={rate}:start_time=0,scale={width}:{height}:flags=bilinear",
                 "-pix_fmt", "bgra", "-f", "rawvideo", output,
-            ]);
+            ], keepsInput: input.Feed is not null);
         }
-        catch (MediaException)
+        catch
         {
+            input?.Feed?.Dispose();
             _pipe?.Dispose();
             throw;
+        }
+
+        if (input.Feed is { } feed)
+        {
+            _feeder = new PipeFeeder(feed, _process.StandardInput.BaseStream, "Mulip video okuma");
         }
 
         new Thread(Read) { IsBackground = true, Name = "Mulip video" }.Start();
@@ -99,20 +107,17 @@ internal sealed class FrameReader : IDisposable
         }
     }
 
-    /// <summary>Hiç kare gelmeden bitti: dosya açılamadı.</summary>
+    /// <summary>Dosya açılamadı (hiç kare gelmedi) veya ortasında okunamayan bir bölüm var.</summary>
     public bool HasFailed
     {
         get
         {
             lock (_lock)
             {
-                return _hasEnded && _ready.Count == 0 && _shown is null;
+                return _hasEnded && _ready.Count == 0 && (_shown is null || _isBroken);
             }
         }
     }
-
-    public static IEnumerable<string> SeekTo(TimeSpan start) =>
-        start > TimeSpan.Zero ? ["-ss", start.TotalSeconds.ToString("0.######", CultureInfo.InvariantCulture)] : [];
 
     /// <summary>Zamanı gelmiş en yeni kareyi seçer; geç kalan eskiler atlanır. Kare yenilendiyse kopyalar.</summary>
     /// <param name="shown">Bu okuyucuda en son kopyalanan karenin sırası + 1; hiç kopyalanmadıysa 0.</param>
@@ -165,6 +170,7 @@ internal sealed class FrameReader : IDisposable
             Monitor.PulseAll(_lock);
         }
 
+        _feeder?.Stop(() => _ffmpeg.Kill(_process));
         _ffmpeg.Release(_process);
         _pipe?.Dispose();
     }
@@ -215,9 +221,11 @@ internal sealed class FrameReader : IDisposable
             // Süreç durduruldu veya hata verdi; aşağıda "bitti" olarak işaretlenir.
         }
 
+        // Bozuk bölümde durmak, videonun normal sonu gibi görünmemelidir.
+        var isBroken = _feeder?.WaitForFailure() is not null;
         lock (_lock)
         {
-            _hasEnded = true;
+            (_hasEnded, _isBroken) = (true, isBroken);
         }
     }
 

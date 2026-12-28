@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Mulip.Application.Accounts;
 
 namespace Mulip.Infrastructure.Security;
@@ -12,7 +13,12 @@ namespace Mulip.Infrastructure.Security;
 internal sealed record AccountHeader
 {
     private const string FormatName = "mulip-account";
-    private const int CurrentVersion = 1;
+
+    /// <summary>Yalnız belge, görsel ve söz içeren hesap. Mulip 1.0 da açar.</summary>
+    private const int BasicVersion = 1;
+
+    /// <summary>Şifreli müzik veya video da içerebilen hesap. Bu dosyaları tanımayan eski sürümler hesabı açmaz.</summary>
+    public const int MediaVersion = 2;
 
     private static readonly JsonSerializerOptions Options = new()
     {
@@ -38,11 +44,12 @@ internal sealed record AccountHeader
     public byte[]? Mac { get; init; }
 
     public static AccountHeader Create(
-        MasterKey key, Guid accountId, DateTimeOffset now, string password, string backupPassword, byte[] recoveryKey) =>
+        MasterKey key, Guid accountId, DateTimeOffset now, string password, string backupPassword, byte[] recoveryKey,
+        bool supportsMedia = false) =>
         new AccountHeader
         {
             Format = FormatName,
-            FormatVersion = CurrentVersion,
+            FormatVersion = supportsMedia ? MediaVersion : BasicVersion,
             AccountId = accountId,
             CreatedAt = now,
             Password = SealPassword(key, accountId, CredentialKind.Password, password),
@@ -52,17 +59,24 @@ internal sealed record AccountHeader
 
     /// <summary>Yedekten kurulan aynı hesap: ana anahtar ve yedekleme parolası aynı kalır, diğer iki sır yenilenir.</summary>
     public static AccountHeader Restore(
-        MasterKey key, Guid accountId, DateTimeOffset now, string password, KeyEnvelope backupPassword, byte[] recoveryKey) =>
+        MasterKey key, Guid accountId, DateTimeOffset now, string password, KeyEnvelope backupPassword, byte[] recoveryKey,
+        bool supportsMedia = false) =>
         new AccountHeader
         {
             Format = FormatName,
-            FormatVersion = CurrentVersion,
+            FormatVersion = supportsMedia ? MediaVersion : BasicVersion,
             AccountId = accountId,
             CreatedAt = now,
             Password = SealPassword(key, accountId, CredentialKind.Password, password),
             BackupPassword = backupPassword,
             Recovery = KeyEnvelope.Seal(key, accountId, CredentialKind.RecoveryKey, recoveryKey),
         }.Sign(key);
+
+    [JsonIgnore]
+    public bool SupportsMedia => FormatVersion >= MediaVersion;
+
+    /// <summary>Hesabı müzik ve video saklayan biçime geçirir. Anahtarlar ve parolalar değişmez.</summary>
+    public AccountHeader WithMedia(MasterKey key) => (this with { FormatVersion = MediaVersion }).Sign(key);
 
     public AccountHeader WithPassword(MasterKey key, CredentialKind slot, string password)
     {
@@ -125,13 +139,13 @@ internal sealed record AccountHeader
                 return null;
             }
 
-            if (version.FormatVersion > CurrentVersion)
+            if (version.FormatVersion > MediaVersion)
             {
                 throw new NewerFormatException();
             }
 
             var header = JsonSerializer.Deserialize<AccountHeader>(content, Options);
-            return header is { FormatVersion: CurrentVersion } && header.AccountId != Guid.Empty ? header : null;
+            return header is { FormatVersion: BasicVersion or MediaVersion } && header.AccountId != Guid.Empty ? header : null;
         }
         catch (JsonException)
         {

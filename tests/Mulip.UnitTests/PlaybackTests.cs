@@ -560,7 +560,7 @@ public sealed class PlaybackTests
 
         public IFileStore Lyrics => throw new NotSupportedException();
 
-        public IVideoStore? Videos => null;
+        public IVideoStore Videos => throw new NotSupportedException();
 
         public IPlaybackStateStore PlaybackState => this;
 
@@ -574,11 +574,11 @@ public sealed class PlaybackTests
 
         public long AvailableBytes => 0;
 
-        public string CreateWorkFile(string extension) => throw new NotSupportedException();
+        public IMediaWork CreateWork(string extension) => throw new NotSupportedException();
 
-        public void Commit(string workFile, Guid id, string extension) => throw new NotSupportedException();
+        public void Commit(IMediaWork work, Guid id, string extension) => throw new NotSupportedException();
 
-        public string PathOf(Guid id) => throw new NotSupportedException();
+        public MediaInput? Find(Guid id) => throw new NotSupportedException();
 
         public Stream OpenAudio(Guid id) => throw new NotSupportedException();
 

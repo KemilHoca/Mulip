@@ -11,9 +11,8 @@
     </views:HeaderPanel>
 
     <StackPanel Grid.Row="1" Spacing="8">
-      <TextBlock Classes="muted" Text="{DynamicResource Str.Video_AccountClosed}" IsVisible="{Binding !IsSupported}" />
       <TextBlock x:Name="NoVideoEncoder" Classes="muted" TextWrapping="Wrap" Text="{DynamicResource Str.Video_NoEncoder}" IsVisible="{Binding HasNoEncoder}" />
-      <TextBox x:Name="VideoSearch" Width="280" HorizontalAlignment="Left" Text="{Binding SearchText}" IsVisible="{Binding IsSupported}"
+      <TextBox x:Name="VideoSearch" Width="280" HorizontalAlignment="Left" Text="{Binding SearchText}"
                PlaceholderText="{DynamicResource Str.Video_Search}" AutomationProperties.Name="{DynamicResource Str.Video_Search}" />
     </StackPanel>
 

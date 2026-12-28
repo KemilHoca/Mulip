@@ -14,9 +14,11 @@ Hesabın dosyaları zaten şifrelidir. Yedek, bu dosyaları olduğu gibi standar
 | ZIP parçası | İçerik |
 |---|---|
 | `mulip-backup.json` | Şifresiz: biçim sürümü, hesap UUID'si, tarih ve yedekleme parolası zarfı |
-| `files/000000`, `files/000001`, … | Hesabın şifreli belgeleri, görselleri ve sözleri |
+| `files/000000`, `files/000001`, … | Hesabın şifreli belgeleri, görselleri, sözleri, müzikleri, videoları ve Canvas dosyaları |
 | `manifest.enc` | Şifreli liste (`EncryptedBlob`, tür `backup-manifest`): hesap adı ve her dosyanın türü, adı, kimliği, boyutu, SHA-256 özeti |
 
+- Biçim sürümü medya içeren yedekte 2, içermeyende 1'dir. Sürüm 1 yedekler açılmaya devam eder; Mulip 1.0.1 sürüm 2'yi açmaz ve güncelleme ister (gerçek 1.0.1 koduyla denendi, 28.12.2026).
+- Medya dosyası yedeğe diskteki şifreli hâliyle, bütün parçaları doğrulandıktan sonra kopyalanır. Listede uzantısı da yazar ve yalnız tanınan uzantılar kabul edilir.
 - Zarf, hesabın o günkü yedekleme parolası zarfının kopyasıdır. Ana parola ve kurtarma anahtarı zarfları **yedeğe girmez**.
 - Parçalar sıkıştırılmaz; şifreli veri küçülmez.
 - Kullanıcı parolası değişince eski yedek, eski yedekleme parolasıyla açılır.
@@ -29,9 +31,11 @@ Hesabın dosyaları zaten şifrelidir. Yedek, bu dosyaları olduğu gibi standar
 4. Dosya yeniden açılır: her parçanın özeti karşılaştırılır, her parça çözülür, kütüphane okunur.
 5. Ancak bundan sonra seçilen ad verilir. Eski yedek o ana kadar durur.
 
-Hesapta zaten eksik veya bozuk olan görsel ve sözler atlanır, sayısı kullanıcıya bildirilir. Kütüphanesi okunamayan hesabın yedeği alınmaz.
+Hesapta zaten eksik veya bozuk olan görsel, söz, müzik ve videolar atlanır, sayısı kullanıcıya bildirilir. Kütüphanesi okunamayan hesabın yedeği alınmaz.
 
 ## Geri yükleme
+
+Bir yedek **açılırken** her baytın SHA-256 özeti karşılaştırılır, ama medyanın yalnız son parçası çözülerek denenir. Medyanın tamamı yedek alınırken ve geri yüklenirken çözülür.
 
 | Yol | Kimlik ve Master Key | Sırlar |
 |---|---|---|
@@ -39,7 +43,7 @@ Hesapta zaten eksik veya bozuk olan görsel ve sözler atlanır, sayısı kullan
 | Aynı hesabı kurma | Yedektekiyle aynı | Ana parola ve kurtarma anahtarı yeni, yedekleme parolası aynı |
 | Ayrı hesap | İkisi de yeni | Hepsi yeni; cihaz kayıtları taşınmaz |
 
-- Dosyalar bellekte çözülüp hedef hesap için yeniden şifrelenir, çünkü içerikleri hesabın UUID'sine bağlıdır. Şifresiz hâlleri diske yazılmaz.
+- Dosyalar bellekte (medya en çok 1 MiB'lık parçalarla) çözülüp hedef hesap için yeniden şifrelenir, çünkü içerikleri hesabın UUID'sine bağlıdır. Şifresiz hâlleri diske yazılmaz.
 - Yeni hesap yan klasörde hazırlanır, açılıp okunur, sonra adını alır.
 - Karşılama ekranında birleştirme için hesabın **kendi** sırrı istenir. Eski bir yedeğin parolası, hesabın değişen parolasının yerine geçmez.
 
@@ -49,14 +53,17 @@ hazırlık klasörü (`Operations/merge-…`) → bütün belgelerin anlık gör
 
 Kasa kaydından önceki her kesinti eski hesabı, sonrakiler yeni hesabı bırakır. Artıklar hesap açılırken, kütüphanenin hangi dosyaları kullandığına bakılarak silinir. Son birleştirmenin anlık görüntüsü bir sonraki birleştirmeye kadar saklanır; uygulamadan geri dönme düğmesi yoktur.
 
+Yedekte medya varsa hesabın `header` dosyası, günlük yazılmadan önce sürüm 2'ye geçer.
+
 ## Tehditler ve karşılıkları
 
 | Saldırı veya bozulma | Sonuç |
 |---|---|
 | Parçanın değişmesi, eksilmesi, yer değiştirmesi, eklenmesi, yinelenmesi | Reddedilir |
 | Dosyanın sonunun kesilmesi | Reddedilir |
-| ZIP içinde `../` gibi adlar | Adlar hiçbir zaman disk yolu olarak kullanılmaz; fazla parça reddedilir |
+| ZIP içinde `../` gibi adlar | ZIP adları yalnız `files/NNNNNN` düzeninde kabul edilir. Listedeki belge adları dosya adına dönüştüğü için yalnız küçük harf, rakam ve tire kabul edilir; başka ad yedeği bozuk sayar |
 | Çok büyük boyut bildiren parça | Tanıtım 64 KB, liste 512 MB ile sınırlıdır; dosya boyutları şifreli listeyle karşılaştırılır |
+| Sıkıştırılmış parça | Reddedilir; Mulip parçaları sıkıştırmadan yazar |
 | Daha yeni biçim | Açılmaz, "uygulamayı güncelleyin" denir |
 
 ## Korumadıkları
@@ -72,11 +79,13 @@ Kasa kaydından önceki her kesinti eski hesabı, sonrakiler yeni hesabı bırak
 
 ## İnceleyici için kontrol listesi
 
-- [ ] `BackupReader.cs`: sınırlar, yinelenen ve fazla parçaların reddi, hata yolları
-- [ ] Şifresiz tanıtım bölümünün imzasız olması kabul edilebilir (zarf ve liste kendi AAD'leriyle hesaba bağlı, tarih listede yinelenir)
-- [ ] `MergeTransaction.cs`: adım sırası ve artık temizliği
-- [ ] "Korumadıkları" bölümü ürün için kabul edilebilir
-- [ ] Gerçek elektrik kesintisi ve çıkarılabilir diskte deneme (testler o anki klasörün kopyasını açar)
+İşaretler, 28.12.2026'da ayrı bir Claude oturumunda **kod okunarak** yapılan incelemeyi gösterir. Bu, bağımsız uzman incelemesi değildir. İşaretsiz maddeler açıktır. Bulgular: [Sifreli_Muzik_Bicimi.md](Sifreli_Muzik_Bicimi.md#kod-incelemesi-28122026).
+
+- [x] `BackupReader.cs`: sınırlar, yinelenen ve fazla parçaların reddi, hata yolları
+- [x] Şifresiz tanıtım bölümünün imzasız olması kabul edilebilir (zarf ve liste kendi AAD'leriyle hesaba bağlı, tarih listede yinelenir)
+- [x] `MergeTransaction.cs`: adım sırası ve artık temizliği
+- [ ] "Korumadıkları" bölümü ürün için kabul edilebilir (bölüm dürüst bulundu; kabul kararı kullanıcınındır)
+- [ ] **Yapılmadı:** gerçek elektrik kesintisi ve çıkarılabilir diskte deneme (testler o anki klasörün kopyasını açar)
 
 ## Şifresiz hesabın yedeği (`.mylibrary-open`, Aşama 13)
 

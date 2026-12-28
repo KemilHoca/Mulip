@@ -154,7 +154,7 @@ public sealed class SongMediaTests
     private async Task<Guid> VideoAsync(string title, Guid song)
     {
         var id = Guid.NewGuid();
-        _files.Commit("", ManagedFileKind.Video, id);
+        _files.Commit(null!, ManagedFileKind.Video, id);
         Assert.True((await _library.AddVideoAsync(id, title, Info, [song])).Succeeded);
         return id;
     }
@@ -162,7 +162,7 @@ public sealed class SongMediaTests
     private async Task<Guid> CanvasAsync(Guid song)
     {
         var id = Guid.NewGuid();
-        _files.Commit("", ManagedFileKind.Canvas, id);
+        _files.Commit(null!, ManagedFileKind.Canvas, id);
         Assert.True((await _library.AddCanvasAsync(id, song, Info)).Succeeded);
         return id;
     }
@@ -183,11 +183,11 @@ public sealed class SongMediaTests
 
         public string? PublicPathOf(Guid id) => null;
 
-        public string CreateWorkFile() => throw new NotSupportedException();
+        public IMediaWork CreateWork() => throw new NotSupportedException();
 
-        public void Commit(string workFile, ManagedFileKind kind, Guid id) => All.Add((kind, id));
+        public void Commit(IMediaWork work, ManagedFileKind kind, Guid id) => All.Add((kind, id));
 
-        public string PathOf(ManagedFileKind kind, Guid id) => throw new NotSupportedException();
+        public MediaInput? Find(ManagedFileKind kind, Guid id) => throw new NotSupportedException();
 
         public bool Delete(ManagedFileKind kind, Guid id) => All.Remove((kind, id));
 

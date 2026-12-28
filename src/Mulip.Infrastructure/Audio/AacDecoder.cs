@@ -15,10 +15,8 @@ internal sealed class AacDecoder : IAudioDecoder
     private readonly Stream _stream;
     private readonly AacIndex _index;
     private Process? _process;
-    private Thread? _feeder;
+    private PipeFeeder? _feeder;
     private long _position;
-    private volatile Exception? _failure;
-    private volatile bool _isStopping;
 
     /// <exception cref="InvalidDataException">Dosya beklenen biçimde değil.</exception>
     public AacDecoder(FfmpegRunner ffmpeg, Stream stream)
@@ -58,9 +56,9 @@ internal sealed class AacDecoder : IAudioDecoder
         if (read == 0)
         {
             // Son paket kısa olabilir; bundan fazlası eksikse ses bitmemiş, FFmpeg durmuştur.
-            if (_failure is not null || LengthFrames - _position > SampleRate / 2)
+            if (_feeder?.Failure is not null || LengthFrames - _position > SampleRate / 2)
             {
-                throw new IOException("Müzik dosyası okunamadı.", _failure);
+                throw new IOException("Müzik dosyası okunamadı.", _feeder?.Failure);
             }
 
             _position = LengthFrames;
@@ -87,8 +85,6 @@ internal sealed class AacDecoder : IAudioDecoder
     private void Start(long frame)
     {
         var fragment = _index.FragmentFor(frame);
-        _failure = null;
-        _isStopping = false;
         try
         {
             _process = _ffmpeg.Start(
@@ -103,9 +99,9 @@ internal sealed class AacDecoder : IAudioDecoder
             throw new IOException("Müzik dosyası çözülemedi.", exception);
         }
 
-        var input = _process.StandardInput.BaseStream;
-        _feeder = new Thread(() => Feed(input, fragment.Offset)) { IsBackground = true, Name = "Mulip AAC okuma" };
-        _feeder.Start();
+        _feeder = new PipeFeeder(
+            new SplicedStream(_stream, [(0, _index.HeaderSize), (fragment.Offset, _stream.Length - fragment.Offset)], ownsSource: false),
+            _process.StandardInput.BaseStream, "Mulip AAC okuma");
         Skip(frame - fragment.StartFrame);
     }
 
@@ -122,64 +118,13 @@ internal sealed class AacDecoder : IAudioDecoder
     private int ReadFrames(Span<byte> target) =>
         _process!.StandardOutput.BaseStream.ReadAtLeast(target, target.Length, throwOnEndOfStream: false) / FrameSize;
 
-    private void Feed(Stream input, long offset)
-    {
-        var buffer = new byte[64 * 1024];
-        try
-        {
-            using (input)
-            {
-                if (Copy(input, buffer, 0, _index.HeaderSize))
-                {
-                    Copy(input, buffer, offset, _stream.Length - offset);
-                }
-            }
-        }
-        catch (Exception exception) when (exception is IOException or ObjectDisposedException or UnauthorizedAccessException)
-        {
-            // Süreç kapanınca boru kopar; bu beklenen bir durumdur. Sürecin kendi hatası, ses eksik kalınca anlaşılır.
-        }
-    }
-
-    /// <returns>Dosya okunamadıysa veya durdurulduysa <c>false</c>.</returns>
-    private bool Copy(Stream input, byte[] buffer, long offset, long count)
-    {
-        while (count > 0 && !_isStopping)
-        {
-            int read;
-            try
-            {
-                _stream.Position = offset;
-                read = _stream.Read(buffer, 0, (int)Math.Min(buffer.Length, count));
-            }
-            catch (Exception exception) when (exception is not OutOfMemoryException)
-            {
-                _failure = exception;
-                return false;
-            }
-
-            if (read == 0)
-            {
-                _failure = new EndOfStreamException();
-                return false;
-            }
-
-            input.Write(buffer, 0, read);
-            (offset, count) = (offset + read, count - read);
-        }
-
-        return !_isStopping;
-    }
-
     /// <summary>Akışı bırakır; okuyan iş parçacığı bitmeden akışa yeniden dokunulmaz.</summary>
     private void Stop()
     {
-        _isStopping = true;
         if (_process is { } process)
         {
             _process = null;
-            _ffmpeg.Kill(process);
-            _feeder?.Join();
+            _feeder?.Stop(() => _ffmpeg.Kill(process));
             _feeder = null;
             _ffmpeg.Release(process);
         }

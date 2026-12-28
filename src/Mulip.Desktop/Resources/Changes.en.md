@@ -1,5 +1,32 @@
 # Release notes
 
+## 1.1.0 (trial version)
+
+### New: Music and videos in encrypted accounts
+
+Encrypted accounts now do everything unencrypted accounts do. Music, videos and Canvas are never written to disk unencrypted.
+
+**Adding and playing**
+- Music and videos can be added to an encrypted account, played, skipped through and exported. An exported file is not encrypted.
+- On the new account screen, the **Encrypt the account** box is ticked again.
+- Music in an unencrypted account is not converted for an encrypted one; import the files again.
+
+**Backup and account tasks**
+- A `.mylibrary` backup carries music and videos as well. Old backups still open.
+- Merging, moving the account folder, deleting and the integrity check cover music and videos too.
+- Renewing the master encryption key encrypts the music again. With a large library this takes long and needs as much free space as the account.
+
+**Good to know**
+- The encryption has not been reviewed by an independent expert. Do not delete the original files of the music and videos you add.
+- When the first music or video is added to an encrypted account, the account changes to a new format. Mulip 1.0.1 and older versions do not open this account or its backup. The screen says so before you add anything.
+- If the password, the backup password and the recovery key are all lost, the music cannot be recovered.
+- While the account is open, someone who has taken over the computer can read the music being played. The number of files, their approximate sizes and dates are visible.
+
+### Fixes
+
+- If the account's disk was removed during a backup, an incomplete backup could look successful. The backup now fails. Unencrypted accounts in 1.0.1 had this problem too.
+- Music can no longer be exported into the account's own folder.
+
 ## 1.0.1 (24 December 2026)
 
 ### Fixes

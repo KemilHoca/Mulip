@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
 using System.Text;
+using System.Text.RegularExpressions;
 using Mulip.Application.Import;
 
 namespace Mulip.Infrastructure.Media;
@@ -49,7 +50,7 @@ public sealed class FfmpegLocation : IMediaToolchain
 /// FFmpeg'i ayrı süreçte çalıştırır. Argümanlar tek tek verilir (kabuk komutu kurulmaz). Yalnız yerel dosya ve
 /// beklenen kapsayıcılar açılır: ".mp3" adı verilmiş bir çalma listesi başka dosyalara veya ağa erişemez.
 /// </summary>
-public sealed class FfmpegRunner(FfmpegLocation location) : IDisposable
+public sealed partial class FfmpegRunner(FfmpegLocation location) : IDisposable
 {
     private readonly ConcurrentDictionary<Process, byte> _running = [];
     private volatile bool _isDisposed;
@@ -69,10 +70,31 @@ public sealed class FfmpegRunner(FfmpegLocation location) : IDisposable
     public static IEnumerable<string> Input(string path, string formats) =>
         ["-protocol_whitelist", "file", "-format_whitelist", formats, "-i", $"file:{path}"];
 
+    /// <summary>Şifreli içeriğin yolu yoktur; Mulip onu çözerken standart girdiye yazar.</summary>
+    internal static IEnumerable<string> Input(MediaInput input, string formats) => input.Path is { } path
+        ? Input(path, formats)
+        : ["-protocol_whitelist", "pipe", "-format_whitelist", formats, "-i", "pipe:0"];
+
     /// <returns>Programın standart çıktısı ve hata çıktısı.</returns>
     /// <exception cref="MediaException">Program başlatılamadı, takıldı veya hata verdi.</exception>
-    public async Task<(string Output, string Errors)> RunAsync(
-        string program, IEnumerable<string> arguments, Action<TimeSpan>? onProgress, CancellationToken cancellationToken)
+    public Task<(string Output, string Errors)> RunAsync(
+        string program, IEnumerable<string> arguments, Action<TimeSpan>? onProgress, CancellationToken cancellationToken) =>
+        RunAsync(program, arguments, feed: null, receive: null, onProgress, cancellationToken);
+
+    /// <param name="input"><see cref="Input(MediaInput, string)"/> ile verilen kaynak.</param>
+    /// <exception cref="MediaException">Program başlatılamadı, takıldı, hata verdi veya kaynak okunamadı.</exception>
+    internal Task<(string Output, string Errors)> RunAsync(
+        string program, IEnumerable<string> arguments, MediaInput input, Action<TimeSpan>? onProgress, CancellationToken cancellationToken,
+        Action<Stream>? receive = null) =>
+        RunAsync(program, arguments, FeedOf(input), receive, onProgress, cancellationToken);
+
+    /// <param name="feed">Standart girdiye yazar ve kaynağı okuyamazsa hatayı döndürür; girdi sonra kapatılır.</param>
+    /// <param name="receive">
+    /// Verilirse standart çıktının ham baytlarını okur; ilerleme o zaman <c>-progress pipe:2</c> ile hata çıktısından gelir.
+    /// </param>
+    internal async Task<(string Output, string Errors)> RunAsync(
+        string program, IEnumerable<string> arguments, Func<Stream, Exception?>? feed, Action<Stream>? receive,
+        Action<TimeSpan>? onProgress, CancellationToken cancellationToken)
     {
         ThrowIfDisposed();
         if (!location.IsAvailable)
@@ -94,30 +116,43 @@ public sealed class FfmpegRunner(FfmpegLocation location) : IDisposable
             throw new MediaException(ImportError.ConversionFailed, "FFmpeg başlatılamadı.", exception);
         }
 
-        process.StandardInput.Close();
+        var feeding = Task.FromResult<Exception?>(null);
+        if (feed is null)
+        {
+            process.StandardInput.Close();
+        }
+        else
+        {
+            feeding = Task.Run(() => feed(process.StandardInput.BaseStream), CancellationToken.None);
+        }
+
         try
         {
-            var errors = process.StandardError.ReadToEndAsync(stop.Token);
-            var output = new StringBuilder();
-            while (await process.StandardOutput.ReadLineAsync(stop.Token).ConfigureAwait(false) is { } line)
+            var (output, errors) = (new StringBuilder(), new StringBuilder());
+            var readingErrors = ReadLinesAsync(process.StandardError, errors, receive is null ? null : onProgress);
+            if (receive is null)
             {
-                stall.CancelAfter(limit);
-                if (onProgress is not null && TryReadProgress(line, out var position))
-                {
-                    onProgress(position);
-                }
-                else
-                {
-                    output.AppendLine(line);
-                }
+                await ReadLinesAsync(process.StandardOutput, output, onProgress).ConfigureAwait(false);
+            }
+            else
+            {
+                // Bekleyen okuma ancak süreç durunca biter.
+                using var kill = stop.Token.Register(() => Kill(process));
+                await Task.Run(() => receive(process.StandardOutput.BaseStream), CancellationToken.None).ConfigureAwait(false);
+                stop.Token.ThrowIfCancellationRequested();
             }
 
             await process.WaitForExitAsync(stop.Token).ConfigureAwait(false);
-            var errorText = await errors.ConfigureAwait(false);
+            await readingErrors.ConfigureAwait(false);
             ThrowIfDisposed();
+            if (await feeding.WaitAsync(stop.Token).ConfigureAwait(false) is { } failure)
+            {
+                throw new MediaException(ImportError.SourceUnreadable, "Dosya okunamadı.", failure);
+            }
+
             return process.ExitCode == 0
-                ? (output.ToString(), errorText)
-                : throw new MediaException(ImportError.ConversionFailed, LastLine(errorText));
+                ? (output.ToString(), errors.ToString())
+                : throw new MediaException(ImportError.ConversionFailed, LastLine(errors.ToString()));
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested && !_isDisposed)
         {
@@ -126,9 +161,58 @@ public sealed class FfmpegRunner(FfmpegLocation location) : IDisposable
         finally
         {
             await StopAsync(process).ConfigureAwait(false);
+
+            // Süreç bitti; boruya yazan iş kaynağı bırakmadan çağırana dönülmez.
+            await ((Task)feeding).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
             _running.TryRemove(process, out _);
         }
+
+        async Task ReadLinesAsync(StreamReader reader, StringBuilder lines, Action<TimeSpan>? progress)
+        {
+            while (await reader.ReadLineAsync(stop.Token).ConfigureAwait(false) is { } line)
+            {
+                stall.CancelAfter(limit);
+                if (progress is null)
+                {
+                    lines.AppendLine(line);
+                }
+                else if (TryReadProgress(line, out var position))
+                {
+                    progress(position);
+                }
+                else if (!ProgressLine().IsMatch(line))
+                {
+                    lines.AppendLine(line);
+                }
+            }
+        }
     }
+
+    /// <returns>Yolu olan kaynak için <c>null</c>; onu FFmpeg kendisi açar.</returns>
+    internal static Func<Stream, Exception?>? FeedOf(MediaInput input) => input.Path is not null
+        ? null
+        : target =>
+        {
+            Stream source;
+            try
+            {
+                source = input.Open();
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            {
+                target.Dispose();
+                return exception;
+            }
+
+            using (source)
+            {
+                return PipeFeeder.Copy(source, target, () => false);
+            }
+        };
+
+    /// <summary>İlerleme bildiriminin öteki satırları (ör. <c>bitrate= 192.0kbits/s</c>); hata iletisi sanılmamalıdır.</summary>
+    [GeneratedRegex(@"^(frame|fps|stream_\d+_\d+_(q|psnr\w*)|bitrate|total_size|out_time(_ms|_us)?|dup_frames|drop_frames|speed|progress)=")]
+    private static partial Regex ProgressLine();
 
     /// <summary>
     /// Çıktısı oynatılırken okunacak süreci başlatır. Çağıran okumayı bırakınca süreç bekler; işi bitince

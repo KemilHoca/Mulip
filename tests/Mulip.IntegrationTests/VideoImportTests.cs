@@ -92,7 +92,7 @@ public sealed class VideoImportTests : IDisposable
             var source = Create("renk.mkv", $"color=c=0xC83214:s={size}:r=25:d=1", "-c:v", "ffv1", "-pix_fmt", "bgr0");
             var info = await _converter.ConvertAsync(source, Target, cancellationToken: Token);
             using var player = new Infrastructure.Videos.VideoPlayerFactory(MediaFixture.Runner)
-                .Open(new VideoRequest(Target, info, IsLoop: true), 64, 64);
+                .Open(new VideoRequest(MediaInput.File(Target), info, IsLoop: true), 64, 64);
             var pixels = new byte[player.FrameWidth * player.FrameHeight * 4];
             long shown = 0;
             for (var i = 0; i < 1000 && !player.TryCopyFrame(pixels, player.FrameWidth * 4, ref shown); i++)

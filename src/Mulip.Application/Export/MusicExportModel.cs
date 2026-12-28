@@ -74,7 +74,7 @@ public interface IAudioExporter
     /// <returns>Dosyadan geri okunduğunda bulunmayan, yani biçimin saklayamadığı alanlar.</returns>
     /// <exception cref="MediaException">Dönüştürülemedi; <paramref name="target"/> kullanılmamalıdır.</exception>
     Task<IReadOnlyList<ExportField>> ExportAsync(
-        string source, string target, MusicFormat format, SongTags tags, IProgress<double>? progress = null, CancellationToken cancellationToken = default);
+        MediaInput source, string target, MusicFormat format, SongTags tags, IProgress<double>? progress = null, CancellationToken cancellationToken = default);
 }
 
 public enum MusicExportError
@@ -86,6 +86,9 @@ public enum MusicExportError
     NothingExported,
     NotEnoughSpace,
     StorageFailed,
+
+    /// <summary>Seçilen yer hesabın kendi klasörünün içinde; oraya şifresiz dosya konmaz.</summary>
+    InsideAccount,
 }
 
 /// <param name="Error">Boşsa şarkının müzik dosyası yoktur.</param>

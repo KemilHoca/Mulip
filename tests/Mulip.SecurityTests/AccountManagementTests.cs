@@ -493,6 +493,15 @@ public sealed class AccountManagementTests : IDisposable
     [InlineData("Mulip-1/header", false)]
     [InlineData("Artwork/kapak.jpg.enc", false)]
     [InlineData("header.txt", false)]
+    [InlineData("Music/01234567-89ab-cdef-0123-456789abcdef.mp3.enc", true)]
+    [InlineData("Music/01234567-89ab-cdef-0123-456789abcdef.flac.enc.0123456789abcdef0123456789abcdef.tmp", true)]
+    [InlineData("Videos/01234567-89ab-cdef-0123-456789abcdef.mp4.enc", true)]
+    [InlineData("Canvas/01234567-89ab-cdef-0123-456789abcdef.mp4.enc", true)]
+    [InlineData("Operations/work/0123456789abcdef0123456789abcdef.enc", true)]
+    [InlineData("Music/01234567-89ab-cdef-0123-456789abcdef.flac", false)]
+    [InlineData("Music/01234567-89ab-cdef-0123-456789abcdef.mp4.enc", false)]
+    [InlineData("Music/tatil.mp3", false)]
+    [InlineData("Operations/work/taslak.enc", false)]
     [InlineData("Operations/journal.json.bak", false)]
     public void Only_own_names_are_recognised(string path, bool expected)
     {
@@ -520,7 +529,7 @@ public sealed class AccountManagementTests : IDisposable
 
     private async Task<IAccountSession> CreateAccountAsync(string name = "Ada") => (await CreateAccountWithKeyAsync(name)).Session;
 
-    /// <summary>Şarkı, görsel, söz ve dinleme geçmişi olan hesap.</summary>
+    /// <summary>Şarkı, görsel, söz, müzik, video, Canvas ve dinleme geçmişi olan hesap.</summary>
     private async Task<(IAccountSession Session, string RecoveryKey)> CreateAccountWithKeyAsync(string name = "Ada")
     {
         using var pending = (await _computer.Accounts.PrepareAsync(new NewAccount(name, Password, BackupPassword, ""), null)).Value!;
@@ -534,6 +543,7 @@ public sealed class AccountManagementTests : IDisposable
         session.Lyrics.Save(text, Encoding.UTF8.GetBytes("GizliSoz"));
         var lyrics = new LyricsVersion { Id = Guid.NewGuid(), SongId = song, TextId = text, Order = 0, IsActive = true, LastModifiedAt = _clock.Now };
         Assert.True((await library.ReplaceAllAsync(library.Current with { Lyrics = [lyrics] })).Succeeded);
+        await MediaSamples.AddAsync(session, library, song, _clock.Now);
         await session.Documents.SaveAsync("history-2026-12", new OperationBook([]), Token);
         return (session, pending.RecoveryKey);
     }
@@ -546,6 +556,7 @@ public sealed class AccountManagementTests : IDisposable
         Assert.Equal(Image, await image.ReadToEndAsync(Token));
         using var lyrics = new StreamReader(session.Lyrics.Open(library.Current.Lyrics[0].TextId));
         Assert.Equal("GizliSoz", await lyrics.ReadToEndAsync(Token));
+        MediaSamples.AssertContent(session, library.Current);
         Assert.NotNull(await session.Documents.ReadAsync<OperationBook>("history-2026-12", Token));
         Assert.Empty(await session.Inspector.InspectAllAsync(Token));
     }

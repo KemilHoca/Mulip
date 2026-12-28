@@ -18,7 +18,10 @@ internal sealed class AudioProbe(FfmpegRunner ffmpeg)
     private static readonly HashSet<string> LosslessCodecs = ["flac", "alac", "wmalossless", "ape", "wavpack", "tak", "tta"];
 
     /// <exception cref="MediaException">Dosya okunamadı veya ses içermiyor.</exception>
-    public async Task<ProbedAudio> ProbeAsync(string path, CancellationToken cancellationToken)
+    public Task<ProbedAudio> ProbeAsync(string path, CancellationToken cancellationToken) => ProbeAsync(MediaInput.File(path), cancellationToken);
+
+    /// <exception cref="MediaException">Dosya okunamadı veya ses içermiyor.</exception>
+    public async Task<ProbedAudio> ProbeAsync(MediaInput input, CancellationToken cancellationToken)
     {
         string json;
         string warnings;
@@ -27,7 +30,8 @@ internal sealed class AudioProbe(FfmpegRunner ffmpeg)
             (json, warnings) = await ffmpeg.RunAsync(
                 "ffprobe",
                 ["-v", "warning", "-select_streams", "a:0", "-show_streams", "-show_format", "-of", "json",
-                    .. FfmpegRunner.Input(path, FfmpegRunner.SourceFormats)],
+                    .. FfmpegRunner.Input(input, FfmpegRunner.SourceFormats)],
+                input,
                 onProgress: null,
                 cancellationToken).ConfigureAwait(false);
         }
@@ -58,7 +62,7 @@ internal sealed class AudioProbe(FfmpegRunner ffmpeg)
             : null;
 
         // Videonun toplam bit hızı görüntüyü de içerir; sesinki diye gösterilmez.
-        var bitRate = Positive(Number(stream, "bit_rate")) ?? (ImportScanner.IsVideo(path) ? null : Positive(Number(format, "bit_rate")));
+        var bitRate = Positive(Number(stream, "bit_rate")) ?? (input.Path is { } path && ImportScanner.IsVideo(path) ? null : Positive(Number(format, "bit_rate")));
         var streamSeconds = Positive(Number(stream, "duration"));
         var seconds = streamSeconds ?? Positive(Number(format, "duration")) ?? 0;
 
@@ -70,7 +74,7 @@ internal sealed class AudioProbe(FfmpegRunner ffmpeg)
                 Channels = channels,
                 BitDepth = bitDepth,
                 BitRateKbps = bitRate is { } rate ? (int)Math.Round(rate / 1000) : null,
-                SizeBytes = new FileInfo(path).Length,
+                SizeBytes = input.Length,
             },
             Text(stream, "profile"),
             (int)(Positive(Number(stream, "initial_padding")) ?? 0),

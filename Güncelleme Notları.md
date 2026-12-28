@@ -4,7 +4,34 @@ Mulip'in sürümlerinde kullanıcı için neyin değiştiğini ayrıntılı anla
 
 Mulip kendini güncellemez. Yeni sürümü GitHub sayfasından indirip eskisinin üzerine kurarsınız; hesaplarınız ve demo verileriniz yerinde kalır.
 
-**Sürümler:** [1.0.1](#101-24-aralık-2026) · [1.0.0](#100-24-aralık-2026) · [0.12.0](#0120-18-aralık-2026)
+**Sürümler:** [1.1.0](#110-deneme-sürümü) · [1.0.1](#101-24-aralık-2026) · [1.0.0](#100-24-aralık-2026) · [0.12.0](#0120-18-aralık-2026)
+
+## 1.1.0 (deneme sürümü)
+
+### Yeni özellik: Şifreli hesaplarda müzik ve video
+
+Şifreli hesaplar artık şifresiz hesapların yaptığı her şeyi yapar. Müzik, video ve Canvas diske hiçbir zaman şifresiz yazılmaz.
+
+**Ekleme ve oynatma**
+- Şifreli hesaba müzik ve video eklenir, oynatılır, ileri sarılır ve dışa aktarılır. Dışa aktarılan dosya şifresizdir.
+- Yeni hesap ekranında **Hesabı şifrele** kutusu yeniden işaretli gelir.
+- Şifresiz hesaptaki müzik şifreli hesaba dönüştürülmez; dosyaları yeniden içe aktarın.
+
+**Yedek ve hesap işlemleri**
+- `.mylibrary` yedeği müzik ve videoları da taşır. Eski yedekler açılmaya devam eder.
+- Birleştirme, hesap klasörünü taşıma, silme ve bütünlük kontrolü müzik ve videoyu da kapsar.
+- Ana şifreleme anahtarını yenilemek müzikleri de yeniden şifreler. Büyük kütüphanede uzun sürer ve hesabın boyu kadar boş yer gerekir.
+
+**Bilmeniz gerekenler**
+- Şifreleme bağımsız bir uzman tarafından incelenmedi. Eklediğiniz müzik ve videoların asıl dosyalarını silmeyin.
+- Şifreli hesaba ilk müzik veya video eklenince hesap yeni biçime geçer. Mulip 1.0.1 ve daha eski sürümler bu hesabı ve yedeğini açmaz. Ekran bunu eklemeden önce söyler.
+- Parola, yedekleme parolası ve kurtarma anahtarının üçü de kaybolursa müzikler geri getirilemez.
+- Hesap açıkken bilgisayarı ele geçiren biri çalan müziği okuyabilir. Dosya sayısı, yaklaşık boyutları ve tarihleri görünür.
+
+### Düzeltmeler
+
+- Yedek alınırken hesabın diski çıkarsa eksik yedek başarılı görünebiliyordu. Artık yedek başarısız olur. Bu kusur 1.0.1'in şifresiz hesaplarında da vardı.
+- Müzik artık hesabın kendi klasörüne dışa aktarılamaz.
 
 ## 1.0.1 (24 Aralık 2026)
 

@@ -472,5 +472,5 @@ public sealed partial class PlayerViewModel : ObservableObject, IDisposable
     }
 
     private void OnProblemOccurred(object? sender, PlaybackProblem problem) =>
-        _notifications.ShowError(_workspace.Media is null ? _localization["Playback_AccountNoFile"] : _localization[$"Playback_{problem}"]);
+        _notifications.ShowError(_localization[$"Playback_{problem}"]);
 }

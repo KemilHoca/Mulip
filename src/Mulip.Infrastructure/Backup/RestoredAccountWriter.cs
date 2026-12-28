@@ -39,16 +39,15 @@ internal static class RestoredAccountWriter
 
         await AccountVault.CreateAsync(folder, account.Id, account.Key, documents, clock).ConfigureAwait(false);
 
-        var artwork = EncryptedFileStore.ForArtwork(folder, account.Id, account.Key);
-        var lyrics = EncryptedFileStore.ForLyrics(folder, account.Id, account.Key);
-        var files = backup.Manifest.Files.Where(file => file.Kind != BackupFileKind.Document).ToList();
-        for (var i = 0; i < files.Count; i++)
+        var stores = new AccountFileStores(folder, account.Id, account.Key);
+        var files = backup.Files;
+        var (total, done) = (Math.Max(1, files.Sum(backup.SizeOf)), 0L);
+        foreach (var file in files)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var store = files[i].Kind == BackupFileKind.Lyrics ? lyrics : artwork;
-            store.Save(files[i].Id, backup.Read(files[i].Kind, "", files[i].Id)!);
-            store.Open(files[i].Id).Dispose();
-            progress?.Report((double)(i + 1) / files.Count);
+            stores.Save(file, backup.ExtensionOf(file), () => backup.Open(file), cancellationToken);
+            done += backup.SizeOf(file);
+            progress?.Report((double)done / total);
         }
 
         await VerifyAsync(folder, account, clock, cancellationToken).ConfigureAwait(false);

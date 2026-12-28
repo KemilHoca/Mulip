@@ -39,15 +39,12 @@ public sealed class VideoImportService(IWorkspace workspace, LibraryService libr
 {
     private const long SafetyBytes = 200L * 1024 * 1024;
 
-    private readonly IVideoStore? _store = workspace.Videos;
+    private readonly IVideoStore _store = workspace.Videos;
     private readonly IFileStore _artwork = workspace.Artwork;
     private readonly CancellationTokenSource _shutdown = new();
     private CancellationTokenSource? _current;
     private bool _isRunning;
     private bool _isCleaned;
-
-    /// <summary>Gerçek hesaplarda şifreli medya biçimi gelene kadar <c>false</c>.</summary>
-    public bool IsSupported => _store is not null;
 
     public IReadOnlyList<VideoImportItem> Items { get; private set; } = [];
 
@@ -57,7 +54,7 @@ public sealed class VideoImportService(IWorkspace workspace, LibraryService libr
 
     public void Enqueue(IReadOnlyList<string> paths, IReadOnlyList<Guid> songIds)
     {
-        if (_store is null || paths.Count == 0)
+        if (paths.Count == 0)
         {
             return;
         }
@@ -163,7 +160,7 @@ public sealed class VideoImportService(IWorkspace workspace, LibraryService libr
             ManagedFileKind.Video, item.Id,
             async target =>
             {
-                if (_store!.AvailableBytes < await converter.EstimateBytesAsync(item.SourcePath, cancellationToken) + SafetyBytes)
+                if (_store.AvailableBytes < (_store.CopiesWhileSaving * await converter.EstimateBytesAsync(item.SourcePath, cancellationToken)) + SafetyBytes)
                 {
                     throw new MediaException(ImportError.NotEnoughSpace);
                 }
@@ -187,10 +184,10 @@ public sealed class VideoImportService(IWorkspace workspace, LibraryService libr
     /// <summary>Kare alınamazsa video yine eklenir; listede varsayılan görsel görünür.</summary>
     private async Task<Guid?> SavePosterAsync(Guid videoId, VideoInfo info, CancellationToken cancellationToken)
     {
-        var work = _store!.CreateWorkFile();
         try
         {
-            if (await converter.ReadPosterAsync(_store.PathOf(ManagedFileKind.Video, videoId), info, work, cancellationToken) is { } jpeg)
+            if (_store.Find(ManagedFileKind.Video, videoId) is { } video
+                && await converter.ReadPosterAsync(video, info, cancellationToken) is { } jpeg)
             {
                 var id = Guid.NewGuid();
                 _artwork.Save(id, jpeg);
@@ -202,34 +199,28 @@ public sealed class VideoImportService(IWorkspace workspace, LibraryService libr
             Errors.Report("video-import", exception);
             // Aşağıda görselsiz sürer.
         }
-        finally
-        {
-            await WorkFile.DeleteAsync(work, "video-import");
-        }
 
         return null;
     }
 
     /// <summary>Geçici dosyaya dönüştürür, yerine taşır ve kaydeder; herhangi bir adım başarısızsa dosyayı siler.</summary>
     private async Task<ImportError?> PrepareAsync(
-        ManagedFileKind kind, Guid id, Func<string, Task<VideoInfo>> convert, Func<Guid, VideoInfo, Task<LibraryResult>> save)
+        ManagedFileKind kind, Guid id, Func<IMediaWork, Task<VideoInfo>> convert, Func<Guid, VideoInfo, Task<LibraryResult>> save)
     {
-        var store = _store ?? throw new InvalidOperationException("Bu alanda video saklanamaz.");
         if (!_isCleaned)
         {
             _isCleaned = true;
-            store.ClearWorkFiles();
+            _store.ClearWorkFiles();
         }
 
-        var work = "";
         try
         {
-            work = store.CreateWorkFile();
+            await using var work = _store.CreateWork();
             var info = await convert(work);
-            await Task.Run(() => store.Commit(work, kind, id));
+            await Task.Run(() => _store.Commit(work, kind, id));
             if (!(await save(id, info)).Succeeded)
             {
-                store.Delete(kind, id);
+                _store.Delete(kind, id);
             }
 
             return null;
@@ -240,20 +231,20 @@ public sealed class VideoImportService(IWorkspace workspace, LibraryService libr
         }
         catch (OperationCanceledException)
         {
-            store.Delete(kind, id);
+            _store.Delete(kind, id);
             throw;
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
             Errors.Report("video-import", exception);
-            store.Delete(kind, id);
-            return ImportError.StorageFailed;
-        }
-        finally
-        {
-            await WorkFile.DeleteAsync(work, "video-import");
+            _store.Delete(kind, id);
+            return IsDiskFull(exception) ? ImportError.NotEnoughSpace : ImportError.StorageFailed;
         }
     }
+
+    /// <summary>Windows'ta ERROR_HANDLE_DISK_FULL ve ERROR_DISK_FULL, Linux ve macOS'ta ENOSPC.</summary>
+    private static bool IsDiskFull(Exception exception) =>
+        exception is IOException && (exception.HResult & 0xFFFF) is 39 or 112 or 28;
 
     private void Update(Guid id, Func<VideoImportItem, VideoImportItem> change)
     {

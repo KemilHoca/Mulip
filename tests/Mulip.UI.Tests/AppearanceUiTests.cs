@@ -665,7 +665,7 @@ public sealed class AppearanceUiTests : IDisposable
         Assert.Equal([true, false], about.Notes.Select(note => note.IsOpen));
         Assert.StartsWith("1.0.0", about.Notes[1].Version, StringComparison.Ordinal);
         Assert.Contains(about.Notes[0].Topics[0].Blocks[0].Text, shell.VisibleTexts());
-        Assert.DoesNotContain(about.Notes[1].Topics[0].Title, shell.VisibleTexts());
+        Assert.DoesNotContain(about.Notes[1].Topics[0].Blocks[0].Text, shell.VisibleTexts());
 
         Assert.Empty(shell.Links.Opened);
         shell.Click("OpenRepository");
@@ -683,7 +683,7 @@ public sealed class AppearanceUiTests : IDisposable
         Assert.Equal("https://github.com/KemilHoca/Mulip/blob/main/G%C3%BCncelleme%20Notlar%C4%B1.md", AppInfo.ReleaseNotes.AbsoluteUri);
         shell.ViewModel.Settings.Language = UiLanguage.English;
         await shell.WaitAsync(() => shell.Get<LocalizationService>().Language == UiLanguage.English);
-        Assert.Equal("Fixes", about.Notes[0].Topics[0].Title);
+        Assert.Equal("New", about.Notes[0].Topics[0].Title);
     }
 
     /// <summary>Ayrıntılı notlarda sürüm seçilir; Türkçe ve İngilizce aynı düzendedir ve işaretler ekrana çıkmaz.</summary>
@@ -696,7 +696,8 @@ public sealed class AppearanceUiTests : IDisposable
         shell.Settle();
         shell.Capture("degisiklikler");
         Assert.StartsWith(AppInfo.Version, dialog.Versions[0].Version, StringComparison.Ordinal);
-        dialog.Selected = dialog.Versions[1];
+        var index = dialog.Versions.ToList().FindIndex(version => version.Version.StartsWith("1.0.0", StringComparison.Ordinal));
+        dialog.Selected = dialog.Versions[index];
         shell.Settle();
         Assert.Contains("Yeni özellik: Şifresiz hesaplar", shell.VisibleTexts());
         var scroller = shell.Find<ScrollViewer>("ChangesScroller");
@@ -705,7 +706,7 @@ public sealed class AppearanceUiTests : IDisposable
         shell.Capture("degisiklikler-orta");
         Assert.True(scroller.Offset.Y > 800);
 
-        dialog.Selected = dialog.Versions[2];
+        dialog.Selected = dialog.Versions[index + 1];
         shell.Settle();
         Assert.Equal(0, scroller.Offset.Y);
         Assert.Contains("Hesaplar ve yedekleme", shell.VisibleTexts());

@@ -1,7 +1,10 @@
-# 1.0.1 (24 December 2026)
-## Fixes
-- On a Mac, Mulip quit while opening the demo or an account; fixed.
-- The welcome screen said that every account is encrypted; the text is corrected.
+# 1.1.0 (trial version)
+## New
+- You can add music and videos to encrypted accounts; the files are never written to disk unencrypted.
+- An encrypted backup carries music and videos as well.
+## Good to know
+- The encryption has not been reviewed by an independent expert; do not delete your original files.
+- Mulip 1.0.1 and older versions do not open an encrypted account that contains music.
 # 1.0.0 (24 December 2026)
 ## New
 - You can add your own music and videos to unencrypted accounts.

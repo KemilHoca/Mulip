@@ -189,14 +189,21 @@ public sealed class WorkspaceHost(
     public async Task CloseAsync()
     {
         var account = Account;
-        await CloseScopeAsync();
-        if (account is not null)
+        try
         {
-            await accounts.LockAsync(account);
+            await CloseScopeAsync();
         }
+        finally
+        {
+            // Kapanan ekranlardan biri hata verse de hesap kilitlenir ve anahtar bellekten silinir.
+            if (account is not null)
+            {
+                await accounts.LockAsync(account);
+            }
 
-        Apply(welcome.Service.Current);
-        Changed?.Invoke(this, EventArgs.Empty);
+            Apply(welcome.Service.Current);
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
     }
 
     /// <summary>

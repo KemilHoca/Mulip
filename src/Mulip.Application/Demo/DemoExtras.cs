@@ -116,7 +116,7 @@ internal sealed class DemoExtras(IWorkspace workspace, IDemoMedia media, DateTim
             {
                 ManagedFileKind.Artwork => workspace.Artwork.Delete(file.Id),
                 ManagedFileKind.Lyrics => workspace.Lyrics.Delete(file.Id),
-                _ => workspace.Videos?.Delete(file.Kind, file.Id),
+                _ => workspace.Videos.Delete(file.Kind, file.Id),
             };
         }
     }
@@ -136,15 +136,10 @@ internal sealed class DemoExtras(IWorkspace workspace, IDemoMedia media, DateTim
     {
         var store = workspace.Videos ?? throw new IOException("Video alanı yok.");
         var id = Track(video.Kind);
-        var work = store.CreateWorkFile();
-        long size;
-        await using (var source = media.OpenVideo(video))
-        await using (var target = File.Create(work))
-        {
-            await source.CopyToAsync(target, cancellationToken);
-            size = source.Length;
-        }
-
+        await using var work = store.CreateWork();
+        await using var source = media.OpenVideo(video);
+        await Task.Run(() => work.Write(source), cancellationToken);
+        var size = source.Length;
         store.Commit(work, video.Kind, id);
         return (id, video.ToInfo(size));
     }

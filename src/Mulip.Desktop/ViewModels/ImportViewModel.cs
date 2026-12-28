@@ -22,6 +22,7 @@ public sealed partial class ImportViewModel : PageViewModel, IDisposable
     private readonly NotificationService _notifications;
     private readonly LocalizationService _localization;
     private readonly IFilePicker _files;
+    private readonly FirstMediaNotice _notice;
     private readonly CancellationTokenSource _closing = new();
     private IReadOnlyList<ImportRowViewModel> _selected = [];
 
@@ -36,7 +37,8 @@ public sealed partial class ImportViewModel : PageViewModel, IDisposable
         DialogService dialogs,
         NotificationService notifications,
         LocalizationService localization,
-        IFilePicker files)
+        IFilePicker files,
+        FirstMediaNotice notice)
     {
         _import = import;
         _scanner = scanner;
@@ -46,6 +48,7 @@ public sealed partial class ImportViewModel : PageViewModel, IDisposable
         _notifications = notifications;
         _localization = localization;
         _files = files;
+        _notice = notice;
         _import.Changed += OnImportChanged;
         _localization.LanguageChanged += OnLanguageChanged;
         Rows.CollectionChanged += (_, _) => RefreshRows();
@@ -68,17 +71,14 @@ public sealed partial class ImportViewModel : PageViewModel, IDisposable
 
     public bool HasEditor => Editor is not null;
 
-    /// <summary>Gerçek hesap: şifreli müzik biçimi incelenmeden dosya eklenemez.</summary>
-    public bool IsUnsupported => !_import.IsSupported;
-
-    public bool IsToolchainMissing => _import.IsSupported && !_import.IsToolchainAvailable;
+    public bool IsToolchainMissing => !_import.IsToolchainAvailable;
 
     public static string ToolchainCommand =>
         OperatingSystem.IsWindows() ? "powershell -ExecutionPolicy Bypass -File tools/ffmpeg/Get-FFmpeg.ps1"
         : OperatingSystem.IsMacOS() ? "bash tools/ffmpeg/build-macos.sh"
         : "bash tools/ffmpeg/get-ffmpeg-linux.sh";
 
-    public bool IsSelecting => _import is { IsSupported: true, IsToolchainAvailable: true, State: ImportState.Idle };
+    public bool IsSelecting => _import is { IsToolchainAvailable: true, State: ImportState.Idle };
 
     public bool CanSelectFiles => IsSelecting && !IsScanning;
 
@@ -261,6 +261,11 @@ public sealed partial class ImportViewModel : PageViewModel, IDisposable
     [RelayCommand(CanExecute = nameof(CanStart))]
     private async Task StartAsync()
     {
+        if (!await _notice.ConfirmAsync())
+        {
+            return;
+        }
+
         var error = await _import.StartAsync([.. Rows.Where(row => row.IsApproved).Select(row => row.ToApproved())]);
         if (error is { } reason)
         {
@@ -304,12 +309,12 @@ public sealed partial class ImportViewModel : PageViewModel, IDisposable
     private Task RetryFailedAsync() => _import.RetryFailedAsync();
 
     [RelayCommand]
-    private void NewImport() => _import.Close();
+    private Task NewImportAsync() => _import.CloseAsync();
 
     [RelayCommand]
-    private void GoToLibrary()
+    private async Task GoToLibraryAsync()
     {
-        _import.Close();
+        await _import.CloseAsync();
         _navigation.NavigateTo(AppPage.Library);
     }
 

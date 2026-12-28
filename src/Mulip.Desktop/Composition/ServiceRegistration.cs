@@ -158,6 +158,7 @@ public static class ServiceRegistration
         services.AddScoped<VideoImportService>();
         services.AddScoped<LibraryRunner>();
         services.AddScoped<LyricsActions>();
+        services.AddScoped<FirstMediaNotice>();
         services.AddScoped<VideoActions>();
         services.AddScoped<MusicExportService>();
         services.AddScoped<MusicExportActions>();
@@ -215,13 +216,13 @@ public static class ServiceRegistration
 
         public IPreferencesStore Preferences => inner.Preferences;
 
-        public IMediaStore? Media => inner.Media;
+        public IMediaStore Media => inner.Media;
 
         public IFileStore Artwork => inner.Artwork;
 
         public IFileStore Lyrics => inner.Lyrics;
 
-        public IVideoStore? Videos => inner.Videos;
+        public IVideoStore Videos => inner.Videos;
 
         public IPlaybackStateStore PlaybackState => inner.PlaybackState;
 
@@ -230,5 +231,7 @@ public static class ServiceRegistration
         public IWorkspaceInspector Inspector => inner.Inspector;
 
         public IIntegrityStore IntegrityHistory => inner.IntegrityHistory;
+
+        public bool Contains(string path) => inner.Contains(path);
     }
 }

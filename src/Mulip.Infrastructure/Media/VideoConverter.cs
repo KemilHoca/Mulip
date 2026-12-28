@@ -3,6 +3,7 @@ using System.Text.Json;
 using Mulip.Application.Import;
 using Mulip.Application.Videos;
 using Mulip.Core.Library;
+using Mulip.Infrastructure.Videos;
 
 namespace Mulip.Infrastructure.Media;
 
@@ -31,7 +32,7 @@ public sealed class VideoConverter(FfmpegRunner ffmpeg) : IVideoConverter
     public async Task<bool> CanEncodeAsync() => await _encoder.Value.ConfigureAwait(false) is not null;
 
     public async Task<VideoInfo> ProbeAsync(string source, CancellationToken cancellationToken = default) =>
-        (await ReadAsync(source, cancellationToken).ConfigureAwait(false)).ToInfo(source);
+        (await ReadAsync(source, cancellationToken).ConfigureAwait(false)).ToInfo(new FileInfo(source).Length);
 
     public async Task<long> EstimateBytesAsync(string source, CancellationToken cancellationToken = default)
     {
@@ -43,7 +44,7 @@ public sealed class VideoConverter(FfmpegRunner ffmpeg) : IVideoConverter
     }
 
     public async Task<VideoInfo> ConvertAsync(
-        string source, string target, IProgress<double>? progress = null, CancellationToken cancellationToken = default)
+        string source, IMediaWork target, IProgress<double>? progress = null, CancellationToken cancellationToken = default)
     {
         var video = await ReadAsync(source, cancellationToken).ConfigureAwait(false);
         if (video.CanBeCopied)
@@ -55,22 +56,26 @@ public sealed class VideoConverter(FfmpegRunner ffmpeg) : IVideoConverter
         return await EncodeAsync(source, target, video, width, height, clip: null, progress, cancellationToken).ConfigureAwait(false);
     }
 
-    public async Task<byte[]?> ReadPosterAsync(string video, VideoInfo info, string workFile, CancellationToken cancellationToken = default)
+    public async Task<byte[]?> ReadPosterAsync(MediaInput video, VideoInfo info, CancellationToken cancellationToken = default)
     {
-        // İlk kare çoğu videoda siyahtır.
         var (width, height) = info.FitInto(640, 640);
         try
         {
+            // İlk kare çoğu videoda siyahtır.
+            var input = await Task.Run(() => VideoInput.Open(video, info.Duration * 0.1, "mov,mp4,m4a"), cancellationToken).ConfigureAwait(false);
+            using var feed = input.Feed;
+            using var image = new MemoryStream();
             await ffmpeg.RunAsync(
                 "ffmpeg",
                 [
-                    "-nostdin", "-hide_banner", "-v", "error", "-y", "-ss", Number(info.Duration.TotalSeconds * 0.1),
-                    .. FfmpegRunner.Input(video, "mov,mp4,m4a"),
-                    "-map", "0:v:0", "-frames:v", "1", "-vf", $"scale={width}:{height},format=yuvj420p", "-q:v", "3",
-                    "-c:v", "mjpeg", "-f", "image2", "-update", "1", $"file:{workFile}",
+                    "-nostdin", "-hide_banner", "-v", "error", .. input.Arguments,
+                    "-map", "0:v:0", "-frames:v", "1", "-vf", $"{input.VideoFilter}scale={width}:{height},format=yuvj420p", "-q:v", "3",
+                    "-c:v", "mjpeg", "-f", "mjpeg", "pipe:1",
                 ],
+                feed is null ? null : target => PipeFeeder.Copy(feed, target, () => cancellationToken.IsCancellationRequested),
+                output => output.CopyTo(image),
                 onProgress: null, cancellationToken).ConfigureAwait(false);
-            return File.Exists(workFile) ? await File.ReadAllBytesAsync(workFile, cancellationToken).ConfigureAwait(false) : null;
+            return image.Length > 0 ? image.ToArray() : null;
         }
         catch (Exception exception) when (exception is MediaException or IOException or UnauthorizedAccessException)
         {
@@ -79,7 +84,7 @@ public sealed class VideoConverter(FfmpegRunner ffmpeg) : IVideoConverter
     }
 
     public async Task<VideoInfo> ConvertCanvasAsync(
-        string source, string target, VideoClip clip, IProgress<double>? progress = null, CancellationToken cancellationToken = default)
+        string source, IMediaWork target, VideoClip clip, IProgress<double>? progress = null, CancellationToken cancellationToken = default)
     {
         var video = await ReadAsync(source, cancellationToken).ConfigureAwait(false);
         var (width, height) = video.FitInto(MaxCanvasSide, MaxCanvasSide);
@@ -98,57 +103,80 @@ public sealed class VideoConverter(FfmpegRunner ffmpeg) : IVideoConverter
 
     /// <summary>Zaten uygun olan MP4'ün görüntüsü yeniden sıkıştırılmaz: kalite kaybı olmaz ve saniyeler sürer.</summary>
     private async Task<VideoInfo> CopyAsync(
-        string source, string target, SourceVideo video, IProgress<double>? progress, CancellationToken cancellationToken)
+        string source, IMediaWork target, SourceVideo video, IProgress<double>? progress, CancellationToken cancellationToken)
     {
         // H.264 renk numaraları: 1 bt709, 6 bt601.
         var colors = video.Height >= 720 ? 1 : 6;
-        await ffmpeg.RunAsync(
-            "ffmpeg",
+        await WriteAsync(
             [
-                "-nostdin", "-hide_banner", "-v", "error", "-y", "-progress", "pipe:1", "-nostats",
                 .. FfmpegRunner.Input(source, FfmpegRunner.VideoFormats),
                 "-map", "0:v:0", "-map", "0:a:0?", "-map_metadata", "-1", "-map_chapters", "-1", "-c", "copy",
                 .. video.HasUnknownColors
                     ? ["-bsf:v", $"h264_metadata=colour_primaries={colors}:transfer_characteristics={colors}:matrix_coefficients={colors}"]
                     : Array.Empty<string>(),
-                "-avoid_negative_ts", "make_zero", "-movflags", "+faststart", "-f", "mp4", $"file:{target}",
+                "-avoid_negative_ts", "make_zero",
             ],
+            target,
             position => progress?.Report(video.Duration > TimeSpan.Zero ? Math.Clamp(position / video.Duration, 0, 1) : 0),
             cancellationToken).ConfigureAwait(false);
-        return await VerifyAsync(target, video.Width, video.Height, video.Duration, video.HasAudio, progress, cancellationToken).ConfigureAwait(false);
+        return await VerifyAsync(target.Content, video, video.Width, video.Height, video.Duration, video.HasAudio, progress, cancellationToken).ConfigureAwait(false);
     }
 
     private async Task<VideoInfo> EncodeAsync(
-        string source, string target, SourceVideo video, int width, int height, VideoClip? clip,
+        string source, IMediaWork target, SourceVideo video, int width, int height, VideoClip? clip,
         IProgress<double>? progress, CancellationToken cancellationToken)
     {
         var encoder = await _encoder.Value.ConfigureAwait(false)
             ?? throw new MediaException(ImportError.ConversionFailed, "Bu bilgisayarda H.264 kodlayıcısı bulunamadı.");
 
         var length = clip?.Length ?? video.Duration;
-        await ffmpeg.RunAsync(
-            "ffmpeg",
+        await WriteAsync(
             [
-                "-nostdin", "-hide_banner", "-v", "error", "-y", "-progress", "pipe:1", "-nostats", .. encoder.Device,
+                .. encoder.Device,
                 .. clip is null ? Array.Empty<string>() : ["-ss", Number(clip.Start.TotalSeconds), "-t", Number(clip.Length.TotalSeconds)],
                 .. FfmpegRunner.Input(source, FfmpegRunner.VideoFormats),
                 "-map", "0:v:0", .. clip is null ? ["-map", "0:a:0?"] : Array.Empty<string>(),
                 "-map_metadata", "-1", "-map_chapters", "-1",
                 "-vf", FiltersOf(video, width, height) + encoder.Upload,
                 "-c:v", encoder.Name, "-b:v", Number(BitRateOf(video, width, height)),
-                "-c:a", "aac", "-b:a", "256k", "-ac", "2", "-movflags", "+faststart", "-f", "mp4", $"file:{target}",
+                "-c:a", "aac", "-b:a", "256k", "-ac", "2",
             ],
+            target,
             position => progress?.Report(length > TimeSpan.Zero ? Math.Clamp(position / length, 0, 1) : 0),
             cancellationToken).ConfigureAwait(false);
 
-        return await VerifyAsync(target, width, height, length, clip is null && video.HasAudio, progress, cancellationToken).ConfigureAwait(false);
+        return await VerifyAsync(target.Content, video, width, height, length, clip is null && video.HasAudio, progress, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Düz dosyaya FFmpeg kendisi yazar. Şifreli hedefte baytları Mulip alıp şifreler; boruda başa dönülemediği için MP4, her biri anahtar
+    /// kareyle başlayan parçalardan oluşur (bkz. <see cref="FragmentedVideo"/>).
+    /// </summary>
+    private Task WriteAsync(string[] arguments, IMediaWork target, Action<TimeSpan> onProgress, CancellationToken cancellationToken)
+    {
+        string[] output = target.Content.Path is { } path
+            ? ["-movflags", "+faststart", "-f", "mp4", $"file:{path}"]
+            : ["-movflags", "frag_keyframe+delay_moov+default_base_moof", "-f", "mp4", "pipe:1"];
+        return ffmpeg.RunAsync(
+            "ffmpeg",
+            [
+                "-nostdin", "-hide_banner", "-v", "error", "-y", "-progress", target.Content.Path is null ? "pipe:2" : "pipe:1", "-nostats",
+                .. arguments, .. output,
+            ],
+            feed: null, target.Content.Path is null ? target.Write : null, onProgress, cancellationToken);
     }
 
     private async Task<VideoInfo> VerifyAsync(
-        string target, int width, int height, TimeSpan length, bool hasAudio,
+        MediaInput target, SourceVideo source, int width, int height, TimeSpan length, bool hasAudio,
         IProgress<double>? progress, CancellationToken cancellationToken)
     {
         var result = await ReadAsync(target, cancellationToken).ConfigureAwait(false);
+        if (target.Path is null)
+        {
+            // Parçalı MP4 başında süreyi ve kare hızını yazmaz.
+            result = result with { Duration = await Task.Run(() => MeasureLength(target), cancellationToken).ConfigureAwait(false), FrameRate = source.FrameRate };
+        }
+
         if (result.Codec != "h264" || (result.Width, result.Height) != (width, height)
             || (length - result.Duration).TotalSeconds > 1 || result.HasAudio != hasAudio)
         {
@@ -156,7 +184,21 @@ public sealed class VideoConverter(FfmpegRunner ffmpeg) : IVideoConverter
         }
 
         progress?.Report(1);
-        return result.ToInfo(target);
+        return result.ToInfo(target.Length);
+    }
+
+    private static TimeSpan MeasureLength(MediaInput content)
+    {
+        try
+        {
+            using var stream = content.Open();
+            var video = FragmentedVideo.Read(stream);
+            return TimeSpan.FromSeconds((double)video.ReadLength(stream) / video.TimeScale);
+        }
+        catch (Exception exception) when (exception is InvalidDataException or ArgumentException or EndOfStreamException)
+        {
+            throw new MediaException(ImportError.VerificationFailed, "Yazılan video beklenen biçimde değil.", exception);
+        }
     }
 
     /// <summary>
@@ -188,14 +230,17 @@ public sealed class VideoConverter(FfmpegRunner ffmpeg) : IVideoConverter
 
     private static string Number(double value) => value.ToString("0.######", CultureInfo.InvariantCulture);
 
-    private async Task<SourceVideo> ReadAsync(string path, CancellationToken cancellationToken)
+    private Task<SourceVideo> ReadAsync(string path, CancellationToken cancellationToken) => ReadAsync(MediaInput.File(path), cancellationToken);
+
+    private async Task<SourceVideo> ReadAsync(MediaInput input, CancellationToken cancellationToken)
     {
         var (json, _) = await ffmpeg.RunAsync(
             "ffprobe",
             ["-v", "error", "-show_entries",
                 "stream=codec_type,codec_name,width,height,pix_fmt,bit_rate,avg_frame_rate,r_frame_rate,duration,sample_aspect_ratio,field_order,color_transfer,color_space"
                 + ":stream_disposition=attached_pic:stream_side_data=rotation:format=duration,bit_rate", "-of", "json",
-                .. FfmpegRunner.Input(path, FfmpegRunner.VideoFormats)],
+                .. FfmpegRunner.Input(input, FfmpegRunner.VideoFormats)],
+            input,
             onProgress: null,
             cancellationToken).ConfigureAwait(false);
 
@@ -268,7 +313,7 @@ public sealed class VideoConverter(FfmpegRunner ffmpeg) : IVideoConverter
         public bool CanBeCopied => Codec == "h264" && HasAacAudio && !NeedsChange && !IsInterlaced && !IsHdr
             && Width % 2 == 0 && Height % 2 == 0 && Math.Max(Width, Height) <= MaxWidth && Duration > TimeSpan.Zero;
 
-        public VideoInfo ToInfo(string path) => new(Width, Height, FrameRate, HasAudio, Duration, new FileInfo(path).Length);
+        public VideoInfo ToInfo(long sizeBytes) => new(Width, Height, FrameRate, HasAudio, Duration, sizeBytes);
 
         /// <summary>H.264 çift sayılı kenar ister. Sınırı aşmayan video küçültülmez; tek sayılı kenar bir piksel büyür.</summary>
         public (int Width, int Height) FitInto(int maxWidth, int maxHeight)

@@ -1,4 +1,6 @@
 using System.Buffers.Binary;
+using Mulip.Infrastructure.Media;
+using static Mulip.Infrastructure.Media.Mp4Box;
 
 namespace Mulip.Infrastructure.Audio;
 
@@ -20,7 +22,9 @@ internal sealed record AacIndex(int SampleRate, int Channels, long LengthFrames,
     internal readonly record struct Fragment(long Offset, long StartFrame);
 
     /// <exception cref="InvalidDataException">Dosya beklenen biçimde değil.</exception>
-    public static AacIndex Read(Stream stream)
+    public static AacIndex Read(Stream stream) => Parse(() => ReadCore(stream));
+
+    private static AacIndex ReadCore(Stream stream)
     {
         var fragments = new List<Fragment>();
         (int Rate, int Channels, long Priming)? sound = null;
@@ -54,11 +58,10 @@ internal sealed record AacIndex(int SampleRate, int Channels, long LengthFrames,
             : throw Invalid();
     }
 
-    /// <summary>Yeni yazılmış dosyada baştaki dolgunun uzunluğunu düzeltir. Yalnız henüz yerine konmamış geçici dosyada kullanılır.</summary>
+    /// <summary>Yeni yazılmış içerikte baştaki dolgunun uzunluğunu düzeltecek baytlar.</summary>
     /// <exception cref="InvalidDataException">Dosya beklenen biçimde değil.</exception>
-    public static void WritePriming(string path, int frames)
+    public static (long Offset, byte[] Bytes) PrimingPatch(Stream stream, int frames)
     {
-        using var stream = new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
         var header = new byte[Read(stream).HeaderSize];
         stream.Position = 0;
         stream.ReadExactly(header);
@@ -70,9 +73,9 @@ internal sealed record AacIndex(int SampleRate, int Channels, long LengthFrames,
             throw Invalid();
         }
 
-        BinaryPrimitives.WriteInt32BigEndian(header.AsSpan(at + 16), frames);
-        stream.Position = at + 16;
-        stream.Write(header, at + 16, 4);
+        var bytes = new byte[4];
+        BinaryPrimitives.WriteInt32BigEndian(bytes, frames);
+        return (at + 16, bytes);
     }
 
     /// <summary>
@@ -181,42 +184,5 @@ internal sealed record AacIndex(int SampleRate, int Channels, long LengthFrames,
         return count <= int.MaxValue / PacketFrames ? (int)count : throw Invalid();
     }
 
-    private static ReadOnlySpan<byte> Find(ReadOnlySpan<byte> boxes, scoped ReadOnlySpan<byte> name) =>
-        TryFind(boxes, name, out var body) ? body : throw Invalid();
-
-    private static bool TryFind(ReadOnlySpan<byte> boxes, scoped ReadOnlySpan<byte> name, out ReadOnlySpan<byte> body)
-    {
-        while (TryNext(ref boxes, out var found, out body))
-        {
-            if (found.SequenceEqual(name))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private static bool TryNext(scoped ref ReadOnlySpan<byte> boxes, out ReadOnlySpan<byte> name, out ReadOnlySpan<byte> body)
-    {
-        name = default;
-        body = default;
-        if (boxes.Length < 8)
-        {
-            return false;
-        }
-
-        var size = BinaryPrimitives.ReadUInt32BigEndian(boxes);
-        if (size < 8 || size > boxes.Length)
-        {
-            throw Invalid();
-        }
-
-        name = boxes.Slice(4, 4);
-        body = boxes[8..(int)size];
-        boxes = boxes[(int)size..];
-        return true;
-    }
-
-    private static InvalidDataException Invalid() => new("AAC dosyası beklenen biçimde değil.");
+    private static InvalidDataException Invalid() => Mp4Box.Invalid();
 }

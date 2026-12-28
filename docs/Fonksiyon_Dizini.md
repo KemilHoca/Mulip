@@ -5,14 +5,14 @@ Türkçe açıklaması olan önemli fonksiyonların listesi. Bu dosyayı VS Code
 > Bu dosya `tools/fonksiyon-dizini.ps1` ile otomatik oluşturulur; elle düzenlemeyin. Kod değişip bağlantılar birkaç satır kayarsa betiği yeniden çalıştırın:
 > `powershell -ExecutionPolicy Bypass -File tools/fonksiyon-dizini.ps1`
 
-Toplam **776** fonksiyon.
+Toplam **823** fonksiyon.
 
 ## İçindekiler
 
 - [Mulip.Desktop](#mulipdesktop) — Arayüz (ekranlar ve düğmelerin arkasındaki işler) (298)
-- [Mulip.Application](#mulipapplication) — Uygulama mantığı (kütüphane, oynatma, hesaplar, içe aktarma) (302)
+- [Mulip.Application](#mulipapplication) — Uygulama mantığı (kütüphane, oynatma, hesaplar, içe aktarma) (307)
 - [Mulip.Core](#mulipcore) — Çekirdek (temel kurallar ve veri yapıları) (31)
-- [Mulip.Infrastructure](#mulipinfrastructure) — Altyapı (dosyalar, şifreleme, ses ve video) (138)
+- [Mulip.Infrastructure](#mulipinfrastructure) — Altyapı (dosyalar, şifreleme, ses ve video) (180)
 - [Mulip.Platform](#mulipplatform) — İşletim sistemi (Windows, Linux ve macOS bağlantıları) (7)
 
 ## Mulip.Desktop
@@ -120,7 +120,7 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 
 - [**Handle**](../src/Mulip.Desktop/Services/SystemIntegration.cs#L95) — Video açıkken medya tuşları onu yönetir.
 - [**OnClosing**](../src/Mulip.Desktop/Services/SystemIntegration.cs#L120) — X düğmesi, kullanıcı seçtiyse tepsiye küçültür. Bilgisayar kapanırken pencere her zaman kapanır.
-- [**CloseToTrayItem**](../src/Mulip.Desktop/Services/SystemIntegration.cs#L263) — "X ile tepsiye küçült": işareti kaldırınca Ayarlar'daki seçenek kapanır, simge kalkar ve pencere açılır (23.12.2026, 10. madde).
+- [**CloseToTrayItem**](../src/Mulip.Desktop/Services/SystemIntegration.cs#L271) — "X ile tepsiye küçült": işareti kaldırınca Ayarlar'daki seçenek kapanır, simge kalkar ve pencere açılır (23.12.2026, 10. madde).
 
 ### [Services/ThemeService.cs](../src/Mulip.Desktop/Services/ThemeService.cs)
 
@@ -133,10 +133,10 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 
 ### [Services/VideoActions.cs](../src/Mulip.Desktop/Services/VideoActions.cs)
 
-- [**AddAsync**](../src/Mulip.Desktop/Services/VideoActions.cs#L47) — Dosya seçtirir ve dönüştürmeyi arka planda başlatır.
-- [**AddCanvasAsync**](../src/Mulip.Desktop/Services/VideoActions.cs#L107) — Video seçtirir, istenen bölümü ayarlatır ve şarkının Canvas'ı yapar.
-- [**OnImportChanged**](../src/Mulip.Desktop/Services/VideoActions.cs#L181) — Kullanıcı başka sayfadayken de sonuç bir kez bildirilir.
-- [**DescribeVideoError**](../src/Mulip.Desktop/Services/VideoActions.cs#L200) — Müzik aktarımıyla aynı hatalar; yalnız "desteklenen ses yok" burada farklı anlama gelir.
+- [**AddAsync**](../src/Mulip.Desktop/Services/VideoActions.cs#L49) — Dosya seçtirir ve dönüştürmeyi arka planda başlatır.
+- [**AddCanvasAsync**](../src/Mulip.Desktop/Services/VideoActions.cs#L109) — Video seçtirir, istenen bölümü ayarlatır ve şarkının Canvas'ı yapar.
+- [**OnImportChanged**](../src/Mulip.Desktop/Services/VideoActions.cs#L179) — Kullanıcı başka sayfadayken de sonuç bir kez bildirilir.
+- [**DescribeVideoError**](../src/Mulip.Desktop/Services/VideoActions.cs#L198) — Müzik aktarımıyla aynı hatalar; yalnız "desteklenen ses yok" burada farklı anlama gelir.
 
 ### [Services/WindowPlacement.cs](../src/Mulip.Desktop/Services/WindowPlacement.cs)
 
@@ -155,9 +155,9 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 - [**ShareSavedAccentsAsync**](../src/Mulip.Desktop/Services/WorkspaceHost.cs#L147) — Kaydedilen renkler bu bilgisayarda ortaktır. Hesabın kendi tercihlerinde duranlar ortak listeye taşınır; yer kalmadıysa hesapta bekler.
 - [**FollowWelcomeLanguageAsync**](../src/Mulip.Desktop/Services/WorkspaceHost.cs#L166) — Açılış ekranında seçilen dil bütün hesaplara geçer (karar: 22.12.2026). Hesabın içinden sonradan seçilen dil yalnız o hesapta kalır: hangisi daha yeniyse o geçerlidir. Açılış ekranında hiç dil seçilmediyse hesabın dili değişmez.
 - [**CloseAsync**](../src/Mulip.Desktop/Services/WorkspaceHost.cs#L189) — Demo'dan çıkar veya hesabı kilitler; ana parola bir sonraki açılışta yeniden istenir.
-- [**RunLockedAsync**](../src/Mulip.Desktop/Services/WorkspaceHost.cs#L207) — Kütüphaneyi ve oynatıcıyı kapatır, işi yalnız başına çalıştırır ve hesabı yeniden açar. Anahtar bu sırada bellekte kaldığı için parola yeniden sorulmaz.
-- [**RunAndReplaceAsync**](../src/Mulip.Desktop/Services/WorkspaceHost.cs#L219) — `RunLockedAsync` gibidir; iş, hesabın oturumunu değiştirebilir veya hesabı silebilir.
-- [**ShutDown**](../src/Mulip.Desktop/Services/WorkspaceHost.cs#L279) — Uygulama normal kapanırken: oturumu hatırla, süren kaydı bitir, anahtarı bellekten sil.
+- [**RunLockedAsync**](../src/Mulip.Desktop/Services/WorkspaceHost.cs#L214) — Kütüphaneyi ve oynatıcıyı kapatır, işi yalnız başına çalıştırır ve hesabı yeniden açar. Anahtar bu sırada bellekte kaldığı için parola yeniden sorulmaz.
+- [**RunAndReplaceAsync**](../src/Mulip.Desktop/Services/WorkspaceHost.cs#L226) — `RunLockedAsync` gibidir; iş, hesabın oturumunu değiştirebilir veya hesabı silebilir.
+- [**ShutDown**](../src/Mulip.Desktop/Services/WorkspaceHost.cs#L286) — Uygulama normal kapanırken: oturumu hatırla, süren kaydı bitir, anahtarı bellekten sil.
 
 ### [ViewModels/AccountSettingsViewModel.cs](../src/Mulip.Desktop/ViewModels/AccountSettingsViewModel.cs)
 
@@ -185,7 +185,7 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 - [**Update**](../src/Mulip.Desktop/ViewModels/CollectionPages.cs#L102) — Gösterilen değerleri kütüphaneden yeniden hesaplar.
 - [**RefreshIfActive**](../src/Mulip.Desktop/ViewModels/CollectionPages.cs#L105) — Kütüphane dışındaki bir veri değiştiğinde de çağrılır.
 - [**SongsOf**](../src/Mulip.Desktop/ViewModels/CollectionPages.cs#L161) — Kartın şarkıları, kendi sayfasındaki sırayla.
-- [**AddArtistAsync**](../src/Mulip.Desktop/ViewModels/CollectionPages.cs#L199) — Yeni sanatçı formu; kaydedilirse sayfası açılır.
+- [**AddArtistAsync**](../src/Mulip.Desktop/ViewModels/CollectionPages.cs#L197) — Yeni sanatçı formu; kaydedilirse sayfası açılır.
 
 ### [ViewModels/CollectionStatisticsViewModel.cs](../src/Mulip.Desktop/ViewModels/CollectionStatisticsViewModel.cs)
 
@@ -193,8 +193,8 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 
 ### [ViewModels/CreateAccountViewModel.cs](../src/Mulip.Desktop/ViewModels/CreateAccountViewModel.cs)
 
-- [**CreatePlainAsync**](../src/Mulip.Desktop/ViewModels/CreateAccountViewModel.cs#L200) — Şifresiz hesabın kurtarma anahtarı yoktur; kurulunca doğrudan açılır.
-- [**OnEncryptChanged**](../src/Mulip.Desktop/ViewModels/CreateAccountViewModel.cs#L244) — Yol değişince öbür yolun girilmiş parolaları bellekte bırakılmaz.
+- [**CreatePlainAsync**](../src/Mulip.Desktop/ViewModels/CreateAccountViewModel.cs#L197) — Şifresiz hesabın kurtarma anahtarı yoktur; kurulunca doğrudan açılır.
+- [**OnEncryptChanged**](../src/Mulip.Desktop/ViewModels/CreateAccountViewModel.cs#L241) — Yol değişince öbür yolun girilmiş parolaları bellekte bırakılmaz.
 
 ### [ViewModels/DetailPages.cs](../src/Mulip.Desktop/ViewModels/DetailPages.cs)
 
@@ -222,8 +222,8 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 ### [ViewModels/HomeViewModel.cs](../src/Mulip.Desktop/ViewModels/HomeViewModel.cs)
 
 - [**RefreshProfile**](../src/Mulip.Desktop/ViewModels/HomeViewModel.cs#L216) — Profil fotoğrafı veya adı değişti.
-- [**OnPlaybackChanged**](../src/Mulip.Desktop/ViewModels/HomeViewModel.cs#L307) — Konum ilerledikçe değil, yalnız şarkı değişince arka plan ve düğmeler yenilenir.
-- [**Rows**](../src/Mulip.Desktop/ViewModels/HomeViewModel.cs#L431) — Önce görünenler kendi sırasıyla, sonra gizlenenler.
+- [**OnPlaybackChanged**](../src/Mulip.Desktop/ViewModels/HomeViewModel.cs#L304) — Konum ilerledikçe değil, yalnız şarkı değişince arka plan ve düğmeler yenilenir.
+- [**Rows**](../src/Mulip.Desktop/ViewModels/HomeViewModel.cs#L428) — Önce görünenler kendi sırasıyla, sonra gizlenenler.
 
 ### [ViewModels/ImportChoices.cs](../src/Mulip.Desktop/ViewModels/ImportChoices.cs)
 
@@ -334,9 +334,9 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 
 ### [ViewModels/SearchViewModel.cs](../src/Mulip.Desktop/ViewModels/SearchViewModel.cs)
 
-- [**OnTextChanged**](../src/Mulip.Desktop/ViewModels/SearchViewModel.cs#L142) — Yazma durunca aranır; yeni tuş bekleyen aramayı iptal eder.
-- [**RememberAsync**](../src/Mulip.Desktop/ViewModels/SearchViewModel.cs#L170) — Enter'a basınca veya sonuç açılınca arama hatırlanır; yazılan her harf değil.
-- [**OpenLyrics**](../src/Mulip.Desktop/ViewModels/SearchViewModel.cs#L210) — Şarkıyı çalar; eşleşen satıra atlanmaz (Belge 01 §13).
+- [**OnTextChanged**](../src/Mulip.Desktop/ViewModels/SearchViewModel.cs#L140) — Yazma durunca aranır; yeni tuş bekleyen aramayı iptal eder.
+- [**RememberAsync**](../src/Mulip.Desktop/ViewModels/SearchViewModel.cs#L168) — Enter'a basınca veya sonuç açılınca arama hatırlanır; yazılan her harf değil.
+- [**OpenLyrics**](../src/Mulip.Desktop/ViewModels/SearchViewModel.cs#L208) — Şarkıyı çalar; eşleşen satıra atlanmaz (Belge 01 §13).
 
 ### [ViewModels/SecurityDialogs.cs](../src/Mulip.Desktop/ViewModels/SecurityDialogs.cs)
 
@@ -382,11 +382,11 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 
 ### [ViewModels/VideoPlayerViewModel.cs](../src/Mulip.Desktop/ViewModels/VideoPlayerViewModel.cs)
 
-- [**Handle**](../src/Mulip.Desktop/ViewModels/VideoPlayerViewModel.cs#L216) — Medya tuşları, video açıkken videoyu yönetir.
-- [**OnPageChanged**](../src/Mulip.Desktop/ViewModels/VideoPlayerViewModel.cs#L236) — Başka sayfaya geçilince video küçük pencerede sürer; sayfayı örtmez.
-- [**SeekBy**](../src/Mulip.Desktop/ViewModels/VideoPlayerViewModel.cs#L290) — Klavyeyle ileri veya geri sarar.
-- [**OpenTime**](../src/Mulip.Desktop/ViewModels/VideoPlayerViewModel.cs#L294) — Nottaki zamana gider ve oynatır; bitiş sınırı oluşturmaz.
-- [**SplitNote**](../src/Mulip.Desktop/ViewModels/VideoPlayerViewModel.cs#L374) — Nottaki `1:23` biçimindeki zamanları ayırır.
+- [**Handle**](../src/Mulip.Desktop/ViewModels/VideoPlayerViewModel.cs#L215) — Medya tuşları, video açıkken videoyu yönetir.
+- [**OnPageChanged**](../src/Mulip.Desktop/ViewModels/VideoPlayerViewModel.cs#L235) — Başka sayfaya geçilince video küçük pencerede sürer; sayfayı örtmez.
+- [**SeekBy**](../src/Mulip.Desktop/ViewModels/VideoPlayerViewModel.cs#L289) — Klavyeyle ileri veya geri sarar.
+- [**OpenTime**](../src/Mulip.Desktop/ViewModels/VideoPlayerViewModel.cs#L293) — Nottaki zamana gider ve oynatır; bitiş sınırı oluşturmaz.
+- [**SplitNote**](../src/Mulip.Desktop/ViewModels/VideoPlayerViewModel.cs#L373) — Nottaki `1:23` biçimindeki zamanları ayırır.
 
 ### [ViewModels/WelcomeViewModel.cs](../src/Mulip.Desktop/ViewModels/WelcomeViewModel.cs)
 
@@ -639,45 +639,46 @@ _Uygulama mantığı (kütüphane, oynatma, hesaplar, içe aktarma)_
 - [**LoadAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L22) — Hesap listesini (kayıt defterini) okur, ardından önceki açılışta yarıda kalmış klasör silme işlerini tamamlar. Liste okunamazsa hata kaydedilir ve hesap işlemleri güvenli biçimde kapalı kalır.
 - [**PrepareAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L45) — Alanları doğrular ve anahtarları üretir. Diske bir şey yazmaz.
 - [**NewFolder**](../src/Mulip.Application/Accounts/AccountService.cs#L60) — Yedekten kurulacak hesabın klasörü.
-- [**CreatePlainAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L78) — Şifresiz hesabı alanlarını sınayıp kurar ve açar (Belge 01 §3.1, Aşama 13).
-- [**RestorePlainAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L102) — Şifresiz yedeği yeni klasöre hesap olarak kurar. Klasör ve taslağı önce silinecekler listesine yazılır: kurulum yarıda kalırsa yarım klasör sonraki açılışta silinir. Tamamlanmış hesap (içinde `account.json` olan) bu yolla hiçbir zaman silinmez.
-- [**ReadPlainAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L128) — Listedeki şifresiz hesabın açılmadan okunabilen bilgisi (ad, parola var mı, güvenlik sorusu).
-- [**FindPhotoAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L143) — Hesap listesinde gösterilecek profil fotoğrafı. Şifreli hesabın fotoğrafı da şifrelidir ve hesap açılmadan okunamaz; kopyası dışarıda tutulmaz.
-- [**OpenPlainAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L155) — Listedeki şifresiz hesabı açar; parolasız hesapta `password` boştur.
-- [**ResetPlainPasswordAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L173) — Unutulan parolayı güvenlik sorusunun cevabıyla değiştirir; yeni parola boşsa parola kaldırılır.
-- [**OpenAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L186) — Listedeki hesabı verilen sırla açar ve son açılan hesap olarak hatırlar.
-- [**TryResumeAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L207) — Uygulama normal kapatılmışsa seçilen şifreli hesabı parola sormadan açar. Belirteç tek kullanımlıktır; başka bir hesabınsa harcanır ve o hesap da parola ister.
-- [**LockAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L220) — Elle kilitleme veya hesap değiştirme: oturum belirteci bırakılmaz, parola yeniden istenir.
-- [**AddFolderAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L227) — Var olan hesap klasörünü listeye ekler. Klasörün kimliği doğrulanmadan eklenmez.
-- [**RelocateAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L248) — Klasörü taşınmış hesabın yeni yerini kaydeder; başka hesabın klasörü kabul edilmez.
-- [**RemoveFromListAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L262) — Hesabı yalnız listeden kaldırır; klasörüne ve verisine dokunmaz.
-- [**MoveAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L269) — Hesabı başka bir yere taşır: kopyala, doğrula, aç, kayıt defterini tek yazmada çevir, en son eskisini sil. Kayıt defteri çevrilene kadar her hata ve kesinti eski klasörü geçerli bırakır.
-- [**CheckTarget**](../src/Mulip.Application/Accounts/AccountService.cs#L280) — Taşıma başlamadan sınanabilen hatalar.
-- [**PrepareRenewalAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L290) — Ana şifreleme anahtarını yenilemeye hazırlar: iki parolayı sınar, yeni anahtarları bellekte üretir; diske yazmaz.
-- [**RenewKeyAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L294) — Hesabı yeni ana anahtarla yeniden şifreler. Eski klasörün yanına yazılır ve `MoveAsync` gibi etkinleşir.
-- [**DeleteAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L305) — Hesabı kapatır ve bu bilgisayardan siler. Kayıt defterine yazıldığı anda silinmiştir; dosyaları silmek yarıda kalırsa sonraki açılışta tamamlanır.
-- [**RememberAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L321) — Hesabın güncel adını ve son açılışını kayıt defterine yazar.
-- [**FinishRemovalsAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L418) — Yarıda kalan silmeleri tamamlar. Hesabın yeni klasörü görülmeden eski klasörü silinmez.
+- [**DraftOf**](../src/Mulip.Application/Accounts/AccountService.cs#L89) — Hesap, adı değiştirilmeden önce bu yan klasörde hazırlanır.
+- [**CreatePlainAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L93) — Şifresiz hesabı alanlarını sınayıp kurar ve açar (Belge 01 §3.1, Aşama 13).
+- [**RestorePlainAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L117) — Şifresiz yedeği yeni klasöre hesap olarak kurar. Klasör ve taslağı önce silinecekler listesine yazılır: kurulum yarıda kalırsa yarım klasör sonraki açılışta silinir. Tamamlanmış hesap (içinde `account.json` olan) bu yolla hiçbir zaman silinmez.
+- [**ReadPlainAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L143) — Listedeki şifresiz hesabın açılmadan okunabilen bilgisi (ad, parola var mı, güvenlik sorusu).
+- [**FindPhotoAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L158) — Hesap listesinde gösterilecek profil fotoğrafı. Şifreli hesabın fotoğrafı da şifrelidir ve hesap açılmadan okunamaz; kopyası dışarıda tutulmaz.
+- [**OpenPlainAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L170) — Listedeki şifresiz hesabı açar; parolasız hesapta `password` boştur.
+- [**ResetPlainPasswordAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L188) — Unutulan parolayı güvenlik sorusunun cevabıyla değiştirir; yeni parola boşsa parola kaldırılır.
+- [**OpenAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L201) — Listedeki hesabı verilen sırla açar ve son açılan hesap olarak hatırlar.
+- [**TryResumeAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L222) — Uygulama normal kapatılmışsa seçilen şifreli hesabı parola sormadan açar. Belirteç tek kullanımlıktır; başka bir hesabınsa harcanır ve o hesap da parola ister.
+- [**LockAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L235) — Elle kilitleme veya hesap değiştirme: oturum belirteci bırakılmaz, parola yeniden istenir.
+- [**AddFolderAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L242) — Var olan hesap klasörünü listeye ekler. Klasörün kimliği doğrulanmadan eklenmez.
+- [**RelocateAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L263) — Klasörü taşınmış hesabın yeni yerini kaydeder; başka hesabın klasörü kabul edilmez.
+- [**RemoveFromListAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L277) — Hesabı yalnız listeden kaldırır; klasörüne ve verisine dokunmaz.
+- [**MoveAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L284) — Hesabı başka bir yere taşır: kopyala, doğrula, aç, kayıt defterini tek yazmada çevir, en son eskisini sil. Kayıt defteri çevrilene kadar her hata ve kesinti eski klasörü geçerli bırakır.
+- [**CheckTarget**](../src/Mulip.Application/Accounts/AccountService.cs#L295) — Taşıma başlamadan sınanabilen hatalar.
+- [**PrepareRenewalAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L305) — Ana şifreleme anahtarını yenilemeye hazırlar: iki parolayı sınar, yeni anahtarları bellekte üretir; diske yazmaz.
+- [**RenewKeyAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L309) — Hesabı yeni ana anahtarla yeniden şifreler. Eski klasörün yanına yazılır ve `MoveAsync` gibi etkinleşir.
+- [**DeleteAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L320) — Hesabı kapatır ve bu bilgisayardan siler. Kayıt defterine yazıldığı anda silinmiştir; dosyaları silmek yarıda kalırsa sonraki açılışta tamamlanır.
+- [**RememberAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L336) — Hesabın güncel adını ve son açılışını kayıt defterine yazar.
+- [**FinishRemovalsAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L433) — Yarıda kalan silmeleri tamamlar. Hesabın yeni klasörü görülmeden eski klasörü silinmez.
 
 ### [Accounts/IAccountVaults.cs](../src/Mulip.Application/Accounts/IAccountVaults.cs)
 
-- [**UpdateProfileAsync**](../src/Mulip.Application/Accounts/IAccountVaults.cs#L42) — Hesap adını ve açıklamasını değiştirir; ad boş olamaz.
-- [**RememberForNextStart**](../src/Mulip.Application/Accounts/IAccountVaults.cs#L51) — Normal kapanışta çağrılır. Şifreli hesap bir sonraki açılış için tek kullanımlık belirteç bırakır; şifresiz hesapta bir şey yapılmaz.
-- [**VerifyAsync**](../src/Mulip.Application/Accounts/IAccountVaults.cs#L63) — Sırrın bu hesabı açıp açmadığı; hesapta bir şey değiştirmez.
-- [**PrepareRecoveryKeyAsync**](../src/Mulip.Application/Accounts/IAccountVaults.cs#L69) — Yeni anahtarı üretir ve dener; eski anahtar etkinleştirmeye kadar geçerli kalır.
-- [**ActivateRecoveryKeyAsync**](../src/Mulip.Application/Accounts/IAccountVaults.cs#L72) — Hazırlanan yeni kurtarma anahtarını geçerli yapar; bu andan sonra eski kurtarma anahtarı hesabı açamaz.
-- [**RevokeDeviceAsync**](../src/Mulip.Application/Accounts/IAccountVaults.cs#L75) — Güvenilen bir bilgisayarı iptal eder. O bilgisayar bir sonraki açılışta parola ister; kayıt geçmiş için listede kalır.
-- [**PrepareAsync**](../src/Mulip.Application/Accounts/IAccountVaults.cs#L84) — Yeni hesabın anahtarlarını bellekte üretir; kurtarma anahtarı kullanıcıya gösterilene kadar diske bir şey yazılmaz.
-- [**OpenAsync**](../src/Mulip.Application/Accounts/IAccountVaults.cs#L91) — Hesabı parola, yedekleme parolası veya kurtarma anahtarıyla açar. Sır yanlışsa hesap açılmaz ve hata döner.
-- [**TryResumeAsync**](../src/Mulip.Application/Accounts/IAccountVaults.cs#L94) — Oturum belirtecini tüketir; geçerli değilse `null` döner ve parola gerekir.
-- [**ForgetSession**](../src/Mulip.Application/Accounts/IAccountVaults.cs#L97) — Bekleyen oturum belirtecini geçersiz kılar.
-- [**ForgetDevice**](../src/Mulip.Application/Accounts/IAccountVaults.cs#L100) — Silinen hesabın bu bilgisayardaki cihaz anahtarını siler.
-- [**CopyAsync**](../src/Mulip.Application/Accounts/IAccountVaults.cs#L103) — Hesabın doğrulanmış kopyasını yeni klasöre yazar ve açar. Verilen oturum ve klasörü değişmez.
-- [**PrepareRenewalAsync**](../src/Mulip.Application/Accounts/IAccountVaults.cs#L107) — İki parolayı sınar, yeni ana anahtarı ve kurtarma anahtarını üretir. Diske yazmaz.
-- [**RenewAsync**](../src/Mulip.Application/Accounts/IAccountVaults.cs#L110) — `CopyAsync` gibidir; kopya yeni ana anahtarla şifrelenir.
-- [**RemoveFolderAsync**](../src/Mulip.Application/Accounts/IAccountVaults.cs#L114) — Klasördeki yalnız Mulip'e ait dosyaları siler. Klasör başka bir hesabınsa dokunmaz.
-- [**LoadAsync**](../src/Mulip.Application/Accounts/IAccountVaults.cs#L120) — Kayıt defteri bozuksa kopyası saklanır ve varsayılan klasördeki hesaplardan yeniden kurulur.
-- [**FolderForNewAccount**](../src/Mulip.Application/Accounts/IAccountVaults.cs#L127) — Yeni hesap için klasör; `parentFolder` boşsa uygulamanın veri klasöründe.
+- [**UpdateProfileAsync**](../src/Mulip.Application/Accounts/IAccountVaults.cs#L49) — Hesap adını ve açıklamasını değiştirir; ad boş olamaz.
+- [**RememberForNextStart**](../src/Mulip.Application/Accounts/IAccountVaults.cs#L58) — Normal kapanışta çağrılır. Şifreli hesap bir sonraki açılış için tek kullanımlık belirteç bırakır; şifresiz hesapta bir şey yapılmaz.
+- [**VerifyAsync**](../src/Mulip.Application/Accounts/IAccountVaults.cs#L70) — Sırrın bu hesabı açıp açmadığı; hesapta bir şey değiştirmez.
+- [**PrepareRecoveryKeyAsync**](../src/Mulip.Application/Accounts/IAccountVaults.cs#L76) — Yeni anahtarı üretir ve dener; eski anahtar etkinleştirmeye kadar geçerli kalır.
+- [**ActivateRecoveryKeyAsync**](../src/Mulip.Application/Accounts/IAccountVaults.cs#L79) — Hazırlanan yeni kurtarma anahtarını geçerli yapar; bu andan sonra eski kurtarma anahtarı hesabı açamaz.
+- [**RevokeDeviceAsync**](../src/Mulip.Application/Accounts/IAccountVaults.cs#L82) — Güvenilen bir bilgisayarı iptal eder. O bilgisayar bir sonraki açılışta parola ister; kayıt geçmiş için listede kalır.
+- [**PrepareAsync**](../src/Mulip.Application/Accounts/IAccountVaults.cs#L91) — Yeni hesabın anahtarlarını bellekte üretir; kurtarma anahtarı kullanıcıya gösterilene kadar diske bir şey yazılmaz.
+- [**OpenAsync**](../src/Mulip.Application/Accounts/IAccountVaults.cs#L98) — Hesabı parola, yedekleme parolası veya kurtarma anahtarıyla açar. Sır yanlışsa hesap açılmaz ve hata döner.
+- [**TryResumeAsync**](../src/Mulip.Application/Accounts/IAccountVaults.cs#L101) — Oturum belirtecini tüketir; geçerli değilse `null` döner ve parola gerekir.
+- [**ForgetSession**](../src/Mulip.Application/Accounts/IAccountVaults.cs#L104) — Bekleyen oturum belirtecini geçersiz kılar.
+- [**ForgetDevice**](../src/Mulip.Application/Accounts/IAccountVaults.cs#L107) — Silinen hesabın bu bilgisayardaki cihaz anahtarını siler.
+- [**CopyAsync**](../src/Mulip.Application/Accounts/IAccountVaults.cs#L110) — Hesabın doğrulanmış kopyasını yeni klasöre yazar ve açar. Verilen oturum ve klasörü değişmez.
+- [**PrepareRenewalAsync**](../src/Mulip.Application/Accounts/IAccountVaults.cs#L114) — İki parolayı sınar, yeni ana anahtarı ve kurtarma anahtarını üretir. Diske yazmaz.
+- [**RenewAsync**](../src/Mulip.Application/Accounts/IAccountVaults.cs#L117) — `CopyAsync` gibidir; kopya yeni ana anahtarla şifrelenir.
+- [**RemoveFolderAsync**](../src/Mulip.Application/Accounts/IAccountVaults.cs#L121) — Klasördeki yalnız Mulip'e ait dosyaları siler. Klasör başka bir hesabınsa dokunmaz.
+- [**LoadAsync**](../src/Mulip.Application/Accounts/IAccountVaults.cs#L127) — Kayıt defteri bozuksa kopyası saklanır ve varsayılan klasördeki hesaplardan yeniden kurulur.
+- [**FolderForNewAccount**](../src/Mulip.Application/Accounts/IAccountVaults.cs#L134) — Yeni hesap için klasör; `parentFolder` boşsa uygulamanın veri klasöründe.
 
 ### [Accounts/IPlainAccounts.cs](../src/Mulip.Application/Accounts/IPlainAccounts.cs)
 
@@ -700,11 +701,11 @@ _Uygulama mantığı (kütüphane, oynatma, hesaplar, içe aktarma)_
 
 ### [Backup/IAccountBackups.cs](../src/Mulip.Application/Backup/IAccountBackups.cs)
 
-- [**CreateAsync**](../src/Mulip.Application/Backup/IAccountBackups.cs#L102) — Yedeği yazar, yeniden açıp doğrular ve ancak ondan sonra seçilen adı verir.
-- [**OpenAsync**](../src/Mulip.Application/Backup/IAccountBackups.cs#L106) — Yedeği açar ve bütün dosyalarını denetler. Yedek dosyası değiştirilmez.
-- [**PrepareMergeAsync**](../src/Mulip.Application/Backup/IAccountBackups.cs#L110) — Birleştirmenin sonucunu hesaplar; hesaba yazmaz.
-- [**ApplyMergeAsync**](../src/Mulip.Application/Backup/IAccountBackups.cs#L114) — Hazırlanan birleştirmeyi bölünmez olarak uygular. Hata veya iptalde hesap önceki hâlinde kalır.
-- [**PrepareRestoreAsync**](../src/Mulip.Application/Backup/IAccountBackups.cs#L118) — Yedekten kurulacak hesabın anahtarlarını hazırlar; diske yazmaz. Hesap `CreateAsync` ile oluşur.
+- [**CreateAsync**](../src/Mulip.Application/Backup/IAccountBackups.cs#L105) — Yedeği yazar, yeniden açıp doğrular ve ancak ondan sonra seçilen adı verir.
+- [**OpenAsync**](../src/Mulip.Application/Backup/IAccountBackups.cs#L109) — Yedeği açar ve bütün dosyalarını denetler. Yedek dosyası değiştirilmez.
+- [**PrepareMergeAsync**](../src/Mulip.Application/Backup/IAccountBackups.cs#L113) — Birleştirmenin sonucunu hesaplar; hesaba yazmaz.
+- [**ApplyMergeAsync**](../src/Mulip.Application/Backup/IAccountBackups.cs#L117) — Hazırlanan birleştirmeyi bölünmez olarak uygular. Hata veya iptalde hesap önceki hâlinde kalır.
+- [**PrepareRestoreAsync**](../src/Mulip.Application/Backup/IAccountBackups.cs#L121) — Yedekten kurulacak hesabın anahtarlarını hazırlar; diske yazmaz. Hesap `CreateAsync` ile oluşur.
 
 ### [Backup/IPlainBackups.cs](../src/Mulip.Application/Backup/IPlainBackups.cs)
 
@@ -749,7 +750,7 @@ _Uygulama mantığı (kütüphane, oynatma, hesaplar, içe aktarma)_
 
 - [**SeedAsync**](../src/Mulip.Application/Demo/DemoWorkspaceService.cs#L52) — Önce melodiler, sonra onları gösteren kayıtlar yazılır; kütüphanede dosyası olmayan şarkı oluşmaz.
 - [**SeedListeningAsync**](../src/Mulip.Application/Demo/DemoWorkspaceService.cs#L71) — Eski geçmiş, silinen kütüphanenin şarkılarına ait olduğu için örnekle değiştirilir.
-- [**EnsureDemo**](../src/Mulip.Application/Demo/DemoWorkspaceService.cs#L144) — Son savunma: örnek veri hiçbir koşulda gerçek hesaba yazılamaz.
+- [**EnsureDemo**](../src/Mulip.Application/Demo/DemoWorkspaceService.cs#L135) — Son savunma: örnek veri hiçbir koşulda gerçek hesaba yazılamaz.
 
 ### [Diagnostics/ErrorReports.cs](../src/Mulip.Application/Diagnostics/ErrorReports.cs)
 
@@ -767,11 +768,11 @@ _Uygulama mantığı (kütüphane, oynatma, hesaplar, içe aktarma)_
 
 ### [Export/MusicExportService.cs](../src/Mulip.Application/Export/MusicExportService.cs)
 
-- [**NameOf**](../src/Mulip.Application/Export/MusicExportService.cs#L32) — Tek şarkının önerilen dosya adı (uzantısız).
-- [**Stop**](../src/Mulip.Application/Export/MusicExportService.cs#L35) — Uygulama kapanırken süren işi durdurur ve geçici dosyaların silinmesini bekler.
-- [**ConvertAsync**](../src/Mulip.Application/Export/MusicExportService.cs#L184) — Tek şarkının hatası diğerlerini durdurmaz; yalnız iptal ve dolu disk bütün işi bitirir.
-- [**ReadArtwork**](../src/Mulip.Application/Export/MusicExportService.cs#L241) — Kapağı okunamayan şarkı kapaksız aktarılır.
-- [**DeleteAsync**](../src/Mulip.Application/Export/MusicExportService.cs#L282) — Silinemeyen dosyanın adı geçici olduğu için bitmiş dosya sanılmaz.
+- [**NameOf**](../src/Mulip.Application/Export/MusicExportService.cs#L29) — Tek şarkının önerilen dosya adı (uzantısız).
+- [**Stop**](../src/Mulip.Application/Export/MusicExportService.cs#L32) — Uygulama kapanırken süren işi durdurur ve geçici dosyaların silinmesini bekler.
+- [**ConvertAsync**](../src/Mulip.Application/Export/MusicExportService.cs#L186) — Tek şarkının hatası diğerlerini durdurmaz; yalnız iptal ve dolu disk bütün işi bitirir.
+- [**ReadArtwork**](../src/Mulip.Application/Export/MusicExportService.cs#L243) — Kapağı okunamayan şarkı kapaksız aktarılır.
+- [**DeleteAsync**](../src/Mulip.Application/Export/MusicExportService.cs#L284) — Silinemeyen dosyanın adı geçici olduğu için bitmiş dosya sanılmaz.
 
 ### [Import/ImportScanner.cs](../src/Mulip.Application/Import/ImportScanner.cs)
 
@@ -780,17 +781,17 @@ _Uygulama mantığı (kütüphane, oynatma, hesaplar, içe aktarma)_
 
 ### [Import/ImportService.cs](../src/Mulip.Application/Import/ImportService.cs)
 
-- [**Dispose**](../src/Mulip.Application/Import/ImportService.cs#L87) — Uygulama kapanırken süren dönüştürmeler kesilir; oturum yarım kaldığı yerden devam edebilir.
-- [**DisposeAsync**](../src/Mulip.Application/Import/ImportService.cs#L90) — Keser ve son kaydın bitmesini bekler; alan hemen yeniden açılırsa iki kayıt çakışmaz.
-- [**LoadAsync**](../src/Mulip.Application/Import/ImportService.cs#L97) — Kütüphane yüklendikten sonra çağrılır; yarım kalan oturumu bulur ve artıklarını temizler.
-- [**StartAsync**](../src/Mulip.Application/Import/ImportService.cs#L137) — Onaylanan dosyalarla oturumu başlatır. İşlem arka planda sürer.
-- [**Resume**](../src/Mulip.Application/Import/ImportService.cs#L174) — Kaldığı yerden devam eder.
-- [**RetryFailedAsync**](../src/Mulip.Application/Import/ImportService.cs#L183) — Başarısız dosyaları yeniden sıraya alır.
-- [**RollBackAsync**](../src/Mulip.Application/Import/ImportService.cs#L202) — Oturumun eklediği her şeyi kaldırır. Kaynak dosyalara dokunmaz.
-- [**FinishWithImportedAsync**](../src/Mulip.Application/Import/ImportService.cs#L221) — Aktarılanları korur, bekleyenlerden vazgeçer ve sonucu gösterir.
-- [**Close**](../src/Mulip.Application/Import/ImportService.cs#L242) — Sonuç ekranını kapatır; yeni içe aktarma başlatılabilir.
-- [**NextItem**](../src/Mulip.Application/Import/ImportService.cs#L309) — Sıradaki dosyayı seçer ve aynı anda "sürüyor" olarak işaretler; iki iş aynı dosyayı alamaz.
-- [**SaveAsync**](../src/Mulip.Application/Import/ImportService.cs#L368) — Dosyaları yerine taşır ve kaydı yazar. Kayıt yazılamazsa taşınan dosyalar geri silinir.
+- [**Dispose**](../src/Mulip.Application/Import/ImportService.cs#L84) — Uygulama kapanırken süren dönüştürmeler kesilir; oturum yarım kaldığı yerden devam edebilir.
+- [**DisposeAsync**](../src/Mulip.Application/Import/ImportService.cs#L87) — Keser ve son kaydın bitmesini bekler; alan hemen yeniden açılırsa iki kayıt çakışmaz.
+- [**LoadAsync**](../src/Mulip.Application/Import/ImportService.cs#L94) — Kütüphane yüklendikten sonra çağrılır; yarım kalan oturumu bulur ve artıklarını temizler.
+- [**StartAsync**](../src/Mulip.Application/Import/ImportService.cs#L134) — Onaylanan dosyalarla oturumu başlatır. İşlem arka planda sürer.
+- [**Resume**](../src/Mulip.Application/Import/ImportService.cs#L171) — Kaldığı yerden devam eder.
+- [**RetryFailedAsync**](../src/Mulip.Application/Import/ImportService.cs#L180) — Başarısız dosyaları yeniden sıraya alır.
+- [**RollBackAsync**](../src/Mulip.Application/Import/ImportService.cs#L199) — Oturumun eklediği her şeyi kaldırır. Kaynak dosyalara dokunmaz.
+- [**FinishWithImportedAsync**](../src/Mulip.Application/Import/ImportService.cs#L218) — Aktarılanları korur, bekleyenlerden vazgeçer ve sonucu gösterir.
+- [**CloseAsync**](../src/Mulip.Application/Import/ImportService.cs#L239) — Sonuç ekranını kapatır; yeni içe aktarma başlatılabilir.
+- [**NextItem**](../src/Mulip.Application/Import/ImportService.cs#L306) — Sıradaki dosyayı seçer ve aynı anda "sürüyor" olarak işaretler; iki iş aynı dosyayı alamaz.
+- [**SaveAsync**](../src/Mulip.Application/Import/ImportService.cs#L360) — Dosyaları yerine taşır ve kaydı yazar. Kayıt yazılamazsa taşınan dosyalar geri silinir.
 - [**PrepareArtworkAsync**](../src/Mulip.Application/Import/ImportService.cs#L485) — Kapak hatası şarkıyı durdurmaz; varsayılan görsel kullanılır.
 - [**UpdateAlbumGainsAsync**](../src/Mulip.Application/Import/ImportService.cs#L500) — Oturumda değişen albümlerin ortak ses düzeyini bütün parçalarıyla yeniden ölçer.
 - [**Refresh**](../src/Mulip.Application/Import/ImportService.cs#L533) — Kullanıcı dosyayı düzelttiyse yeniden denemede güncel hâli kabul edilir.
@@ -804,10 +805,16 @@ _Uygulama mantığı (kütüphane, oynatma, hesaplar, içe aktarma)_
 - [**AnalyzeAsync**](../src/Mulip.Application/Import/MediaContracts.cs#L89) — Tek dosya için Track Gain, birden çok dosya için Album Gain.
 - [**ToJpeg**](../src/Mulip.Application/Import/MediaContracts.cs#L96) — Görseli JPG'ye dönüştürür: kalite 92, aynı çözünürlük, EXIF'siz, saydamlık siyah.
 - [**PublicPathOf**](../src/Mulip.Application/Import/MediaContracts.cs#L124) — İşletim sisteminin okuyabileceği dosya yolu; şifreli dosyada `null`.
-- [**CreateWorkFile**](../src/Mulip.Application/Import/MediaContracts.cs#L138) — Dönüştürme için benzersiz geçici dosya yolu.
-- [**Commit**](../src/Mulip.Application/Import/MediaContracts.cs#L143) — Hazır dosyayı kalıcı yerine taşır.
-- [**OpenAudio**](../src/Mulip.Application/Import/MediaContracts.cs#L150) — Müziği ileri sarılabilir akış olarak açar. Şifreli hesaplar da ileride aynı yoldan açılacak.
-- [**ClearWorkFiles**](../src/Mulip.Application/Import/MediaContracts.cs#L158) — Önceki çalışmadan kalan geçici dosyaları siler.
+- [**CreateWork**](../src/Mulip.Application/Import/MediaContracts.cs#L141) — Dönüştürme için yeni bir geçici içerik.
+- [**Commit**](../src/Mulip.Application/Import/MediaContracts.cs#L146) — Hazır içeriği kalıcı yerine koyar. Büyük dosyada uzun sürebilir; arayüz iş parçacığından çağrılmaz.
+- [**OpenAudio**](../src/Mulip.Application/Import/MediaContracts.cs#L153) — Müziği ileri sarılabilir akış olarak açar.
+- [**ClearWorkFiles**](../src/Mulip.Application/Import/MediaContracts.cs#L161) — Önceki çalışmadan kalan geçici dosyaları siler.
+
+### [Import/MediaInput.cs](../src/Mulip.Application/Import/MediaInput.cs)
+
+- [**Open**](../src/Mulip.Application/Import/MediaInput.cs#L44) — İleri sarılabilir yeni bir akış; çağıran kapatır.
+- [**Write**](../src/Mulip.Application/Import/MediaInput.cs#L58) — Akışın tamamını yazar; önceki içerik gider.
+- [**Patch**](../src/Mulip.Application/Import/MediaInput.cs#L61) — Yazılmış içeriğin küçük bir bölümünü değiştirir (ör. sonradan belli olan süre).
 
 ### [Integrity/IntegrityModel.cs](../src/Mulip.Application/Integrity/IntegrityModel.cs)
 
@@ -823,7 +830,7 @@ _Uygulama mantığı (kütüphane, oynatma, hesaplar, içe aktarma)_
 
 ### [Library/AlbumGainService.cs](../src/Mulip.Application/Library/AlbumGainService.cs)
 
-- [**Stop**](../src/Mulip.Application/Library/AlbumGainService.cs#L43) — Uygulama kapanırken: yeni ölçüm başlamaz, süren ölçüm kesilir.
+- [**Stop**](../src/Mulip.Application/Library/AlbumGainService.cs#L40) — Uygulama kapanırken: yeni ölçüm başlamaz, süren ölçüm kesilir.
 
 ### [Library/ArtworkService.cs](../src/Mulip.Application/Library/ArtworkService.cs)
 
@@ -1080,7 +1087,7 @@ _Uygulama mantığı (kütüphane, oynatma, hesaplar, içe aktarma)_
 
 - [**PreserveAsync**](../src/Mulip.Application/Storage/IDocumentStore.cs#L21) — Okunamayan belgeyi, üzerine yazılmadan önce kenara ayırır.
 - [**List**](../src/Mulip.Application/Storage/IDocumentStore.cs#L24) — Adı verilen önekle başlayan belgeler.
-- [**HistoryOf**](../src/Mulip.Application/Storage/IDocumentStore.cs#L43) — Ayın belgesi, ör. `history-2026-12`. Ay, UTC'ye göredir; saat dilimi değişse de yeri değişmez.
+- [**HistoryOf**](../src/Mulip.Application/Storage/IDocumentStore.cs#L46) — Ayın belgesi, ör. `history-2026-12`. Ay, UTC'ye göredir; saat dilimi değişse de yeri değişmez.
 
 ### [Storage/WorkFile.cs](../src/Mulip.Application/Storage/WorkFile.cs)
 
@@ -1091,26 +1098,30 @@ _Uygulama mantığı (kütüphane, oynatma, hesaplar, içe aktarma)_
 - [**CanEncodeAsync**](../src/Mulip.Application/Videos/IVideoConverter.cs#L13) — Bu bilgisayarda H.264 kodlayıcısı var mı? Yalnız Linux'ta bulunmayabilir.
 - [**EstimateBytesAsync**](../src/Mulip.Application/Videos/IVideoConverter.cs#L20) — Dönüşen dosyanın yaklaşık boyutu.
 - [**ConvertAsync**](../src/Mulip.Application/Videos/IVideoConverter.cs#L24) — Videoyu MP4 (H.264 + AAC) yapar; çözünürlüğü gereksiz yere düşürmez, uygun görüntüyü yeniden sıkıştırmaz.
-- [**ReadPosterAsync**](../src/Mulip.Application/Videos/IVideoConverter.cs#L29) — Mulip'in MP4'ünden liste için küçük bir kare alır.
-- [**ConvertCanvasAsync**](../src/Mulip.Application/Videos/IVideoConverter.cs#L33) — Seçilen bölümü sessiz Canvas yapar.
+- [**ReadPosterAsync**](../src/Mulip.Application/Videos/IVideoConverter.cs#L28) — Mulip'in MP4'ünden liste için küçük bir kare alır.
+- [**ConvertCanvasAsync**](../src/Mulip.Application/Videos/IVideoConverter.cs#L32) — Seçilen bölümü sessiz Canvas yapar.
 
 ### [Videos/IVideoPlayer.cs](../src/Mulip.Application/Videos/IVideoPlayer.cs)
 
-- [**Update**](../src/Mulip.Application/Videos/IVideoPlayer.cs#L45) — Ses aygıtını denetler; saniyede birkaç kez çağrılır.
-- [**TryCopyFrame**](../src/Mulip.Application/Videos/IVideoPlayer.cs#L50) — Zamanı gelmiş son kareyi (BGRA, satır arası boşluksuz) kopyalar.
-- [**Open**](../src/Mulip.Application/Videos/IVideoPlayer.cs#L56) — Videoyu duraklatılmış olarak açar; karelerin boyutu verilen sınırı aşmaz.
+- [**Update**](../src/Mulip.Application/Videos/IVideoPlayer.cs#L46) — Ses aygıtını denetler; saniyede birkaç kez çağrılır.
+- [**TryCopyFrame**](../src/Mulip.Application/Videos/IVideoPlayer.cs#L51) — Zamanı gelmiş son kareyi (BGRA, satır arası boşluksuz) kopyalar.
+- [**Open**](../src/Mulip.Application/Videos/IVideoPlayer.cs#L57) — Videoyu duraklatılmış olarak açar; karelerin boyutu verilen sınırı aşmaz.
 
 ### [Videos/IVideoStore.cs](../src/Mulip.Application/Videos/IVideoStore.cs)
 
-- [**CreateWorkFile**](../src/Mulip.Application/Videos/IVideoStore.cs#L14) — Dönüştürme için benzersiz geçici dosya yolu.
-- [**Commit**](../src/Mulip.Application/Videos/IVideoStore.cs#L18) — Hazır dosyayı kalıcı yerine taşır.
-- [**ClearWorkFiles**](../src/Mulip.Application/Videos/IVideoStore.cs#L28) — Önceki çalışmadan kalan geçici dosyaları siler.
+- [**CreateWork**](../src/Mulip.Application/Videos/IVideoStore.cs#L17) — Dönüştürme için yeni bir geçici içerik.
+- [**Commit**](../src/Mulip.Application/Videos/IVideoStore.cs#L21) — Hazır içeriği kalıcı yerine koyar. Uzun sürebilir; arayüz iş parçacığından çağrılmaz.
+- [**ClearWorkFiles**](../src/Mulip.Application/Videos/IVideoStore.cs#L32) — Önceki çalışmadan kalan geçici dosyaları siler.
 
 ### [Videos/VideoImportService.cs](../src/Mulip.Application/Videos/VideoImportService.cs)
 
-- [**AddCanvasAsync**](../src/Mulip.Application/Videos/VideoImportService.cs#L100) — Videonun seçilen bölümünü şarkının Canvas'ı yapar.
-- [**SavePosterAsync**](../src/Mulip.Application/Videos/VideoImportService.cs#L188) — Kare alınamazsa video yine eklenir; listede varsayılan görsel görünür.
-- [**PrepareAsync**](../src/Mulip.Application/Videos/VideoImportService.cs#L214) — Geçici dosyaya dönüştürür, yerine taşır ve kaydeder; herhangi bir adım başarısızsa dosyayı siler.
+- [**AddCanvasAsync**](../src/Mulip.Application/Videos/VideoImportService.cs#L97) — Videonun seçilen bölümünü şarkının Canvas'ı yapar.
+- [**SavePosterAsync**](../src/Mulip.Application/Videos/VideoImportService.cs#L185) — Kare alınamazsa video yine eklenir; listede varsayılan görsel görünür.
+- [**PrepareAsync**](../src/Mulip.Application/Videos/VideoImportService.cs#L207) — Geçici dosyaya dönüştürür, yerine taşır ve kaydeder; herhangi bir adım başarısızsa dosyayı siler.
+
+### [Workspaces/IWorkspace.cs](../src/Mulip.Application/Workspaces/IWorkspace.cs)
+
+- [**Contains**](../src/Mulip.Application/Workspaces/IWorkspace.cs#L43) — Yol, hesabın kendi klasörünün içinde mi? Oraya şifresiz veya yabancı dosya konmaz.
 
 ## Mulip.Core
 
@@ -1189,42 +1200,53 @@ _Altyapı (dosyalar, şifreleme, ses ve video)_
 
 ### [Accounts/AccountFiles.cs](../src/Mulip.Infrastructure/Accounts/AccountFiles.cs)
 
-- [**RemoveAsync**](../src/Mulip.Infrastructure/Accounts/AccountFiles.cs#L27) — Önce anahtar zarflarını (başlığı) siler: bu andan sonra yarım kalsa bile geri kalan dosyaları kimse açamaz.
+- [**RemoveAsync**](../src/Mulip.Infrastructure/Accounts/AccountFiles.cs#L30) — Önce anahtar zarflarını (başlığı) siler: bu andan sonra yarım kalsa bile geri kalan dosyaları kimse açamaz.
+
+### [Accounts/AccountFileStores.cs](../src/Mulip.Infrastructure/Accounts/AccountFileStores.cs)
+
+- [**UsedBy**](../src/Mulip.Infrastructure/Accounts/AccountFileStores.cs#L28) — Kütüphanenin kullandığı dosyalar; Çöp Kutusu'ndakiler dahil.
+- [**Open**](../src/Mulip.Infrastructure/Accounts/AccountFileStores.cs#L57) — Çözülmüş içerik.
+- [**OpenEncrypted**](../src/Mulip.Infrastructure/Accounts/AccountFileStores.cs#L62) — Dosyayı baştan sona doğrular ve diskteki şifreli hâlini açar.
+- [**Save**](../src/Mulip.Infrastructure/Accounts/AccountFileStores.cs#L76) — İçeriği bu hesabın anahtarıyla şifreler ve diskten geri okuyup doğrular.
+- [**TakeFrom**](../src/Mulip.Infrastructure/Accounts/AccountFileStores.cs#L93) — Aynı hesabın hazırlık klasöründe doğrulanmış dosyasını bu klasöre alır.
+- [**Close**](../src/Mulip.Infrastructure/Accounts/AccountFileStores.cs#L108) — Anahtar silinmeden önce çağrılır.
 
 ### [Accounts/AccountSession.cs](../src/Mulip.Infrastructure/Accounts/AccountSession.cs)
 
-- [**OpenStores**](../src/Mulip.Infrastructure/Accounts/AccountSession.cs#L71) — Aynı hesabın başka bir klasördeki (ör. birleştirme hazırlığı) görsel ve söz depoları.
-- [**OpenAsync**](../src/Mulip.Infrastructure/Accounts/AccountSession.cs#L113) — Anahtar oturuma geçer; hata olursa çağıran siler.
-- [**EnsureCurrentDeviceAsync**](../src/Mulip.Infrastructure/Accounts/AccountSession.cs#L140) — Sırla açılan hesapta bu bilgisayarı kaydeder. Güvenli depo yoksa veya yazılamıyorsa cihaz hatırlanmaz.
-- [**ChangeHeaderAsync**](../src/Mulip.Infrastructure/Accounts/AccountSession.cs#L281) — Yeni zarfı önce bellekte sınar; sınav geçmeden eski başlık değişmez (Belge 03 §2 ve §6).
+- [**OpenStores**](../src/Mulip.Infrastructure/Accounts/AccountSession.cs#L69) — Aynı hesabın başka bir klasördeki (ör. birleştirme hazırlığı) dosyaları.
+- [**OpenAsync**](../src/Mulip.Infrastructure/Accounts/AccountSession.cs#L108) — Anahtar oturuma geçer; hata olursa çağıran siler.
+- [**EnsureCurrentDeviceAsync**](../src/Mulip.Infrastructure/Accounts/AccountSession.cs#L135) — Sırla açılan hesapta bu bilgisayarı kaydeder. Güvenli depo yoksa veya yazılamıyorsa cihaz hatırlanmaz.
+- [**EnsureMediaFormat**](../src/Mulip.Infrastructure/Accounts/AccountSession.cs#L275) — İlk müzik veya video diske yazılmadan önce hesabı yeni biçime geçirir: onu tanımayan eski Mulip, dosyaları sessizce yok saymak yerine hesabın daha yeni olduğunu söyler (Belge 03 §5).
+- [**ThrowIfUnavailable**](../src/Mulip.Infrastructure/Accounts/AccountSession.cs#L305) — Okunamayan bir dosyanın tek başına mı bozuk olduğunu, yoksa hesabın tamamının mı kaybolduğunu ayırır.
+- [**ChangeHeaderAsync**](../src/Mulip.Infrastructure/Accounts/AccountSession.cs#L331) — Yeni zarfı önce bellekte sınar; sınav geçmeden eski başlık değişmez (Belge 03 §2 ve §6).
 
 ### [Accounts/AccountTransfer.cs](../src/Mulip.Infrastructure/Accounts/AccountTransfer.cs)
 
-- [**RenewAsync**](../src/Mulip.Infrastructure/Accounts/AccountTransfer.cs#L46) — Bütün belge, görsel ve sözleri çözüp yeni anahtarla yazar, sonra diskten yeniden okuyup karşılaştırır.
-- [**NeedsRepairAsync**](../src/Mulip.Infrastructure/Accounts/AccountTransfer.cs#L98) — Bozuk dosyanın içeriği yeni anahtara taşınamaz. Hiç bulunmayan görsel engel değildir; kaybolacak bir şey yoktur.
+- [**RenewAsync**](../src/Mulip.Infrastructure/Accounts/AccountTransfer.cs#L48) — Bütün belge ve dosyaları çözüp yeni anahtarla yazar, sonra diskten yeniden okuyup karşılaştırır.
+- [**NeedsRepairAsync**](../src/Mulip.Infrastructure/Accounts/AccountTransfer.cs#L104) — Bozuk dosyanın içeriği yeni anahtara taşınamaz. Hiç bulunmayan görsel engel değildir; kaybolacak bir şey yoktur.
 
 ### [Accounts/AccountVault.cs](../src/Mulip.Infrastructure/Accounts/AccountVault.cs)
 
-- [**CreateAsync**](../src/Mulip.Infrastructure/Accounts/AccountVault.cs#L66) — Başlığı yazılmış boş klasörde ilk belgelerle yeni kasa oluşturur.
-- [**OpenAsync**](../src/Mulip.Infrastructure/Accounts/AccountVault.cs#L77) — Kasayı açar, hafif kontrolü yapar ve yarım kalan işlemi geri alır. Anahtar kasaya geçer.
-- [**ReadPreviousAsync**](../src/Mulip.Infrastructure/Accounts/AccountVault.cs#L109) — Kütüphanedeki son değişiklikten önceki sürüm.
-- [**CommitAsync**](../src/Mulip.Infrastructure/Accounts/AccountVault.cs#L141) — Verilen belgeleri tek bölünmez işlem olarak kaydeder; diğer belgelerin dosyaları değişmez.
-- [**VerifyAllAsync**](../src/Mulip.Infrastructure/Accounts/AccountVault.cs#L171) — Bütün dosyaları ve kopyalarını çözerek doğrular. Biri bozuksa diğerinden onarır; ikisi de bozuksa dokunmadan bildirir.
-- [**PreserveDamagedAsync**](../src/Mulip.Infrastructure/Accounts/AccountVault.cs#L202) — İki kopyası da okunamayan dosyaları, üzerlerine yazılmadan önce ayrı klasörde saklar.
-- [**PreserveLibraryVersionAsync**](../src/Mulip.Infrastructure/Accounts/AccountVault.cs#L225) — Biçim değişmeden önce kütüphanenin geçerli şifreli dosyalarını ve manifesti kopyalar.
-- [**SnapshotAsync**](../src/Mulip.Infrastructure/Accounts/AccountVault.cs#L228) — Birleştirmeden önce bütün belgelerin anlık görüntüsünü alır. Önceki birleştirmenin görüntüsü bundan sonra silinir.
-- [**CloseAsync**](../src/Mulip.Infrastructure/Accounts/AccountVault.cs#L276) — Süren kaydın bitmesini bekler, sonra anahtarı bellekten siler.
-- [**SyncManifestCopiesAsync**](../src/Mulip.Infrastructure/Accounts/AccountVault.cs#L378) — Üç manifest dosyasını geçerli duruma getirir; yalnız okunamayanları sorun olarak bildirir.
-- [**FinishInterruptedCommitAsync**](../src/Mulip.Infrastructure/Accounts/AccountVault.cs#L406) — Günlükteki dosyalardan hiçbir manifestte geçmeyenleri siler. Günlükte olmayan dosyaya dokunmaz.
-- [**CheckFileAsync**](../src/Mulip.Infrastructure/Accounts/AccountVault.cs#L474) — Dosyayı ve kopyasını okur; biri bozuk veya eksikse sağlam olandan yeniden yazar.
-- [**TryDeleteReplacedAsync**](../src/Mulip.Infrastructure/Accounts/AccountVault.cs#L535) — Önceki sürümler, yenilenen geçmiş ve arama dizini dosyalarının eskisini silmiyordu. Yalnız bu hesabın anahtarıyla açılan ve yerine daha yenisi geçerli olan dosya silinir; ötekiler "tanınmayan dosya" olarak kalır.
-- [**EnsureUsable**](../src/Mulip.Infrastructure/Accounts/AccountVault.cs#L570) — Klasör yoksa yazmayı durdurur; boş bir hesap oluşturmaz (Belge 03 §18).
-- [**DeleteAbandonedTemporaryFiles**](../src/Mulip.Infrastructure/Accounts/AccountVault.cs#L609) — Yalnız Mulip'in adlandırdığı geçici dosyaları siler; yenileri ancak yarım kayıt kanıtı varsa.
+- [**CreateAsync**](../src/Mulip.Infrastructure/Accounts/AccountVault.cs#L72) — Başlığı yazılmış boş klasörde ilk belgelerle yeni kasa oluşturur.
+- [**OpenAsync**](../src/Mulip.Infrastructure/Accounts/AccountVault.cs#L83) — Kasayı açar, hafif kontrolü yapar ve yarım kalan işlemi geri alır. Anahtar kasaya geçer.
+- [**ReadPreviousAsync**](../src/Mulip.Infrastructure/Accounts/AccountVault.cs#L115) — Kütüphanedeki son değişiklikten önceki sürüm.
+- [**CommitAsync**](../src/Mulip.Infrastructure/Accounts/AccountVault.cs#L147) — Verilen belgeleri tek bölünmez işlem olarak kaydeder; diğer belgelerin dosyaları değişmez.
+- [**VerifyAllAsync**](../src/Mulip.Infrastructure/Accounts/AccountVault.cs#L177) — Bütün dosyaları ve kopyalarını çözerek doğrular. Biri bozuksa diğerinden onarır; ikisi de bozuksa dokunmadan bildirir.
+- [**PreserveDamagedAsync**](../src/Mulip.Infrastructure/Accounts/AccountVault.cs#L208) — İki kopyası da okunamayan dosyaları, üzerlerine yazılmadan önce ayrı klasörde saklar.
+- [**PreserveLibraryVersionAsync**](../src/Mulip.Infrastructure/Accounts/AccountVault.cs#L231) — Biçim değişmeden önce kütüphanenin geçerli şifreli dosyalarını ve manifesti kopyalar.
+- [**SnapshotAsync**](../src/Mulip.Infrastructure/Accounts/AccountVault.cs#L234) — Birleştirmeden önce bütün belgelerin anlık görüntüsünü alır. Önceki birleştirmenin görüntüsü bundan sonra silinir.
+- [**CloseAsync**](../src/Mulip.Infrastructure/Accounts/AccountVault.cs#L282) — Süren kaydın bitmesini bekler, sonra anahtarı bellekten siler.
+- [**SyncManifestCopiesAsync**](../src/Mulip.Infrastructure/Accounts/AccountVault.cs#L384) — Üç manifest dosyasını geçerli duruma getirir; yalnız okunamayanları sorun olarak bildirir.
+- [**FinishInterruptedCommitAsync**](../src/Mulip.Infrastructure/Accounts/AccountVault.cs#L412) — Günlükteki dosyalardan hiçbir manifestte geçmeyenleri siler. Günlükte olmayan dosyaya dokunmaz.
+- [**CheckFileAsync**](../src/Mulip.Infrastructure/Accounts/AccountVault.cs#L480) — Dosyayı ve kopyasını okur; biri bozuk veya eksikse sağlam olandan yeniden yazar.
+- [**TryDeleteReplacedAsync**](../src/Mulip.Infrastructure/Accounts/AccountVault.cs#L541) — Önceki sürümler, yenilenen geçmiş ve arama dizini dosyalarının eskisini silmiyordu. Yalnız bu hesabın anahtarıyla açılan ve yerine daha yenisi geçerli olan dosya silinir; ötekiler "tanınmayan dosya" olarak kalır.
+- [**EnsureUsable**](../src/Mulip.Infrastructure/Accounts/AccountVault.cs#L576) — Klasör yoksa yazmayı durdurur; boş bir hesap oluşturmaz (Belge 03 §18).
+- [**DeleteAbandonedTemporaryFiles**](../src/Mulip.Infrastructure/Accounts/AccountVault.cs#L615) — Yalnız Mulip'in adlandırdığı geçici dosyaları siler; yenileri ancak yarım kayıt kanıtı varsa.
 
 ### [Accounts/AccountVaults.cs](../src/Mulip.Infrastructure/Accounts/AccountVaults.cs)
 
-- [**TransferAsync**](../src/Mulip.Infrastructure/Accounts/AccountVaults.cs#L266) — Kopyayı taslak klasörde hazırlatır, adını verir ve gerçekten açar. Artıkları çağıran siler.
-- [**VerifySecrets**](../src/Mulip.Infrastructure/Accounts/AccountVaults.cs#L352) — Üç sırrın üçü de aynı ana anahtarı açmadan hesap diske yazılmaz.
+- [**TransferAsync**](../src/Mulip.Infrastructure/Accounts/AccountVaults.cs#L274) — Kopyayı taslak klasörde hazırlatır, adını verir ve gerçekten açar. Artıkları çağıran siler.
+- [**VerifySecrets**](../src/Mulip.Infrastructure/Accounts/AccountVaults.cs#L360) — Üç sırrın üçü de aynı ana anahtarı açmadan hesap diske yazılmaz.
 
 ### [Accounts/DeviceIdentity.cs](../src/Mulip.Infrastructure/Accounts/DeviceIdentity.cs)
 
@@ -1243,6 +1265,25 @@ _Altyapı (dosyalar, şifreleme, ses ve video)_
 - [**PublicPathOf**](../src/Mulip.Infrastructure/Accounts/EncryptedFileStore.cs#L130) — Şifreli dosyanın başka programların okuyabileceği bir yolu yoktur.
 - [**Close**](../src/Mulip.Infrastructure/Accounts/EncryptedFileStore.cs#L133) — Anahtar silinmeden önce çağrılır; süren okuma biter, yenisi başlamaz.
 
+### [Accounts/EncryptedMediaFolder.cs](../src/Mulip.Infrastructure/Accounts/EncryptedMediaFolder.cs)
+
+- [**Open**](../src/Mulip.Infrastructure/Accounts/EncryptedMediaFolder.cs#L29) — İleri sarılabilir çözülmüş akış.
+- [**Save**](../src/Mulip.Infrastructure/Accounts/EncryptedMediaFolder.cs#L36) — İçeriği yeni bir dosya anahtarıyla şifreler, diskten geri okuyup karşılaştırır ve ancak ondan sonra yerine koyar.
+- [**Verify**](../src/Mulip.Infrastructure/Accounts/EncryptedMediaFolder.cs#L91) — Dosyanın bütün parçalarını çözerek doğrular.
+- [**OpenEncrypted**](../src/Mulip.Infrastructure/Accounts/EncryptedMediaFolder.cs#L106) — Diskteki şifreli dosya, olduğu gibi.
+- [**TakeFrom**](../src/Mulip.Infrastructure/Accounts/EncryptedMediaFolder.cs#L111) — Aynı hesabın hazırlık klasöründe doğrulanmış dosyasını bu klasöre alır.
+- [**List**](../src/Mulip.Infrastructure/Accounts/EncryptedMediaFolder.cs#L122) — Adı kimlik olmayan dosyalar yok sayılır.
+
+### [Accounts/EncryptedMediaStores.cs](../src/Mulip.Infrastructure/Accounts/EncryptedMediaStores.cs)
+
+- [**Close**](../src/Mulip.Infrastructure/Accounts/EncryptedMediaStores.cs#L50) — Anahtar silinmeden önce çağrılır: açık akışlar kapanır, süren iş biter, yenisi başlamaz.
+- [**DeleteAsync**](../src/Mulip.Infrastructure/Accounts/EncryptedMediaStores.cs#L131) — Kasada belge silinmez; içi boşaltılır.
+
+### [Accounts/EncryptedWork.cs](../src/Mulip.Infrastructure/Accounts/EncryptedWork.cs)
+
+- [**Clear**](../src/Mulip.Infrastructure/Accounts/EncryptedWork.cs#L40) — Önceki çalışmadan kalanları siler. Anahtarları kapanışta yok olduğu için onları zaten kimse açamaz.
+- [**Patch**](../src/Mulip.Infrastructure/Accounts/EncryptedWork.cs#L106) — Şifreli dosya yerinde değiştirilemez; değişiklik bellekte tutulur ve okunurken uygulanır.
+
 ### [Accounts/HeaderStore.cs](../src/Mulip.Infrastructure/Accounts/HeaderStore.cs)
 
 - [**UnlockAsync**](../src/Mulip.Infrastructure/Accounts/HeaderStore.cs#L23) — Sırrı önce başlıkta, başlık bozulmuşsa kopyasında dener.
@@ -1253,21 +1294,27 @@ _Altyapı (dosyalar, şifreleme, ses ve video)_
 
 - [**FindInDefaultFolderAsync**](../src/Mulip.Infrastructure/Accounts/JsonAccountRegistry.cs#L45) — Kayıt defteri yoksa hesap verisi kaybolmuş değildir; varsayılan klasördeki hesaplar yeniden listelenir.
 
+### [Accounts/MediaGate.cs](../src/Mulip.Infrastructure/Accounts/MediaGate.cs)
+
+- [**Run**](../src/Mulip.Infrastructure/Accounts/MediaGate.cs#L20) — Anahtarı kullanan bir iş. Süren iş bitmeden `Close` dönmez.
+- [**Open**](../src/Mulip.Infrastructure/Accounts/MediaGate.cs#L51) — Çözülmüş bir akış açar; hesap kilitlenince okuması durur.
+- [**Add**](../src/Mulip.Infrastructure/Accounts/MediaGate.cs#L68) — Hesapla birlikte kapanacak bir kaynağı (ör. geçici dosyanın anahtarını) ekler.
+
 ### [Accounts/VaultManifest.cs](../src/Mulip.Infrastructure/Accounts/VaultManifest.cs)
 
-- [**MirrorPath**](../src/Mulip.Infrastructure/Accounts/VaultManifest.cs#L20) — Aynı baytların ikinci kopyası; tek dosya bozulursa içerik buradan onarılır.
+- [**MirrorPath**](../src/Mulip.Infrastructure/Accounts/VaultManifest.cs#L25) — Aynı baytların ikinci kopyası; tek dosya bozulursa içerik buradan onarılır.
 
 ### [Audio/AacDecoder.cs](../src/Mulip.Infrastructure/Audio/AacDecoder.cs)
 
-- [**Skip**](../src/Mulip.Infrastructure/Audio/AacDecoder.cs#L113) — Parçanın başı ile istenen yer arasındaki sesi atar.
-- [**Stop**](../src/Mulip.Infrastructure/Audio/AacDecoder.cs#L175) — Akışı bırakır; okuyan iş parçacığı bitmeden akışa yeniden dokunulmaz.
+- [**Skip**](../src/Mulip.Infrastructure/Audio/AacDecoder.cs#L109) — Parçanın başı ile istenen yer arasındaki sesi atar.
+- [**Stop**](../src/Mulip.Infrastructure/Audio/AacDecoder.cs#L122) — Akışı bırakır; okuyan iş parçacığı bitmeden akışa yeniden dokunulmaz.
 
 ### [Audio/AacIndex.cs](../src/Mulip.Infrastructure/Audio/AacIndex.cs)
 
-- [**WritePriming**](../src/Mulip.Infrastructure/Audio/AacIndex.cs#L59) — Yeni yazılmış dosyada baştaki dolgunun uzunluğunu düzeltir. Yalnız henüz yerine konmamış geçici dosyada kullanılır.
-- [**FragmentFor**](../src/Mulip.Infrastructure/Audio/AacIndex.cs#L81) — Konumdan en az bir paket önce başlayan parça. AAC'de bir paket ancak öncekiyle birlikte doğru çözülür; ilk paket ısınmadır.
-- [**ReadPriming**](../src/Mulip.Infrastructure/Audio/AacIndex.cs#L127) — Kodlayıcının başa eklediği, duyulmaması gereken örnek sayısı.
-- [**ReadConfig**](../src/Mulip.Infrastructure/Audio/AacIndex.cs#L140) — MPEG-4 ses ayarı: 5 bit tür (2 = LC), 4 bit hız, 4 bit kanal, 1 bit paket uzunluğu.
+- [**PrimingPatch**](../src/Mulip.Infrastructure/Audio/AacIndex.cs#L63) — Yeni yazılmış içerikte baştaki dolgunun uzunluğunu düzeltecek baytlar.
+- [**FragmentFor**](../src/Mulip.Infrastructure/Audio/AacIndex.cs#L84) — Konumdan en az bir paket önce başlayan parça. AAC'de bir paket ancak öncekiyle birlikte doğru çözülür; ilk paket ısınmadır.
+- [**ReadPriming**](../src/Mulip.Infrastructure/Audio/AacIndex.cs#L130) — Kodlayıcının başa eklediği, duyulmaması gereken örnek sayısı.
+- [**ReadConfig**](../src/Mulip.Infrastructure/Audio/AacIndex.cs#L143) — MPEG-4 ses ayarı: 5 bit tür (2 = LC), 4 bit hız, 4 bit kanal, 1 bit paket uzunluğu.
 
 ### [Audio/AudioContracts.cs](../src/Mulip.Infrastructure/Audio/AudioContracts.cs)
 
@@ -1276,6 +1323,11 @@ _Altyapı (dosyalar, şifreleme, ses ve video)_
 ### [Audio/InterfaceSounds.cs](../src/Mulip.Infrastructure/Audio/InterfaceSounds.cs)
 
 - [**Render**](../src/Mulip.Infrastructure/Audio/InterfaceSounds.cs#L57) — Bilgi tek yumuşak ton, uyarı iki eşit ton, hata alçalan iki tondur; düzeyler sesle de ayırt edilir.
+
+### [Audio/Mp3Audio.cs](../src/Mulip.Infrastructure/Audio/Mp3Audio.cs)
+
+- [**TailFilter**](../src/Mulip.Infrastructure/Audio/Mp3Audio.cs#L44) — FFmpeg borudan okuduğu MP3'ün başındaki dolguyu atar ama sonundakini bırakır; dosyadan okurken ikisini de atar. Aradaki fark bu süzgeçle giderilir.
+- [**FindFrame**](../src/Mulip.Infrastructure/Audio/Mp3Audio.cs#L126) — Arka arkaya iki geçerli kare aranır; tek başına bir eşitleme işareti rastlantı olabilir.
 
 ### [Audio/Mp3Decoder.cs](../src/Mulip.Infrastructure/Audio/Mp3Decoder.cs)
 
@@ -1308,8 +1360,7 @@ _Altyapı (dosyalar, şifreleme, ses ve video)_
 
 ### [Backup/AccountBackups.cs](../src/Mulip.Infrastructure/Backup/AccountBackups.cs)
 
-- [**FilesOf**](../src/Mulip.Infrastructure/Backup/AccountBackups.cs#L295) — Hesaplarda video ve Canvas dosyası bulunamaz; yalnız görsel ve sözler vardır.
-- [**Part**](../src/Mulip.Infrastructure/Backup/AccountBackups.cs#L315) — Yazma ve doğrulama, çubuğun birer yarısıdır. Doğrudan bildirir; sıra bozulmaz.
+- [**Part**](../src/Mulip.Infrastructure/Backup/AccountBackups.cs#L326) — Yazma ve doğrulama, çubuğun birer yarısıdır. Doğrudan bildirir; sıra bozulmaz.
 
 ### [Backup/AccountContentReader.cs](../src/Mulip.Infrastructure/Backup/AccountContentReader.cs)
 
@@ -1317,13 +1368,16 @@ _Altyapı (dosyalar, şifreleme, ses ve video)_
 
 ### [Backup/BackupFormat.cs](../src/Mulip.Infrastructure/Backup/BackupFormat.cs)
 
-- [**FileEntry**](../src/Mulip.Infrastructure/Backup/BackupFormat.cs#L30) — Dosyanın gerçek adı yalnız şifreli listededir.
+- [**FileEntry**](../src/Mulip.Infrastructure/Backup/BackupFormat.cs#L35) — Dosyanın gerçek adı yalnız şifreli listededir.
 
 ### [Backup/BackupReader.cs](../src/Mulip.Infrastructure/Backup/BackupReader.cs)
 
 - [**Open**](../src/Mulip.Infrastructure/Backup/BackupReader.cs#L48) — Açık kaldığı sürece dosya değiştirilemez.
 - [**VerifyAsync**](../src/Mulip.Infrastructure/Backup/BackupReader.cs#L86) — Bütün parçaların boyutunu ve özetini şifreli listeyle karşılaştırır; ZIP'te fazladan parça olmadığını denetler.
 - [**VerifyContent**](../src/Mulip.Infrastructure/Backup/BackupReader.cs#L115) — Her dosyanın bu hesabın anahtarıyla gerçekten açıldığını denetler.
+- [**Open**](../src/Mulip.Infrastructure/Backup/BackupReader.cs#L134) — Çözülmüş dosya; büyük dosya belleğe alınmaz.
+- [**KeyOf**](../src/Mulip.Infrastructure/Backup/BackupReader.cs#L296) — Belgeyi adı, öteki dosyaları kimliği belirler.
+- [**SliceOf**](../src/Mulip.Infrastructure/Backup/BackupReader.cs#L318) — ZIP parçaları ileri sarılamaz. Parçalar sıkıştırılmadan durduğu için yeri, ilk baytı okununca belli olur ve oradan doğrudan okunur. Yer yanlış olsaydı şifreli içerik doğrulanamazdı.
 
 ### [Backup/BackupWriter.cs](../src/Mulip.Infrastructure/Backup/BackupWriter.cs)
 
@@ -1331,11 +1385,11 @@ _Altyapı (dosyalar, şifreleme, ses ve video)_
 
 ### [Backup/MergeTransaction.cs](../src/Mulip.Infrastructure/Backup/MergeTransaction.cs)
 
-- [**RecoverAsync**](../src/Mulip.Infrastructure/Backup/MergeTransaction.cs#L86) — Hesap açılırken yarım kalan birleştirmenin artıklarını siler. Kasa, kayıtları zaten geçerli hâline getirmiştir.
+- [**RecoverAsync**](../src/Mulip.Infrastructure/Backup/MergeTransaction.cs#L83) — Hesap açılırken yarım kalan birleştirmenin artıklarını siler. Kasa, kayıtları zaten geçerli hâline getirmiştir.
 
 ### [Backup/RestoredAccountWriter.cs](../src/Mulip.Infrastructure/Backup/RestoredAccountWriter.cs)
 
-- [**VerifyAsync**](../src/Mulip.Infrastructure/Backup/RestoredAccountWriter.cs#L58) — Klasör, hesap olarak görünmeden önce gerçekten açılıp okunur.
+- [**VerifyAsync**](../src/Mulip.Infrastructure/Backup/RestoredAccountWriter.cs#L57) — Klasör, hesap olarak görünmeden önce gerçekten açılıp okunur.
 
 ### [Diagnostics/ErrorLog.cs](../src/Mulip.Infrastructure/Diagnostics/ErrorLog.cs)
 
@@ -1354,29 +1408,38 @@ _Altyapı (dosyalar, şifreleme, ses ve video)_
 
 ### [Media/AudioConverter.cs](../src/Mulip.Infrastructure/Media/AudioConverter.cs)
 
-- [**CopiesOf**](../src/Mulip.Infrastructure/Media/AudioConverter.cs#L92) — Kaynağın denenecek kopyalama yolları; yeniden kodlanması gereken biçimde `null`. AAC'nin yalnız yaygın türü (LC) kopyalanır: HE-AAC'de paket uzunluğu ve hız farklıdır, onlar FLAC olur.
-- [**MeasureAsync**](../src/Mulip.Infrastructure/Media/AudioConverter.cs#L193) — Çözülen sesin özeti ve gerçek uzunluğu. Dosya bozuksa kaynakta da kopyada da aynı yerde aynı sonuç çıkar.
-- [**VerifyAsync**](../src/Mulip.Infrastructure/Media/AudioConverter.cs#L223) — FLAC'ı hata toleranssız çözer. Kayıpsız kaynakta çözülmüş sesin kaynakla aynı olduğunu, kayıplıda sürenin eksilmediğini doğrular.
-- [**ExpectedDurationAsync**](../src/Mulip.Infrastructure/Media/AudioConverter.cs#L253) — Bazı videolar yalnız dosyanın toplam süresini yazar; ses görüntüden kısaysa sağlam kopya eksik sanılırdı. Bazı seslerde de süre yalnız tahmindir. Onlarda sesin gerçek uzunluğu baştan sona çözülerek ölçülür.
+- [**CopiesOf**](../src/Mulip.Infrastructure/Media/AudioConverter.cs#L98) — Kaynağın denenecek kopyalama yolları; yeniden kodlanması gereken biçimde `null`. AAC'nin yalnız yaygın türü (LC) kopyalanır: HE-AAC'de paket uzunluğu ve hız farklıdır, onlar FLAC olur.
+- [**WriteAsync**](../src/Mulip.Infrastructure/Media/AudioConverter.cs#L190) — Kaynağın ilk ses akışını hedefe yazar. Düz dosyaya FFmpeg kendisi yazar; şifreli hedefe baytları Mulip alır ve yazmadan önce şifreler.
+- [**WithBitRate**](../src/Mulip.Infrastructure/Media/AudioConverter.cs#L206) — Borudan okunan dosyanın boyu bilinmediği için FFmpeg bit hızını yazmaz veya tahmin eder.
+- [**MeasureAsync**](../src/Mulip.Infrastructure/Media/AudioConverter.cs#L241) — Çözülen sesin özeti ve gerçek uzunluğu. Dosya bozuksa kaynakta da kopyada da aynı yerde aynı sonuç çıkar.
+- [**VerifyAsync**](../src/Mulip.Infrastructure/Media/AudioConverter.cs#L272) — FLAC'ı hata toleranssız çözer. Kayıpsız kaynakta çözülmüş sesin kaynakla aynı olduğunu, kayıplıda sürenin eksilmediğini doğrular.
+- [**ExpectedDurationAsync**](../src/Mulip.Infrastructure/Media/AudioConverter.cs#L304) — Bazı videolar yalnız dosyanın toplam süresini yazar; ses görüntüden kısaysa sağlam kopya eksik sanılırdı. Bazı seslerde de süre yalnız tahmindir. Onlarda sesin gerçek uzunluğu baştan sona çözülerek ölçülür.
+- [**CompleteFlacAsync**](../src/Mulip.Infrastructure/Media/AudioConverter.cs#L340) — Boruya yazılmış FLAC'ı baştan sona çözer; başlığa yazılamamış uzunluğu ve ses özetini tamamlar.
+- [**AnalyzeStreamsAsync**](../src/Mulip.Infrastructure/Media/AudioConverter.cs#L427) — FFmpeg'in tek standart girdisi olduğu için yolu olmayan parçalar sırayla çözülür ve tek bir ses gibi ölçen sürece verilir.
 
 ### [Media/AudioExporter.cs](../src/Mulip.Infrastructure/Media/AudioExporter.cs)
 
-- [**WriteAdditional**](../src/Mulip.Infrastructure/Media/AudioExporter.cs#L198) — `MediaReader` bu adları ATL'nin kendi alanlarından üretir; geri yazarken de oraya gider.
-- [**FindMissing**](../src/Mulip.Infrastructure/Media/AudioExporter.cs#L218) — Desteklenen alanlar varsayılmaz: dosya yeniden okunur ve eksikler bulunur.
+- [**WriteAdditional**](../src/Mulip.Infrastructure/Media/AudioExporter.cs#L221) — `MediaReader` bu adları ATL'nin kendi alanlarından üretir; geri yazarken de oraya gider.
+- [**FindMissing**](../src/Mulip.Infrastructure/Media/AudioExporter.cs#L241) — Desteklenen alanlar varsayılmaz: dosya yeniden okunur ve eksikler bulunur.
 
 ### [Media/AudioProbe.cs](../src/Mulip.Infrastructure/Media/AudioProbe.cs)
 
-- [**ReadTags**](../src/Mulip.Infrastructure/Media/AudioProbe.cs#L85) — OGG etiketleri akışta, diğerleri dosya düzeyinde bulunur.
+- [**ReadTags**](../src/Mulip.Infrastructure/Media/AudioProbe.cs#L89) — OGG etiketleri akışta, diğerleri dosya düzeyinde bulunur.
 
 ### [Media/FfmpegRunner.cs](../src/Mulip.Infrastructure/Media/FfmpegRunner.cs)
 
-- [**Find**](../src/Mulip.Infrastructure/Media/FfmpegRunner.cs#L26) — Yayında uygulamanın yanındaki `ffmpeg`, geliştirmede depodaki `tools/ffmpeg` klasörü.
-- [**Start**](../src/Mulip.Infrastructure/Media/FfmpegRunner.cs#L139) — Çıktısı oynatılırken okunacak süreci başlatır. Çağıran okumayı bırakınca süreç bekler; işi bitince `Release` çağrılmalıdır.
-- [**Kill**](../src/Mulip.Infrastructure/Media/FfmpegRunner.cs#L178) — Süreci durdurur ama boruları açık bırakır; onlara yazan iş parçacığı önce kendini bitirebilsin.
-- [**Dispose**](../src/Mulip.Infrastructure/Media/FfmpegRunner.cs#L191) — Uygulama kapanırken arkada çalışan FFmpeg süreci bırakmaz.
-- [**ThrowIfDisposed**](../src/Mulip.Infrastructure/Media/FfmpegRunner.cs#L234) — Uygulama kapandığı için kesilen iş, dosyanın hatası değildir.
-- [**StopAsync**](../src/Mulip.Infrastructure/Media/FfmpegRunner.cs#L257) — Yarım bırakılan süreç çıktı dosyasını tutmaya devam etmesin.
-- [**LastLine**](../src/Mulip.Infrastructure/Media/FfmpegRunner.cs#L274) — Hata iletisinden dosya yolunu taşımayan son satır.
+- [**Find**](../src/Mulip.Infrastructure/Media/FfmpegRunner.cs#L27) — Yayında uygulamanın yanındaki `ffmpeg`, geliştirmede depodaki `tools/ffmpeg` klasörü.
+- [**ProgressLine**](../src/Mulip.Infrastructure/Media/FfmpegRunner.cs#L215) — İlerleme bildiriminin öteki satırları (ör. `bitrate= 192.0kbits/s`); hata iletisi sanılmamalıdır.
+- [**Start**](../src/Mulip.Infrastructure/Media/FfmpegRunner.cs#L223) — Çıktısı oynatılırken okunacak süreci başlatır. Çağıran okumayı bırakınca süreç bekler; işi bitince `Release` çağrılmalıdır.
+- [**Kill**](../src/Mulip.Infrastructure/Media/FfmpegRunner.cs#L262) — Süreci durdurur ama boruları açık bırakır; onlara yazan iş parçacığı önce kendini bitirebilsin.
+- [**Dispose**](../src/Mulip.Infrastructure/Media/FfmpegRunner.cs#L275) — Uygulama kapanırken arkada çalışan FFmpeg süreci bırakmaz.
+- [**ThrowIfDisposed**](../src/Mulip.Infrastructure/Media/FfmpegRunner.cs#L318) — Uygulama kapandığı için kesilen iş, dosyanın hatası değildir.
+- [**StopAsync**](../src/Mulip.Infrastructure/Media/FfmpegRunner.cs#L341) — Yarım bırakılan süreç çıktı dosyasını tutmaya devam etmesin.
+- [**LastLine**](../src/Mulip.Infrastructure/Media/FfmpegRunner.cs#L358) — Hata iletisinden dosya yolunu taşımayan son satır.
+
+### [Media/FileInspector.cs](../src/Mulip.Infrastructure/Media/FileInspector.cs)
+
+- [**VerifyMedia**](../src/Mulip.Infrastructure/Media/FileInspector.cs#L31) — Şifreli medyanın her parçasını çözerek doğrular. Denetim oynatmayı bozmasın diye diski sürekli meşgul etmez.
 
 ### [Media/ManagedFolder.cs](../src/Mulip.Infrastructure/Media/ManagedFolder.cs)
 
@@ -1388,12 +1451,23 @@ _Altyapı (dosyalar, şifreleme, ses ve video)_
 - [**ReadAdditional**](../src/Mulip.Infrastructure/Media/MediaReader.cs#L108) — Modelde karşılığı olmayan etiketleri özgün adlarıyla saklar.
 - [**Split**](../src/Mulip.Infrastructure/Media/MediaReader.cs#L144) — Yalnız etiketin kendi çoklu değer ayırıcısı bölünür; "A &amp; B" gibi adlar tahminle ayrılmaz.
 
+### [Media/Mp4Box.cs](../src/Mulip.Infrastructure/Media/Mp4Box.cs)
+
+- [**Parse**](../src/Mulip.Infrastructure/Media/Mp4Box.cs#L47) — Beklenenden kısa kutular da "dosya bozuk" sayılır; hazırlanmış bir dosya uygulamayı kapatamaz.
+
+### [Media/PipeFeeder.cs](../src/Mulip.Infrastructure/Media/PipeFeeder.cs)
+
+- [**WaitForFailure**](../src/Mulip.Infrastructure/Media/PipeFeeder.cs#L35) — Süreç çıktısını bitirdikten sonra çağrılır; hatanın yazılmasını bekler.
+- [**Stop**](../src/Mulip.Infrastructure/Media/PipeFeeder.cs#L43) — Süreç durdurulduktan sonra çağrılır; dönünce kaynağa artık dokunulmaz.
+- [**Copy**](../src/Mulip.Infrastructure/Media/PipeFeeder.cs#L52) — Kaynağı sonuna kadar yazar ve girdiyi kapatır.
+
 ### [Media/VideoConverter.cs](../src/Mulip.Infrastructure/Media/VideoConverter.cs)
 
-- [**BitRateOf**](../src/Mulip.Infrastructure/Media/VideoConverter.cs#L90) — Kaynağın taşımadığı ayrıntı için yer harcanmaz; yeni kuşak biçimler H.264'te daha çok yer ister.
-- [**CopyAsync**](../src/Mulip.Infrastructure/Media/VideoConverter.cs#L100) — Zaten uygun olan MP4'ün görüntüsü yeniden sıkıştırılmaz: kalite kaybı olmaz ve saniyeler sürer.
-- [**FiltersOf**](../src/Mulip.Infrastructure/Media/VideoConverter.cs#L166) — Telefon videosunun dönüklüğünü FFmpeg kendisi uygular. Burada satır aralığı, piksel oranı, HDR ve renk düzeni tek biçime getirilir; böylece oynatıcı dosyaya göre karar vermez.
-- [**FitInto**](../src/Mulip.Infrastructure/Media/VideoConverter.cs#L274) — H.264 çift sayılı kenar ister. Sınırı aşmayan video küçültülmez; tek sayılı kenar bir piksel büyür.
+- [**BitRateOf**](../src/Mulip.Infrastructure/Media/VideoConverter.cs#L95) — Kaynağın taşımadığı ayrıntı için yer harcanmaz; yeni kuşak biçimler H.264'te daha çok yer ister.
+- [**CopyAsync**](../src/Mulip.Infrastructure/Media/VideoConverter.cs#L105) — Zaten uygun olan MP4'ün görüntüsü yeniden sıkıştırılmaz: kalite kaybı olmaz ve saniyeler sürer.
+- [**WriteAsync**](../src/Mulip.Infrastructure/Media/VideoConverter.cs#L155) — Düz dosyaya FFmpeg kendisi yazar. Şifreli hedefte baytları Mulip alıp şifreler; boruda başa dönülemediği için MP4, her biri anahtar kareyle başlayan parçalardan oluşur (bkz. `FragmentedVideo`).
+- [**FiltersOf**](../src/Mulip.Infrastructure/Media/VideoConverter.cs#L208) — Telefon videosunun dönüklüğünü FFmpeg kendisi uygular. Burada satır aralığı, piksel oranı, HDR ve renk düzeni tek biçime getirilir; böylece oynatıcı dosyaya göre karar vermez.
+- [**FitInto**](../src/Mulip.Infrastructure/Media/VideoConverter.cs#L319) — H.264 çift sayılı kenar ister. Sınırı aşmayan video küçültülmez; tek sayılı kenar bir piksel büyür.
 
 ### [Media/VideoEncoder.cs](../src/Mulip.Infrastructure/Media/VideoEncoder.cs)
 
@@ -1418,8 +1492,8 @@ _Altyapı (dosyalar, şifreleme, ses ve video)_
 
 ### [PlainAccounts/Backup/PlainBackups.cs](../src/Mulip.Infrastructure/PlainAccounts/Backup/PlainBackups.cs)
 
-- [**ReadContentAsync**](../src/Mulip.Infrastructure/PlainAccounts/Backup/PlainBackups.cs#L317) — Yedeğin belgelerini boş bir klasöre çıkarır ve okur.
-- [**FilesOf**](../src/Mulip.Infrastructure/PlainAccounts/Backup/PlainBackups.cs#L340) — Yedeğe girecek dosyalar; hesap klasörüne göreli (`/` ile) ve boyutlarıyla.
+- [**ReadContentAsync**](../src/Mulip.Infrastructure/PlainAccounts/Backup/PlainBackups.cs#L323) — Yedeğin belgelerini boş bir klasöre çıkarır ve okur.
+- [**FilesOf**](../src/Mulip.Infrastructure/PlainAccounts/Backup/PlainBackups.cs#L346) — Yedeğe girecek dosyalar; hesap klasörüne göreli (`/` ile) ve boyutlarıyla.
 
 ### [PlainAccounts/Backup/PlainMergeTransaction.cs](../src/Mulip.Infrastructure/PlainAccounts/Backup/PlainMergeTransaction.cs)
 
@@ -1452,11 +1526,13 @@ _Altyapı (dosyalar, şifreleme, ses ve video)_
 
 ### [Security/AccountHeader.cs](../src/Mulip.Infrastructure/Security/AccountHeader.cs)
 
-- [**Restore**](../src/Mulip.Infrastructure/Security/AccountHeader.cs#L54) — Yedekten kurulan aynı hesap: ana anahtar ve yedekleme parolası aynı kalır, diğer iki sır yenilenir.
+- [**Restore**](../src/Mulip.Infrastructure/Security/AccountHeader.cs#L61) — Yedekten kurulan aynı hesap: ana anahtar ve yedekleme parolası aynı kalır, diğer iki sır yenilenir.
+- [**WithMedia**](../src/Mulip.Infrastructure/Security/AccountHeader.cs#L79) — Hesabı müzik ve video saklayan biçime geçirir. Anahtarlar ve parolalar değişmez.
 
 ### [Security/EncryptedMedia.cs](../src/Mulip.Infrastructure/Security/EncryptedMedia.cs)
 
-- [**OpenRead**](../src/Mulip.Infrastructure/Security/EncryptedMedia.cs#L39) — Çözülmüş müziği diske yazmadan, ileri sarılabilir akış olarak açar.
+- [**OpenRead**](../src/Mulip.Infrastructure/Security/EncryptedMedia.cs#L47) — Çözülmüş içeriği diske yazmadan, ileri sarılabilir akış olarak açar.
+- [**ContentTypeOf**](../src/Mulip.Infrastructure/Security/EncryptedMedia.cs#L74) — Diskteki biçimin parçasıdır; değiştirilirse eski dosyalar açılmaz.
 
 ### [Security/KeyEnvelope.cs](../src/Mulip.Infrastructure/Security/KeyEnvelope.cs)
 
@@ -1477,13 +1553,20 @@ _Altyapı (dosyalar, şifreleme, ses ve video)_
 
 - [**OldLibraryFile**](../src/Mulip.Infrastructure/Storage/PlainFolderLayout.cs#L36) — Yeni kayıt biçimine geçmeden önceki kütüphanenin kalıcı kopyası.
 
+### [Videos/FragmentedVideo.cs](../src/Mulip.Infrastructure/Videos/FragmentedVideo.cs)
+
+- [**OffsetFor**](../src/Mulip.Infrastructure/Videos/FragmentedVideo.cs#L54) — İstenen anı içeren veya ondan önce başlayan parçanın yeri.
+- [**ReadLength**](../src/Mulip.Infrastructure/Videos/FragmentedVideo.cs#L69) — Görüntünün gerçek uzunluğu: son parçanın başlangıcı ve içindeki karelerin süreleri.
+- [**ReadTiming**](../src/Mulip.Infrastructure/Videos/FragmentedVideo.cs#L201) — Parçadaki görüntünün başlangıcı ve toplam süresi.
+- [**FindTimes**](../src/Mulip.Infrastructure/Videos/FragmentedVideo.cs#L384) — Kutuların yerleri boylarıyla izlenir; "tfdt" baytları başka bir verinin içinde de geçebilir.
+
 ### [Videos/FrameReader.cs](../src/Mulip.Infrastructure/Videos/FrameReader.cs)
 
-- [**TryCopy**](../src/Mulip.Infrastructure/Videos/FrameReader.cs#L119) — Zamanı gelmiş en yeni kareyi seçer; geç kalan eskiler atlanır. Kare yenilendiyse kopyalar.
+- [**TryCopy**](../src/Mulip.Infrastructure/Videos/FrameReader.cs#L124) — Zamanı gelmiş en yeni kareyi seçer; geç kalan eskiler atlanır. Kare yenilendiyse kopyalar.
 
 ### [Videos/SoundReader.cs](../src/Mulip.Infrastructure/Videos/SoundReader.cs)
 
-- [**Take**](../src/Mulip.Infrastructure/Videos/SoundReader.cs#L53) — Ses iş parçacığında çağrılır; beklemez.
+- [**Take**](../src/Mulip.Infrastructure/Videos/SoundReader.cs#L67) — Ses iş parçacığında çağrılır; beklemez.
 
 ### [Videos/VideoPlayer.cs](../src/Mulip.Infrastructure/Videos/VideoPlayer.cs)
 

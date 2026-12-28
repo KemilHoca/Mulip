@@ -33,20 +33,15 @@ public sealed partial class VideosViewModel : LibraryPageViewModel
         _actions = actions;
         _player = player;
         _import.Changed += OnImportChanged;
-        if (IsSupported)
-        {
-            _ = FindEncoderAsync();
-        }
+        _ = FindEncoderAsync();
     }
-
-    public bool IsSupported => _import.IsSupported;
 
     /// <summary>Linux'ta ekran kartının kodlayıcısı yoksa ekleme kapalıdır ve nedeni yazar.</summary>
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(AddCommand))]
     public partial bool HasNoEncoder { get; private set; }
 
-    private bool CanAdd => IsSupported && !HasNoEncoder;
+    private bool CanAdd => !HasNoEncoder;
 
     [ObservableProperty]
     public partial IReadOnlyList<VideoRow> Videos { get; private set; } = [];
@@ -54,7 +49,7 @@ public sealed partial class VideosViewModel : LibraryPageViewModel
     [ObservableProperty]
     public partial string? SearchText { get; set; } = "";
 
-    public bool IsEmpty => IsSupported && Library.Current.Videos.Count == 0 && Imports.Count == 0;
+    public bool IsEmpty => Library.Current.Videos.Count == 0 && Imports.Count == 0;
 
     public bool HasNoResults => Library.Current.Videos.Count > 0 && Videos.Count == 0;
 

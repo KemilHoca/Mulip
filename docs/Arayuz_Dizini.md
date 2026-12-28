@@ -109,8 +109,8 @@ Dosya: [Views/ShellView.axaml](../src/Mulip.Desktop/Views/ShellView.axaml)
 Dosya: [Views/HomeView.axaml](../src/Mulip.Desktop/Views/HomeView.axaml)
 
 - **"Ana ekranı düzenle"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/HomeView.axaml#L21) · çalışan kod: [`CustomizeAsync`](../src/Mulip.Desktop/ViewModels/HomeViewModel.cs#L240)
-- **"Müzik ekle"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/HomeView.axaml#L40) · çalışan kod: [`AddMusic`](../src/Mulip.Desktop/ViewModels/HomeViewModel.cs#L246)
-- **"Kısa yol kartı (Ana Ekran)"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/HomeView.axaml#L51) · çalışan kod: [`Run`](../src/Mulip.Desktop/ViewModels/HomeViewModel.cs#L249)
+- **"Yeni şarkı içe aktar"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/HomeView.axaml#L40) · çalışan kod: [`AddMusic`](../src/Mulip.Desktop/ViewModels/HomeViewModel.cs#L243)
+- **"Kısa yol kartı (Ana Ekran)"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/HomeView.axaml#L51) · çalışan kod: [`Run`](../src/Mulip.Desktop/ViewModels/HomeViewModel.cs#L246)
 - **"Tümünü Gör"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/HomeView.axaml#L74) · çalışan kod: [`ShowAll`](../src/Mulip.Desktop/ViewModels/HomeViewModel.cs#L94)
 
 <a id="homesettingsview"></a>
@@ -119,12 +119,12 @@ Dosya: [Views/HomeView.axaml](../src/Mulip.Desktop/Views/HomeView.axaml)
 
 Dosya: [Views/HomeSettingsView.axaml](../src/Mulip.Desktop/Views/HomeSettingsView.axaml)
 
-- **"Yukarı taşı"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/HomeSettingsView.axaml#L17) · çalışan kod: [`MoveAsync`](../src/Mulip.Desktop/ViewModels/HomeViewModel.cs#L393)
-- **"Aşağı taşı"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/HomeSettingsView.axaml#L21) · çalışan kod: [`MoveAsync`](../src/Mulip.Desktop/ViewModels/HomeViewModel.cs#L393)
-- **"Yukarı taşı"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/HomeSettingsView.axaml#L37) · çalışan kod: [`MoveAsync`](../src/Mulip.Desktop/ViewModels/HomeViewModel.cs#L393)
-- **"Aşağı taşı"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/HomeSettingsView.axaml#L41) · çalışan kod: [`MoveAsync`](../src/Mulip.Desktop/ViewModels/HomeViewModel.cs#L393)
+- **"Yukarı taşı"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/HomeSettingsView.axaml#L17) · çalışan kod: [`MoveAsync`](../src/Mulip.Desktop/ViewModels/HomeViewModel.cs#L390)
+- **"Aşağı taşı"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/HomeSettingsView.axaml#L21) · çalışan kod: [`MoveAsync`](../src/Mulip.Desktop/ViewModels/HomeViewModel.cs#L390)
+- **"Yukarı taşı"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/HomeSettingsView.axaml#L37) · çalışan kod: [`MoveAsync`](../src/Mulip.Desktop/ViewModels/HomeViewModel.cs#L390)
+- **"Aşağı taşı"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/HomeSettingsView.axaml#L41) · çalışan kod: [`MoveAsync`](../src/Mulip.Desktop/ViewModels/HomeViewModel.cs#L390)
 - **"Kapat"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/HomeSettingsView.axaml#L60) · çalışan kod: [`Cancel`](../src/Mulip.Desktop/ViewModels/DialogViewModel.cs#L23)
-- **"Varsayılana dön"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/HomeSettingsView.axaml#L61) · çalışan kod: [`ResetAsync`](../src/Mulip.Desktop/ViewModels/HomeViewModel.cs#L428)
+- **"Varsayılana dön"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/HomeSettingsView.axaml#L61) · çalışan kod: [`ResetAsync`](../src/Mulip.Desktop/ViewModels/HomeViewModel.cs#L425)
 
 <a id="libraryview"></a>
 
@@ -172,15 +172,15 @@ Dosya: [Views/SongListView.axaml](../src/Mulip.Desktop/Views/SongListView.axaml)
 
 Dosya: [Views/SearchView.axaml](../src/Mulip.Desktop/Views/SearchView.axaml)
 
-- **"Aramayı temizle"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/SearchView.axaml#L15) · çalışan kod: [`ClearText`](../src/Mulip.Desktop/ViewModels/SearchViewModel.cs#L203)
-- **"Tümünü gör"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/SearchView.axaml#L34) · çalışan kod: [`ShowKind`](../src/Mulip.Desktop/ViewModels/SearchViewModel.cs#L197)
-- **"Tümünü gör"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/SearchView.axaml#L54) · çalışan kod: [`ShowKind`](../src/Mulip.Desktop/ViewModels/SearchViewModel.cs#L197)
-- **"Söz sonucu (şarkıyı sözlerle açar)"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/SearchView.axaml#L61) · çalışan kod: [`OpenLyrics`](../src/Mulip.Desktop/ViewModels/SearchViewModel.cs#L210) — Şarkıyı çalar; eşleşen satıra atlanmaz (Belge 01 §13).
-- **"Bütün türleri göster"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/SearchView.axaml#L88) · çalışan kod: [`ClearFilter`](../src/Mulip.Desktop/ViewModels/SearchViewModel.cs#L200)
-- **"Yeni şarkı içe aktar"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/SearchView.axaml#L90) · çalışan kod: [`OpenImport`](../src/Mulip.Desktop/ViewModels/SearchViewModel.cs#L206)
-- **"Tümünü temizle"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/SearchView.axaml#L99) · çalışan kod: [`ForgetAllAsync`](../src/Mulip.Desktop/ViewModels/SearchViewModel.cs#L190)
-- **"Bu aramayı unut"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/SearchView.axaml#L106) · çalışan kod: [`ForgetAsync`](../src/Mulip.Desktop/ViewModels/SearchViewModel.cs#L183)
-- **"Son aramalardan biri"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/SearchView.axaml#L111) · çalışan kod: [`UseRecent`](../src/Mulip.Desktop/ViewModels/SearchViewModel.cs#L180)
+- **"Aramayı temizle"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/SearchView.axaml#L15) · çalışan kod: [`ClearText`](../src/Mulip.Desktop/ViewModels/SearchViewModel.cs#L201)
+- **"Tümünü gör"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/SearchView.axaml#L34) · çalışan kod: [`ShowKind`](../src/Mulip.Desktop/ViewModels/SearchViewModel.cs#L195)
+- **"Tümünü gör"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/SearchView.axaml#L54) · çalışan kod: [`ShowKind`](../src/Mulip.Desktop/ViewModels/SearchViewModel.cs#L195)
+- **"Söz sonucu (şarkıyı sözlerle açar)"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/SearchView.axaml#L61) · çalışan kod: [`OpenLyrics`](../src/Mulip.Desktop/ViewModels/SearchViewModel.cs#L208) — Şarkıyı çalar; eşleşen satıra atlanmaz (Belge 01 §13).
+- **"Bütün türleri göster"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/SearchView.axaml#L88) · çalışan kod: [`ClearFilter`](../src/Mulip.Desktop/ViewModels/SearchViewModel.cs#L198)
+- **"Yeni şarkı içe aktar"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/SearchView.axaml#L90) · çalışan kod: [`OpenImport`](../src/Mulip.Desktop/ViewModels/SearchViewModel.cs#L204)
+- **"Tümünü temizle"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/SearchView.axaml#L98) · çalışan kod: [`ForgetAllAsync`](../src/Mulip.Desktop/ViewModels/SearchViewModel.cs#L188)
+- **"Bu aramayı unut"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/SearchView.axaml#L105) · çalışan kod: [`ForgetAsync`](../src/Mulip.Desktop/ViewModels/SearchViewModel.cs#L181)
+- **"Son aramalardan biri"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/SearchView.axaml#L110) · çalışan kod: [`UseRecent`](../src/Mulip.Desktop/ViewModels/SearchViewModel.cs#L178)
 
 <a id="collectionview"></a>
 
@@ -191,10 +191,10 @@ Dosya: [Views/CollectionView.axaml](../src/Mulip.Desktop/Views/CollectionView.ax
 - **"Bu liste çalıyor; duraklatmak veya sürdürmek için basın"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/CollectionView.axaml#L11) · çalışan kod: [`TogglePlayback`](../src/Mulip.Desktop/ViewModels/DetailPages.cs#L102) — Kapaktaki hoparlör: bu sayfanın listesi çalarken duraklatır veya sürdürür.
 - **"Oynat"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/CollectionView.axaml#L24) · çalışan kod: [`PlayAll`](../src/Mulip.Desktop/ViewModels/DetailPages.cs#L98)
 - **"Karıştır"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/CollectionView.axaml#L25) · çalışan kod: [`ShuffleAll`](../src/Mulip.Desktop/ViewModels/DetailPages.cs#L105)
-- **"Favorilere ekle / çıkar (kalp)"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/CollectionView.axaml#L26) · çalışan kod: [`ToggleFavoriteAsync`](../src/Mulip.Desktop/ViewModels/CollectionPages.cs#L180)
-- **"Güncelle"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/CollectionView.axaml#L31) · çalışan kod: [`EditAsync`](../src/Mulip.Desktop/ViewModels/CollectionPages.cs#L183)
-- **"Dışa aktar"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/CollectionView.axaml#L33) · çalışan kod: [`ExportAsync`](../src/Mulip.Desktop/ViewModels/CollectionPages.cs#L177)
-- **"Sil"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/CollectionView.axaml#L35) · çalışan kod: [`DeleteAsync`](../src/Mulip.Desktop/ViewModels/CollectionPages.cs#L186)
+- **"Favorilere ekle / çıkar (kalp)"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/CollectionView.axaml#L26) · çalışan kod: [`ToggleFavoriteAsync`](../src/Mulip.Desktop/ViewModels/CollectionPages.cs#L178)
+- **"Güncelle"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/CollectionView.axaml#L31) · çalışan kod: [`EditAsync`](../src/Mulip.Desktop/ViewModels/CollectionPages.cs#L181)
+- **"Dışa aktar"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/CollectionView.axaml#L33) · çalışan kod: [`ExportAsync`](../src/Mulip.Desktop/ViewModels/CollectionPages.cs#L175)
+- **"Sil"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/CollectionView.axaml#L35) · çalışan kod: [`DeleteAsync`](../src/Mulip.Desktop/ViewModels/CollectionPages.cs#L184)
 
 <a id="songpageview"></a>
 
@@ -218,8 +218,8 @@ Dosya: [Views/SongPageView.axaml](../src/Mulip.Desktop/Views/SongPageView.axaml)
 
 Dosya: [Views/CollectionPageView.axaml](../src/Mulip.Desktop/Views/CollectionPageView.axaml)
 
-- **"Yeni albüm / liste ekle"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/CollectionPageView.axaml#L9) · çalışan kod: [`AddAsync`](../src/Mulip.Desktop/ViewModels/CollectionPages.cs#L369)
-- **"Varsayılan sıraya dön"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/CollectionPageView.axaml#L21) · çalışan kod: [`ResetOrderAsync`](../src/Mulip.Desktop/ViewModels/CollectionPages.cs#L385)
+- **"Yeni albüm / liste ekle"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/CollectionPageView.axaml#L9) · çalışan kod: [`AddAsync`](../src/Mulip.Desktop/ViewModels/CollectionPages.cs#L367)
+- **"Varsayılan sıraya dön"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/CollectionPageView.axaml#L21) · çalışan kod: [`ResetOrderAsync`](../src/Mulip.Desktop/ViewModels/CollectionPages.cs#L383)
 
 <a id="shelfpageview"></a>
 
@@ -227,7 +227,7 @@ Dosya: [Views/CollectionPageView.axaml](../src/Mulip.Desktop/Views/CollectionPag
 
 Dosya: [Views/ShelfPageView.axaml](../src/Mulip.Desktop/Views/ShelfPageView.axaml)
 
-- **"Tümünü çal"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ShelfPageView.axaml#L9) · çalışan kod: [`PlayAll`](../src/Mulip.Desktop/ViewModels/HomeViewModel.cs#L376)
+- **"Tümünü çal"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ShelfPageView.axaml#L9) · çalışan kod: [`PlayAll`](../src/Mulip.Desktop/ViewModels/HomeViewModel.cs#L373)
 
 <a id="artistview"></a>
 
@@ -239,10 +239,10 @@ Dosya: [Views/ArtistView.axaml](../src/Mulip.Desktop/Views/ArtistView.axaml)
 - **"Bu liste çalıyor; duraklatmak veya sürdürmek için basın"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ArtistView.axaml#L15) · çalışan kod: [`TogglePlayback`](../src/Mulip.Desktop/ViewModels/DetailPages.cs#L102) — Kapaktaki hoparlör: bu sayfanın listesi çalarken duraklatır veya sürdürür.
 - **"Oynat"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ArtistView.axaml#L27) · çalışan kod: [`PlayAll`](../src/Mulip.Desktop/ViewModels/DetailPages.cs#L98)
 - **"Karıştır"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ArtistView.axaml#L28) · çalışan kod: [`ShuffleAll`](../src/Mulip.Desktop/ViewModels/DetailPages.cs#L105)
-- **"Favorilere ekle / çıkar (kalp)"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ArtistView.axaml#L29) · çalışan kod: [`ToggleFavoriteAsync`](../src/Mulip.Desktop/ViewModels/CollectionPages.cs#L180)
-- **"Güncelle"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ArtistView.axaml#L34) · çalışan kod: [`EditAsync`](../src/Mulip.Desktop/ViewModels/CollectionPages.cs#L183)
+- **"Favorilere ekle / çıkar (kalp)"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ArtistView.axaml#L29) · çalışan kod: [`ToggleFavoriteAsync`](../src/Mulip.Desktop/ViewModels/CollectionPages.cs#L178)
+- **"Güncelle"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ArtistView.axaml#L34) · çalışan kod: [`EditAsync`](../src/Mulip.Desktop/ViewModels/CollectionPages.cs#L181)
 - **"Profili Sıfırla"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ArtistView.axaml#L36) · çalışan kod: [`ResetAsync`](../src/Mulip.Desktop/ViewModels/DetailPages.cs#L300)
-- **"Sil"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ArtistView.axaml#L37) · çalışan kod: [`DeleteAsync`](../src/Mulip.Desktop/ViewModels/CollectionPages.cs#L186)
+- **"Sil"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ArtistView.axaml#L37) · çalışan kod: [`DeleteAsync`](../src/Mulip.Desktop/ViewModels/CollectionPages.cs#L184)
 - **"Görsel Ekle"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ArtistView.axaml#L52) · çalışan kod: [`AddGalleryImageAsync`](../src/Mulip.Desktop/ViewModels/DetailPages.cs#L285)
 - **"Aç"** menü — [ekrandaki yeri](../src/Mulip.Desktop/Views/ArtistView.axaml#L64) · çalışan kod: [`OpenImageAsync`](../src/Mulip.Desktop/ViewModels/DetailPages.cs#L296)
 - **"Ana fotoğraf yap"** menü — [ekrandaki yeri](../src/Mulip.Desktop/Views/ArtistView.axaml#L65) · çalışan kod: [`MakeMainAsync`](../src/Mulip.Desktop/ViewModels/DetailPages.cs#L288)
@@ -254,7 +254,7 @@ Dosya: [Views/ArtistView.axaml](../src/Mulip.Desktop/Views/ArtistView.axaml)
 
 Dosya: [Views/FavoritesView.axaml](../src/Mulip.Desktop/Views/FavoritesView.axaml)
 
-- **"Tümünü çal"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/FavoritesView.axaml#L9) · çalışan kod: [`PlayAll`](../src/Mulip.Desktop/ViewModels/CollectionPages.cs#L499)
+- **"Tümünü çal"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/FavoritesView.axaml#L9) · çalışan kod: [`PlayAll`](../src/Mulip.Desktop/ViewModels/CollectionPages.cs#L497)
 
 <a id="videosview"></a>
 
@@ -262,12 +262,12 @@ Dosya: [Views/FavoritesView.axaml](../src/Mulip.Desktop/Views/FavoritesView.axam
 
 Dosya: [Views/VideosView.axaml](../src/Mulip.Desktop/Views/VideosView.axaml)
 
-- **"Video Ekle"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/VideosView.axaml#L9) · çalışan kod: [`AddAsync`](../src/Mulip.Desktop/ViewModels/VideosViewModel.cs#L92)
-- **"Vazgeç"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/VideosView.axaml#L30) · çalışan kod: [`CancelImport`](../src/Mulip.Desktop/ViewModels/VideosViewModel.cs#L104)
-- **"Bitenleri Temizle"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/VideosView.axaml#L39) · çalışan kod: [`ClearImports`](../src/Mulip.Desktop/ViewModels/VideosViewModel.cs#L107)
-- **"Çal"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/VideosView.axaml#L63) · çalışan kod: [`Play`](../src/Mulip.Desktop/ViewModels/VideosViewModel.cs#L95)
-- **"Güncelle"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/VideosView.axaml#L67) · çalışan kod: [`EditAsync`](../src/Mulip.Desktop/ViewModels/VideosViewModel.cs#L98)
-- **"Sil"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/VideosView.axaml#L71) · çalışan kod: [`DeleteAsync`](../src/Mulip.Desktop/ViewModels/VideosViewModel.cs#L101)
+- **"Video Ekle"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/VideosView.axaml#L9) · çalışan kod: [`AddAsync`](../src/Mulip.Desktop/ViewModels/VideosViewModel.cs#L87)
+- **"Vazgeç"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/VideosView.axaml#L29) · çalışan kod: [`CancelImport`](../src/Mulip.Desktop/ViewModels/VideosViewModel.cs#L99)
+- **"Bitenleri Temizle"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/VideosView.axaml#L38) · çalışan kod: [`ClearImports`](../src/Mulip.Desktop/ViewModels/VideosViewModel.cs#L102)
+- **"Çal"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/VideosView.axaml#L62) · çalışan kod: [`Play`](../src/Mulip.Desktop/ViewModels/VideosViewModel.cs#L90)
+- **"Güncelle"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/VideosView.axaml#L66) · çalışan kod: [`EditAsync`](../src/Mulip.Desktop/ViewModels/VideosViewModel.cs#L93)
+- **"Sil"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/VideosView.axaml#L70) · çalışan kod: [`DeleteAsync`](../src/Mulip.Desktop/ViewModels/VideosViewModel.cs#L96)
 
 <a id="historyview"></a>
 
@@ -298,21 +298,21 @@ Dosya: [Views/TrashView.axaml](../src/Mulip.Desktop/Views/TrashView.axaml)
 
 Dosya: [Views/ImportView.axaml](../src/Mulip.Desktop/Views/ImportView.axaml)
 
-- **"Dosya Seç"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L33) · çalışan kod: [`PickFilesAsync`](../src/Mulip.Desktop/ViewModels/ImportViewModel.cs#L224)
-- **"Klasör Seç"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L35) · çalışan kod: [`PickFolderAsync`](../src/Mulip.Desktop/ViewModels/ImportViewModel.cs#L228)
-- **"Tümünü onayla / onayı kaldır"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L37) · çalışan kod: [`ToggleAllApproved`](../src/Mulip.Desktop/ViewModels/ImportViewModel.cs#L237)
-- **"Listeyi Temizle"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L39) · çalışan kod: [`ClearRows`](../src/Mulip.Desktop/ViewModels/ImportViewModel.cs#L255)
-- **"Listeden çıkar"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L79) · çalışan kod: [`RemoveRow`](../src/Mulip.Desktop/ViewModels/ImportViewModel.cs#L252)
-- **"Kapak Seç"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L115) · çalışan kod: [`ChooseArtworkAsync`](../src/Mulip.Desktop/ViewModels/ImportEditorViewModel.cs#L151)
-- **"Uygula"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L117) · çalışan kod: [`Apply`](../src/Mulip.Desktop/ViewModels/ImportEditorViewModel.cs#L160)
-- **"İçe Aktarmayı Başlat"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L129) · çalışan kod: [`StartAsync`](../src/Mulip.Desktop/ViewModels/ImportViewModel.cs#L262)
-- **"Durdur"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L163) · çalışan kod: [`Stop`](../src/Mulip.Desktop/ViewModels/ImportViewModel.cs#L276)
-- **"Kaldığı Yerden Devam Et"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L169) · çalışan kod: [`Resume`](../src/Mulip.Desktop/ViewModels/ImportViewModel.cs#L279)
-- **"Aktarılanlarla Bitir"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L170) · çalışan kod: [`FinishAsync`](../src/Mulip.Desktop/ViewModels/ImportViewModel.cs#L301)
-- **"Bütün Oturumu Geri Al"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L171) · çalışan kod: [`RollBackAsync`](../src/Mulip.Desktop/ViewModels/ImportViewModel.cs#L282)
-- **"Kütüphaneye Git"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L190) · çalışan kod: [`GoToLibrary`](../src/Mulip.Desktop/ViewModels/ImportViewModel.cs#L310)
-- **"Başarısızları Yeniden Dene"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L191) · çalışan kod: [`RetryFailedAsync`](../src/Mulip.Desktop/ViewModels/ImportViewModel.cs#L304)
-- **"Yeni İçe Aktarma"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L193) · çalışan kod: [`NewImport`](../src/Mulip.Desktop/ViewModels/ImportViewModel.cs#L307)
+- **"Dosya Seç"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L26) · çalışan kod: [`PickFilesAsync`](../src/Mulip.Desktop/ViewModels/ImportViewModel.cs#L224)
+- **"Klasör Seç"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L28) · çalışan kod: [`PickFolderAsync`](../src/Mulip.Desktop/ViewModels/ImportViewModel.cs#L228)
+- **"Tümünü onayla / onayı kaldır"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L30) · çalışan kod: [`ToggleAllApproved`](../src/Mulip.Desktop/ViewModels/ImportViewModel.cs#L237)
+- **"Listeyi Temizle"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L32) · çalışan kod: [`ClearRows`](../src/Mulip.Desktop/ViewModels/ImportViewModel.cs#L255)
+- **"Listeden çıkar"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L72) · çalışan kod: [`RemoveRow`](../src/Mulip.Desktop/ViewModels/ImportViewModel.cs#L252)
+- **"Kapak Seç"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L108) · çalışan kod: [`ChooseArtworkAsync`](../src/Mulip.Desktop/ViewModels/ImportEditorViewModel.cs#L151)
+- **"Uygula"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L110) · çalışan kod: [`Apply`](../src/Mulip.Desktop/ViewModels/ImportEditorViewModel.cs#L160)
+- **"İçe Aktarmayı Başlat"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L122) · çalışan kod: [`StartAsync`](../src/Mulip.Desktop/ViewModels/ImportViewModel.cs#L262)
+- **"Durdur"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L156) · çalışan kod: [`Stop`](../src/Mulip.Desktop/ViewModels/ImportViewModel.cs#L281)
+- **"Kaldığı Yerden Devam Et"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L162) · çalışan kod: [`Resume`](../src/Mulip.Desktop/ViewModels/ImportViewModel.cs#L284)
+- **"Aktarılanlarla Bitir"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L163) · çalışan kod: [`FinishAsync`](../src/Mulip.Desktop/ViewModels/ImportViewModel.cs#L306)
+- **"Bütün Oturumu Geri Al"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L164) · çalışan kod: [`RollBackAsync`](../src/Mulip.Desktop/ViewModels/ImportViewModel.cs#L287)
+- **"Kütüphaneye Git"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L183) · çalışan kod: [`GoToLibraryAsync`](../src/Mulip.Desktop/ViewModels/ImportViewModel.cs#L315)
+- **"Başarısızları Yeniden Dene"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L184) · çalışan kod: [`RetryFailedAsync`](../src/Mulip.Desktop/ViewModels/ImportViewModel.cs#L309)
+- **"Yeni İçe Aktarma"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ImportView.axaml#L186) · çalışan kod: [`NewImportAsync`](../src/Mulip.Desktop/ViewModels/ImportViewModel.cs#L312)
 
 <a id="mixview"></a>
 
@@ -450,7 +450,7 @@ Dosya: [Views/PlayerBar.axaml](../src/Mulip.Desktop/Views/PlayerBar.axaml)
 Dosya: [Views/NowPlayingView.axaml](../src/Mulip.Desktop/Views/NowPlayingView.axaml)
 
 - **"Listeyi açar ve şarkının satırına gider"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/NowPlayingView.axaml#L14) · çalışan kod: [`OpenSource`](../src/Mulip.Desktop/ViewModels/PlayerViewModel.cs#L134)
-- **"Şarkının videosu"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/NowPlayingView.axaml#L31) · çalışan kod: [`OpenSongVideo`](../src/Mulip.Desktop/ViewModels/VideoPlayerViewModel.cs#L320)
+- **"Şarkının videosu"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/NowPlayingView.axaml#L31) · çalışan kod: [`OpenSongVideo`](../src/Mulip.Desktop/ViewModels/VideoPlayerViewModel.cs#L319)
 - **"Video Ekle"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/NowPlayingView.axaml#L42) · çalışan kod: [`AddVideoAsync`](../src/Mulip.Desktop/ViewModels/PlayerViewModel.cs#L306)
 
 <a id="playingartistview"></a>
@@ -537,17 +537,17 @@ Dosya: [Views/SleepTimerView.axaml](../src/Mulip.Desktop/Views/SleepTimerView.ax
 
 Dosya: [Views/VideoPlayerView.axaml](../src/Mulip.Desktop/Views/VideoPlayerView.axaml)
 
-- **"Küçük pencere"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/VideoPlayerView.axaml#L25) · çalışan kod: [`TogglePictureInPicture`](../src/Mulip.Desktop/ViewModels/VideoPlayerViewModel.cs#L316)
-- **"Videonun tam ekranı"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/VideoPlayerView.axaml#L29) · çalışan kod: [`ToggleFullScreen`](../src/Mulip.Desktop/ViewModels/VideoPlayerViewModel.cs#L313)
-- **"Videoyu kapat"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/VideoPlayerView.axaml#L33) · çalışan kod: [`Close`](../src/Mulip.Desktop/ViewModels/VideoPlayerViewModel.cs#L347)
-- **"Oynat / duraklat"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/VideoPlayerView.axaml#L48) · çalışan kod: [`TogglePlay`](../src/Mulip.Desktop/ViewModels/VideoPlayerViewModel.cs#L268)
-- **"Video konumu"** ilerleme çubuğu — [ekrandaki yeri](../src/Mulip.Desktop/Views/VideoPlayerView.axaml#L55) · çalışan kod: [`Seek`](../src/Mulip.Desktop/ViewModels/VideoPlayerViewModel.cs#L282)
-- **"Sesi kapat / aç"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/VideoPlayerView.axaml#L58) · çalışan kod: [`ToggleMute`](../src/Mulip.Desktop/ViewModels/VideoPlayerViewModel.cs#L306)
-- **"Notu Düzenle"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/VideoPlayerView.axaml#L73) · çalışan kod: [`EditNote`](../src/Mulip.Desktop/ViewModels/VideoPlayerViewModel.cs#L323)
-- **"Video notundaki zaman bağlantısı"** bağlantılı not — [ekrandaki yeri](../src/Mulip.Desktop/Views/VideoPlayerView.axaml#L77) · çalışan kod: [`OpenTime`](../src/Mulip.Desktop/ViewModels/VideoPlayerViewModel.cs#L294) — Nottaki zamana gider ve oynatır; bitiş sınırı oluşturmaz.
-- **"Vazgeç"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/VideoPlayerView.axaml#L86) · çalışan kod: [`CancelNote`](../src/Mulip.Desktop/ViewModels/VideoPlayerViewModel.cs#L330)
-- **"Kaydet"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/VideoPlayerView.axaml#L87) · çalışan kod: [`SaveNoteAsync`](../src/Mulip.Desktop/ViewModels/VideoPlayerViewModel.cs#L337)
-- **"Şu Anki Zamanı Ekle"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/VideoPlayerView.axaml#L89) · çalışan kod: [`InsertTime`](../src/Mulip.Desktop/ViewModels/VideoPlayerViewModel.cs#L334) — Videonun o anki zamanını nota ekler.
+- **"Küçük pencere"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/VideoPlayerView.axaml#L25) · çalışan kod: [`TogglePictureInPicture`](../src/Mulip.Desktop/ViewModels/VideoPlayerViewModel.cs#L315)
+- **"Videonun tam ekranı"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/VideoPlayerView.axaml#L29) · çalışan kod: [`ToggleFullScreen`](../src/Mulip.Desktop/ViewModels/VideoPlayerViewModel.cs#L312)
+- **"Videoyu kapat"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/VideoPlayerView.axaml#L33) · çalışan kod: [`Close`](../src/Mulip.Desktop/ViewModels/VideoPlayerViewModel.cs#L346)
+- **"Oynat / duraklat"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/VideoPlayerView.axaml#L48) · çalışan kod: [`TogglePlay`](../src/Mulip.Desktop/ViewModels/VideoPlayerViewModel.cs#L267)
+- **"Video konumu"** ilerleme çubuğu — [ekrandaki yeri](../src/Mulip.Desktop/Views/VideoPlayerView.axaml#L55) · çalışan kod: [`Seek`](../src/Mulip.Desktop/ViewModels/VideoPlayerViewModel.cs#L281)
+- **"Sesi kapat / aç"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/VideoPlayerView.axaml#L58) · çalışan kod: [`ToggleMute`](../src/Mulip.Desktop/ViewModels/VideoPlayerViewModel.cs#L305)
+- **"Notu Düzenle"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/VideoPlayerView.axaml#L73) · çalışan kod: [`EditNote`](../src/Mulip.Desktop/ViewModels/VideoPlayerViewModel.cs#L322)
+- **"Video notundaki zaman bağlantısı"** bağlantılı not — [ekrandaki yeri](../src/Mulip.Desktop/Views/VideoPlayerView.axaml#L77) · çalışan kod: [`OpenTime`](../src/Mulip.Desktop/ViewModels/VideoPlayerViewModel.cs#L293) — Nottaki zamana gider ve oynatır; bitiş sınırı oluşturmaz.
+- **"Vazgeç"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/VideoPlayerView.axaml#L86) · çalışan kod: [`CancelNote`](../src/Mulip.Desktop/ViewModels/VideoPlayerViewModel.cs#L329)
+- **"Kaydet"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/VideoPlayerView.axaml#L87) · çalışan kod: [`SaveNoteAsync`](../src/Mulip.Desktop/ViewModels/VideoPlayerViewModel.cs#L336)
+- **"Şu Anki Zamanı Ekle"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/VideoPlayerView.axaml#L89) · çalışan kod: [`InsertTime`](../src/Mulip.Desktop/ViewModels/VideoPlayerViewModel.cs#L333) — Videonun o anki zamanını nota ekler.
 
 <a id="pictureinpicturewindow"></a>
 
@@ -555,10 +555,10 @@ Dosya: [Views/VideoPlayerView.axaml](../src/Mulip.Desktop/Views/VideoPlayerView.
 
 Dosya: [Views/PictureInPictureWindow.axaml](../src/Mulip.Desktop/Views/PictureInPictureWindow.axaml)
 
-- **"Mulip'e dön"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/PictureInPictureWindow.axaml#L17) · çalışan kod: [`TogglePictureInPicture`](../src/Mulip.Desktop/ViewModels/VideoPlayerViewModel.cs#L316)
-- **"Videoyu kapat"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/PictureInPictureWindow.axaml#L21) · çalışan kod: [`Close`](../src/Mulip.Desktop/ViewModels/VideoPlayerViewModel.cs#L347)
-- **"Oynat / duraklat"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/PictureInPictureWindow.axaml#L29) · çalışan kod: [`TogglePlay`](../src/Mulip.Desktop/ViewModels/VideoPlayerViewModel.cs#L268)
-- **"Video konumu"** ilerleme çubuğu — [ekrandaki yeri](../src/Mulip.Desktop/Views/PictureInPictureWindow.axaml#L35) · çalışan kod: [`Seek`](../src/Mulip.Desktop/ViewModels/VideoPlayerViewModel.cs#L282)
+- **"Mulip'e dön"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/PictureInPictureWindow.axaml#L17) · çalışan kod: [`TogglePictureInPicture`](../src/Mulip.Desktop/ViewModels/VideoPlayerViewModel.cs#L315)
+- **"Videoyu kapat"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/PictureInPictureWindow.axaml#L21) · çalışan kod: [`Close`](../src/Mulip.Desktop/ViewModels/VideoPlayerViewModel.cs#L346)
+- **"Oynat / duraklat"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/PictureInPictureWindow.axaml#L29) · çalışan kod: [`TogglePlay`](../src/Mulip.Desktop/ViewModels/VideoPlayerViewModel.cs#L267)
+- **"Video konumu"** ilerleme çubuğu — [ekrandaki yeri](../src/Mulip.Desktop/Views/PictureInPictureWindow.axaml#L35) · çalışan kod: [`Seek`](../src/Mulip.Desktop/ViewModels/VideoPlayerViewModel.cs#L281)
 
 <a id="imageviewerview"></a>
 
@@ -619,7 +619,7 @@ Dosya: [Views/CollectionFormView.axaml](../src/Mulip.Desktop/Views/CollectionFor
 Dosya: [Views/VideoFormView.axaml](../src/Mulip.Desktop/Views/VideoFormView.axaml)
 
 - **"Vazgeç"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/VideoFormView.axaml#L27) · çalışan kod: [`Cancel`](../src/Mulip.Desktop/ViewModels/DialogViewModel.cs#L23)
-- **"Kaydet"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/VideoFormView.axaml#L28) · çalışan kod: [`SaveAsync`](../src/Mulip.Desktop/ViewModels/VideosViewModel.cs#L161)
+- **"Kaydet"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/VideoFormView.axaml#L28) · çalışan kod: [`SaveAsync`](../src/Mulip.Desktop/ViewModels/VideosViewModel.cs#L156)
 
 <a id="canvasformview"></a>
 
@@ -687,7 +687,7 @@ Dosya: [Views/MusicExportView.axaml](../src/Mulip.Desktop/Views/MusicExportView.
 Dosya: [Views/ConfirmDialogView.axaml](../src/Mulip.Desktop/Views/ConfirmDialogView.axaml)
 
 - **"Vazgeç"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ConfirmDialogView.axaml#L11) · çalışan kod: [`Cancel`](../src/Mulip.Desktop/ViewModels/DialogViewModel.cs#L23)
-- **"Onayla (metni duruma göre değişir)"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ConfirmDialogView.axaml#L13) · çalışan kod: [`Confirm`](../src/Mulip.Desktop/ViewModels/DialogViewModel.cs#L39)
+- **"Onayla (metni duruma göre değişir)"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/ConfirmDialogView.axaml#L13) · çalışan kod: [`Confirm`](../src/Mulip.Desktop/ViewModels/DialogViewModel.cs#L42)
 
 ## Hesaplar, açılış ve yedek
 
@@ -711,9 +711,9 @@ Dosya: [Views/WelcomeView.axaml](../src/Mulip.Desktop/Views/WelcomeView.axaml)
 - **"Parolayı sıfırla"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/WelcomeView.axaml#L189) · çalışan kod: [`ResetAsync`](../src/Mulip.Desktop/ViewModels/PlainUnlockViewModel.cs#L80)
 - **"Hesaplara dön"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/WelcomeView.axaml#L205) · çalışan kod: [`Back`](../src/Mulip.Desktop/ViewModels/UnlockViewModel.cs#L42)
 - **"Hesabı Aç"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/WelcomeView.axaml#L207) · çalışan kod: [`OpenAsync`](../src/Mulip.Desktop/ViewModels/UnlockViewModel.cs#L23)
-- **"Başka Yer Seç"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/WelcomeView.axaml#L282) · çalışan kod: [`ChooseLocationAsync`](../src/Mulip.Desktop/ViewModels/CreateAccountViewModel.cs#L136)
-- **"Geri"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/WelcomeView.axaml#L289) · çalışan kod: [`Back`](../src/Mulip.Desktop/ViewModels/CreateAccountViewModel.cs#L253)
-- **"Devam"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/WelcomeView.axaml#L291) · çalışan kod: [`ContinueAsync`](../src/Mulip.Desktop/ViewModels/CreateAccountViewModel.cs#L146)
+- **"Başka Yer Seç"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/WelcomeView.axaml#L282) · çalışan kod: [`ChooseLocationAsync`](../src/Mulip.Desktop/ViewModels/CreateAccountViewModel.cs#L133)
+- **"Geri"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/WelcomeView.axaml#L289) · çalışan kod: [`Back`](../src/Mulip.Desktop/ViewModels/CreateAccountViewModel.cs#L250)
+- **"Devam"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/WelcomeView.axaml#L291) · çalışan kod: [`ContinueAsync`](../src/Mulip.Desktop/ViewModels/CreateAccountViewModel.cs#L143)
 - **"Başka Yer Seç"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/WelcomeView.axaml#L356) · çalışan kod: [`ChooseLocationAsync`](../src/Mulip.Desktop/ViewModels/RestoreViewModel.cs#L150)
 - **"Geri"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/WelcomeView.axaml#L362) · çalışan kod: [`Back`](../src/Mulip.Desktop/ViewModels/RestoreViewModel.cs#L259)
 - **"Devam"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/WelcomeView.axaml#L363) · çalışan kod: [`ContinueAsync`](../src/Mulip.Desktop/ViewModels/RestoreViewModel.cs#L160)
@@ -839,10 +839,10 @@ Dosya: [Views/RestoreDialogView.axaml](../src/Mulip.Desktop/Views/RestoreDialogV
 Dosya: [Views/MergeRunView.axaml](../src/Mulip.Desktop/Views/MergeRunView.axaml)
 
 - **"Vazgeç"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/MergeRunView.axaml#L13) · çalışan kod: [`Cancel`](../src/Mulip.Desktop/ViewModels/LockedOperationViewModel.cs#L41)
-- **"Vazgeç"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/MergeRunView.axaml#L17) · çalışan kod: [`Decline`](../src/Mulip.Desktop/ViewModels/MergeRunViewModel.cs#L119)
-- **"Birleştir"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/MergeRunView.axaml#L18) · çalışan kod: [`Apply`](../src/Mulip.Desktop/ViewModels/MergeRunViewModel.cs#L116)
-- **"Raporu Kaydet"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/MergeRunView.axaml#L22) · çalışan kod: [`SaveReportAsync`](../src/Mulip.Desktop/ViewModels/MergeRunViewModel.cs#L125)
-- **"Hesaba Dön"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/MergeRunView.axaml#L23) · çalışan kod: [`Finish`](../src/Mulip.Desktop/ViewModels/MergeRunViewModel.cs#L122)
+- **"Vazgeç"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/MergeRunView.axaml#L17) · çalışan kod: [`Decline`](../src/Mulip.Desktop/ViewModels/MergeRunViewModel.cs#L124)
+- **"Birleştir"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/MergeRunView.axaml#L18) · çalışan kod: [`Apply`](../src/Mulip.Desktop/ViewModels/MergeRunViewModel.cs#L121)
+- **"Raporu Kaydet"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/MergeRunView.axaml#L22) · çalışan kod: [`SaveReportAsync`](../src/Mulip.Desktop/ViewModels/MergeRunViewModel.cs#L130)
+- **"Hesaba Dön"** düğme — [ekrandaki yeri](../src/Mulip.Desktop/Views/MergeRunView.axaml#L23) · çalışan kod: [`Finish`](../src/Mulip.Desktop/ViewModels/MergeRunViewModel.cs#L127)
 
 ## Bildirimler ve ipuçları
 

@@ -15,6 +15,9 @@ public interface IPendingAccount : IDisposable
 {
     Guid Id { get; }
 
+    /// <summary>Hesabın kurulacağı klasör.</summary>
+    string Folder { get; }
+
     string RecoveryKey { get; }
 }
 
@@ -26,6 +29,10 @@ public interface IPendingRecoveryKey
 /// <summary>Açık gerçek hesap, şifreli veya şifresiz. Kapatılınca bırakılır; şifreli hesapta anahtar bellekten silinir.</summary>
 public interface IAccount : IWorkspace, IAsyncDisposable
 {
+    bool IWorkspace.Contains(string path) => Path.GetFullPath(path).StartsWith(
+        Path.TrimEndingDirectorySeparator(Path.GetFullPath(Folder)) + Path.DirectorySeparatorChar,
+        OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase);
+
     Guid Id { get; }
 
     string Folder { get; }

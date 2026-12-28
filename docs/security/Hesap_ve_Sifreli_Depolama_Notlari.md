@@ -27,7 +27,8 @@ manifest.previous.json.enc     kütüphanedeki son değişiklikten önceki liste
 account.<uuid>.json.enc        hesap adı, açıklama
 Data/                          songs, artists, song-artists, settings, devices, former-keys
 Trash/  Tombstones/            Çöp Kutusu ve kalıcı silme izleri
-Operations/                    işlem günlüğü, işlem geçmişi, bütünlük raporları, açık hesap kilidi
+Music/  Videos/  Canvas/      şifreli müzik ve video: {UUID}.<uzantı>.enc
+Operations/                    işlem günlüğü, işlem geçmişi, içe aktarma oturumu, bütünlük raporları, açık hesap kilidi, geçici şifreli medya (work/)
 Recovery/                      her dosyanın ikinci kopyası, saklanan bozuk dosyalar, son birleştirmeden önceki belgeler
 ```
 
@@ -58,19 +59,17 @@ Hesabın görünen adı ve klasörü, parola girmeden listelenebilmesi için `Ac
 
 ## İncelemede bakılacaklar
 
-- [ ] `Security/KeyEnvelope.cs`: KDF ayarları, AAD kapsamı, sınır değerleri
-- [ ] `Security/EncryptedBlob.cs`: dosya düzeni, DEK sarma, AAD
-- [ ] `Security/AccountHeader.cs`: HMAC kapsamı ve JSON'un her seferinde aynı baytları üretmesi
-- [ ] `Accounts/AccountVault.cs`: kayıt sırası, günlük ve onarım kuralları
-- [ ] `Accounts/SessionTicket.cs` ve `Mulip.Platform/WindowsBootIdentity.cs`: yeniden başlatma, hızlı başlatma ve oturum kapatma
-- [ ] `Backup/`: yedek biçimi ve birleştirme ([Yedek_Bicimi.md](Yedek_Bicimi.md))
-- [ ] `Accounts/AccountTransfer.cs`, `AccountFiles.cs`, `KeyLineage.cs` ve `AccountService.ReplaceAsync`: taşıma, anahtar yenileme ve silmenin sırası
-- [ ] `Mulip.Platform/LinuxSecureKeyStore.cs`, `MacSecureKeyStore.cs`, `UnixBootIdentity.cs`: güvenli depo ve açılış kimliği
-- [ ] Gerçek elektrik kesintisi ve çıkarılabilir diskte deneme (testler adımları yazılımla keser)
+İşaretler, 28.12.2026'da ayrı bir Claude oturumunda **kod okunarak** yapılan incelemeyi gösterir. Bu, bağımsız uzman incelemesi değildir. İşaretsiz maddeler açıktır. Bulgular: [Sifreli_Muzik_Bicimi.md](Sifreli_Muzik_Bicimi.md#kod-incelemesi-28122026).
 
-## Henüz yapılmayanlar
-
-Şifreli müzik/video biçimi (ayrı inceleme kapısı).
+- [x] `Security/KeyEnvelope.cs`: KDF ayarları, AAD kapsamı, sınır değerleri
+- [x] `Security/EncryptedBlob.cs`: dosya düzeni, DEK sarma, AAD
+- [x] `Security/AccountHeader.cs`: HMAC kapsamı ve JSON'un her seferinde aynı baytları üretmesi
+- [x] `Accounts/AccountVault.cs`: kayıt sırası, günlük ve onarım kuralları
+- [x] `Accounts/SessionTicket.cs` ve `Mulip.Platform/WindowsBootIdentity.cs`: yeniden başlatma, hızlı başlatma ve oturum kapatma
+- [x] `Backup/`: yedek biçimi ve birleştirme ([Yedek_Bicimi.md](Yedek_Bicimi.md))
+- [x] `Accounts/AccountTransfer.cs`, `AccountFiles.cs`, `KeyLineage.cs` ve `AccountService.ReplaceAsync`: taşıma, anahtar yenileme ve silmenin sırası
+- [ ] `Mulip.Platform/LinuxSecureKeyStore.cs`, `MacSecureKeyStore.cs`, `UnixBootIdentity.cs`: güvenli depo ve açılış kimliği (kod okundu; gerçek Mac ve Linux bilgisayarda şifreli hesapla denenmedi)
+- [ ] **Yapılmadı:** gerçek elektrik kesintisi ve çıkarılabilir diskte deneme (testler adımları yazılımla keser)
 
 ## Ölçüm
 
@@ -88,7 +87,7 @@ Geliştirme bilgisayarında, 10.000 şarkıyla, Release derlemede tek çalışt�
 - `Lyrics/{UUID}.json.enc`, görsellerle aynı biçimdedir (tür: `lyrics`); görsel dosyası söz yerine geçemez. Sürümün adı, dili ve açıklaması şifreli `lyrics` belgesindedir.
 - Görünen: söz dosyası sayısı, yaklaşık boyutu ve değişme zamanı. İkinci kopyası yoktur; bozuk metin açılmaz ve bildirilir, boş söz gibi gösterilmez.
 - Kullanıcının dışa aktardığı TXT/LRC dosyası şifresizdir.
-- Video ve Canvas hesaplara yazılamaz.
+- Müzik, video ve Canvas için: [Sifreli_Muzik_Bicimi.md](Sifreli_Muzik_Bicimi.md).
 
 ## Dinleme verileri ve profil fotoğrafı (Aşama 10)
 

@@ -239,11 +239,8 @@ public sealed partial class HomeViewModel : LibraryPageViewModel
     [RelayCommand]
     private Task CustomizeAsync() => _dialogs.ShowAsync(new HomeSettingsViewModel(_preferences, Localization));
 
-    /// <summary>Şifreli hesaplara müzik dosyası henüz eklenemez; orada şarkı kaydı kütüphaneden eklenir.</summary>
-    public string AddMusicText => Localization[_workspace.Media is null ? "Home_OpenLibrary" : "Search_Import"];
-
     [RelayCommand]
-    private void AddMusic() => _navigation.NavigateTo(_workspace.Media is null ? AppPage.Library : AppPage.Import);
+    private void AddMusic() => _navigation.NavigateTo(AppPage.Import);
 
     [RelayCommand]
     private void Run(QuickActionItem item)

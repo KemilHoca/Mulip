@@ -2,14 +2,16 @@
 ## Hesap mı, demo mu?
 Demo parolasızdır ve örnek şarkılarla gelir. Verileri şifrelenmez; denemek içindir.
 Şifreli hesap parolayla korunur ve verileri diskte şifreli durur. Şifresiz hesapta parola isteğe bağlıdır; dosyalar bilgisayarda açık durur. Hesaplar birbirinin verisini göremez.
-Kendi müziğinizi ve videolarınızı şifresiz bir hesaba veya demo'ya ekleyebilirsiniz. Şifreli hesaplara müzik ve video henüz eklenemez.
+Kendi müziğinizi ve videolarınızı bütün hesaplara ve demo'ya ekleyebilirsiniz. Şifreleme bağımsız bir uzman tarafından incelenmedi; eklediğiniz dosyaların asıllarını silmeyin.
+Şifreli hesaba ilk müzik veya video eklenince ya da içinde müzik olan bir yedekle birleştirilince hesap yeni biçime geçer. Mulip 1.0.1 ve daha eski sürümler onu artık açamaz.
 ## Yeni hesap oluşturma
 1. Karşılama ekranında Yeni Hesap Oluştur deyin. Ekranın altındaki Ana Renk Paleti düğmesiyle temayı ve vurgu rengini seçebilir, özel renk kaydedebilirsiniz. Hesabınız bu seçimle açılır.
 2. Dört adımda hesap adını, ana parolayı, yedekleme parolasını ve hesabın saklanacağı yeri belirleyin. Geri ile önceki adıma dönebilirsiniz.
 3. Gösterilen kurtarma anahtarını bilgisayardan ayrı bir yerde saklayın. Yalnız bir kez gösterilir.
-Üç sırrın üçü de kaybolursa hesabı kimse açamaz.
+Üç sırrın üçü de kaybolursa hesabı ve içindeki müziği kimse açamaz.
+Hesap açıkken bilgisayarınızı ele geçiren biri çalan müziği okuyabilir. Dosyaların sayısı, yaklaşık boyutu ve tarihi dışarıdan görünür.
 ## İlk şarkıyı ekleme
-1. Şifresiz hesabınızda veya demo'da İçe Aktar sayfasını açın.
+1. İçe Aktar sayfasını açın.
 2. Dosya veya klasör seçin ya da pencereye sürükleyin.
 3. Bilgileri denetleyin, onaylayın ve başlatın. Sanatçı, albüm ve türü kutudaki oka basıp listeden seçebilir veya yeni bir ad yazabilirsiniz.
 Bir videonun yalnız sesini eklemek için videoyu Dosya Seç ile seçin. Klasör seçtiğinizde içindeki videolar atlanır.
@@ -57,7 +59,7 @@ Mesajdaki Geri al düğmesi veya Ctrl+Z son işlemi geri alır. Son 20 işlem ge
 ## Video ve Canvas
 Videolar sayfasından video ekleyin ve şarkıya bağlayın. Canvas, tam ekran oynatıcıda dönen 3–10 saniyelik sessiz bölümdür; bir şarkıda en çok üç tane olur.
 ## Dışa aktarma
-Şarkıya, albüme, listeye veya sanatçıya sağ tıklayıp Dışa aktar deyin. Birden çok şarkı ZIP olur. Oluşan dosyalar şifresizdir.
+Şarkıya, albüme, listeye veya sanatçıya sağ tıklayıp Dışa aktar deyin. Birden çok şarkı ZIP olur. Oluşan dosyalar şifresizdir. Dışa aktarma sürerken bilgisayar kapanırsa hedef klasörde adı .tmp içeren yarım bir dosya kalabilir; onu silebilirsiniz.
 
 # İstatistik ve Smart Mix
 ## Bir dinleme ne zaman sayılır?

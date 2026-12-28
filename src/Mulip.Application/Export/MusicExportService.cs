@@ -23,9 +23,6 @@ public sealed class MusicExportService(IWorkspace workspace, LibraryService libr
     private readonly CancellationTokenSource _stop = new();
     private Task _running = Task.CompletedTask;
 
-    /// <summary>Gerçek hesaplarda müzik dosyası olmadığı için kullanılamaz.</summary>
-    public bool IsAvailable => workspace.Media is not null;
-
     public static string ExtensionOf(MusicFormat format) => $".{format.ToString().ToLowerInvariant()}";
 
     /// <summary>Tek şarkının önerilen dosya adı (uzantısız).</summary>
@@ -46,6 +43,11 @@ public sealed class MusicExportService(IWorkspace workspace, LibraryService libr
         IReadOnlyList<Guid> songIds, MusicFormat format, string path, bool isArchive, string unknownArtist, Func<MusicExportReport, string> describe,
         IProgress<double>? progress = null, CancellationToken cancellationToken = default)
     {
+        if (workspace.Contains(path))
+        {
+            return new MusicExportResult(MusicExportError.InsideAccount);
+        }
+
         // Aynı klasördeki geçici dosya, sonunda tek adımda adını alır; yarım dosya bitmiş gibi görünmez.
         var work = new WorkFiles(path);
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _stop.Token);
@@ -193,7 +195,7 @@ public sealed class MusicExportService(IWorkspace workspace, LibraryService libr
         }
 
         var artist = index.PrimaryArtistOf(songId) is { } primary && primary.Id != Artist.Unknown.Id ? primary.Name : unknownArtist;
-        if (workspace.Media is not { } media || !index.Media.TryGetValue(songId, out var asset) || !File.Exists(media.PathOf(asset.Id)))
+        if (!index.Media.TryGetValue(songId, out var asset) || workspace.Media.Find(asset.Id) is not { } source)
         {
             report(1);
             return new Converted(song.Title, artist, null, null, [], default);
@@ -202,7 +204,7 @@ public sealed class MusicExportService(IWorkspace workspace, LibraryService libr
         try
         {
             var missing = await exporter.ExportAsync(
-                media.PathOf(asset.Id), target, format, TagsOf(index, song), new Callback(report), cancellationToken).ConfigureAwait(false);
+                source, target, format, TagsOf(index, song), new Callback(report), cancellationToken).ConfigureAwait(false);
             report(1);
             return new Converted(song.Title, artist, target, null, missing, TimeSpan.FromSeconds(song.Duration.TotalSeconds));
         }

@@ -173,13 +173,12 @@ public sealed partial class VideoPlayerViewModel : ObservableObject, IDisposable
     /// <param name="songId">Notu gösterilecek şarkı; Videolar sayfasından açılınca boştur.</param>
     public void Open(Guid videoId, Guid? songId)
     {
-        if (_workspace.Videos is not { } store || !Index.Videos.TryGetValue(videoId, out var video))
+        if (!Index.Videos.TryGetValue(videoId, out var video))
         {
             return;
         }
 
-        var path = store.PathOf(ManagedFileKind.Video, videoId);
-        if (!File.Exists(path))
+        if (_workspace.Videos.Find(ManagedFileKind.Video, videoId) is not { } source)
         {
             _notifications.ShowError(_localization["Video_FileMissing"]);
             return;
@@ -200,7 +199,7 @@ public sealed partial class VideoPlayerViewModel : ObservableObject, IDisposable
         IsEditingNote = false;
         DurationSeconds = Math.Max(0.1, video.Info.Duration.TotalSeconds);
         PositionSeconds = 0;
-        Session = new VideoSession(_players.Open(new VideoRequest(path, video.Info), MaxFrameWidth, MaxFrameHeight));
+        Session = new VideoSession(_players.Open(new VideoRequest(source, video.Info), MaxFrameWidth, MaxFrameHeight));
         if (!wasOpen)
         {
             Mode = VideoMode.Inline;

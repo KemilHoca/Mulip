@@ -27,7 +27,7 @@ Mac'te eski bir Mulip varsa önce onu çöpe atın. İki kopya kalırsa macOS es
 
 ## 3. Denenecekler
 
-Sonuçlar 1.0.1 içindir. Boş satırlar denenmedi.
+1–15. satırların sonuçları 1.0.1 içindir. Boş satırlar denenmedi. 16–18. satırlar 1.1.0 ile gelir; asıl müzik dosyalarınızı silmeyin.
 
 | # | Deneme | Beklenen | Sonuç |
 |---|---|---|---|
@@ -46,6 +46,9 @@ Sonuçlar 1.0.1 içindir. Boş satırlar denenmedi.
 | 13 | Ayarlar > X düğmesi tepsiye küçültsün | Menü çubuğunda Mulip simgesi görünür ve menüsü çalışır | Oldu |
 | 14 | Hesap klasörünü harici diske taşıma | Hesap yeni yerden açılır | |
 | 15 | Açık tema, büyük yazı, tam ekran | Yazılar kesilmez | Tam ekran ve dar pencere oldu; açık tema ve büyük yazı denenmedi |
+| 16 | Yeni hesap: **Hesabı şifrele** işaretliyken MP3 ve başka biçimde şarkı ekleyip çalma, ileri sarma | Ses beklemeden gelir ve bozulmaz | |
+| 17 | Aynı hesaba video ekleme, oynatma, ileri sarma | Görüntü ve ses eş gider | |
+| 18 | Şarkı çalarken hesabı kilitleme, sonra parolayla açma | Ses hemen durur; açınca şarkılar yerindedir | |
 
 ## Bilinen sınırlar
 

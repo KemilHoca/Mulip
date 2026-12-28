@@ -133,19 +133,19 @@ internal sealed class GuardedMedia(IMediaStore inner, FolderGuard guard) : IMedi
 
     public long AvailableBytes => inner.AvailableBytes;
 
-    public string CreateWorkFile(string extension)
+    public IMediaWork CreateWork(string extension)
     {
         guard.Check();
-        return inner.CreateWorkFile(extension);
+        return inner.CreateWork(extension);
     }
 
-    public void Commit(string workFile, Guid id, string extension)
+    public void Commit(IMediaWork work, Guid id, string extension)
     {
         guard.Check();
-        inner.Commit(workFile, id, extension);
+        inner.Commit(work, id, extension);
     }
 
-    public string PathOf(Guid id) => inner.PathOf(id);
+    public MediaInput? Find(Guid id) => inner.Find(id);
 
     public Stream OpenAudio(Guid id) => inner.OpenAudio(id);
 
@@ -160,19 +160,19 @@ internal sealed class GuardedVideos(IVideoStore inner, FolderGuard guard) : IVid
 {
     public long AvailableBytes => inner.AvailableBytes;
 
-    public string CreateWorkFile()
+    public IMediaWork CreateWork()
     {
         guard.Check();
-        return inner.CreateWorkFile();
+        return inner.CreateWork();
     }
 
-    public void Commit(string workFile, ManagedFileKind kind, Guid id)
+    public void Commit(IMediaWork work, ManagedFileKind kind, Guid id)
     {
         guard.Check();
-        inner.Commit(workFile, kind, id);
+        inner.Commit(work, kind, id);
     }
 
-    public string PathOf(ManagedFileKind kind, Guid id) => inner.PathOf(kind, id);
+    public MediaInput? Find(ManagedFileKind kind, Guid id) => inner.Find(kind, id);
 
     public bool Delete(ManagedFileKind kind, Guid id) => inner.Delete(kind, id);
 

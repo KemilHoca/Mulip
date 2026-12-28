@@ -452,13 +452,13 @@ internal sealed class DemoWithMemoryPreferences(DemoWorkspace demo, IPreferences
 
     public IPreferencesStore Preferences => preferences;
 
-    public IMediaStore? Media => demo.Media;
+    public IMediaStore Media => demo.Media;
 
     public IFileStore Artwork => demo.Artwork;
 
     public IFileStore Lyrics => demo.Lyrics;
 
-    public IVideoStore? Videos => demo.Videos;
+    public IVideoStore Videos => demo.Videos;
 
     public IWorkspaceInspector Inspector => demo.Inspector;
 

@@ -1,3 +1,4 @@
+using System.Text;
 using ATL;
 using Avalonia;
 using Avalonia.Controls;
@@ -289,13 +290,17 @@ public sealed class ImportUiTests : IDisposable
         Assert.Equal(18, reopened.Library.Songs.Count);
     }
 
+    /// <summary>Şifreli hesap, şifresiz hesabın yaptığını yapar; klasöründe açık müzik, video, ad veya kaynak yolu bulunmaz.</summary>
     [AvaloniaFact]
-    public async Task Real_account_explains_why_music_and_video_cannot_be_added()
+    public async Task Encrypted_account_imports_plays_and_exports_music_and_video()
     {
+        CreateSongs(2);
+        MediaFixture.RequireVideoEncoder();
+        var video = Path.Combine(_root, "GizliVideo.mkv");
+        MediaFixture.Run("-f", "lavfi", "-i", "testsrc2=s=640x360:r=25:d=4", "-f", "lavfi", "-i", "sine=d=4", "-c:v", "mpeg4", "-q:v", "4", video);
         using var shell = await ShellFixture.StartAsync(root: Path.Combine(_root, "MulipData"));
         shell.Welcome.ShowCreate();
         var create = (CreateAccountViewModel)shell.Welcome.Step!;
-        create.Encrypt = true;
         create.Name = "Ada";
         (create.Password.Password, create.Password.Repeated) = ("ana parola 1", "ana parola 1");
         (create.BackupPassword.Password, create.BackupPassword.Repeated) = ("yedek parola", "yedek parola");
@@ -304,22 +309,65 @@ public sealed class ImportUiTests : IDisposable
         key.Key.IsConfirmed = true;
         key.CreateCommand.Execute(null);
         await shell.WaitForLibraryAsync();
-
         shell.ViewModel.SelectedNavigationItem = shell.Page(AppPage.Import);
+        await PickFolderAsync(shell);
+        shell.Click("ApproveAll");
 
-        Assert.Contains("Bu hesaba henüz müzik dosyası eklenemiyor", shell.VisibleTexts());
-        Assert.False(shell.Find<Button>("PickFiles").IsEffectivelyVisible);
-        await shell.ViewModel.Import.AddAsync([_music]);
-        Assert.Empty(shell.ViewModel.Import.Rows);
+        // Eski sürümlerin hesabı açamayacağı ilk eklemeden önce söylenir; vazgeçen hiçbir şeyi değiştirmez.
+        shell.Click("StartImport");
+        await shell.WaitAsync(() => shell.Dialogs.IsOpen);
+        Assert.Contains(shell.VisibleTexts(), text => text.StartsWith("Hesap yeni biçime geçecek; Mulip 1.0.1", StringComparison.Ordinal));
+        shell.Capture("sifreli-hesap-ilk-muzik");
+        shell.Click("CancelDialog");
+        await shell.WaitAsync(() => !shell.Dialogs.IsOpen);
+        Assert.True(shell.Host.Account!.Media.ChangesAccountFormat);
+        Assert.Equal(2, shell.ViewModel.Import.Rows.Count);
 
-        // Video da aynı nedenle kapalıdır; düğmeler sahte çalışmaz, nedenini söyler.
+        shell.Click("StartImport");
+        await shell.WaitAsync(() => shell.Dialogs.IsOpen);
+        shell.Click("ConfirmDialog");
+        await FinishedAsync(shell);
+        Assert.Contains("2 başarılı, 0 başarısız, 0 bekliyor", shell.VisibleTexts());
+        Assert.False(shell.Host.Account.Media.ChangesAccountFormat);
+        shell.Click("GoToLibrary");
+        shell.VisibleTexts();
+
+        // Bildirim bir kez gösterilir; video sorusuz eklenir.
+        shell.Files.Videos = [video];
+        var song = shell.Library.Songs[0].Id;
+        await shell.Library.List.Actions.Videos.AddAsync([song]);
+        Assert.False(shell.Dialogs.IsOpen);
+        await shell.WaitAsync(() => shell.Library.List.Actions.Videos.Videos.Count == 1);
         shell.ViewModel.SelectedNavigationItem = shell.Page(AppPage.Videos);
-        Assert.Contains(shell.VisibleTexts(), text => text.StartsWith("Şifreli hesaplara video henüz eklenemez"));
-        Assert.False(shell.Find<Button>("AddVideo").IsEffectivelyEnabled);
-        shell.Files.Videos = [_music];
-        await shell.Library.List.Actions.Videos.AddAsync([]);
-        Assert.StartsWith("Şifreli hesaplara video henüz eklenemez", shell.ViewModel.Notifications.Current!.Text);
-        Assert.Null(shell.Host.Account!.Videos);
+        shell.VisibleTexts();
+        shell.Capture("sifreli-hesap-videolar");
+        shell.ViewModel.Video.Open(shell.Library.List.Actions.Videos.Videos[0].Id, song);
+        Assert.Null(Assert.Single(shell.VideoPlayers.Opened).Request.Source.Path);
+        shell.ViewModel.Video.CloseCommand.Execute(null);
+
+        var media = shell.Host.Account.Media;
+        await using (var audio = media.OpenAudio(media.List()[0]))
+        {
+            Assert.True(audio.Length > 10_000);
+        }
+
+        shell.Files.Target = Path.Combine(_root, "dışarı.mp3");
+        var export = shell.Library.List.Actions.Exports.RunAsync([song]);
+        await shell.WaitAsync(() => shell.Dialogs.IsOpen);
+        Assert.Contains(shell.VisibleTexts(), text => text.EndsWith("Oluşan dosyalar şifresizdir.", StringComparison.Ordinal));
+        shell.Click("StartExport");
+        await shell.WaitAsync(() => export.IsCompleted);
+        Assert.True(new FileInfo(shell.Files.Target).Length > 10_000);
+
+        var folder = shell.Host.Account.Folder;
+        shell.Click("LeaveWorkspace");
+        await shell.WaitForCloseAsync();
+        byte[][] secrets = [.. new[] { "Gece", "GizliVideo", "Müzik", "LAME", "Lavf", "ftyp", "moof", "JFIF" }.Select(Encoding.UTF8.GetBytes)];
+        foreach (var file in Directory.GetFiles(folder, "*", SearchOption.AllDirectories))
+        {
+            var content = await File.ReadAllBytesAsync(file, TestContext.Current.CancellationToken);
+            Assert.All(secrets, secret => Assert.Equal(-1, content.AsSpan().IndexOf(secret)));
+        }
     }
 
     private async Task<ShellFixture> OpenAsync()

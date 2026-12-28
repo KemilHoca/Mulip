@@ -589,7 +589,8 @@ public sealed class AccountTests : IDisposable
             await library.AddAsync("Yeni Şarkı");
             Assert.Equal(version switch { 1 => 6, 2 => 11, _ => 21 }, Directory.GetFiles(Path.Combine(folder, "Recovery", $"version{version}")).Length);
             Assert.Empty(await session.Inspector.InspectAllAsync());
-            Assert.Null(session.Media);
+            // Müzik eklenmeyen hesap eski biçimde kalır; Mulip 1.0 onu açabilir.
+            Assert.True(session.Media.ChangesAccountFormat);
         }
 
         await using var reopened = await OpenAsync(accounts, id, new(CredentialKind.Password, Password));

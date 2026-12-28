@@ -34,6 +34,12 @@ internal sealed partial class AccountVault : IDisposable
     private static readonly string JournalFile = Path.Combine("Operations", "journal.json");
     private static readonly string LockFile = AccountFiles.LockFile;
 
+    private static readonly string[] FileDirectories =
+    [
+        EncryptedFileStore.ArtworkDirectory, EncryptedFileStore.LyricsDirectory,
+        AccountMedia.MusicDirectory, AccountMedia.VideoDirectory, AccountMedia.CanvasDirectory,
+    ];
+
     private readonly string _folder;
     private readonly Guid _accountId;
     private readonly MasterKey _key;
@@ -518,9 +524,9 @@ internal sealed partial class AccountVault : IDisposable
         return Directory.EnumerateFiles(_folder, "*", SearchOption.AllDirectories)
             .Select(path => Path.GetRelativePath(_folder, path))
             .Where(path => !known.Contains(path)
-                // Görselleri ve sözleri AccountSession, kütüphane kayıtlarıyla karşılaştırarak denetler.
-                && !path.StartsWith(EncryptedFileStore.ArtworkDirectory + Path.DirectorySeparatorChar, StringComparison.Ordinal)
-                && !path.StartsWith(EncryptedFileStore.LyricsDirectory + Path.DirectorySeparatorChar, StringComparison.Ordinal)
+                && !AccountFiles.IsWork(path)
+                // Görselleri, sözleri ve medyayı AccountSession, kütüphane kayıtlarıyla karşılaştırarak denetler.
+                && !FileDirectories.Any(directory => path.StartsWith(directory + Path.DirectorySeparatorChar, StringComparison.Ordinal))
                 && !path.StartsWith(Path.Combine(RecoveryDirectory, DamagedPrefix), StringComparison.Ordinal)
                 && !path.StartsWith(Path.Combine(RecoveryDirectory, VersionPrefix), StringComparison.Ordinal)
                 && !path.StartsWith(Path.Combine(RecoveryDirectory, SnapshotPrefix), StringComparison.Ordinal))

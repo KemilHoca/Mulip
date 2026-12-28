@@ -3,6 +3,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.VisualTree;
 using Mulip.Application.Library;
 using Mulip.Application.Workspaces;
+using Mulip.Core.Library;
 using Mulip.Desktop.Services;
 using Mulip.Desktop.ViewModels;
 
@@ -35,6 +36,48 @@ public sealed class BackupUiTests : IDisposable
         Assert.Contains("Geri alma: şarkı ekleme", texts);
     }
 
+    /// <summary>Kapanan ekranlardan biri hata verse de hesabın anahtarı bellekte kalmaz.</summary>
+    [AvaloniaFact]
+    public async Task Account_is_locked_even_when_closing_its_screens_fails()
+    {
+        using var shell = await CreateAccountAsync("ilk");
+        var account = shell.Host.Account!;
+        var hasFailed = false;
+        var notifications = shell.Get<NotificationService>();
+        notifications.ShowError("açık bildirim", isImportant: true);
+        notifications.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(NotificationService.Current) && !hasFailed)
+            {
+                hasFailed = true;
+                throw new InvalidOperationException("ekran");
+            }
+        };
+
+        await Assert.ThrowsAsync<InvalidOperationException>(shell.Host.CloseAsync);
+
+        Assert.True(hasFailed);
+        await Assert.ThrowsAnyAsync<Exception>(() => account.Documents.SaveAsync("window", new { Width = 1 }, TestContext.Current.CancellationToken));
+    }
+
+    private static async Task AddMusicAsync(ShellFixture shell, Guid song)
+    {
+        var store = shell.Host.Account!.Media;
+        var id = Guid.NewGuid();
+        byte[] content = [.. "fLaC"u8, .. new byte[5000]];
+        await using (var work = store.CreateWork(".flac"))
+        {
+            work.Write(new MemoryStream(content));
+            store.Commit(work, id, ".flac");
+        }
+
+        var audio = new AudioInfo { Codec = "flac", SampleRate = 44100, Channels = 2, SizeBytes = content.Length };
+        Assert.True((await shell.Service.ReplaceAllAsync(shell.Service.Current with
+        {
+            Media = [new MediaAsset { Id = id, SongId = song, Source = audio, Archive = audio, Sha256 = "", IsBitExact = true, LastModifiedAt = DateTimeOffset.UtcNow }],
+        })).Succeeded);
+    }
+
     [AvaloniaFact]
     public async Task Account_is_backed_up_changed_and_merged_after_a_preview()
     {
@@ -54,7 +97,7 @@ public sealed class BackupUiTests : IDisposable
             var deleted = other.Service.Current.Songs.Single(song => song.Title == "Sonradan silinen").Id;
             await other.Service.MoveToTrashAsync(deleted);
             await other.Service.EmptyTrashAsync();
-            await AddAsync(other, "Orada eklenen");
+            await AddMusicAsync(other, await AddAsync(other, "Orada eklenen"));
             await BackUpAsync(other);
         }
 
@@ -69,6 +112,9 @@ public sealed class BackupUiTests : IDisposable
         Assert.Contains("Birleştirme ön izlemesi", texts);
         Assert.Contains("Şarkılar: Sonradan silinen (kalıcı silme)", SelectableTexts(shell));
         Assert.Null(shell.Host.Shell);
+
+        // Yedekte müzik var, hesapta yok: eski sürümlerin hesabı açamayacağı onaydan önce söylenir.
+        Assert.Contains("Mulip 1.0.1 ve daha eski sürümler onu artık açamayacak", ((MergeRunViewModel)shell.Host.Operation!).Notes);
         shell.Capture("birlestirme-onizleme");
 
         // Vazgeçince hiçbir şey değişmez.

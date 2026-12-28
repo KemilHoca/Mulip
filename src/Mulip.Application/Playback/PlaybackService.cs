@@ -42,7 +42,7 @@ public sealed class PlaybackService : IAsyncDisposable
     /// <summary>Şarkının başındaysa "önceki" bir önceki şarkıya, değilse şarkının başına gider.</summary>
     private static readonly TimeSpan RestartThreshold = TimeSpan.FromSeconds(3);
 
-    private readonly IMediaStore? _media;
+    private readonly IMediaStore _media;
     private readonly IPlaybackStateStore _store;
     private readonly LibraryService _library;
     private readonly IPlaybackEngine _engine;
@@ -559,12 +559,12 @@ public sealed class PlaybackService : IAsyncDisposable
     private EngineTrack? CreateTrack(QueueItem item)
     {
         var library = _library.Current;
-        if (_media is not { } media || library.Media.FirstOrDefault(asset => asset.SongId == item.SongId) is not { } asset)
+        if (library.Media.FirstOrDefault(asset => asset.SongId == item.SongId) is not { } asset)
         {
             return null;
         }
 
-        return new EngineTrack(Guid.NewGuid(), () => media.OpenAudio(asset.Id), GainOf(library, asset));
+        return new EngineTrack(Guid.NewGuid(), () => _media.OpenAudio(asset.Id), GainOf(library, asset));
     }
 
     /// <summary>ReplayGain çarpanı. Artış, parçanın en yüksek örneğini sınırın üstüne çıkaramaz.</summary>
@@ -752,7 +752,7 @@ public sealed class PlaybackService : IAsyncDisposable
         if (!ReferenceEquals(_playableSource, _library.Current))
         {
             _playableSource = _library.Current;
-            _playable = _media is null ? [] : [.. _playableSource.Media.Select(media => media.SongId)];
+            _playable = [.. _playableSource.Media.Select(media => media.SongId)];
         }
 
         return _playable;

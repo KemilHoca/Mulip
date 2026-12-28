@@ -63,15 +63,30 @@ public sealed class AccountService(IAccountRegistry registry, IAccountVaults vau
     public async Task<AccountResult<IAccountSession>> CreateAsync(
         IPendingAccount pending, IProgress<double>? progress = null, CancellationToken cancellationToken = default)
     {
+        // Yedekten kurulum onlarca GB yazabilir. Yarım klasörün yeri önce kaydedilir; çökerse sonraki açılışta silinir.
+        var draft = new FolderToRemove(pending.Id, DraftOf(pending.Folder));
+        if (await SaveAsync(Accounts, [.. _foldersToRemove, draft]) is var error and not AccountError.None)
+        {
+            return AccountResult<IAccountSession>.Fail(error);
+        }
+
         var created = await vaults.CreateAsync(pending, progress, cancellationToken);
         if (created.Value is { } session)
         {
             vaults.ForgetSession();
             await RememberAsync(session);
+            await SaveAsync(Accounts, [.. _foldersToRemove.Where(item => item != draft)]);
+        }
+        else
+        {
+            await RemoveFoldersAsync([draft]);
         }
 
         return created;
     }
+
+    /// <summary>Hesap, adı değiştirilmeden önce bu yan klasörde hazırlanır.</summary>
+    public static string DraftOf(string folder) => $"{folder}.creating-copy";
 
     /// <summary>Şifresiz hesabı alanlarını sınayıp kurar ve açar (Belge 01 §3.1, Aşama 13).</summary>
     /// <param name="parentFolder">Boşsa uygulamanın veri klasörü.</param>

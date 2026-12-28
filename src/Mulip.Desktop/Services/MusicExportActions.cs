@@ -8,8 +8,6 @@ namespace Mulip.Desktop.Services;
 public sealed class MusicExportActions(
     MusicExportService export, IMediaToolchain tools, DialogService dialogs, NotificationService notifications, LocalizationService localization, IFilePicker files)
 {
-    public bool IsAvailable => export.IsAvailable;
-
     /// <param name="name">ZIP için önerilen ad; tek şarkıda şarkının adı kullanılır.</param>
     public async Task RunAsync(IReadOnlyList<Guid> songs, string? name = null)
     {

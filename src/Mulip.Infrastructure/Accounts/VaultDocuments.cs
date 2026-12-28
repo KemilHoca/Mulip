@@ -1,9 +1,10 @@
+using System.Text.RegularExpressions;
 using Mulip.Application.Storage;
 
 namespace Mulip.Infrastructure.Accounts;
 
 /// <summary>Hesap klasöründeki belgelerin adları ve yerleri (Belge 03 §9).</summary>
-internal static class VaultDocuments
+internal static partial class VaultDocuments
 {
     public const string Profile = "account";
     public const string Settings = "settings";
@@ -57,6 +58,16 @@ internal static class VaultDocuments
         _ => 3,
     };
 
+    /// <summary>
+    /// Belge adı dosya adının parçası olur. Yedekten gelen ad güvenilir değildir; yalnız Mulip'in kullandığı biçim kabul edilir.
+    /// </summary>
+    public static bool IsNameValid(string? name) => name is { Length: <= 64 }
+        && (name.StartsWith(DocumentNames.HistoryPrefix, StringComparison.Ordinal) ? HistoryName() : DocumentName()).IsMatch(name);
+
+    /// <exception cref="InvalidDataException">Ad, hesap klasörünün dışını gösterebilir.</exception>
+    public static string FileNameOf(string name, Guid id) =>
+        IsNameValid(name) ? $"{name}.{id:N}.json.enc" : throw new InvalidDataException("Belge adı geçersiz.");
+
     public static string DirectoryOf(string name) => name switch
     {
         Profile => "",
@@ -71,4 +82,10 @@ internal static class VaultDocuments
         Integrity or DocumentNames.Operations or DocumentNames.Notifications => "Operations",
         _ => "Data",
     };
+
+    [GeneratedRegex(@"^[a-z][a-z0-9-]*\z")]
+    private static partial Regex DocumentName();
+
+    [GeneratedRegex(@"^history-[0-9]{4}-[0-9]{2}\z")]
+    private static partial Regex HistoryName();
 }

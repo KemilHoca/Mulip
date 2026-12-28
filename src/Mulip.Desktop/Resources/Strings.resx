@@ -260,8 +260,6 @@ Bu anahtar hesabınızı parola olmadan açar. Kimseyle paylaşmayın.</value></
   <data name="Song_Technical" xml:space="preserve"><value>Kaynak: {0} · Mulip kopyası: {1}</value></data>
   <data name="Song_AlbumTrack" xml:space="preserve"><value>{0} (disk {1}, parça {2})</value></data>
   <data name="Form_DurationFromFile" xml:space="preserve"><value>Süre müzik dosyasından gelir.</value></data>
-  <data name="Import_AccountTitle" xml:space="preserve"><value>Bu hesaba henüz müzik dosyası eklenemiyor</value></data>
-  <data name="Import_AccountText" xml:space="preserve"><value>Şifreli hesaplara müzik dosyası henüz eklenemez; şifreli müzik saklama hazırlanıyor. Müziğinizi şifresiz bir hesaba veya demo'ya ekleyebilirsiniz. Şarkı bilgilerini burada da Kütüphane'den girebilirsiniz.</value></data>
   <data name="Import_NoFfmpegTitle" xml:space="preserve"><value>Dönüştürme aracı (FFmpeg) bulunamadı</value></data>
   <data name="Import_NoFfmpegText" xml:space="preserve"><value>Proje klasöründe şu komutu bir kez çalıştırın, sonra uygulamayı yeniden açın:</value></data>
   <data name="Import_PickFiles" xml:space="preserve"><value>Dosya Seç</value></data>
@@ -430,7 +428,6 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Tray_VolumeDown" xml:space="preserve"><value>Sesi azalt</value></data>
   <data name="Settings_CloseToTray" xml:space="preserve"><value>Kapatma düğmesi (X) Mulip'i sistem tepsisine küçültsün</value></data>
   <data name="Settings_CloseToTrayHint" xml:space="preserve"><value>Müzik çalmaya devam eder. Tamamen çıkmak için tepsideki simgeye sağ tıklayıp Çıkış'ı seçin.</value></data>
-  <data name="Playback_AccountNoFile" xml:space="preserve"><value>Şifreli hesaplara müzik dosyası henüz eklenemez; şifreli müzik saklama hazırlanıyor. Müziğinizi şifresiz bir hesapta veya demo'da çalabilirsiniz.</value></data>
   <data name="Nav_Artists" xml:space="preserve"><value>Sanatçılar</value></data>
   <data name="Nav_Albums" xml:space="preserve"><value>Albümler</value></data>
   <data name="Nav_Playlists" xml:space="preserve"><value>Çalma Listeleri</value></data>
@@ -728,7 +725,6 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Video_Add" xml:space="preserve"><value>Video Ekle</value></data>
   <data name="Video_Search" xml:space="preserve"><value>Videolarda ara</value></data>
   <data name="Video_Empty" xml:space="preserve"><value>Henüz video yok. Konser kaydı veya klip ekleyip şarkılarınıza bağlayabilirsiniz.</value></data>
-  <data name="Video_AccountClosed" xml:space="preserve"><value>Şifreli hesaplara video henüz eklenemez; şifreli video saklama hazırlanıyor. Videolarınızı şifresiz bir hesaba veya demo'ya ekleyebilirsiniz.</value></data>
   <data name="Video_NoTools" xml:space="preserve"><value>Video için gereken FFmpeg bulunamadı.</value></data>
   <data name="Video_NoEncoder" xml:space="preserve"><value>Video ve Canvas eklemek için ekran kartının H.264 kodlayıcısı gerekir; bu bilgisayarda bulunamadı. Ekli videolar oynatılabilir.</value></data>
   <data name="Video_NoVideo" xml:space="preserve"><value>Dosyanın içinde desteklenen bir görüntü yok.</value></data>
@@ -1061,7 +1057,6 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Export_Done" xml:space="preserve"><value>Dosya kaydedildi</value></data>
   <data name="Export_Failed" xml:space="preserve"><value>Dosya kaydedilemedi. Klasöre yazma izninizi ve boş alanı kontrol edin.</value></data>
   <data name="Export_Nothing" xml:space="preserve"><value>Seçilen dönemde dışa aktarılacak dinleme yok.</value></data>
-  <data name="Home_OpenLibrary" xml:space="preserve"><value>Kütüphaneye git</value></data>
   <data name="Welcome_Restore" xml:space="preserve"><value>Yedekten Geri Yükle</value></data>
   <data name="Account_NotEnoughSpace" xml:space="preserve"><value>Diskte yeterli boş yer yok.</value></data>
   <data name="Account_Cancelled" xml:space="preserve"><value>İşlem iptal edildi. Hiçbir şey değişmedi.</value></data>
@@ -1144,6 +1139,7 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Merge_NameDeleted" xml:space="preserve"><value>{0}: {1} (kalıcı silme)</value></data>
   <data name="Merge_NameTrashed" xml:space="preserve"><value>{0}: {1} (Çöp Kutusu)</value></data>
   <data name="Merge_More" xml:space="preserve"><value>ve {0} kayıt daha</value></data>
+  <data name="Merge_ChangesFormat" xml:space="preserve"><value>Hesap yeni biçime geçecek; Mulip 1.0.1 ve daha eski sürümler onu artık açamayacak.</value></data>
   <data name="Merge_Total" xml:space="preserve"><value>{0} → {1}</value></data>
   <data name="Merge_AddedCount" xml:space="preserve"><value>{0} eklenen</value></data>
   <data name="Merge_UpdatedCount" xml:space="preserve"><value>{0} güncellenen</value></data>
@@ -1191,6 +1187,7 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="MusicExport_NothingExported" xml:space="preserve"><value>Hiçbir şarkı aktarılamadı.</value></data>
   <data name="MusicExport_NotEnoughSpace" xml:space="preserve"><value>Seçtiğiniz diskte yeterli boş yer yok.</value></data>
   <data name="MusicExport_StorageFailed" xml:space="preserve"><value>Dosyaya yazılamadı. Diski ve klasör iznini kontrol edin.</value></data>
+  <data name="MusicExport_InsideAccount" xml:space="preserve"><value>Dosyalar hesabın kendi klasörüne aktarılamaz. Başka bir yer seçin.</value></data>
   <data name="MusicExport_Partial" xml:space="preserve"><value>{1} şarkıdan {0} tanesi aktarıldı: {2}. Aktarılamayanlar ve nedenleri ZIP içindeki raporda.</value></data>
   <data name="MusicExport_DoneMany" xml:space="preserve"><value>{0} şarkı aktarıldı: {1}.</value></data>
   <data name="MusicExport_DoneOne" xml:space="preserve"><value>Aktarıldı: {0}.</value></data>
@@ -1369,6 +1366,7 @@ Orada yeni bir klasör açılır. Dosyalar kopyalanıp denetlendikten sonra eski
   <data name="Account_RenewNotes" xml:space="preserve"><value>• Parolalarınız değişmez, yeni bir kurtarma anahtarı gösterilir. Eski kurtarma anahtarı bu hesabı açamaz.
 • Eski yedekler eski parolalarıyla açılmaya ve bu hesapla birleşmeye devam eder.
 • Parolanızı başkası biliyorsa onu da değiştirin.
+• Müzik ve videolar da yeniden şifrelenir. Büyük kütüphanede uzun sürer ve hesabın boyu kadar boş yer gerekir.
 • Son birleştirmeden önceki ve bozulduğu için ayrılmış eski kopyalar (Recovery klasörü) silinir.</value></data>
   <data name="Account_RenewStart" xml:space="preserve"><value>Anahtarı Yenile</value></data>
   <data name="Account_Renewing" xml:space="preserve"><value>Ana şifreleme anahtarı yenileniyor</value></data>
@@ -1425,8 +1423,10 @@ Boyut: {1}
   <data name="Backup_ErrorDifferentKind" xml:space="preserve"><value>Şifreli hesap ile şifresiz hesabın yedeği birleştirilemez. Bu yedeği ayrı bir hesap olarak geri yükleyebilirsiniz.</value></data>
   <data name="Shell_CloseAccount" xml:space="preserve"><value>Hesabı kapat</value></data>
   <data name="Create_Encrypt" xml:space="preserve"><value>Hesabı şifrele</value></data>
-  <data name="Create_EncryptHint" xml:space="preserve"><value>Kayıtlar diskte şifreli durur; parolayı bilmeyen kimse okuyamaz.</value></data>
-  <data name="Create_EncryptWarning" xml:space="preserve"><value>Şifreli hesaba şimdilik şarkı ve video ekleyemezsiniz: müzik şifreleme henüz hazır değil. Müzik dinlemek istiyorsanız işareti kaldırın.</value></data>
+  <data name="Create_EncryptHint" xml:space="preserve"><value>Kayıtlarınız, müzikleriniz ve videolarınız diskte şifreli durur; parolayı bilmeyen kimse açamaz.</value></data>
+  <data name="Create_EncryptNote" xml:space="preserve"><value>Şifreleme bağımsız bir uzman tarafından incelenmedi. Eklediğiniz müzik ve videoların asıl dosyalarını silmeyin.</value></data>
+  <data name="Confirm_FirstMediaTitle" xml:space="preserve"><value>Bu hesaba ilk kez müzik veya video ekleniyor</value></data>
+  <data name="Confirm_FirstMediaText" xml:space="preserve"><value>Hesap yeni biçime geçecek; Mulip 1.0.1 ve daha eski sürümler onu artık açamayacak. Şifreleme bağımsız bir uzman tarafından incelenmedi, bu yüzden eklediklerinizin asıl dosyalarını silmeyin.</value></data>
   <data name="Create_PlainNote" xml:space="preserve"><value>Bu hesap şifrelenmez; müzikleriniz ve kayıtlarınız bilgisayarınızda normal dosyalar olarak durur.</value></data>
   <data name="Create_StagePlain" xml:space="preserve"><value>Parola (isteğe bağlı)</value></data>
   <data name="Plain_AccountIsPlain" xml:space="preserve"><value>Bu hesap şifresiz</value></data>

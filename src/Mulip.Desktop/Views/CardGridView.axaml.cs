@@ -41,7 +41,7 @@ public sealed partial class CardGridView : UserControl
         {
             e.Cancel = Selected is null;
             EditItem.IsVisible = DeleteItem.IsVisible = Selected?.IsProtected == false;
-            ExportItem.IsVisible = Actions?.CanExport == true && Selected?.SongCount > 0;
+            ExportItem.IsVisible = Selected?.SongCount > 0;
         };
     }
 

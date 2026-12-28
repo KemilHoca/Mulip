@@ -1,3 +1,4 @@
+using Mulip.Application.Import;
 using Mulip.Core.Library;
 
 namespace Mulip.Application.Videos;
@@ -12,9 +13,9 @@ public enum VideoPlayerState
     Failed,
 }
 
-/// <param name="Path">Yerel MP4 dosyası.</param>
+/// <param name="Source">MP4. Şifreli hesapta parçalı MP4'tür ve yolu yoktur.</param>
 /// <param name="IsLoop">Canvas: sessiz ve sonsuz döngü.</param>
-public sealed record VideoRequest(string Path, VideoInfo Info, bool IsLoop = false);
+public sealed record VideoRequest(MediaInput Source, VideoInfo Info, bool IsLoop = false);
 
 /// <summary>
 /// Açık bir video. Görüntü, ekranın istediği anda <see cref="TryCopyFrame"/> ile alınır; pencere değişse de aynı

@@ -86,6 +86,11 @@ public sealed partial class MergeRunViewModel(
             }
 
             Show(merge.Report, isApplied: false);
+            if (merge.ChangesAccountFormat)
+            {
+                Notes = Notes.Length == 0 ? Localization["Merge_ChangesFormat"] : Localization["Merge_ChangesFormat"] + Environment.NewLine + Notes;
+            }
+
             Title = Localization["Merge_PreviewTitle"];
             Stage = MergeStage.Preview;
             if (!await _answer.Task)

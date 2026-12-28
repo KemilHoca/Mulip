@@ -9,9 +9,11 @@ import hashlib
 import io
 import json
 import sys
+import uuid
 
 import tink
-from tink import cleartext_keyset_handle, streaming_aead
+from tink import aead, cleartext_keyset_handle, streaming_aead
+from tink.proto import aes_gcm_pb2
 from tink.proto import aes_gcm_hkdf_streaming_pb2 as streaming_pb2
 from tink.proto import common_pb2, tink_pb2
 
@@ -60,12 +62,36 @@ def decrypt(path: str):
     with open(path, encoding="utf-8") as file:
         items = json.load(file)
     for item in items:
-        source = io.BytesIO(base64.b64decode(item["ciphertext"]))
-        stream = primitive(base64.b64decode(item["key"]), item["segmentSize"]).new_decrypting_stream(
-            source, base64.b64decode(item["associatedData"]))
+        content = base64.b64decode(item["ciphertext"])
+        if "masterKey" in item:
+            key, ad, content = open_file(item, content)
+        else:
+            key, ad = base64.b64decode(item["key"]), base64.b64decode(item["associatedData"])
+        stream = primitive(key, item["segmentSize"]).new_decrypting_stream(io.BytesIO(content), ad)
         with stream:
             assert stream.read() == plaintext(item["length"]), item["length"]
     print(len(items), "Mulip dosyasi Tink ile acildi")
+
+
+def aes_gcm(key: bytes):
+    value = aes_gcm_pb2.AesGcmKey(version=0, key_value=key)
+    keyset = tink_pb2.Keyset(primary_key_id=1)
+    entry = keyset.key.add(key_id=1, status=tink_pb2.ENABLED, output_prefix_type=tink_pb2.RAW)
+    entry.key_data.type_url = "type.googleapis.com/google.crypto.tink.AesGcmKey"
+    entry.key_data.value = value.SerializeToString()
+    entry.key_data.key_material_type = tink_pb2.KeyData.SYMMETRIC
+    return cleartext_keyset_handle.read(tink.BinaryKeysetReader(keyset.SerializeToString())).primitive(aead.Aead)
+
+
+def open_file(item, content: bytes):
+    """Mulip dosyasının başındaki 150 baytlık anahtar bölümünü, belgedeki düzene göre açar."""
+    account, kind = uuid.UUID(item["account"]).bytes, item["kind"].encode()
+    blob, prefix = content[:150], content[:30]
+    dek = aes_gcm(base64.b64decode(item["masterKey"])).decrypt(blob[30:90], prefix + account + b"key|" + kind + b"-key")
+    file_key = aes_gcm(dek).decrypt(blob[90:], prefix + account + b"content|" + kind + b"-key")
+    file_id = uuid.UUID(item["file"]).bytes
+    assert prefix[14:] == file_id
+    return file_key, account + file_id + kind, content[150:]
 
 
 def b64(data: bytes) -> str:
@@ -73,4 +99,5 @@ def b64(data: bytes) -> str:
 
 
 streaming_aead.register()
+aead.register()
 {"vectors": vectors, "decrypt": decrypt}[sys.argv[1]](sys.argv[2])

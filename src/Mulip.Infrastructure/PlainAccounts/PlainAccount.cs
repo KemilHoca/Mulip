@@ -91,13 +91,13 @@ internal sealed class PlainAccount : IPlainAccount, IWorkspaceInspector
 
     public IPreferencesStore Preferences { get; }
 
-    public IMediaStore? Media { get; }
+    public IMediaStore Media { get; }
 
     public IFileStore Artwork { get; }
 
     public IFileStore Lyrics { get; }
 
-    public IVideoStore? Videos { get; }
+    public IVideoStore Videos { get; }
 
     public IPlaybackStateStore PlaybackState { get; }
 

@@ -29,11 +29,14 @@ public abstract partial class DialogViewModel(string title) : ObservableObject
     }
 }
 
-public sealed partial class ConfirmDialogViewModel(string title, string message, string confirmText) : DialogViewModel(title)
+/// <param name="isDanger">Silme gibi geri dönüşü zor bir iş; düğmesi kırmızıdır.</param>
+public sealed partial class ConfirmDialogViewModel(string title, string message, string confirmText, bool isDanger = true) : DialogViewModel(title)
 {
     public string Message { get; } = message;
 
     public string ConfirmText { get; } = confirmText;
+
+    public bool IsDanger { get; } = isDanger;
 
     [RelayCommand]
     private void Confirm() => Close(accepted: true);

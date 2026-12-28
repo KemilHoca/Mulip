@@ -37,7 +37,7 @@
         <TextBlock Classes="muted" Text="{DynamicResource Str.Library_Loading}" IsVisible="{Binding IsLoading}" />
         <StackPanel Spacing="12" IsVisible="{Binding IsLibraryEmpty}">
           <TextBlock Classes="muted" Text="{DynamicResource Str.Home_Empty}" />
-          <Button x:Name="HomeImport" Classes="action primary" Content="{Binding AddMusicText}" Command="{Binding AddMusicCommand}" />
+          <Button x:Name="HomeImport" Classes="action primary" Content="{DynamicResource Str.Search_Import}" Command="{Binding AddMusicCommand}" />
         </StackPanel>
 
         <ItemsControl x:Name="QuickAccess" ItemsSource="{Binding QuickActions}" IsVisible="{Binding QuickActions.Count}">

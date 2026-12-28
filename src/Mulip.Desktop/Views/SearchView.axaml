@@ -87,8 +87,7 @@
           <WrapPanel ItemSpacing="8" LineSpacing="8" Margin="0,8,0,0">
             <Button x:Name="ShowAllTypes" Classes="action" Content="{DynamicResource Str.Search_ShowAllTypes}" Command="{Binding ClearFilterCommand}"
                     IsVisible="{Binding HasOtherResults}" />
-            <Button x:Name="SearchImport" Classes="action" Content="{DynamicResource Str.Search_Import}" Command="{Binding OpenImportCommand}"
-                    IsVisible="{Binding CanImport}" />
+            <Button x:Name="SearchImport" Classes="action" Content="{DynamicResource Str.Search_Import}" Command="{Binding OpenImportCommand}" />
           </WrapPanel>
         </StackPanel>
       </StackPanel>

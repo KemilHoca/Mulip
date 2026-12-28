@@ -23,11 +23,13 @@ public sealed class JsonImportSessionStore(string file) : IImportSessionStore
     public Task SaveAsync(ImportSession session, CancellationToken cancellationToken = default) => AtomicFileWriter.WriteAsync(
         file, JsonSerializer.SerializeToUtf8Bytes(session, MulipJson.Options), cancellationToken);
 
-    public void Delete()
+    public Task DeleteAsync()
     {
         if (File.Exists(file))
         {
             File.Delete(file);
         }
+
+        return Task.CompletedTask;
     }
 }

@@ -20,10 +20,11 @@ internal static class AccountTransfer
     {
         // Başlık en sona kalır; yarım kopya hesap sayılmaz.
         var files = AccountFiles.List(account.Folder).Own
-            .Where(path => path != AccountFiles.LockFile && !path.EndsWith(".tmp", StringComparison.Ordinal))
+            .Where(path => path != AccountFiles.LockFile && !AccountFiles.IsWork(path) && !path.EndsWith(".tmp", StringComparison.Ordinal))
             .OrderBy(path => Path.GetFileName(path) == AccountVault.HeaderFile)
             .Select(path => (Path: path, Size: new FileInfo(Path.Combine(account.Folder, path)).Length)).ToList();
-        EnsureSpace(folder, files.Sum(file => file.Size), measureSpace);
+        var (total, done) = (Math.Max(1, files.Sum(file => file.Size)), 0L);
+        EnsureSpace(folder, total, measureSpace);
 
         Directory.CreateDirectory(folder);
         for (var i = 0; i < files.Count; i++)
@@ -38,13 +39,14 @@ internal static class AccountTransfer
                 throw new IOException("Kopyalanan dosya doğrulanamadı.");
             }
 
-            progress?.Report((double)(i + 1) / files.Count);
+            done += files[i].Size;
+            progress?.Report((double)done / total);
         }
     }
 
-    /// <summary>Bütün belge, görsel ve sözleri çözüp yeni anahtarla yazar, sonra diskten yeniden okuyup karşılaştırır.</summary>
+    /// <summary>Bütün belge ve dosyaları çözüp yeni anahtarla yazar, sonra diskten yeniden okuyup karşılaştırır.</summary>
     public static async Task RenewAsync(
-        AccountSession account, PendingAccount renewed, string folder, Func<string, long?> measureSpace, TimeProvider clock,
+        AccountSession account, PendingAccount renewed, AccountHeader header, string folder, Func<string, long?> measureSpace, TimeProvider clock,
         Action<string>? stepReached, IProgress<double>? progress, CancellationToken cancellationToken)
     {
         if (await NeedsRepairAsync(account, cancellationToken).ConfigureAwait(false))
@@ -52,14 +54,10 @@ internal static class AccountTransfer
             throw new AccountNeedsRepairException();
         }
 
-        var stores = new[]
-        {
-            (Source: account.ArtworkStore, Target: EncryptedFileStore.ForArtwork(folder, account.Id, renewed.Key)),
-            (Source: account.LyricsStore, Target: EncryptedFileStore.ForLyrics(folder, account.Id, renewed.Key)),
-        };
-        var files = stores.SelectMany(store => store.Source.List().Select(id => (store.Source, store.Target, Id: id))).ToList();
-        EnsureSpace(
-            folder, (2 * account.Vault.Files.Sum(file => file.Size)) + files.Sum(file => file.Source.SizeOf(file.Id)), measureSpace);
+        var target = new AccountFileStores(folder, account.Id, renewed.Key);
+        var files = account.Files.List();
+        var (total, done) = (Math.Max(1, files.Sum(account.Files.SizeOf)), 0L);
+        EnsureSpace(folder, (2 * account.Vault.Files.Sum(file => file.Size)) + total, measureSpace);
 
         var documents = new Dictionary<string, byte[]>();
         foreach (var file in account.Vault.Files)
@@ -73,18 +71,26 @@ internal static class AccountTransfer
             [.. await KeyLineage.ReadAsync(account.Vault.ReadAsync, cancellationToken).ConfigureAwait(false), KeyLineage.IdOf(account.Key, account.Id)]);
 
         Directory.CreateDirectory(folder);
-        await new HeaderStore(folder).WriteAsync(renewed.Header).ConfigureAwait(false);
+        await new HeaderStore(folder).WriteAsync(header).ConfigureAwait(false);
         await AccountVault.CreateAsync(folder, account.Id, renewed.Key, documents, clock).ConfigureAwait(false);
         stepReached?.Invoke("documents");
 
-        for (var i = 0; i < files.Count; i++)
+        foreach (var file in files)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var content = Read(files[i].Source, files[i].Id);
-            files[i].Target.Save(files[i].Id, content);
+            try
+            {
+                target.Save(file, account.Files.ExtensionOf(file), () => account.Files.Open(file), cancellationToken);
+            }
+            catch (IOException exception) when (exception.InnerException is CryptographicException or NewerFormatException)
+            {
+                // Bozuk medya burada, yeniden şifrelenirken anlaşılır; önceden ayrıca okumak süreyi ikiye katlardı.
+                throw new AccountNeedsRepairException();
+            }
+
             stepReached?.Invoke("file");
-            EnsureSame(content, Read(files[i].Target, files[i].Id));
-            progress?.Report((double)(i + 1) / files.Count);
+            done += account.Files.SizeOf(file);
+            progress?.Report(Math.Min(1, (double)done / total));
         }
 
         using var vault = await AccountVault.OpenAsync(folder, account.Id, renewed.Key, clock).ConfigureAwait(false);
@@ -104,13 +110,10 @@ internal static class AccountTransfer
                 _ = await account.Vault.ReadAsync(file.Name, cancellationToken).ConfigureAwait(false);
             }
 
-            foreach (var store in new[] { account.ArtworkStore, account.LyricsStore })
+            foreach (var file in account.Files.List().Where(file => !file.IsMedia))
             {
-                foreach (var id in store.List())
-                {
-                    cancellationToken.ThrowIfCancellationRequested();
-                    store.Open(id).Dispose();
-                }
+                cancellationToken.ThrowIfCancellationRequested();
+                account.Files.Open(file).Dispose();
             }
 
             return false;
@@ -135,14 +138,6 @@ internal static class AccountTransfer
         {
             throw new IOException("Yeniden şifrelenen dosya doğrulanamadı.");
         }
-    }
-
-    private static byte[] Read(EncryptedFileStore store, Guid id)
-    {
-        using var stream = store.Open(id);
-        var content = new byte[stream.Length];
-        stream.ReadExactly(content);
-        return content;
     }
 
     private static async Task<byte[]> CopyFileAsync(string source, string target, CancellationToken cancellationToken)

@@ -72,6 +72,9 @@ public interface IOpenedBackup : IBackupFile
 public interface IPreparedMerge
 {
     MergeReport Report { get; }
+
+    /// <summary>Uygulanınca hesap yeni biçime geçer ve eski Mulip sürümleri onu açamaz.</summary>
+    bool ChangesAccountFormat => false;
 }
 
 /// <param name="AsNewAccount">Yeni kimlik ve anahtarlarla ayrı hesap; değilse yedeğin hesabı bu bilgisayarda yeniden kurulur.</param>

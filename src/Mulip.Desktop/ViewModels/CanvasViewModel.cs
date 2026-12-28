@@ -144,10 +144,10 @@ public sealed partial class CanvasViewModel : ObservableObject, IDisposable
 
         // Süreç yalnız tam ekran ilk açıldığında başlar.
         if (canvas is not null && _openId is null && _isVisible
-            && _workspace.Videos?.PathOf(ManagedFileKind.Canvas, canvas.Id) is { } path && File.Exists(path))
+            && _workspace.Videos.Find(ManagedFileKind.Canvas, canvas.Id) is { } source)
         {
             _openId = canvas.Id;
-            Session = new VideoSession(_players.Open(new VideoRequest(path, canvas.Info, IsLoop: true), MaxFrameSide, MaxFrameSide));
+            Session = new VideoSession(_players.Open(new VideoRequest(source, canvas.Info, IsLoop: true), MaxFrameSide, MaxFrameSide));
         }
 
         if (Session is { } session)
@@ -191,7 +191,7 @@ public sealed partial class CanvasFormViewModel : DialogViewModel, IDisposable
         _import = import;
         _localization = localization;
         Length = Math.Min(MaxLength, 8);
-        Preview = new VideoSession(players.Open(new VideoRequest(path, info with { HasAudio = false }), 640, 360));
+        Preview = new VideoSession(players.Open(new VideoRequest(MediaInput.File(path), info with { HasAudio = false }), 640, 360));
         Preview.Play();
         _timer = new DispatcherTimer(TimeSpan.FromMilliseconds(100), DispatcherPriority.Normal, (_, _) => Loop());
         _timer.Start();

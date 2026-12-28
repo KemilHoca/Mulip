@@ -23,7 +23,7 @@ public sealed class PlainAccountUiTests : IDisposable
     public void Dispose() => ShellFixture.DeleteFolder(_root);
 
     [AvaloniaFact]
-    public async Task New_account_starts_unencrypted_and_opens_without_a_recovery_key()
+    public async Task Unencrypted_account_is_chosen_and_opens_without_a_recovery_key()
     {
         using var shell = await StartAsync();
         shell.Welcome.Look.CodeText = "#C04080";
@@ -31,19 +31,19 @@ public sealed class PlainAccountUiTests : IDisposable
         shell.Click("CreateAccount");
         shell.Find<TextBox>("AccountNameBox").Text = "Ada";
         var create = Assert.IsType<CreateAccountViewModel>(shell.Welcome.Step);
-        Assert.False(create.Encrypt);
-        Assert.Contains(shell.VisibleTexts(), text => text.StartsWith("Bu hesap şifrelenmez", StringComparison.Ordinal));
-        Assert.False(shell.Find<Border>("EncryptWarning").IsEffectivelyVisible);
-        Assert.Equal("Adım 1 / 3", create.StageText);
-        shell.Capture("yeni-hesap-sifresiz");
 
-        // Şifreli hesabı seçen kişi müzik ekleyemeyeceğini baştan görür (24.12.2026).
-        shell.Find<CheckBox>("EncryptAccount").IsChecked = true;
-        Assert.Contains(shell.VisibleTexts(), text => text.StartsWith("Şifreli hesaba şimdilik şarkı ve video ekleyemezsiniz", StringComparison.Ordinal));
+        // Şifreli hesap önerilir; şifrelemenin bağımsız incelemeden geçmediği baştan yazar (Belge 03 §5).
+        Assert.True(create.Encrypt);
+        Assert.Contains(shell.VisibleTexts(), text => text.StartsWith("Şifreleme bağımsız bir uzman tarafından incelenmedi", StringComparison.Ordinal));
         Assert.False(shell.Find<StackPanel>("PlainNote").IsEffectivelyVisible);
         Assert.Equal("Adım 1 / 4", create.StageText);
         shell.Capture("yeni-hesap-sifreli");
+
         shell.Find<CheckBox>("EncryptAccount").IsChecked = false;
+        Assert.Contains(shell.VisibleTexts(), text => text.StartsWith("Bu hesap şifrelenmez", StringComparison.Ordinal));
+        Assert.False(shell.Find<Border>("EncryptNote").IsEffectivelyVisible);
+        Assert.Equal("Adım 1 / 3", create.StageText);
+        shell.Capture("yeni-hesap-sifresiz");
 
         shell.Click("ContinueCreate");
         Assert.True(create.IsPlainLockStage);

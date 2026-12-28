@@ -182,7 +182,7 @@ Başarılı media ve record birlikte commit edilmiş sayılır. Media oluştu am
   - Kopya, çözülmüş sesinin özeti ve uzunluğu kaynağınkiyle aynıysa ve oynatıcı onu açabiliyorsa kabul edilir; yoksa FLAC'a dönüştürülür. Uzunluk başlığı olmayan MP3 ve zamanı milisaniyeye yuvarlanmış MKV için ikinci birer yol denenir.
   - AAC, yaklaşık 1 saniyelik parçalardan oluşan MP4'tür. Mulip dosyayı kendisi okur ve FFmpeg'e boru ile verir; bu yüzden çalan şarkı silinebilir ve ileride şifreli dosya diske çözülmeden çalınabilir.
   - `library.json` sürüm 5, `.mylibrary-open` sürüm 2'dir. Alanlar aynıdır; sürüm, bu dosyaları tanımayan eski Mulip'in müziği kayıp sanmasını önlemek için arttı. Eski kütüphane ve yedekler açılır.
-- Şifreli hesapta `IWorkspace.Media` boştur; şifresiz müzik yazan bir kod yolu yoktur.
+- Şifreli hesapta müzik `EncryptedMediaStore` arkasındadır; şifresiz müzik yazan bir kod yolu yoktur (bkz. §10.4).
 - FFmpeg yalnız yerel dosya ve beklenen kapsayıcıları açar; PATH'teki başka bir FFmpeg kullanılmaz. Lisans ayrıntıları: `docs/licenses/THIRD_PARTY.md`.
 
 **[TEKNİK KARAR — 16.12.2026, Aşama 8]**
@@ -220,11 +220,21 @@ Windows medya kutusu için `Mulip.Platform` ve `Mulip.Desktop`, Windows'ta `net1
 - Saat, ses kartına verilen örnek sayısıdır; geç kalan kare atlanır. Görüntü en çok 2560×1440 ve 60 kare/sn gösterilir, dosya tam çözünürlükte kalır.
 - Kareler Avalonia'nın çizim iş parçacığında alınır. `RequestAnimationFrame` 144 Hz ekranda düzensizdi ve videoyu yaklaşık 42 kareye düşürüyordu.
 - Ölçüm (Ryzen AI, 144 Hz): 1080p60 ekranda 60 kare/sn, ilk kare yaklaşık 0,2 sn, atlama 0,3–0,4 sn; 10 dakikada birikmeli ses kayması yok.
-- **[DOĞRULAMA]** Şifreli video: FFmpeg dosyada ileri geri gidebilmek ister. Şifreli biçim onaylanınca çözülmüş akışın diske yazılmadan nasıl verileceği ayrıca tasarlanıp incelenmelidir. Tahminî bir çözüm uygulanmadı.
+- Şifreli video diske çözülmeden oynatılır; bkz. §10.4.
 
 ### 10.4 Şifreli medya akışı
 
-**[TEKNİK KARAR] (Aşama 7, kullanıcı onaylı):** Müzik için Google Tink'in yayımlanmış `AES256_GCM_HKDF_1MB` biçimi uygulandı; Belge 03 §5'teki yayın koşulları tamamlanmadan şifreli hesaplarda yayımlanmaz. Ayrıntı: `docs/security/Sifreli_Muzik_Bicimi.md`. Aşağıdaki özel biçim adayı bu kararla bırakıldı.
+**[TEKNİK KARAR] (Aşama 7, kullanıcı onaylı):** Müzik için Google Tink'in yayımlanmış `AES256_GCM_HKDF_1MB` biçimi uygulandı; yayın koşulları Belge 03 §5'tedir. Ayrıntı: `docs/security/Sifreli_Muzik_Bicimi.md`. Aşağıdaki özel biçim adayı bu kararla bırakıldı.
+
+**[TEKNİK KARAR — 28.12.2026, kullanıcı onaylı] Şifreli hesapta müzik ve video.**
+- **Sözleşme:** `IMediaStore` ve `IVideoStore` dosya yolu vermez. `MediaInput` ya bir dosya yolu ya da bellekte çözülen bir akıştır; `IMediaWork` dönüştürme sürerken yazılan geçici içeriktir. Demo ve şifresiz hesap aynı sözleşmeyi düz dosyalarla uygular.
+- **FFmpeg:** şifreli içerik FFmpeg'e boru ile verilir (`PipeFeeder`) ve çıktısı borudan alınır; hiçbir yol FFmpeg için şifresiz dosya yazmaz.
+- **Geçici içerik:** `Operations/work/{ad}.enc`, anahtarı yalnız bellekte duran aynı Tink biçimiyle yazılır. FLAC'ın başlığındaki süre ve MP4'ün düzeltmeleri okunurken uygulanır.
+- **MP3:** sesin sonundaki dolgu, FFmpeg borudan okurken kendiliğinden atılmadığı için LAME başlığından hesaplanıp kesilir (`Mp3Audio.TailFilter`).
+- **Video:** parçalı MP4'tür (`frag_keyframe`). İleri sarınca Mulip doğru parçayı bulur ve FFmpeg'i oradan başlatır (`FragmentedVideo`). Kaynakta tek bir çok uzun anahtar kare aralığı varsa parça da o kadar büyük olur ve sarma yavaşlar.
+- **Kilitleme:** açık akışlar `MediaGate` içinde izlenir. Hesap kilitlenince önce akışlar kapanır, süren iş biter, Master Key en son silinir.
+- **Ortak yol:** `AccountFileStores` görsel, söz, müzik, video ve Canvas'ı tek yerden verir; yedekleme, birleştirme, taşıma, yenileme ve kontrol onu kullanır.
+- **İçe aktarma oturumu** şifreli hesapta kasadaki bir belgedir; kaynak dosya yolları düz JSON'a yazılmaz.
 
 Eski aday: dosya başına DEK; rastgele erişimli bağımsız AEAD blokları. XChaCha20-Poly1305 her blok için ayrı 24 bayt nonce ile kullanılabilir; AAD file UUID, format version, chunk index ve chunk length'e bağlanır. Dosyanın toplam boyutu/blok sayısı authenticated footer veya authenticated manifest ile bağlanır; eksik/yeniden sıralı blok saptanır. Bu özel format prototip ve güvenlik incelemesi olmadan üretim formatı sayılmaz. Sıralı SecretStream backup pipeline için adaydır; random-seek media container yerine geçmez.
 
