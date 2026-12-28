@@ -130,7 +130,7 @@ Akademik çekirdek, nihai ürünün atılacak bir demosu değil; aynı mimari ve
 ### Aşama 14 — Şifreli hesaplarda müzik ve video
 
 - Belge 01 §3.1'deki 28.12.2026 kararı; teknik yol Belge 02 §10.4, koşullar Belge 03 §5.
-- Bu aşama sürerken başka yeni özellik eklenmez.
+- Bu aşama sürerken başka yeni özellik eklenmez. 1.1.0 yalnız deneme sürümüdür ve yayımlanmaz; bu aşama, kullanıcının istediği küçük değişikliklerle birlikte 1.1.1'de yayımlanır (28.12.2026 kararı). Yayından önce son 1.1.1 paketi yeniden denenir.
 - Kabul kapısı: Tink ile iki yönlü uyumluluk; bozma, kesme, yer değiştirme ve başka hesaba taşıma; her yazma adımında ani kapanma; diskte tanınabilir şifresiz içerik bulunmaması; çözülen sesin ve görüntünün şifresiz hesaptakiyle aynı olması; 1.0.1'in yeni hesabı açmaması; ayrı oturumda kod incelemesi; kullanıcının yaklaşık 1 haftalık denemesi.
   - **Yazıldı ve ayrı oturumda incelendi (28.12.2026).** Bulgular, ölçümler ve sınırlar: `docs/security/Sifreli_Muzik_Bicimi.md`. **Açık kalanlar:** kullanıcının denemesi, gerçek elektrik kesintisi ve çıkarılan disk, gerçek Mac ve Linux bilgisayar.
 

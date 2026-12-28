@@ -1,6 +1,6 @@
 # Release notes
 
-## 1.1.0 (trial version)
+## 1.1.1 (in preparation)
 
 ### New: Music and videos in encrypted accounts
 
@@ -22,8 +22,22 @@ Encrypted accounts now do everything unencrypted accounts do. Music, videos and 
 - If the password, the backup password and the recovery key are all lost, the music cannot be recovered.
 - While the account is open, someone who has taken over the computer can read the music being played. The number of files, their approximate sizes and dates are visible.
 
+### Changes
+
+- Clicking an empty place clears the selection in a list. Clicking buttons, text fields and the player bar does not.
+- Songs on an album page can be sorted by title, artist, duration or date added. The album's own order is kept.
+- In the full-screen player the pointer hides after 3 seconds without movement and returns when you move the mouse. You can turn this off in Settings > Player.
+- Settings > Player has a new **Allow the full-screen player** option. When it is off, the player fills only the Mulip window instead of the whole screen.
+- The close button at the top right of the full-screen player is gone; leave with the button at the bottom left, next to the sleep timer. Esc works too.
+- **Loudness normalization** starts turned off. If you never changed this setting, it is turned off in your existing account too; you can turn it on in Settings > Player.
+- Large images you add are reduced to at most 1200 pixels on the longer side and take less space. Your original file and images added earlier are not touched.
+- The app icon is drawn in additional sizes so that it looks sharper on scaled screens.
+
 ### Fixes
 
+- The taskbar icon of an installed Mulip did not follow the chosen colour. If you pinned Mulip to the Windows taskbar earlier, a second icon may appear; unpin the old one and pin it again.
+- Scrolling with the middle mouse button moved in jerks; it is smoother now.
+- In accounts, Settings opened in the middle of the page; it now opens at the top.
 - If the account's disk was removed during a backup, an incomplete backup could look successful. The backup now fails. Unencrypted accounts in 1.0.1 had this problem too.
 - Music can no longer be exported into the account's own folder.
 

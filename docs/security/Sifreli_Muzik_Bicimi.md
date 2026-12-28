@@ -1,6 +1,6 @@
 # Şifreli Müzik ve Video Biçimi
 
-**Durum:** 28.12.2026'da uygulamaya bağlandı; 1.1.0 ile yayımlanacak. Müzik, video ve Canvas aynı biçimi kullanır. İncelemeyi Claude yapar (Belge 03 §5). Bu belge incelemede kullanılır.
+**Durum:** 28.12.2026'da uygulamaya bağlandı; 1.1.1 ile yayımlanacak. Müzik, video ve Canvas aynı biçimi kullanır. İncelemeyi Claude yapar (Belge 03 §5). Bu belge incelemede kullanılır.
 
 Kod: `src/Mulip.Infrastructure/Security/AesGcmHkdfStreaming.cs`, `EncryptedMedia.cs`, `EncryptedBlob.cs`; `src/Mulip.Infrastructure/Accounts/EncryptedMediaFolder.cs`, `EncryptedWork.cs`, `EncryptedMediaStores.cs`, `MediaGate.cs`
 Testler: `tests/Mulip.SecurityTests/EncryptedMediaTests.cs`, `AccountMediaTests.cs`; `tests/Mulip.IntegrationTests/EncryptedPipelineTests.cs`

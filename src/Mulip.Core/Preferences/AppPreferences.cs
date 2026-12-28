@@ -88,6 +88,12 @@ public sealed record AppPreferences
     /// <summary>Tam ekran oynatıcının arka planı kapağın renklerinden oluşur.</summary>
     public bool UsesArtworkBackground { get; init; } = true;
 
+    /// <summary>Tam ekran oynatıcı bütün ekranı kaplar; kapalıyken yalnız Mulip penceresini kaplar (karar: 28.12.2026).</summary>
+    public bool UsesWholeScreen { get; init; } = true;
+
+    /// <summary>Tam ekran oynatıcıda duran farenin imleci gizlenir (varsayılan açık, karar: 28.12.2026).</summary>
+    public bool HidesPointer { get; init; } = true;
+
     /// <summary>Pencerenin kapatma düğmesi uygulamadan çıkmak yerine sistem tepsisine küçültür (varsayılan açık, karar: 22.12.2026).</summary>
     public bool ClosesToTray { get; init; } = true;
 

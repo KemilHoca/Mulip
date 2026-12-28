@@ -85,7 +85,8 @@ public sealed record AudioSettings
         init => field = Math.Clamp(value, 0, MaxCrossfadeSeconds);
     }
 
-    public NormalizationMode Normalization { get; init; } = NormalizationMode.Track;
+    /// <summary>1.1.1'den beri kapalı başlar; kullanıcı isterse Ayarlar'dan açar.</summary>
+    public NormalizationMode Normalization { get; init; } = NormalizationMode.Off;
 
     /// <summary>Sol ve sağ kanal birleştirilir; iki hoparlörden aynı ses çıkar. Kapalıyken müzik stereo çalar.</summary>
     public bool IsMono { get; init; }

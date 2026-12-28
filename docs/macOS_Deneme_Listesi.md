@@ -27,7 +27,7 @@ Mac'te eski bir Mulip varsa önce onu çöpe atın. İki kopya kalırsa macOS es
 
 ## 3. Denenecekler
 
-1–15. satırların sonuçları 1.0.1 içindir. Boş satırlar denenmedi. 16–18. satırlar 1.1.0 ile gelir; asıl müzik dosyalarınızı silmeyin.
+1–15. satırların sonuçları 1.0.1 içindir. Boş satırlar denenmedi. 16–18. satırlar 1.1.1 ile gelir; asıl müzik dosyalarınızı silmeyin.
 
 | # | Deneme | Beklenen | Sonuç |
 |---|---|---|---|

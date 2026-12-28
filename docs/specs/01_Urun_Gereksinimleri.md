@@ -38,7 +38,7 @@
 - Anahtar yenilenince parolalar aynı kalır, kurtarma anahtarı değişir. Eski yedekler açılmaya ve hesapla birleşmeye devam eder.
 
 **[ONAYLANDI — 18.12.2026, Aşama 13] Şifresiz hesap.**
-- Yeni hesap formunun ilk adımında "Hesabı şifrele" kutusu vardır. 1.1.0'dan beri işaretli gelir; asıl dosyaların silinmemesi gerektiğini yazar. (1.0'da şifreli hesaba müzik eklenemediği için kutu işaretsiz geliyordu; 24.12.2026 kararı.) Şifresiz yol: ad → parola (isteğe bağlı) → görünüm ve konum; kurtarma anahtarı ve yedekleme parolası yoktur.
+- Yeni hesap formunun ilk adımında "Hesabı şifrele" kutusu vardır. 1.1.1'den beri işaretli gelir; asıl dosyaların silinmemesi gerektiğini yazar. (1.0'da şifreli hesaba müzik eklenemediği için kutu işaretsiz geliyordu; 24.12.2026 kararı.) Şifresiz yol: ad → parola (isteğe bağlı) → görünüm ve konum; kurtarma anahtarı ve yedekleme parolası yoktur.
 - Şifresiz hesapta müzik, video, görsel, söz ve kayıtlar diskte şifresiz durur; içe aktarma, oynatma ve dışa aktarma tam çalışır.
 - Parola konursa yalnız uygulamada hesabı açarken sorulur, dosyaları korumaz; ekran bunu yazar. Parola koyan bir güvenlik sorusu ve cevabı da girer. "Parolamı unuttum" soruyu gösterir; doğru cevaptan sonra yeni parola konur veya parola kaldırılır. Cevapta büyük/küçük harf ve baştaki/sondaki boşluk fark etmez.
 - Ayarlar'da parola konur, değiştirilir veya kaldırılır; güvenlik sorusu değiştirilir. Yedekleme parolası, kurtarma anahtarı, güvenilir cihazlar ve anahtar yenileme şifresiz hesapta yoktur. Taşıma ve silme şifreli hesapla aynıdır; "Bir daha kullanmayacağım" onayı hesap adıyla, parola varsa parolayla da verilir.
@@ -152,14 +152,14 @@ Bulk alanlar: başlık, birincil/konuk sanatçılar, albüm, tür(ler), yayın t
 
 ### 7.4 Görsel ve video içe aktarma
 
-- Yaygın görsel formatları kabul edilir ve JPG'ye dönüştürülür; kaynak çözünürlüğü korunur, JPEG kalite hedefi 92, gereksiz EXIF temizlenir, saydamlık siyah `#000000` üzerine düzleştirilir. Animasyonlu GIF/APNG/WebP için ilk kare alınır.
+- Yaygın görsel formatları kabul edilir ve JPG'ye dönüştürülür; uzun kenarı 1200 pikselden büyükse 1200'e küçültülür, küçük görsel büyütülmez ve daha önce eklenenlere dokunulmaz (28.12.2026 kullanıcı kararı; önce kaynak çözünürlüğü korunuyordu), JPEG kalite hedefi 92, gereksiz EXIF temizlenir, saydamlık siyah `#000000` üzerine düzleştirilir. Animasyonlu GIF/APNG/WebP için ilk kare alınır.
 - Kaynak ses dosyasındaki gömülü kapak otomatik çıkarılır, JPG kalite hedefi 92 ile dönüştürülür; kapak başarısızlığı şarkı aktarımını durdurmaz, varsayılan kapak kullanılır.
 - Video kaynakları: MP4, MOV, MKV, AVI, WebM, WMV, MPEG/MPG, FLV, 3GP. Arşiv MP4 H.264 + AAC adayıdır; çözünürlük gereksiz yere düşürülmez, 4K kaynak otomatik 1080p'ye zorlanmaz. Codec/lisans yapılandırması Belge 02/05 doğrulamasına tabidir.
 - Video dönüştürme başarısızsa yarım kayıt bırakılmaz; diğer dosyalar devam eder. Canvas videoları bağımsız videolardan daha küçük/uygun kaliteyle optimize edilebilir; FHD zorunluluğu yoktur, görünür pikselasyon kabul edilmez.
 
 ### 7.5 ReplayGain ve teknik bilgi
 
-İçe aktarmada ses analizi yapılır; Track Gain varsayılan, Album Gain seçilebilir. Normalizasyon açılıp kapatılabilir; kaynak ve arşiv dosyası değişmez. Analiz hatası içe aktarmayı engellemez. Albüm üyeliği sonradan kurulduğunda album gain analizi gerektiğinde yeniden hesaplanır. Kaynak ve arşiv teknik bilgileri ayrı, salt okunur tutulur; şarkı ayrıntılarında görüntülenir.
+İçe aktarmada ses analizi yapılır; normalizasyon kapalı başlar, Track Gain veya Album Gain seçilebilir (28.12.2026 kullanıcı kararı; önce Track Gain varsayılandı). Ayara hiç dokunulmamış hesaplarda da kapanır, kullanıcının seçtiği kalır. Normalizasyon açılıp kapatılabilir; kaynak ve arşiv dosyası değişmez. Analiz hatası içe aktarmayı engellemez. Albüm üyeliği sonradan kurulduğunda album gain analizi gerektiğinde yeniden hesaplanır. Kaynak ve arşiv teknik bilgileri ayrı, salt okunur tutulur; şarkı ayrıntılarında görüntülenir.
 
 ### 7.6 Kuyruk ve hata kurtarma
 
@@ -328,7 +328,9 @@ Merge öncesi mevcut hesap snapshot'ı alınır; staging alanında doğrulama ya
 
 **[ONAYLANDI — 23.12.2026]** Ayarlar sayfasının sağında görünen bölümlerin adları durur; bulunulan bölüm vurgulanır, ada tıklanınca oraya gidilir; sayfa 640 pikselden darsa gizlenir. Tepsi menüsündeki işaretli "X ile tepsiye küçült" satırı bu ayarı kapatır: simge kalkar ve pencere açılır.
 
-**[ONAYLANDI — 23.12.2026]** Tam ekranda alt sıra: kuyruk, uyku zamanlayıcısı | favori, karıştırma, önceki, oynat, sonraki, tekrar | ses | Canvas, sözler. En dıştaki simgelerin kendisi üstteki sürelerin dış sınırında başlar ve biter; oynat ekranın ortasında, ses tekrar ile Canvas'ın tam ortasındadır.
+**[ONAYLANDI — 23.12.2026]** Tam ekranda alt sıra: kuyruk, uyku zamanlayıcısı, tam ekrandan çık (29.12.2026) | favori, karıştırma, önceki, oynat, sonraki, tekrar | ses | Canvas, sözler. En dıştaki simgelerin kendisi üstteki sürelerin dış sınırında başlar ve biter; oynat ekranın ortasında, ses tekrar ile Canvas'ın tam ortasındadır.
+
+**[ONAYLANDI — 28.12.2026, 1.1.1]** Boş yere sol tıklamak listelerdeki seçimi bırakır; düğme, yazı alanı, satır, kaydırma çubuğu, sütun başlığı ve oynatıcı çubuğu boş yer sayılmaz, içe aktarma listesinin seçimi korunur. Albüm sayfasındaki şarkılar albüm sırası, ad, sanatçı, süre veya eklenme tarihine göre gösterilir; albüm sırası dışında sürükleme ve disk başlığı yoktur. Tam ekran oynatıcıda fare 3 saniye durunca imleç gizlenir; Ayarlar'dan kapatılabilir (varsayılan açık), açılan menü ve panellerin içinde gizlenmez. "Tam ekran oynatıcıya izin ver" ayarı (varsayılan açık) kapatılınca müziğin tam ekran oynatıcısı bütün ekranı değil, yalnız Mulip penceresini kaplar ve pencerenin kendi düğmeleri görünür kalır. Tam ekranda çarpı yoktur; alt sıradaki düğme veya Esc ile çıkılır (29.12.2026). Tam ekran video bu ayardan etkilenmez. Ayarlar en üstten açılır.
 
 **[ONAYLANDI — 23.12.2026]** Kuyruk listesi en üstteyken önceki şarkıya dönülürse liste en üstte kalır; aşağı kaydırıldıysa bakılan satırlar yerinden oynamaz. Ana Ekran bir kez kurulur ve hesap açık kaldıkça gizli bekler; her açılışta en üstten başlar.
 

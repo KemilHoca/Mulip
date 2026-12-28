@@ -5,6 +5,13 @@
              x:Class="Mulip.Desktop.Views.FullScreenPlayerView"
              x:DataType="vm:PlayerViewModel">
   <UserControl.Styles>
+    <Style Selector=":is(UserControl).idle">
+      <Setter Property="Cursor" Value="None" />
+    </Style>
+    <!-- Açılan menü ve paneller ayrı penceredir ama imleci buradan devralır; içlerinde imleç hiç gizlenmez. -->
+    <Style Selector="FlyoutPresenter, MenuFlyoutPresenter, ContextMenu">
+      <Setter Property="Cursor" Value="Arrow" />
+    </Style>
     <!-- Panel açılıp kapanınca kapak yumuşakça küçülür veya büyür; boşluğu kod hesaplar (FullScreenPlayerView.axaml.cs). -->
     <Style Selector="Grid#Stage.moving">
       <Setter Property="Transitions">
@@ -18,12 +25,8 @@
   <Panel>
     <views:ArtworkBackground Cover="{DynamicResource Brush.Background}" Source="{Binding BackgroundArtwork}" ReducesMotion="{Binding ReducesMotion}" />
     <views:VideoSurface x:Name="CanvasBack" IsBackdrop="True" Cover="{DynamicResource Brush.Background}" Session="{Binding Canvas.BackSession}" />
-    <Grid RowDefinitions="Auto,*,Auto" Margin="32,20,32,28">
-      <Button x:Name="LeaveFullScreen" Classes="icon" HorizontalAlignment="Right" Command="{Binding LeaveFullScreenCommand}"
-              ToolTip.Tip="{DynamicResource Str.Player_FullScreenExit}" AutomationProperties.Name="{DynamicResource Str.Player_FullScreenExit}">
-        <Path Classes="icon" Data="{DynamicResource Icon.Close}" />
-      </Button>
-
+    <!-- Üstteki boşluk: oynatıcı yalnız pencereyi kaplarken pencerenin düğmeleri buradadır, paneller altlarına girmez. -->
+    <Grid RowDefinitions="40,*,Auto" Margin="32,20,32,28">
       <Panel x:Name="StageArea" Grid.Row="1" Margin="0,8,0,20">
         <Grid x:Name="Stage" RowDefinitions="*,Auto" RowSpacing="20" Classes.moving="{Binding !ReducesMotion}">
           <views:VideoSurface x:Name="CanvasFront" Radius="12" MaxHeight="720" HorizontalAlignment="Center" VerticalAlignment="Center" Session="{Binding Canvas.FrontSession}" />
@@ -72,6 +75,10 @@
               <Path Classes="icon" Data="{DynamicResource Icon.Queue}" />
             </Button>
             <views:SleepTimerButton x:Name="FullScreenSleep" VerticalAlignment="Center" />
+            <Button x:Name="LeaveFullScreen" Classes="icon" VerticalAlignment="Center" Command="{Binding LeaveFullScreenCommand}"
+                    ToolTip.Tip="{DynamicResource Str.Player_FullScreenExit}" AutomationProperties.Name="{DynamicResource Str.Player_FullScreenExit}">
+              <Path Classes="icon" Data="{DynamicResource Icon.Shrink}" />
+            </Button>
           </StackPanel>
           <!-- Karıştırmanın solunda; orta sütuna girmez ki oynat düğmesi ekranın ortasında kalsın. -->
           <Panel HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0">

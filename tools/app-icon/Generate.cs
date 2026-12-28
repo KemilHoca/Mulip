@@ -5,7 +5,8 @@
 // Mulip simgesini logodan üretir; çizgiler src/Mulip.Desktop/Views/LogoArt.cs ile aynıdır. Çalıştırma: dotnet run tools/app-icon/Generate.cs
 using SkiaSharp;
 
-int[] sizes = [16, 24, 32, 48, 256];
+// Windows'un %100–%200 ölçekte istediği boylar; AppIcon.Sizes ile aynıdır.
+int[] sizes = [16, 20, 24, 28, 30, 32, 36, 40, 48, 60, 64, 72, 80, 96, 128, 256];
 var images = sizes.Select(Draw).ToList();
 var output = Path.Combine(Directory.GetCurrentDirectory(), "src", "Mulip.Desktop", "Assets", "Mulip.ico");
 using var writer = new BinaryWriter(File.Create(output));

@@ -128,7 +128,7 @@
 
           <StackPanel x:Name="Appearance" Spacing="{DynamicResource Space.S}" Margin="0,12,0,0" DataContext="{Binding Appearance}" x:DataType="vm:AppearanceViewModel">
             <TextBlock Classes="label" Text="{DynamicResource Str.Settings_Accent}" />
-            <ListBox x:Name="AccentSwatches" Classes="swatches" HorizontalAlignment="Left" ItemsSource="{Binding Swatches}" SelectedItem="{Binding Swatch}"
+            <ListBox x:Name="AccentSwatches" AutoScrollToSelectedItem="False" Classes="swatches" HorizontalAlignment="Left" ItemsSource="{Binding Swatches}" SelectedItem="{Binding Swatch}"
                      AutomationProperties.Name="{DynamicResource Str.Settings_Accent}">
               <ListBox.Styles>
                 <Style Selector="ListBoxItem" x:DataType="vm:AccentSwatch">
@@ -343,8 +343,11 @@
                     AutomationProperties.Name="{DynamicResource Str.Settings_Normalization}" />
           <CheckBox x:Name="Stereo" Margin="0,8,0,0" Content="{DynamicResource Str.Settings_Stereo}" IsChecked="{Binding IsStereo}" />
           <TextBlock Classes="muted" Text="{DynamicResource Str.Settings_StereoHint}" />
-          <CheckBox x:Name="ArtworkBackground" Margin="0,8,0,0" Content="{DynamicResource Str.Settings_ArtworkBackground}"
+          <CheckBox x:Name="WholeScreen" Margin="0,8,0,0" Content="{DynamicResource Str.Settings_WholeScreen}" IsChecked="{Binding UsesWholeScreen}" />
+          <TextBlock Classes="muted" Text="{DynamicResource Str.Settings_WholeScreenHint}" />
+          <CheckBox x:Name="ArtworkBackground" Content="{DynamicResource Str.Settings_ArtworkBackground}"
                     IsChecked="{Binding UsesArtworkBackground}" />
+          <CheckBox x:Name="HidePointer" Content="{DynamicResource Str.Settings_HidePointer}" IsChecked="{Binding HidesPointer}" />
           <CheckBox x:Name="CloseToTray" Content="{DynamicResource Str.Settings_CloseToTray}" IsChecked="{Binding ClosesToTray}" />
           <TextBlock Classes="muted" Text="{DynamicResource Str.Settings_CloseToTrayHint}" />
         </StackPanel>

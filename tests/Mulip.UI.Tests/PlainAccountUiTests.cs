@@ -165,6 +165,24 @@ public sealed class PlainAccountUiTests : IDisposable
         backup.CancelCommand.Execute(null);
     }
 
+    /// <summary>Hesap ve Güvenlik kartları renk listesini aşağı iter; seçili rengi göstermek için sayfa kaymamalı (1.1.1, 16. madde).</summary>
+    [AvaloniaFact]
+    public async Task Settings_open_at_the_top()
+    {
+        using var shell = await StartAsync();
+        await CreatePlainAsync(shell, withPassword: false);
+        shell.Window.Height = 600;
+        shell.ViewModel.SelectedNavigationItem = shell.Page(AppPage.Settings);
+        for (var frame = 0; frame < 10; frame++)
+        {
+            await Task.Delay(20, TestContext.Current.CancellationToken);
+            Avalonia.Headless.AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+            shell.Settle();
+        }
+
+        Assert.Equal(0, shell.Find<ScrollViewer>("Scroller").Offset.Y);
+    }
+
     [AvaloniaFact]
     public async Task Encrypted_backup_is_not_offered_for_merging_into_a_plain_account()
     {

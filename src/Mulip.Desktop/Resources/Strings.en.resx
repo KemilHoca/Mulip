@@ -426,6 +426,9 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Tray_Exit" xml:space="preserve"><value>Exit</value></data>
   <data name="Tray_VolumeUp" xml:space="preserve"><value>Volume up</value></data>
   <data name="Tray_VolumeDown" xml:space="preserve"><value>Volume down</value></data>
+  <data name="Settings_WholeScreen" xml:space="preserve"><value>Allow the full-screen player</value></data>
+  <data name="Settings_WholeScreenHint" xml:space="preserve"><value>When off, the player fills only the Mulip window instead of the whole screen.</value></data>
+  <data name="Settings_HidePointer" xml:space="preserve"><value>Hide the idle pointer in the full-screen player</value></data>
   <data name="Settings_CloseToTray" xml:space="preserve"><value>Close button (X) minimizes Mulip to the system tray</value></data>
   <data name="Settings_CloseToTrayHint" xml:space="preserve"><value>Music keeps playing. To quit, right-click the tray icon and choose Exit.</value></data>
   <data name="Nav_Artists" xml:space="preserve"><value>Artists</value></data>
@@ -527,6 +530,7 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Sort_Duration" xml:space="preserve"><value>Duration</value></data>
   <data name="Sort_ReleaseDate" xml:space="preserve"><value>Release date</value></data>
   <data name="Sort_Custom" xml:space="preserve"><value>Custom order</value></data>
+  <data name="Sort_AlbumOrder" xml:space="preserve"><value>Album order</value></data>
   <data name="Sort_Reverse" xml:space="preserve"><value>Reverse order</value></data>
   <data name="Sort_CustomHint" xml:space="preserve"><value>Drag to reorder (Ctrl + Shift + arrow keys)</value></data>
   <data name="Sort_Reset" xml:space="preserve"><value>Reset order</value></data>

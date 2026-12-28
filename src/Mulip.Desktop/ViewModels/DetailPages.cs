@@ -111,7 +111,11 @@ public sealed partial class CollectionViewModel(
     SongActions songs, CollectionActions actions, ListeningInsights insights, PreferencesService preferences)
     : DetailPageViewModel(library, localization, workspace, navigation, songs, actions, insights, preferences)
 {
-    private SongSort _sort = SongSort.Custom;
+    private SongSort _playlistSort = SongSort.Custom;
+    private SongSort _albumSort = SongSort.Custom;
+
+    /// <summary>Albümlerin ve çalma listelerinin seçimi ayrı durur; sıralar aynı değildir.</summary>
+    private SongSort Sort => IsAlbum ? _albumSort : _playlistSort;
 
     public bool IsAlbum => Navigation.CurrentPage == AppPage.Album;
 
@@ -124,19 +128,31 @@ public sealed partial class CollectionViewModel(
 
     public override string EmptyText => Localization[IsAlbum ? "Collection_EmptyAlbum" : "Collection_EmptyPlaylist"];
 
-    /// <summary>Liste başka sıralara geçse de özel sırası saklı kalır.</summary>
+    /// <summary>Başka sıraya geçilse de çalma listesinin özel sırası ve albümün parça sırası saklı kalır.</summary>
     public IReadOnlyList<Choice<SongSort>> Sorts =>
-        [.. new[] { SongSort.Custom, SongSort.Title, SongSort.Artist, SongSort.Added }
-            .Select(sort => new Choice<SongSort>(sort, Localization[$"Sort_{sort}"]))];
+    [
+        .. (IsAlbum
+            ? new[] { SongSort.Custom, SongSort.Title, SongSort.Artist, SongSort.Duration, SongSort.Added }
+            : [SongSort.Custom, SongSort.Title, SongSort.Artist, SongSort.Added])
+            .Select(sort => new Choice<SongSort>(sort, Localization[IsAlbum && sort == SongSort.Custom ? "Sort_AlbumOrder" : $"Sort_{sort}"])),
+    ];
 
     public Choice<SongSort>? SelectedSort
     {
-        get => Sorts.First(choice => choice.Value == _sort);
+        get => Sorts.First(choice => choice.Value == Sort);
         set
         {
-            if (value is not null && !IsRefreshing && value.Value != _sort)
+            if (value is not null && !IsRefreshing && value.Value != Sort)
             {
-                _sort = value.Value;
+                if (IsAlbum)
+                {
+                    _albumSort = value.Value;
+                }
+                else
+                {
+                    _playlistSort = value.Value;
+                }
+
                 Refresh();
             }
         }
@@ -162,21 +178,29 @@ public sealed partial class CollectionViewModel(
                 LinkedText.Plain(string.Join(", ", Index.GenresOfAlbum(Id).Select(Localization.NameOf))),
                 LinkedText.Plain(ids.Count == 0 ? "" : length),
             ]);
-            List.Context = new SongListContext { AlbumId = Id, Source = new(QueueSourceKind.Album, Id), Arrange = ArrangeAlbumAsync };
+            List.Context = new SongListContext { AlbumId = Id, Source = new(QueueSourceKind.Album, Id), Arrange = Sort == SongSort.Custom ? ArrangeAlbumAsync : null };
             var hasManyDiscs = Index.TracksOfAlbum(Id).Select(track => track.DiscNumber).Distinct().Count() > 1;
-            List.Show(ids.Select(RowOf), hasManyDiscs ? song => Localization.Format("Album_Disc", song.Disc) : null);
+            if (Sort == SongSort.Custom)
+            {
+                List.Show(ids.Select(RowOf), hasManyDiscs ? song => Localization.Format("Album_Disc", song.Disc) : null);
+            }
+            else
+            {
+                // Başka sırada diskler karışır; disk başlıkları gösterilmez.
+                List.Show(LibraryQueries.Sort(Index, ids.Select(id => Index.Songs[id]), Sort, isReversed: false).Select(song => RowOf(song.Id)));
+            }
         }
         else
         {
             Description = Index.Playlists[Id].Description;
             Facts = LinkedText.Plain(ids.Count == 0 ? "" : length);
-            List.Context = new SongListContext { PlaylistId = Id, Source = new(QueueSourceKind.Playlist, Id), Arrange = _sort == SongSort.Custom ? ArrangePlaylistAsync : null };
+            List.Context = new SongListContext { PlaylistId = Id, Source = new(QueueSourceKind.Playlist, Id), Arrange = Sort == SongSort.Custom ? ArrangePlaylistAsync : null };
             var added = Index.TracksOfPlaylist(Id).ToDictionary(track => track.SongId, track => track.AddedAt);
-            List.Show((_sort switch
+            List.Show((Sort switch
             {
                 SongSort.Custom => ids,
                 SongSort.Added => ids.OrderByDescending(id => added[id]),
-                _ => LibraryQueries.Sort(Index, ids.Select(id => Index.Songs[id]), _sort, isReversed: false).Select(song => song.Id),
+                _ => LibraryQueries.Sort(Index, ids.Select(id => Index.Songs[id]), Sort, isReversed: false).Select(song => song.Id),
             }).Select(id => RowOf(id) with { AddedAt = added[id].ToLocalTime().ToString("g"), AddedTime = added[id] }));
         }
     }

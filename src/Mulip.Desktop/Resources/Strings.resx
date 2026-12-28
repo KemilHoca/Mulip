@@ -426,6 +426,9 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Tray_Exit" xml:space="preserve"><value>Çıkış</value></data>
   <data name="Tray_VolumeUp" xml:space="preserve"><value>Sesi artır</value></data>
   <data name="Tray_VolumeDown" xml:space="preserve"><value>Sesi azalt</value></data>
+  <data name="Settings_WholeScreen" xml:space="preserve"><value>Tam ekran oynatıcıya izin ver</value></data>
+  <data name="Settings_WholeScreenHint" xml:space="preserve"><value>Kapalıyken oynatıcı bütün ekranı değil, yalnız Mulip penceresini kaplar.</value></data>
+  <data name="Settings_HidePointer" xml:space="preserve"><value>Tam ekran oynatıcıda duran imleci gizle</value></data>
   <data name="Settings_CloseToTray" xml:space="preserve"><value>Kapatma düğmesi (X) Mulip'i sistem tepsisine küçültsün</value></data>
   <data name="Settings_CloseToTrayHint" xml:space="preserve"><value>Müzik çalmaya devam eder. Tamamen çıkmak için tepsideki simgeye sağ tıklayıp Çıkış'ı seçin.</value></data>
   <data name="Nav_Artists" xml:space="preserve"><value>Sanatçılar</value></data>
@@ -527,6 +530,7 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Sort_Duration" xml:space="preserve"><value>Süre</value></data>
   <data name="Sort_ReleaseDate" xml:space="preserve"><value>Yayın tarihi</value></data>
   <data name="Sort_Custom" xml:space="preserve"><value>Özel sıra</value></data>
+  <data name="Sort_AlbumOrder" xml:space="preserve"><value>Albüm sırası</value></data>
   <data name="Sort_Reverse" xml:space="preserve"><value>Ters sırala</value></data>
   <data name="Sort_CustomHint" xml:space="preserve"><value>Sürükleyerek sıralayın (Ctrl + Shift + ok tuşları)</value></data>
   <data name="Sort_Reset" xml:space="preserve"><value>Varsayılan sıraya dön</value></data>

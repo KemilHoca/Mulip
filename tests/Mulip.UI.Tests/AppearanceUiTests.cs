@@ -333,12 +333,12 @@ public sealed class AppearanceUiTests : IDisposable
         // Zemin yoktur: köşeler ve ortadaki oynat üçgeni saydam, logonun kolları seçilen renktedir (23.12.2026).
         using var stream = AppIcon.Draw("#C04080");
         var bytes = stream.ToArray();
-        Assert.Equal(5, BitConverter.ToInt16(bytes, 4));
-        for (var index = 0; index < 5; index++)
+        Assert.Equal(AppIcon.Sizes.Count, BitConverter.ToInt16(bytes, 4));
+        for (var index = 0; index < AppIcon.Sizes.Count; index++)
         {
             var (length, offset) = (BitConverter.ToInt32(bytes, 6 + (index * 16) + 8), BitConverter.ToInt32(bytes, 6 + (index * 16) + 12));
             using var image = new Avalonia.Media.Imaging.Bitmap(new MemoryStream(bytes, offset, length));
-            Assert.Equal(new[] { 16, 24, 32, 48, 256 }[index], image.PixelSize.Width);
+            Assert.Equal(AppIcon.Sizes[index], image.PixelSize.Width);
             var size = image.PixelSize.Width;
             Assert.All((PixelPoint[])[new(0, 0), new(size - 1, 0), new(0, size - 1), new(size - 1, size - 1), new(size / 2, (int)(size * 0.55))],
                 point => Assert.Equal(0, PixelOf(image, point).A));

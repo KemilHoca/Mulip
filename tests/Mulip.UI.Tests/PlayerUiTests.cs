@@ -270,6 +270,81 @@ public sealed class PlayerUiTests
         Assert.True(shell.Find<Button>("EnterFullScreen").IsFocused);
     }
 
+    /// <summary>"Tam ekran oynatıcıya izin ver" kapalıyken oynatıcı pencerenin içinde açılır (28.12.2026).</summary>
+    [AvaloniaTheory]
+    [InlineData(WindowState.Normal)]
+    [InlineData(WindowState.Maximized)]
+    public async Task Full_screen_player_can_stay_inside_the_window(WindowState state)
+    {
+        using var shell = await ShellFixture.OpenAsync();
+        shell.Window.WindowState = state;
+        shell.ViewModel.Settings.UsesWholeScreen = false;
+        DoubleClickRow(shell, 0);
+        shell.Click("EnterFullScreen");
+        shell.Settle();
+
+        var view = shell.Window.GetVisualDescendants().OfType<FullScreenPlayerView>().Single();
+        Assert.Equal(state, shell.Window.WindowState);
+        Assert.Equal(shell.Window.ClientSize, view.Bounds.Size);
+        Assert.True(shell.Find<Button>("FullScreenPlayPause").IsFocused);
+        Assert.False(shell.Find<Button>("PlayPause").IsEffectivelyEnabled);
+
+        shell.Capture($"pencerede-oynatici-{state}");
+
+        shell.Window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
+        Dispatcher.UIThread.RunJobs();
+        Assert.False(shell.Player.IsFullScreen);
+        Assert.Equal(state, shell.Window.WindowState);
+        Assert.True(shell.Find<Button>("EnterFullScreen").IsFocused);
+
+        // Ayar yeniden açılınca bütün ekranı kaplar; alttaki düğme ikisinde de çıkarır.
+        shell.ViewModel.Settings.UsesWholeScreen = true;
+        shell.Player.EnterFullScreenCommand.Execute(null);
+        shell.Settle();
+        Assert.Equal(WindowState.FullScreen, shell.Window.WindowState);
+        shell.Click("LeaveFullScreen");
+        Assert.False(shell.Player.IsFullScreen);
+        Assert.Equal(state, shell.Window.WindowState);
+    }
+
+    /// <summary>1.1.1, 17. madde: tam ekranda duran farenin imleci gizlenir, oynayınca geri gelir.</summary>
+    [AvaloniaFact]
+    public async Task Pointer_hides_in_full_screen_until_it_moves()
+    {
+        using var shell = await ShellFixture.OpenAsync();
+        DoubleClickRow(shell, 0);
+        shell.Click("EnterFullScreen");
+        shell.Settle();
+        var view = shell.Window.GetVisualDescendants().OfType<FullScreenPlayerView>().Single();
+        shell.Window.MouseMove(new Point(300, 300));
+        Assert.Null(view.Cursor);
+        await shell.WaitAsync(() => view.Cursor is not null);
+        Assert.Equal("None", view.Cursor!.ToString());
+
+        // Yeri değişmeyen fare imleci geri getirmez.
+        shell.Window.MouseMove(new Point(300, 300));
+        Assert.NotNull(view.Cursor);
+        shell.Window.MouseMove(new Point(320, 300));
+        shell.Settle();
+        Assert.Null(view.Cursor);
+
+        // Açılan panelin içinde imleç hiç gizlenmez (28.12.2026: Canvas panelinde kayboluyordu).
+        var menu = shell.Find<Button>("CanvasMenu");
+        menu.Flyout!.ShowAt(menu);
+        shell.Settle();
+        await shell.WaitAsync(() => view.Cursor is not null);
+        var panel = (Control)((Flyout)menu.Flyout).Content!;
+        Assert.Equal("Arrow", panel.Cursor!.ToString());
+        menu.Flyout.Hide();
+
+        // Ayarlar'dan kapatılınca imleç durunca da görünür.
+        shell.ViewModel.Settings.HidesPointer = false;
+        shell.Window.MouseMove(new Point(340, 300));
+        await Task.Delay(TimeSpan.FromSeconds(3.5), TestContext.Current.CancellationToken);
+        shell.Settle();
+        Assert.Null(view.Cursor);
+    }
+
     [AvaloniaFact]
     public async Task Leaving_the_workspace_stops_music_and_the_next_visit_restores_it_paused()
     {

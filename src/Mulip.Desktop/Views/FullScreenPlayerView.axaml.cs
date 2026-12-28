@@ -1,6 +1,9 @@
 using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Threading;
 using Mulip.Desktop.ViewModels;
 
 namespace Mulip.Desktop.Views;
@@ -28,12 +31,56 @@ public sealed partial class FullScreenPlayerView : UserControl
     private const double PanelShare = 0.85;
     private const double MaxPanelWidth = 600;
 
+    /// <summary>Fare bu kadar durunca imleç gizlenir, oynayınca geri gelir (1.1.1, 17. madde).</summary>
+    private static readonly TimeSpan IdleAfter = TimeSpan.FromSeconds(3);
+
+    private readonly DispatcherTimer _idle;
+    private Point? _pointer;
     private PlayerViewModel? _viewModel;
 
     public FullScreenPlayerView()
     {
         InitializeComponent();
         StageArea.SizeChanged += (_, _) => PlaceStage();
+        _idle = new DispatcherTimer(IdleAfter, DispatcherPriority.Background, (_, _) =>
+        {
+            _idle!.Stop();
+            Classes.Set("idle", _viewModel?.HidesPointer == true);
+        });
+        _idle.Stop();
+        AddHandler(PointerPressedEvent, (_, _) => Wake(), RoutingStrategies.Tunnel, handledEventsToo: true);
+        AddHandler(PointerMovedEvent, OnPointerSeen, RoutingStrategies.Tunnel, handledEventsToo: true);
+    }
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        _pointer = null;
+        Wake();
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnDetachedFromVisualTree(e);
+        _idle.Stop();
+    }
+
+    /// <summary>Altındaki yazı değişince de "fare oynadı" bildirilir; yalnız yeri gerçekten değişen fare imleci gösterir.</summary>
+    private void OnPointerSeen(object? sender, PointerEventArgs e)
+    {
+        var place = e.GetPosition(this);
+        if (place != _pointer)
+        {
+            _pointer = place;
+            Wake();
+        }
+    }
+
+    private void Wake()
+    {
+        Classes.Set("idle", false);
+        _idle.Stop();
+        _idle.Start();
     }
 
     protected override void OnDataContextChanged(EventArgs e)

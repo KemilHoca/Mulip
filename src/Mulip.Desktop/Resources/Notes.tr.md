@@ -1,7 +1,14 @@
-# 1.1.0 (deneme sürümü)
+# 1.1.1 (hazırlanıyor)
 ## Yenilikler
 - Şifreli hesaplara müzik ve video ekleyebilirsiniz; dosyalar diske hiçbir zaman şifresiz yazılmaz.
 - Şifreli yedek müzik ve videoları da taşır.
+- Albümdeki şarkılar ada, sanatçıya, süreye veya eklenme tarihine göre sıralanabilir.
+## Değişenler
+- Boş bir yere tıklayınca listedeki seçim kalkar.
+- Tam ekran oynatıcı, istenirse yalnız Mulip penceresini kaplar.
+- Ses düzeyi eşitleme kapalı başlar; Ayarlar'dan açılır.
+- Görev çubuğundaki simge seçilen renge uyar.
+- Orta tuşla kaydırma daha akıcıdır.
 ## Bilmeniz gerekenler
 - Eklediğiniz müzik ve videoların asıl dosyalarını silmeyin.
 - Müzik eklenen şifreli hesabı Mulip 1.0.1 ve daha eski sürümler açmaz.

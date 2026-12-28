@@ -1,4 +1,5 @@
 using Mulip.Application.Diagnostics;
+using Mulip.Core.Playback;
 using Mulip.Core.Preferences;
 
 namespace Mulip.Application.Preferences;
@@ -28,7 +29,7 @@ public sealed class PreferencesService(IPreferencesStore store, TimeProvider clo
     public async Task LoadAsync(CancellationToken cancellationToken = default)
     {
         var result = await store.LoadAsync(cancellationToken);
-        Current = WithTrayDefault(result.Preferences);
+        Current = WithNewDefaults(result.Preferences);
         _canSave = result.Status != PreferencesLoadStatus.Unavailable;
         SetProblem(result.Status switch
         {
@@ -82,11 +83,21 @@ public sealed class PreferencesService(IPreferencesStore store, TimeProvider clo
     }
 
     /// <summary>
-    /// Tepsiye küçültme eskiden kapalı başlıyordu ve dosyaya öyle yazıldı. Değişme zamanı yoksa bunu kullanıcı seçmemiştir ve
-    /// yeni varsayılan geçerli olur; kullanıcının kapattığı ayar kapalı kalır.
+    /// Tepsiye küçültme eskiden kapalı, ses düzeyi eşitleme (1.1.1'den önce) açık başlıyordu ve dosyaya öyle yazıldı. Değişme
+    /// zamanı yoksa bunu kullanıcı seçmemiştir ve yeni varsayılan geçerli olur; kullanıcının seçtiği ayar olduğu gibi kalır.
     /// </summary>
-    private static AppPreferences WithTrayDefault(AppPreferences preferences) =>
-        preferences.ChangedAt?.ContainsKey(nameof(AppPreferences.ClosesToTray)) == true ? preferences : preferences with { ClosesToTray = true };
+    private static AppPreferences WithNewDefaults(AppPreferences preferences)
+    {
+        if (!IsChosen(nameof(AppPreferences.ClosesToTray)))
+        {
+            preferences = preferences with { ClosesToTray = true };
+        }
+
+        return IsChosen($"{nameof(AppPreferences.Audio)}.{nameof(AudioSettings.Normalization)}") ? preferences
+            : preferences with { Audio = preferences.Audio with { Normalization = AudioSettings.Default.Normalization } };
+
+        bool IsChosen(string setting) => preferences.ChangedAt?.ContainsKey(setting) == true;
+    }
 
     private void SetProblem(PreferencesProblem problem)
     {

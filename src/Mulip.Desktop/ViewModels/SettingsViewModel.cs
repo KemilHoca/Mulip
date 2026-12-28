@@ -269,6 +269,32 @@ public sealed partial class SettingsViewModel : PageViewModel, IDisposable
         }
     }
 
+    public bool UsesWholeScreen
+    {
+        get => _preferences.Current.UsesWholeScreen;
+        set
+        {
+            if (value != UsesWholeScreen)
+            {
+                _ = _preferences.UpdateAsync(current => current with { UsesWholeScreen = value });
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    public bool HidesPointer
+    {
+        get => _preferences.Current.HidesPointer;
+        set
+        {
+            if (value != HidesPointer)
+            {
+                _ = _preferences.UpdateAsync(current => current with { HidesPointer = value });
+                OnPropertyChanged();
+            }
+        }
+    }
+
     public bool ClosesToTray
     {
         get => _preferences.Current.ClosesToTray;

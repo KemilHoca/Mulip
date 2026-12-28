@@ -1,7 +1,14 @@
-# 1.1.0 (trial version)
+# 1.1.1 (in preparation)
 ## New
 - You can add music and videos to encrypted accounts; the files are never written to disk unencrypted.
 - An encrypted backup carries music and videos as well.
+- Songs on an album page can be sorted by title, artist, duration or date added.
+## Changed
+- Clicking an empty place clears the selection in a list.
+- The full-screen player can fill only the Mulip window if you prefer.
+- Loudness normalization starts turned off; you can turn it on in Settings.
+- The taskbar icon follows the chosen colour.
+- Scrolling with the middle mouse button is smoother.
 ## Good to know
 - Do not delete the original files of the music and videos you add.
 - Mulip 1.0.1 and older versions do not open an encrypted account that contains music.

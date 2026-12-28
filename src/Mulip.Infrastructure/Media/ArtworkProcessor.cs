@@ -7,6 +7,12 @@ public sealed class ArtworkProcessor : IArtworkProcessor
 {
     private const int JpegQuality = 92;
 
+    /// <summary>
+    /// Uzun kenarın en büyük boyu (1.1.1, 10. madde). Tam ekranda kapak en çok 1000 piksel genişlikte açılır; daha büyüğü yalnız yer
+    /// kaplar. Küçük görsel büyütülmez, daha önce eklenenlere dokunulmaz.
+    /// </summary>
+    private const int MaxSide = 1200;
+
     /// <summary>Küçük dosyada dev boyut bildiren görseller belleği tüketmesin.</summary>
     private const long MaxPixels = 100_000_000;
 
@@ -45,8 +51,32 @@ public sealed class ArtworkProcessor : IArtworkProcessor
         surface.Canvas.SetMatrix(OrientationMatrix(codec.EncodedOrigin, width, height));
         surface.Canvas.DrawBitmap(decoded, 0, 0);
         using var snapshot = surface.Snapshot();
-        using var jpeg = snapshot.Encode(SKEncodedImageFormat.Jpeg, JpegQuality);
+        using var shown = Shrink(snapshot);
+        using var jpeg = shown.Encode(SKEncodedImageFormat.Jpeg, JpegQuality);
         return jpeg?.ToArray();
+    }
+
+    /// <summary>Önce tam yarıya indirerek yaklaşır, kalanını keskin süzgeçle küçültür; tek adımda ince çizgiler kırılırdı.</summary>
+    private static SKImage Shrink(SKImage image)
+    {
+        var current = SKImage.FromPixelCopy(image.PeekPixels());
+        while (Math.Max(current.Width, current.Height) > MaxSide)
+        {
+            var side = Math.Max(current.Width, current.Height);
+            var isHalving = side >= MaxSide * 2;
+            var scale = isHalving ? 0.5 : (double)MaxSide / side;
+            var info = new SKImageInfo(
+                Math.Max(1, (int)Math.Round(current.Width * scale)), Math.Max(1, (int)Math.Round(current.Height * scale)),
+                SKColorType.Rgba8888, SKAlphaType.Opaque, SKColorSpace.CreateSrgb());
+            using var target = SKSurface.Create(info) ?? throw new OutOfMemoryException("Görsel küçültülemedi.");
+            target.Canvas.DrawImage(
+                current, SKRect.Create(info.Width, info.Height),
+                isHalving ? new SKSamplingOptions(SKFilterMode.Linear) : new SKSamplingOptions(SKCubicResampler.Mitchell));
+            current.Dispose();
+            current = target.Snapshot();
+        }
+
+        return current;
     }
 
     private static SKMatrix OrientationMatrix(SKEncodedOrigin origin, float width, float height) => origin switch

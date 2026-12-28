@@ -371,6 +371,8 @@ public sealed class PlaybackTests
     {
         await StartAsync();
         _player.PlayFrom(_songs, _songs[0]);
+        Assert.Equal(1, _engine.Current!.Gain);
+        await _preferences.UpdateAsync(current => current with { Audio = current.Audio with { Normalization = NormalizationMode.Track } });
         Assert.Equal(Math.Pow(10, -6 / 20.0), _engine.Current!.Gain, 0.0001);
 
         // İkinci şarkı +12 dB ister, ama en yüksek örneği 0,5 olduğu için yalnız iki katına çıkabilir.
@@ -465,7 +467,7 @@ public sealed class PlaybackTests
 
         // Ses dengeleme değişince motor yeniden başlar; dinleme bölünmez.
         Advance(minutes: 0.9);
-        await _preferences.UpdateAsync(current => current with { Audio = current.Audio with { Normalization = NormalizationMode.Off } });
+        await _preferences.UpdateAsync(current => current with { Audio = current.Audio with { Normalization = NormalizationMode.Track } });
         Advance(minutes: 0.5);
         await _player.DisposeAsync();
         Assert.Equal((90, ListeningEnd.Stopped), ((int)Math.Round(_history.Events[^1].Listened.TotalSeconds), _history.Events[^1].End));

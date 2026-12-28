@@ -15,7 +15,11 @@ namespace Mulip.Desktop.Services;
 /// </summary>
 public static class AppIcon
 {
-    private static readonly int[] Sizes = [16, 24, 32, 48, 256];
+    /// <summary>
+    /// Windows'un %100–%200 ölçekte istediği boylar; ör. %150'de görev çubuğu 36, masaüstü 72 ister. Eksik boyu Windows başka
+    /// boydan ölçekler ve simge bulanır (1.1.1, 9. madde). <c>tools/app-icon/Generate.cs</c> ile aynıdır.
+    /// </summary>
+    public static IReadOnlyList<int> Sizes { get; } = [16, 20, 24, 28, 30, 32, 36, 40, 48, 60, 64, 72, 80, 96, 128, 256];
 
     /// <summary>Son çizilen simge; aynı renk yeniden istenince baştan çizilmez.</summary>
     private static (string Accent, byte[] Bytes)? _last;
@@ -44,8 +48,8 @@ public static class AppIcon
         using var writer = new BinaryWriter(stream, System.Text.Encoding.UTF8, leaveOpen: true);
         writer.Write((short)0);
         writer.Write((short)1);
-        writer.Write((short)Sizes.Length);
-        var offset = 6 + (16 * Sizes.Length);
+        writer.Write((short)Sizes.Count);
+        var offset = 6 + (16 * Sizes.Count);
         foreach (var (size, image) in Sizes.Zip(images))
         {
             writer.Write((byte)(size % 256));

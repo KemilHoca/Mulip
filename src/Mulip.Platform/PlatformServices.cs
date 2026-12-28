@@ -65,6 +65,15 @@ public static class PlatformServices
         : OperatingSystem.IsMacOS() ? new MacPowerEvents()
         : new UnavailableSystemIntegration();
 
+    /// <summary>Windows'un görev çubuğunda pencerenin kendi simgesi görünür. Öteki sistemlerde gerekmez.</summary>
+    public static void ShowWindowIconInTaskbar(nint window)
+    {
+        if (OperatingSystem.IsWindows() && Environment.ProcessPath is { } program)
+        {
+            WindowsTaskbar.ShowWindowIcon(window, program);
+        }
+    }
+
     /// <param name="dataFolder">Farklı veri klasörü kullanan Mulip'ler birbirini engellemez.</param>
     public static ISingleInstance CreateSingleInstance(string dataFolder)
     {

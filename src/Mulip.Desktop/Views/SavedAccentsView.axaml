@@ -7,7 +7,7 @@
   <!-- Kullanıcının kaydettiği renkler; sağ tık veya Delete siler. -->
   <StackPanel Spacing="4" IsVisible="{Binding HasSavedSwatches}">
     <TextBlock Classes="muted caption" HorizontalAlignment="{Binding #Root.HorizontalContentAlignment}" Text="{DynamicResource Str.Accent_Saved}" />
-    <ListBox x:Name="SavedAccents" Classes="swatches space-selects" HorizontalAlignment="{Binding #Root.HorizontalContentAlignment}" ItemsSource="{Binding SavedSwatches}" SelectedItem="{Binding SavedSwatch}"
+    <ListBox x:Name="SavedAccents" AutoScrollToSelectedItem="False" Classes="swatches space-selects" HorizontalAlignment="{Binding #Root.HorizontalContentAlignment}" ItemsSource="{Binding SavedSwatches}" SelectedItem="{Binding SavedSwatch}"
              KeyDown="OnKeyDown" AutomationProperties.Name="{DynamicResource Str.Accent_Saved}">
       <ListBox.Styles>
         <Style Selector="ListBoxItem" x:DataType="vm:AccentSwatch">

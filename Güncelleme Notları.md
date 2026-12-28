@@ -4,9 +4,9 @@ Mulip'in sürümlerinde kullanıcı için neyin değiştiğini ayrıntılı anla
 
 Mulip kendini güncellemez. Yeni sürümü GitHub sayfasından indirip eskisinin üzerine kurarsınız; hesaplarınız ve demo verileriniz yerinde kalır.
 
-**Sürümler:** [1.1.0](#110-deneme-sürümü) · [1.0.1](#101-24-aralık-2026) · [1.0.0](#100-24-aralık-2026) · [0.12.0](#0120-18-aralık-2026)
+**Sürümler:** [1.1.1](#111-hazırlanıyor) · [1.0.1](#101-24-aralık-2026) · [1.0.0](#100-24-aralık-2026) · [0.12.0](#0120-18-aralık-2026)
 
-## 1.1.0 (deneme sürümü)
+## 1.1.1 (hazırlanıyor)
 
 ### Yeni özellik: Şifreli hesaplarda müzik ve video
 
@@ -28,8 +28,22 @@ Mulip kendini güncellemez. Yeni sürümü GitHub sayfasından indirip eskisinin
 - Parola, yedekleme parolası ve kurtarma anahtarının üçü de kaybolursa müzikler geri getirilemez.
 - Hesap açıkken bilgisayarı ele geçiren biri çalan müziği okuyabilir. Dosya sayısı, yaklaşık boyutları ve tarihleri görünür.
 
+### Değişiklikler
+
+- Boş bir yere tıklayınca listedeki seçim kalkar. Düğmelere, yazı alanlarına ve oynatıcı çubuğuna tıklamak seçimi bırakmaz.
+- Albüm sayfasında şarkılar ada, sanatçıya, süreye veya eklenme tarihine göre sıralanabilir. Albümün kendi sırası saklı kalır.
+- Tam ekran oynatıcıda fare 3 saniye durunca imleç gizlenir, oynayınca geri gelir. Ayarlar > Oynatıcı bölümünden kapatılabilir.
+- Ayarlar > Oynatıcı bölümüne **Tam ekran oynatıcıya izin ver** ayarı geldi. Kapatırsanız oynatıcı bütün ekranı değil, yalnız Mulip penceresini kaplar.
+- Tam ekran oynatıcının sağ üstündeki çarpı kalktı; sol altta, uyku zamanlayıcısının yanındaki düğmeyle çıkılır. Esc de çalışır.
+- **Ses düzeyi eşitleme** kapalı başlar. Bu ayarı hiç değiştirmediyseniz mevcut hesabınızda da kapanır; Ayarlar > Oynatıcı bölümünden açabilirsiniz.
+- Eklenen büyük görseller uzun kenarı 1200 piksel olacak kadar küçültülür ve daha az yer kaplar. Asıl dosyanıza ve daha önce eklediklerinize dokunulmaz.
+- Uygulama simgesi, büyütülmüş ekranlarda daha net görünmesi için ek boylarda çizilir.
+
 ### Düzeltmeler
 
+- Görev çubuğundaki simge kurulu Mulip'te seçilen renge uymuyordu. Windows'ta Mulip'i görev çubuğuna daha önce sabitlediyseniz ikinci bir simge çıkabilir; eskisini kaldırıp yeniden sabitleyin.
+- Orta fare tuşuyla kaydırma kesik kesik ilerliyordu; daha akıcı oldu.
+- Ayarlar, hesaplarda sayfanın ortasından açılıyordu; artık en üstten açılır.
 - Yedek alınırken hesabın diski çıkarsa eksik yedek başarılı görünebiliyordu. Artık yedek başarısız olur. Bu kusur 1.0.1'in şifresiz hesaplarında da vardı.
 - Müzik artık hesabın kendi klasörüne dışa aktarılamaz.
 

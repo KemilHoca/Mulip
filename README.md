@@ -67,7 +67,7 @@ Mulip (Music Library), kendi müzik koleksiyonunu bilgisayarında düzenlemek is
 - Koyu/açık/sistem teması, Türkçe ve İngilizce arayüz
 
 **Planlananlar**
-- Şifreli hesaplarda müzik ve video: 1.1.0 ile gelecek, deneme aşamasında
+- Şifreli hesaplarda müzik ve video: 1.1.1 ile gelecek, deneme aşamasında
 
 ## Ekran görüntüleri
 

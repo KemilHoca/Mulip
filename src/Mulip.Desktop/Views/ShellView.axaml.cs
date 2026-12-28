@@ -2,6 +2,7 @@ using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
+using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
@@ -56,6 +57,7 @@ public sealed partial class ShellView : UserControl
 
         // Farenin yan tuşları altındaki düğme veya listeye ulaşmadan yakalanır; açık kutular kabuğun dışında olduğu için etkilenmez.
         AddHandler(PointerPressedEvent, OnPreviewPointerPressed, RoutingStrategies.Tunnel);
+        AddHandler(PointerPressedEvent, OnPointerPressedAnywhere, RoutingStrategies.Bubble, handledEventsToo: true);
         AddHandler(LinkedTextBlock.OpenedEvent, (_, e) => ViewModel?.OpenLink(e.Link));
     }
 
@@ -93,7 +95,7 @@ public sealed partial class ShellView : UserControl
         ShowPictureInPicture(null);
 
         // Hesap kilitlenince karşılama ekranı tam ekranda kalmasın.
-        ShowFullScreen(false);
+        UpdateFullScreen();
         _window?.KeyDown -= OnWindowKeyDown;
         _window?.RemoveHandler(KeyDownEvent, OnPreviewKeyDown);
         _window?.RemoveHandler(KeyDownEvent, OnNavigationKey);
@@ -178,6 +180,27 @@ public sealed partial class ShellView : UserControl
     }
 
     /// <summary>
+    /// Boş bir yere tıklamak listelerdeki seçimi bırakır (1.1.1, 8. madde). Düğmeler, yazı alanları, satırlar, kaydırma çubukları,
+    /// sütun başlığı ve oynatıcı çubuğu boş yer değildir. İçe aktarmada seçim düzenleme bölümünü belirlediği için korunur.
+    /// </summary>
+    private void OnPointerPressedAnywhere(object? sender, PointerPressedEventArgs e)
+    {
+        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed || e.Source is not Visual source || !this.IsVisualAncestorOf(source)
+            || source.GetSelfAndVisualAncestors().TakeWhile(visual => visual != this).Any(IsUsed))
+        {
+            return;
+        }
+
+        foreach (var list in this.GetVisualDescendants().OfType<ListBox>().Where(list => list.Classes.Contains("rows") && list.Name != "ImportList").ToList())
+        {
+            list.UnselectAll();
+        }
+
+        static bool IsUsed(Visual visual) => visual is ListBoxItem or ScrollBar or Thumb or SongColumnsPanel or Border { Name: "PlayerArea" }
+            or InputElement { Focusable: true } and not (ListBox or ScrollViewer);
+    }
+
+    /// <summary>
     /// Alt + Sol/Sağ (macOS'ta Cmd) ve klavyenin geri/ileri tuşları. macOS'ta Cmd + ok yazı alanının başına ve sonuna gider. Üstte bir kutu açıkken sayfa değişmez.
     /// </summary>
     private void OnNavigationKey(object? sender, KeyEventArgs e)
@@ -237,7 +260,8 @@ public sealed partial class ShellView : UserControl
     {
         if (e.PropertyName == nameof(PlayerViewModel.IsFullScreen))
         {
-            ShowFullScreen(_player!.IsFullScreen);
+            UpdateFullScreen();
+            FocusPlayButton();
         }
     }
 
@@ -246,7 +270,7 @@ public sealed partial class ShellView : UserControl
         if (e.PropertyName is nameof(VideoPlayerViewModel.Mode) or nameof(VideoPlayerViewModel.Session) && _video is { } video)
         {
             // Müzik tam ekrandayken açılan video kapanınca ekran oraya döner.
-            ShowFullScreen(video.IsFullScreen || _player?.IsFullScreen == true);
+            UpdateFullScreen();
             ShowPictureInPicture(video.PictureInPicture);
         }
     }
@@ -278,8 +302,13 @@ public sealed partial class ShellView : UserControl
         }
     }
 
-    private void ShowFullScreen(bool isFullScreen)
+    /// <summary>
+    /// Video her zaman, müzik ise ayar açıkken bütün ekranı kaplar. Ayar kapalıyken oynatıcı pencerenin içinde açılır ve pencerenin
+    /// durumu değişmez.
+    /// </summary>
+    private void UpdateFullScreen()
     {
+        var isFullScreen = _video?.IsFullScreen == true || _player is { IsFullScreen: true, UsesWholeScreen: true };
         if (_window is not { } window || isFullScreen == _stateBeforeFullScreen.HasValue)
         {
             return;
@@ -288,13 +317,14 @@ public sealed partial class ShellView : UserControl
         (window.WindowState, _stateBeforeFullScreen) = isFullScreen
             ? (WindowState.FullScreen, window.WindowState)
             : (_stateBeforeFullScreen!.Value, (WindowState?)null);
-
-        // Odak, ekrandaki karşılık gelen düğmeye geçer; klavye kullanan kişi yerini kaybetmez.
-        Dispatcher.UIThread.Post(
-            () => this.GetVisualDescendants().OfType<Button>()
-                .FirstOrDefault(button => button.Name == (isFullScreen ? "FullScreenPlayPause" : "EnterFullScreen"))?.Focus(),
-            DispatcherPriority.Loaded);
+        FocusPlayButton();
     }
+
+    /// <summary>Odak, ekrandaki karşılık gelen düğmeye geçer; klavye kullanan kişi yerini kaybetmez.</summary>
+    private void FocusPlayButton() => Dispatcher.UIThread.Post(
+        () => this.GetVisualDescendants().OfType<Button>()
+            .FirstOrDefault(button => button.Name == (ViewModel?.IsCovered == true ? "FullScreenPlayPause" : "EnterFullScreen"))?.Focus(),
+        DispatcherPriority.Loaded);
 
     // Tutamaç panelin sol kenarındadır: sola sürüklemek paneli genişletir.
     private void OnSidePanelDrag(object? sender, VectorEventArgs e) => ViewModel?.ResizeSidePanel(-e.Vector.X);

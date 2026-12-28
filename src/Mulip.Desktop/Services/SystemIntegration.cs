@@ -6,6 +6,7 @@ using Avalonia.Threading;
 using Mulip.Application.Playback;
 using Mulip.Desktop.ViewModels;
 using Mulip.Desktop.Views;
+using Mulip.Platform;
 
 namespace Mulip.Desktop.Services;
 
@@ -43,6 +44,11 @@ public sealed class SystemIntegration(
     public void Attach(Window window)
     {
         _window = window;
+        if (window.TryGetPlatformHandle() is { HandleDescriptor: "HWND" } handle)
+        {
+            PlatformServices.ShowWindowIconInTaskbar(handle.Handle);
+        }
+
         ShowIcon();
         theme.AccentChanged += (_, _) =>
         {

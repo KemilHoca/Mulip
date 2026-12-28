@@ -41,8 +41,8 @@ Asıl verinize dokunmadan denemek için önce `MULIP_DATA_DIRECTORY` değişkeni
 | macOS, Apple işlemci ([liste](macOS_Deneme_Listesi.md)) | Geçti (1.0.1, 28.12.2026, birden fazla Mac); dışa aktarma ve listede boş kalanlar denenmedi |
 | macOS, Intel işlemci | **Doğrulanmadı** |
 | Eski sürümden yeni sürüme gerçek güncelleme | **Denenmedi**; yayımlanmış eski sürüm yok |
-| 1.1.0: şifreli hesapta müzik ve video | Otomatik testler Windows'ta geçti (28.12.2026). Linux'ta (WSL) birim, entegrasyon ve güvenlik testleri geçti; video ekleme orada ekran kartı olmadığı için atlandı. Kullanıcının 1 haftalık denemesi **yapılmadı**; gerçek Mac ve Linux bilgisayarda **denenmedi** |
-| 1.1.0: gerçek elektrik kesintisi, gerçekten dolan veya çıkarılan disk | **Denenmedi**; testler yazılımla canlandırır |
+| 1.1.1: şifreli hesapta müzik ve video | Otomatik testler Windows'ta geçti (28.12.2026). Linux'ta (WSL) birim, entegrasyon ve güvenlik testleri geçti; video ekleme orada ekran kartı olmadığı için atlandı. Kullanıcının 1 haftalık denemesi **yapılmadı**; gerçek Mac ve Linux bilgisayarda **denenmedi** |
+| 1.1.1: gerçek elektrik kesintisi, gerçekten dolan veya çıkarılan disk | **Denenmedi**; testler yazılımla canlandırır |
 | İki monitör, ekran okuyucuyla (Narrator, Orca, VoiceOver) kullanım | **Denenmedi** |
 
 ## 4. Lisans yükümlülükleri
@@ -61,7 +61,7 @@ Hukuki görüş değildir.
 ## 5. Yayın öncesi kapılar
 
 - [ ] Sürüm açıklamasında eklenen müzik ve videoların asıl dosyalarının saklanması gerektiği yazıyor.
-- [ ] Şifreli müzik içeren sürümde (1.1.0 ve sonrası): Belge 03 §5'teki yayın koşulları tamamlandı ([Hesap notları](security/Hesap_ve_Sifreli_Depolama_Notlari.md), [Yedek biçimi](security/Yedek_Bicimi.md), [Müzik biçimi](security/Sifreli_Muzik_Bicimi.md)).
+- [ ] Şifreli müzik içeren sürümde (1.1.1 ve sonrası): Belge 03 §5'teki yayın koşulları tamamlandı ([Hesap notları](security/Hesap_ve_Sifreli_Depolama_Notlari.md), [Yedek biçimi](security/Yedek_Bicimi.md), [Müzik biçimi](security/Sifreli_Muzik_Bicimi.md)).
 - [ ] Paketlerin imzasız olduğu sürüm açıklamasında yazıyor:
   - Windows "Bilinmeyen yayıncı" uyarısı verir: **Ek bilgi > Yine de çalıştır**.
   - macOS'ta **Sistem Ayarları > Gizlilik ve Güvenlik > Yine de Aç** gerekir.

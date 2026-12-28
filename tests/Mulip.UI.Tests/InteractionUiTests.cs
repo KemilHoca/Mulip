@@ -135,6 +135,52 @@ public sealed class InteractionUiTests
         shell.Capture("geri-uzerinde");
     }
 
+    /// <summary>1.1.1, 8. madde: boş yere tıklamak seçimi bırakır; düğme, sağ tık ve oynatıcı çubuğu bırakmaz.</summary>
+    [AvaloniaFact]
+    public async Task Clicking_an_empty_place_clears_the_selection()
+    {
+        using var shell = await ShellFixture.OpenAsync();
+        shell.Window.Height = 1600;
+        shell.Settle();
+        var list = shell.Find<ListBox>("SongList");
+        var library = shell.Library;
+        void Select()
+        {
+            library.List.SetSelection(library.Songs.Take(2).Select(song => song.Id));
+            list.SelectedIndex = 0;
+            list.Selection.Select(1);
+            shell.Settle();
+            Assert.Equal(2, library.List.Selected.Count);
+        }
+
+        void Press(Point place, MouseButton button = MouseButton.Left)
+        {
+            shell.Window.MouseDown(place, button);
+            shell.Window.MouseUp(place, button);
+            shell.Settle();
+        }
+
+        // Listenin altındaki boşluk.
+        Select();
+        Press(list.TranslatePoint(new Point(list.Bounds.Width / 2, list.Bounds.Height - 8), shell.Window)!.Value);
+        Assert.Empty(library.List.Selected);
+        Assert.Empty(list.SelectedItems!);
+
+        // Sayfa başlığı da boş yerdir.
+        Select();
+        var title = shell.Window.GetVisualDescendants().OfType<TextBlock>().First(text => text.Classes.Contains("h1") && text.IsEffectivelyVisible && !ShellFixture.IsInHiddenHome(text));
+        Press(title.TranslatePoint(new Point(4, title.Bounds.Height / 2), shell.Window)!.Value);
+        Assert.Empty(library.List.Selected);
+
+        // Oynatıcı çubuğunun boş yeri ve yazı alanı seçimi bırakmaz.
+        Select();
+        var bar = shell.Window.GetVisualDescendants().OfType<PlayerBar>().Single();
+        Press(bar.TranslatePoint(new Point(4, 4), shell.Window)!.Value);
+        Assert.Equal(2, library.List.Selected.Count);
+        shell.Click(shell.Window.GetVisualDescendants().OfType<TextBox>().First(box => box.IsEffectivelyVisible && !ShellFixture.IsInHiddenHome(box)));
+        Assert.Equal(2, library.List.Selected.Count);
+    }
+
     [AvaloniaFact]
     public async Task Middle_click_scrolls_until_the_next_click()
     {
@@ -153,12 +199,15 @@ public sealed class InteractionUiTests
         await RunFramesAsync(shell);
         var moved = scroller.Offset.Y;
         Assert.True(moved > 0, $"Kaydırma olmadı: {moved}");
+        var content = Avalonia.Rendering.Composition.ElementComposition.GetElementVisual(scroller.Presenter!.Child!)!;
+        Assert.NotNull(content.ImplicitAnimations);
 
         // Herhangi bir tıklama durdurur ve altındaki öğeye ulaşmaz.
         shell.Window.MouseDown(start + new Point(0, 120), MouseButton.Left);
         shell.Window.MouseUp(start + new Point(0, 120), MouseButton.Left);
         Assert.False(shell.Window.AutoScroll.IsActive);
         Assert.Null(shell.Library.SelectedSong);
+        Assert.Null(content.ImplicitAnimations);
         var stopped = scroller.Offset.Y;
         await RunFramesAsync(shell);
         Assert.Equal(stopped, scroller.Offset.Y);
@@ -345,6 +394,8 @@ public sealed class InteractionUiTests
         Assert.InRange(Centre("FullScreenShuffle") - Centre("FullScreenFavorite"), 40, 60);
         Assert.InRange(shell.Find<Control>("FullScreenSleep").TranslatePoint(default, shell.Window)!.Value.X - Centre("FullScreenQueue"), 20, 30);
 
+        // Tam ekrandan çıkma düğmesi uyku zamanlayıcısının sağındadır; dar pencerede de kalbe değmez.
+        Assert.InRange(Centre("LeaveFullScreen") - Centre("FullScreenQueue"), 80, 96);
         // En dıştaki simgeler sürelerin dış sınırındadır; ses, tekrar ile Canvas simgelerinin tam ortasında durur.
         foreach (var width in new[] { 1240, 760 })
         {
@@ -364,6 +415,7 @@ public sealed class InteractionUiTests
 
             Assert.Equal(Edges(shell.Find<TextBlock>("FullScreenPosition")).Left, Drawn("FullScreenQueue").Left, 1.0);
             Assert.Equal(Edges(shell.Find<TextBlock>("FullScreenDuration")).Right, Drawn("FullScreenLyrics").Right, 1.0);
+            Assert.True(Edges(shell.Find<Button>("LeaveFullScreen")).Right <= Edges(shell.Find<Button>("FullScreenFavorite")).Left, $"{width}");
             var slider = Edges(shell.Find<Grid>("FullScreenVolume").Children.OfType<Slider>().Single());
             var (before, after) = (Icon("FullScreenMute").Left - Icon("FullScreenRepeat").Right, Icon("CanvasMenu").Left - slider.Right);
             Assert.True(Math.Abs(before - after) <= 2 && after >= 8 && slider.Right - slider.Left >= 40, $"{width}: {before} / {after}, {slider}");

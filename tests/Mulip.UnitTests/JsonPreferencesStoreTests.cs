@@ -1,4 +1,5 @@
 using Mulip.Application.Preferences;
+using Mulip.Core.Playback;
 using Mulip.Core.Preferences;
 using Mulip.Infrastructure.Preferences;
 using Mulip.Infrastructure.Storage;
@@ -151,6 +152,21 @@ public sealed class JsonPreferencesStoreTests : IDisposable
         var reopened = new PreferencesService(_store, TimeProvider.System);
         await reopened.LoadAsync(Token);
         Assert.False(reopened.Current.ClosesToTray);
+    }
+
+    /// <summary>Eşitleme 1.1.1'de kapalı başlar; eski sürümün kendi yazdığı "açık" kapanır, kullanıcının seçtiği kalır.</summary>
+    [Fact]
+    public async Task Loudness_starts_off_unless_the_user_chose_it()
+    {
+        await WriteSettings("""{ "schemaVersion": 1, "preferences": { "audio": { "crossfadeSeconds": 4, "normalization": "Track" }, "changedAt": { "Audio.CrossfadeSeconds": "2026-12-20T10:00:00+00:00" } } }""");
+        var service = new PreferencesService(_store, TimeProvider.System);
+        await service.LoadAsync(Token);
+        Assert.Equal((NormalizationMode.Off, 4), (service.Current.Audio.Normalization, service.Current.Audio.CrossfadeSeconds));
+
+        await service.UpdateAsync(current => current with { Audio = current.Audio with { Normalization = NormalizationMode.Track } });
+        var reopened = new PreferencesService(_store, TimeProvider.System);
+        await reopened.LoadAsync(Token);
+        Assert.Equal(NormalizationMode.Track, reopened.Current.Audio.Normalization);
     }
 
     private async Task WriteSettings(string content)

@@ -221,6 +221,11 @@ public sealed partial class PlayerViewModel : ObservableObject, IDisposable
 
     public bool ReducesMotion => _preferences.Current.ReduceMotion;
 
+    /// <summary>Tam ekran oynatıcı bütün ekranı mı, yalnız pencereyi mi kaplar.</summary>
+    public bool UsesWholeScreen => _preferences.Current.UsesWholeScreen;
+
+    public bool HidesPointer => _preferences.Current.HidesPointer;
+
     public void Dispose()
     {
         _timer.Stop();

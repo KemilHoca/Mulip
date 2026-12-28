@@ -141,6 +141,30 @@ public sealed class OrganizationUiTests : IDisposable
         await WaitForImagesAsync();
         shell.Capture("album-sayfasi");
 
+        // Şarkılar başka sıralarda da görünür; albümün kendi sırası ve diskleri saklı kalır (1.1.1, 15. madde).
+        var album = page.List.Songs.Select(song => song.Title).ToList();
+        var sort = shell.Find<ComboBox>("CollectionSongSort");
+        Assert.Equal(["Albüm sırası", "Şarkı adı", "Sanatçı", "Süre", "Son eklenen"], page.Sorts.Select(choice => choice.Label));
+        sort.SelectedIndex = 1;
+        shell.Settle();
+        Assert.Equal(album.Order(StringComparer.CurrentCulture), page.List.Songs.Select(song => song.Title));
+        Assert.False(page.List.CanArrange);
+        Assert.DoesNotContain("Disk 2", shell.VisibleTexts());
+        shell.Capture("album-ada-gore");
+        sort.SelectedIndex = 3;
+
+        // Çalma listesinin seçimi ayrıdır; albümün "Süre" seçimi onu etkilemez.
+        Open(shell, AppPage.Playlists);
+        shell.Click(Card(shell, "Akşam Listesi"));
+        Assert.Equal("Özel sıra", page.SelectedSort!.Label);
+        Open(shell, AppPage.Albums);
+        shell.Click(Card(shell, "Yol Albümü"));
+        Assert.Equal("Süre", page.SelectedSort!.Label);
+        shell.Find<ComboBox>("CollectionSongSort").SelectedIndex = 0;
+        shell.Settle();
+        Assert.Equal(album, page.List.Songs.Select(song => song.Title));
+        Assert.Contains("Disk 2", shell.VisibleTexts());
+
         shell.Click("PlayAll");
         Assert.True(shell.Player.IsPlaying);
         Assert.Equal(
@@ -158,10 +182,10 @@ public sealed class OrganizationUiTests : IDisposable
         Assert.Equal(original, page.List.Songs.Select(song => song.Title));
         shell.Capture("liste-sayfasi");
 
-        shell.Find<ComboBox>("PlaylistSort").SelectedIndex = 1;
+        shell.Find<ComboBox>("CollectionSongSort").SelectedIndex = 1;
         Assert.Equal(original.Order(StringComparer.CurrentCulture), page.List.Songs.Select(song => song.Title));
         Assert.False(page.List.CanArrange);
-        shell.Find<ComboBox>("PlaylistSort").SelectedIndex = 0;
+        shell.Find<ComboBox>("CollectionSongSort").SelectedIndex = 0;
         Assert.Equal(original, page.List.Songs.Select(song => song.Title));
 
         page.List.Select(page.List.Songs[3].Id);

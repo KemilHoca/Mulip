@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using Avalonia;
+using Avalonia.Animation.Easings;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Shapes;
@@ -7,6 +8,8 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Rendering.Composition;
+using Avalonia.Rendering.Composition.Animations;
 using Avalonia.VisualTree;
 
 namespace Mulip.Desktop.Views;
@@ -31,6 +34,15 @@ public sealed class AutoScroller
 
     /// <summary>Bundan uzun basılı tutmak veya daha uzağa sürüklemek "basılı tut" sayılır.</summary>
     private static readonly TimeSpan HoldTime = TimeSpan.FromMilliseconds(400);
+
+    /// <summary>
+    /// Kaydırma adımları düzensiz aralıklarla gelir; listede yeni satır hazırlanırken bir adım 40 ms'yi bulur. Çizim tarafı her
+    /// adımı bu süreye yayar ve arada kalan kareleri kendisi doldurur (1.1.1, 14. madde).
+    /// </summary>
+    private static readonly TimeSpan Smoothing = TimeSpan.FromMilliseconds(40);
+
+    /// <summary>Yayılan hareket hedefin biraz gerisindedir; satırlar görünen alanın bu kadar dışında da hazır tutulur.</summary>
+    private const double RowsKept = 0.25;
 
     private readonly Window _window;
     private ScrollViewer? _scroller;
@@ -73,6 +85,7 @@ public sealed class AutoScroller
         _origin = _pointer = e.GetPosition(_window);
         _pressedAt = _lastFrame = Stopwatch.GetTimestamp();
         _hasDragged = false;
+        SetSmooth(scroller, true);
         ShowMark(CanScroll(scroller, vertical: false), CanScroll(scroller, vertical: true));
         _window.RequestAnimationFrame(_ => Step());
         e.Handled = true;
@@ -127,6 +140,34 @@ public sealed class AutoScroller
         _window.RequestAnimationFrame(_ => Step());
     }
 
+    /// <summary>İçeriğin yer değiştirmesini çizim tarafında yumuşatır veya bunu kaldırır; tekerlek ve çubuk etkilenmez.</summary>
+    internal static void SetSmooth(ScrollViewer scroller, bool isSmooth)
+    {
+        if (scroller.Presenter?.Child is not { } content || ElementComposition.GetElementVisual(content) is not { } visual)
+        {
+            return;
+        }
+
+        if (content.GetSelfAndVisualDescendants().OfType<VirtualizingStackPanel>().FirstOrDefault() is { } rows)
+        {
+            rows.CacheLength = isSmooth ? RowsKept : 0;
+        }
+
+        if (!isSmooth)
+        {
+            visual.ImplicitAnimations = null;
+            return;
+        }
+
+        var move = visual.Compositor.CreateVector3DKeyFrameAnimation();
+        move.Target = "Offset";
+        move.Duration = Smoothing;
+        move.InsertExpressionKeyFrame(1, "this.FinalValue", new LinearEasing());
+        var animations = visual.Compositor.CreateImplicitAnimationCollection();
+        animations["Offset"] = move;
+        visual.ImplicitAnimations = animations;
+    }
+
     private static double SpeedOf(double distance)
     {
         var beyond = Math.Abs(distance) - DeadZone;
@@ -140,6 +181,7 @@ public sealed class AutoScroller
             return;
         }
 
+        SetSmooth(_scroller, false);
         _scroller = null;
         _window.Cursor = null;
         if (_mark is { } mark && OverlayLayer.GetOverlayLayer(_window) is { } layer)

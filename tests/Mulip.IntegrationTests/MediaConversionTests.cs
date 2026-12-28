@@ -214,6 +214,31 @@ public sealed class MediaConversionTests : IDisposable
         Assert.Equal(0, result.GetPixel(250, 100).Red + result.GetPixel(250, 100).Green + result.GetPixel(250, 100).Blue, 6.0);
     }
 
+    /// <summary>1.1.1, 10. madde: büyük görsel uzun kenarı 1200 piksel olacak kadar küçülür, küçük olan büyütülmez.</summary>
+    [Theory]
+    [InlineData(5000, 5000, 1200, 1200)]
+    [InlineData(1500, 3000, 600, 1200)]
+    [InlineData(1201, 800, 1200, 799)]
+    [InlineData(1200, 1200, 1200, 1200)]
+    [InlineData(640, 480, 640, 480)]
+    public void Large_artwork_is_made_smaller(int width, int height, int expectedWidth, int expectedHeight)
+    {
+        using var bitmap = new SKBitmap(width, height, SKColorType.Rgba8888, SKAlphaType.Opaque);
+        using (var canvas = new SKCanvas(bitmap))
+        {
+            canvas.Clear(SKColors.White);
+            canvas.DrawRect(0, 0, width / 2f, height, new SKPaint { Color = SKColors.Blue });
+        }
+
+        using var encoded = bitmap.Encode(SKEncodedImageFormat.Png, 100);
+        using var result = SKBitmap.Decode(new ArtworkProcessor().ToJpeg(encoded.ToArray()));
+
+        // Görüntü kırpılmaz ve kaymaz: renklerin sınırı tam ortada kalır.
+        Assert.Equal((expectedWidth, expectedHeight), (result.Width, result.Height));
+        Assert.InRange(result.GetPixel((expectedWidth / 2) - 12, expectedHeight / 2).Red, 0, 12);
+        Assert.InRange(result.GetPixel((expectedWidth / 2) + 12, expectedHeight / 2).Red, 243, 255);
+    }
+
     [Fact]
     public void Unreadable_artwork_is_ignored() => Assert.Null(new ArtworkProcessor().ToJpeg([1, 2, 3, 4]));
 

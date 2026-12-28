@@ -5,15 +5,15 @@ Türkçe açıklaması olan önemli fonksiyonların listesi. Bu dosyayı VS Code
 > Bu dosya `tools/fonksiyon-dizini.ps1` ile otomatik oluşturulur; elle düzenlemeyin. Kod değişip bağlantılar birkaç satır kayarsa betiği yeniden çalıştırın:
 > `powershell -ExecutionPolicy Bypass -File tools/fonksiyon-dizini.ps1`
 
-Toplam **823** fonksiyon.
+Toplam **832** fonksiyon.
 
 ## İçindekiler
 
-- [Mulip.Desktop](#mulipdesktop) — Arayüz (ekranlar ve düğmelerin arkasındaki işler) (298)
+- [Mulip.Desktop](#mulipdesktop) — Arayüz (ekranlar ve düğmelerin arkasındaki işler) (303)
 - [Mulip.Application](#mulipapplication) — Uygulama mantığı (kütüphane, oynatma, hesaplar, içe aktarma) (307)
 - [Mulip.Core](#mulipcore) — Çekirdek (temel kurallar ve veri yapıları) (31)
-- [Mulip.Infrastructure](#mulipinfrastructure) — Altyapı (dosyalar, şifreleme, ses ve video) (180)
-- [Mulip.Platform](#mulipplatform) — İşletim sistemi (Windows, Linux ve macOS bağlantıları) (7)
+- [Mulip.Infrastructure](#mulipinfrastructure) — Altyapı (dosyalar, şifreleme, ses ve video) (181)
+- [Mulip.Platform](#mulipplatform) — İşletim sistemi (Windows, Linux ve macOS bağlantıları) (10)
 
 ## Mulip.Desktop
 
@@ -38,9 +38,9 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 
 ### [Services/AppIcon.cs](../src/Mulip.Desktop/Services/AppIcon.cs)
 
-- [**static**](../src/Mulip.Desktop/Services/AppIcon.cs#L21) — Son çizilen simge; aynı renk yeniden istenince baştan çizilmez.
-- [**Create**](../src/Mulip.Desktop/Services/AppIcon.cs#L24) — Varsayılan renkte hazır dosya kullanılır; öteki renkler çizilir.
-- [**Draw**](../src/Mulip.Desktop/Services/AppIcon.cs#L40) — Her boyu ayrı çizilmiş .ico; işletim sistemi küçük boyu büyüğünden küçültmez.
+- [**static**](../src/Mulip.Desktop/Services/AppIcon.cs#L25) — Son çizilen simge; aynı renk yeniden istenince baştan çizilmez.
+- [**Create**](../src/Mulip.Desktop/Services/AppIcon.cs#L28) — Varsayılan renkte hazır dosya kullanılır; öteki renkler çizilir.
+- [**Draw**](../src/Mulip.Desktop/Services/AppIcon.cs#L44) — Her boyu ayrı çizilmiş .ico; işletim sistemi küçük boyu büyüğünden küçültmez.
 
 ### [Services/BackupFlow.cs](../src/Mulip.Desktop/Services/BackupFlow.cs)
 
@@ -118,9 +118,9 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 
 ### [Services/SystemIntegration.cs](../src/Mulip.Desktop/Services/SystemIntegration.cs)
 
-- [**Handle**](../src/Mulip.Desktop/Services/SystemIntegration.cs#L95) — Video açıkken medya tuşları onu yönetir.
-- [**OnClosing**](../src/Mulip.Desktop/Services/SystemIntegration.cs#L120) — X düğmesi, kullanıcı seçtiyse tepsiye küçültür. Bilgisayar kapanırken pencere her zaman kapanır.
-- [**CloseToTrayItem**](../src/Mulip.Desktop/Services/SystemIntegration.cs#L271) — "X ile tepsiye küçült": işareti kaldırınca Ayarlar'daki seçenek kapanır, simge kalkar ve pencere açılır (23.12.2026, 10. madde).
+- [**Handle**](../src/Mulip.Desktop/Services/SystemIntegration.cs#L101) — Video açıkken medya tuşları onu yönetir.
+- [**OnClosing**](../src/Mulip.Desktop/Services/SystemIntegration.cs#L126) — X düğmesi, kullanıcı seçtiyse tepsiye küçültür. Bilgisayar kapanırken pencere her zaman kapanır.
+- [**CloseToTrayItem**](../src/Mulip.Desktop/Services/SystemIntegration.cs#L277) — "X ile tepsiye küçült": işareti kaldırınca Ayarlar'daki seçenek kapanır, simge kalkar ve pencere açılır (23.12.2026, 10. madde).
 
 ### [Services/ThemeService.cs](../src/Mulip.Desktop/Services/ThemeService.cs)
 
@@ -199,8 +199,8 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 ### [ViewModels/DetailPages.cs](../src/Mulip.Desktop/ViewModels/DetailPages.cs)
 
 - [**TogglePlayback**](../src/Mulip.Desktop/ViewModels/DetailPages.cs#L102) — Kapaktaki hoparlör: bu sayfanın listesi çalarken duraklatır veya sürdürür.
-- [**Reveal**](../src/Mulip.Desktop/ViewModels/DetailPages.cs#L252) — Şarkının satırına gider; açık sekmede yoksa bütün şarkılara geçer.
-- [**ChangePhotoAsync**](../src/Mulip.Desktop/ViewModels/DetailPages.cs#L282) — Yeni ana fotoğraf; eskisi Çöp Kutusu'na gider.
+- [**Reveal**](../src/Mulip.Desktop/ViewModels/DetailPages.cs#L276) — Şarkının satırına gider; açık sekmede yoksa bütün şarkılara geçer.
+- [**ChangePhotoAsync**](../src/Mulip.Desktop/ViewModels/DetailPages.cs#L306) — Yeni ana fotoğraf; eskisi Çöp Kutusu'na gider.
 
 ### [ViewModels/DialogViewModel.cs](../src/Mulip.Desktop/ViewModels/DialogViewModel.cs)
 
@@ -308,12 +308,12 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 
 ### [ViewModels/PlayerViewModel.cs](../src/Mulip.Desktop/ViewModels/PlayerViewModel.cs)
 
-- [**Tick**](../src/Mulip.Desktop/ViewModels/PlayerViewModel.cs#L234) — Testler zamanlayıcıyı beklemeden ilerletir.
-- [**Handle**](../src/Mulip.Desktop/ViewModels/PlayerViewModel.cs#L241) — Medya tuşları ve sistemin medya kutusu.
-- [**RebuildMix**](../src/Mulip.Desktop/ViewModels/PlayerViewModel.cs#L279) — Çalan şarkı ve elle eklenenler yerinde kalır, gerisi yeniden seçilir.
-- [**SeekBy**](../src/Mulip.Desktop/ViewModels/PlayerViewModel.cs#L295) — Klavyeyle ileri veya geri sarar.
-- [**MoveQueueItem**](../src/Mulip.Desktop/ViewModels/PlayerViewModel.cs#L326) — Satır önce ekranda yerinde kaydırılır; liste yeniden kurulsaydı sürüklenen satır elden kaçardı. Çalan şarkı hep en başta kalır: kendisi taşınmaz, önüne de şarkı konmaz.
-- [**OpenSong**](../src/Mulip.Desktop/ViewModels/PlayerViewModel.cs#L373) — Çalan şarkının sayfasını açar.
+- [**Tick**](../src/Mulip.Desktop/ViewModels/PlayerViewModel.cs#L239) — Testler zamanlayıcıyı beklemeden ilerletir.
+- [**Handle**](../src/Mulip.Desktop/ViewModels/PlayerViewModel.cs#L246) — Medya tuşları ve sistemin medya kutusu.
+- [**RebuildMix**](../src/Mulip.Desktop/ViewModels/PlayerViewModel.cs#L284) — Çalan şarkı ve elle eklenenler yerinde kalır, gerisi yeniden seçilir.
+- [**SeekBy**](../src/Mulip.Desktop/ViewModels/PlayerViewModel.cs#L300) — Klavyeyle ileri veya geri sarar.
+- [**MoveQueueItem**](../src/Mulip.Desktop/ViewModels/PlayerViewModel.cs#L331) — Satır önce ekranda yerinde kaydırılır; liste yeniden kurulsaydı sürüklenen satır elden kaçardı. Çalan şarkı hep en başta kalır: kendisi taşınmaz, önüne de şarkı konmaz.
+- [**OpenSong**](../src/Mulip.Desktop/ViewModels/PlayerViewModel.cs#L378) — Çalan şarkının sayfasını açar.
 
 ### [ViewModels/ProfilePickerViewModel.cs](../src/Mulip.Desktop/ViewModels/ProfilePickerViewModel.cs)
 
@@ -405,9 +405,10 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 
 ### [Views/AutoScroller.cs](../src/Mulip.Desktop/Views/AutoScroller.cs)
 
-- [**Step**](../src/Mulip.Desktop/Views/AutoScroller.cs#L111) — Her ekran karesinde, geçen süre ve farenin uzaklığı kadar kaydırır.
-- [**ScrollerUnder**](../src/Mulip.Desktop/Views/AutoScroller.cs#L154) — Basılan yerin içindeki, gerçekten kayabilen en yakın kaydırma alanı.
-- [**ShowMark**](../src/Mulip.Desktop/Views/AutoScroller.cs#L163) — Basılan yere, kayabilen yönleri gösteren yuvarlak işaret koyar.
+- [**Step**](../src/Mulip.Desktop/Views/AutoScroller.cs#L124) — Her ekran karesinde, geçen süre ve farenin uzaklığı kadar kaydırır.
+- [**SetSmooth**](../src/Mulip.Desktop/Views/AutoScroller.cs#L144) — İçeriğin yer değiştirmesini çizim tarafında yumuşatır veya bunu kaldırır; tekerlek ve çubuk etkilenmez.
+- [**ScrollerUnder**](../src/Mulip.Desktop/Views/AutoScroller.cs#L196) — Basılan yerin içindeki, gerçekten kayabilen en yakın kaydırma alanı.
+- [**ShowMark**](../src/Mulip.Desktop/Views/AutoScroller.cs#L205) — Basılan yere, kayabilen yönleri gösteren yuvarlak işaret koyar.
 
 ### [Views/CardGridView.axaml.cs](../src/Mulip.Desktop/Views/CardGridView.axaml.cs)
 
@@ -433,7 +434,8 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 
 ### [Views/FullScreenPlayerView.axaml.cs](../src/Mulip.Desktop/Views/FullScreenPlayerView.axaml.cs)
 
-- [**PlaceStage**](../src/Mulip.Desktop/Views/FullScreenPlayerView.axaml.cs#L62) — Sözler ve sıra hep aynı genişliktedir ve kapağa aynı uzaklıkta durur (22.12.2026, 11. madde); genişlikleri ekranla büyür. İki yana, panel kadar eşit boşluk verir: içerik ortada kalır, geniş ekranda hiçbir şey kaymaz. Dar ekranda önce paneller sınırlarına kadar daralır, ancak ondan sonra kapak küçülür (özellik turu 2, 1. madde); kapak ve yazılar panellerin altında kalmaz.
+- [**OnPointerSeen**](../src/Mulip.Desktop/Views/FullScreenPlayerView.axaml.cs#L69) — Altındaki yazı değişince de "fare oynadı" bildirilir; yalnız yeri gerçekten değişen fare imleci gösterir.
+- [**PlaceStage**](../src/Mulip.Desktop/Views/FullScreenPlayerView.axaml.cs#L109) — Sözler ve sıra hep aynı genişliktedir ve kapağa aynı uzaklıkta durur (22.12.2026, 11. madde); genişlikleri ekranla büyür. İki yana, panel kadar eşit boşluk verir: içerik ortada kalır, geniş ekranda hiçbir şey kaymaz. Dar ekranda önce paneller sınırlarına kadar daralır, ancak ondan sonra kapak küçülür (özellik turu 2, 1. madde); kapak ve yazılar panellerin altında kalmaz.
 
 ### [Views/GenreGraphView.cs](../src/Mulip.Desktop/Views/GenreGraphView.cs)
 
@@ -562,11 +564,14 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 
 ### [Views/ShellView.axaml.cs](../src/Mulip.Desktop/Views/ShellView.axaml.cs)
 
-- [**OnWindowKeyDown**](../src/Mulip.Desktop/Views/ShellView.axaml.cs#L116) — Hiçbir denetim seçili değilken tuşlar pencereye gider; kısayollar o zaman da çalışır.
-- [**OnKeyDown**](../src/Mulip.Desktop/Views/ShellView.axaml.cs#L125) — Esc tam ekrandan çıkar; geri al, ara ve yardım kısayolları. Yazı alanları kendi tuşlarını önce kullanır.
-- [**OnPreviewPointerPressed**](../src/Mulip.Desktop/Views/ShellView.axaml.cs#L170) — Farenin geri ve ileri tuşları, tarayıcıdaki gibi (özellik turu 2, 21. madde).
-- [**OnNavigationKey**](../src/Mulip.Desktop/Views/ShellView.axaml.cs#L183) — Alt + Sol/Sağ (macOS'ta Cmd) ve klavyenin geri/ileri tuşları. macOS'ta Cmd + ok yazı alanının başına ve sonuna gider. Üstte bir kutu açıkken sayfa değişmez.
-- [**OnPreviewKeyDown**](../src/Mulip.Desktop/Views/ShellView.axaml.cs#L207) — Boşluk her yerde yalnız oynatır/duraklatır (özellik turu 2, 10. madde): odaktaki düğmeye basmaz, düğmeler Enter ile çalışır. Yazı alanında boşluk yazılır; çoklu seçim yapılan içe aktarma listesinde satır seçer.
+- [**OnWindowKeyDown**](../src/Mulip.Desktop/Views/ShellView.axaml.cs#L118) — Hiçbir denetim seçili değilken tuşlar pencereye gider; kısayollar o zaman da çalışır.
+- [**OnKeyDown**](../src/Mulip.Desktop/Views/ShellView.axaml.cs#L127) — Esc tam ekrandan çıkar; geri al, ara ve yardım kısayolları. Yazı alanları kendi tuşlarını önce kullanır.
+- [**OnPreviewPointerPressed**](../src/Mulip.Desktop/Views/ShellView.axaml.cs#L172) — Farenin geri ve ileri tuşları, tarayıcıdaki gibi (özellik turu 2, 21. madde).
+- [**OnPointerPressedAnywhere**](../src/Mulip.Desktop/Views/ShellView.axaml.cs#L186) — Boş bir yere tıklamak listelerdeki seçimi bırakır (1.1.1, 8. madde). Düğmeler, yazı alanları, satırlar, kaydırma çubukları, sütun başlığı ve oynatıcı çubuğu boş yer değildir. İçe aktarmada seçim düzenleme bölümünü belirlediği için korunur.
+- [**OnNavigationKey**](../src/Mulip.Desktop/Views/ShellView.axaml.cs#L206) — Alt + Sol/Sağ (macOS'ta Cmd) ve klavyenin geri/ileri tuşları. macOS'ta Cmd + ok yazı alanının başına ve sonuna gider. Üstte bir kutu açıkken sayfa değişmez.
+- [**OnPreviewKeyDown**](../src/Mulip.Desktop/Views/ShellView.axaml.cs#L230) — Boşluk her yerde yalnız oynatır/duraklatır (özellik turu 2, 10. madde): odaktaki düğmeye basmaz, düğmeler Enter ile çalışır. Yazı alanında boşluk yazılır; çoklu seçim yapılan içe aktarma listesinde satır seçer.
+- [**UpdateFullScreen**](../src/Mulip.Desktop/Views/ShellView.axaml.cs#L309) — Video her zaman, müzik ise ayar açıkken bütün ekranı kaplar. Ayar kapalıyken oynatıcı pencerenin içinde açılır ve pencerenin durumu değişmez.
+- [**FocusPlayButton**](../src/Mulip.Desktop/Views/ShellView.axaml.cs#L324) — Odak, ekrandaki karşılık gelen düğmeye geçer; klavye kullanan kişi yerini kaybetmez.
 
 ### [Views/ShellView.Shortcuts.cs](../src/Mulip.Desktop/Views/ShellView.Shortcuts.cs)
 
@@ -1064,8 +1069,8 @@ _Uygulama mantığı (kütüphane, oynatma, hesaplar, içe aktarma)_
 
 ### [Preferences/PreferencesService.cs](../src/Mulip.Application/Preferences/PreferencesService.cs)
 
-- [**UpdateAsync**](../src/Mulip.Application/Preferences/PreferencesService.cs#L46) — Değişikliği hemen uygular, sonra kaydeder. Kayıt başarısız olursa değişiklik bu oturumda geçerli kalır ve `Problem` üzerinden bildirilir.
-- [**WithTrayDefault**](../src/Mulip.Application/Preferences/PreferencesService.cs#L88) — Tepsiye küçültme eskiden kapalı başlıyordu ve dosyaya öyle yazıldı. Değişme zamanı yoksa bunu kullanıcı seçmemiştir ve yeni varsayılan geçerli olur; kullanıcının kapattığı ayar kapalı kalır.
+- [**UpdateAsync**](../src/Mulip.Application/Preferences/PreferencesService.cs#L47) — Değişikliği hemen uygular, sonra kaydeder. Kayıt başarısız olursa değişiklik bu oturumda geçerli kalır ve `Problem` üzerinden bildirilir.
+- [**WithNewDefaults**](../src/Mulip.Application/Preferences/PreferencesService.cs#L89) — Tepsiye küçültme eskiden kapalı, ses düzeyi eşitleme (1.1.1'den önce) açık başlıyordu ve dosyaya öyle yazıldı. Değişme zamanı yoksa bunu kullanıcı seçmemiştir ve yeni varsayılan geçerli olur; kullanıcının seçtiği ayar olduğu gibi kalır.
 
 ### [Preferences/SettingFields.cs](../src/Mulip.Application/Preferences/SettingFields.cs)
 
@@ -1402,6 +1407,10 @@ _Altyapı (dosyalar, şifreleme, ses ve video)_
 - [**LoadPreviousAsync**](../src/Mulip.Infrastructure/Library/JsonLibraryRepository.cs#L82) — Kurtarma için saklanan önceki geçerli sürümü okur; yoksa veya o da bozuksa null döner.
 - [**ReplaceCorruptAsync**](../src/Mulip.Infrastructure/Library/JsonLibraryRepository.cs#L96) — Bozuk dosyanın tarihli kopyasını alır, sonra yeni veriyi yazar. Kopya alınamazsa bozuk dosyaya dokunulmaz.
 
+### [Media/ArtworkProcessor.cs](../src/Mulip.Infrastructure/Media/ArtworkProcessor.cs)
+
+- [**Shrink**](../src/Mulip.Infrastructure/Media/ArtworkProcessor.cs#L60) — Önce tam yarıya indirerek yaklaşır, kalanını keskin süzgeçle küçültür; tek adımda ince çizgiler kırılırdı.
+
 ### [Media/AsfHeader.cs](../src/Mulip.Infrastructure/Media/AsfHeader.cs)
 
 - [**UpdateFileSize**](../src/Mulip.Infrastructure/Media/AsfHeader.cs#L23) — Etiketler yazıldıktan sonra WMA başlığındaki dosya boyutunu düzeltir; sese ve etiketlere dokunmaz.
@@ -1531,8 +1540,8 @@ _Altyapı (dosyalar, şifreleme, ses ve video)_
 
 ### [Security/EncryptedMedia.cs](../src/Mulip.Infrastructure/Security/EncryptedMedia.cs)
 
-- [**OpenRead**](../src/Mulip.Infrastructure/Security/EncryptedMedia.cs#L47) — Çözülmüş içeriği diske yazmadan, ileri sarılabilir akış olarak açar.
-- [**ContentTypeOf**](../src/Mulip.Infrastructure/Security/EncryptedMedia.cs#L74) — Diskteki biçimin parçasıdır; değiştirilirse eski dosyalar açılmaz.
+- [**OpenRead**](../src/Mulip.Infrastructure/Security/EncryptedMedia.cs#L46) — Çözülmüş içeriği diske yazmadan, ileri sarılabilir akış olarak açar.
+- [**ContentTypeOf**](../src/Mulip.Infrastructure/Security/EncryptedMedia.cs#L73) — Diskteki biçimin parçasıdır; değiştirilirse eski dosyalar açılmaz.
 
 ### [Security/KeyEnvelope.cs](../src/Mulip.Infrastructure/Security/KeyEnvelope.cs)
 
@@ -1594,10 +1603,22 @@ _İşletim sistemi (Windows, Linux ve macOS bağlantıları)_
 
 - [**SecKeychainFindGenericPassword**](../src/Mulip.Platform/MacSecureKeyStore.cs#L101) — Parolayı istemeden yalnız kaydı bulur.
 
+### [PlatformServices.cs](../src/Mulip.Platform/PlatformServices.cs)
+
+- [**ShowWindowIconInTaskbar**](../src/Mulip.Platform/PlatformServices.cs#L69) — Windows'un görev çubuğunda pencerenin kendi simgesi görünür. Öteki sistemlerde gerekmez.
+
 ### [UnixSingleInstance.cs](../src/Mulip.Platform/UnixSingleInstance.cs)
 
 - [**TrySignal**](../src/Mulip.Platform/UnixSingleInstance.cs#L73) — Bağlantı kurulması yetmez: kanal tam o anda yenileniyorsa haber kaybolur. Yanıt gelene kadar yeniden denenir.
 
+### [WindowsMediaControls.cs](../src/Mulip.Platform/WindowsMediaControls.cs)
+
+- [**CreateWindow**](../src/Mulip.Platform/WindowsMediaControls.cs#L53) — Pencere hiç gösterilmez; Mulip kapanınca Windows onu da kaldırır.
+
 ### [WindowsSecureKeyStore.cs](../src/Mulip.Platform/WindowsSecureKeyStore.cs)
 
 - [**Entropy**](../src/Mulip.Platform/WindowsSecureKeyStore.cs#L67) — Bir sırrın dosyası başka bir sırrın adıyla kullanılamasın.
+
+### [WindowsTaskbar.cs](../src/Mulip.Platform/WindowsTaskbar.cs)
+
+- [**ShowWindowIcon**](../src/Mulip.Platform/WindowsTaskbar.cs#L21) — Başarısız olursa yalnız simge eskisi gibi kalır.

@@ -1,4 +1,5 @@
 #if WINDOWS
+using System.Runtime.InteropServices;
 using Mulip.Application.Playback;
 using Windows.Media;
 using Windows.Storage;
@@ -7,7 +8,7 @@ using Windows.Storage.Streams;
 namespace Mulip.Platform;
 
 /// <summary>Windows'un medya kutusu (System Media Transport Controls).</summary>
-internal sealed class WindowsMediaControls : ISystemMediaControls
+internal sealed partial class WindowsMediaControls : ISystemMediaControls
 {
     /// <summary>Windows konumu kendisi ilerletir; bundan küçük farklar yeniden bildirilmez.</summary>
     private static readonly TimeSpan PositionTolerance = TimeSpan.FromSeconds(2);
@@ -23,7 +24,10 @@ internal sealed class WindowsMediaControls : ISystemMediaControls
 
     public void Attach(nint window)
     {
-        _controls = SystemMediaTransportControlsInterop.GetForWindow(window);
+        // Kutudaki ad ve simge, verilen pencerenin kimliğinden bulunur. Asıl pencerenin kimliği görev çubuğu için ayrıdır
+        // (WindowsTaskbar) ve kutuda "Bilinmeyen uygulama" yazdırır; görünmeyen ayrı pencerede kısayolun adı ve simgesi çıkar.
+        var own = CreateWindow(0, "STATIC", "Mulip", 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        _controls = SystemMediaTransportControlsInterop.GetForWindow(own != 0 ? own : window);
         _controls.IsEnabled = false;
         _controls.IsPlayEnabled = _controls.IsPauseEnabled = _controls.IsPreviousEnabled = true;
         _controls.ButtonPressed += (_, e) =>
@@ -43,6 +47,11 @@ internal sealed class WindowsMediaControls : ISystemMediaControls
         };
         _controls.PlaybackPositionChangeRequested += (_, e) => SeekRequested?.Invoke(this, e.RequestedPlaybackPosition);
     }
+
+    /// <summary>Pencere hiç gösterilmez; Mulip kapanınca Windows onu da kaldırır.</summary>
+    [LibraryImport("user32.dll", EntryPoint = "CreateWindowExW", StringMarshalling = StringMarshalling.Utf16)]
+    private static partial nint CreateWindow(
+        uint extendedStyle, string type, string name, uint style, int x, int y, int width, int height, nint parent, nint menu, nint instance, nint parameter);
 
     public void Show(MediaDisplay? display)
     {
