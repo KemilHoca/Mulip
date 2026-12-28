@@ -7,7 +7,7 @@ Bu dosya, son Windows kurulum paketinden (`Mulip-0.12.0-windows-x64-kurulum.exe`
 - Şifreli hesaplara artık müzik, video ve Canvas eklenir; oynatma, ileri sarma, dışa aktarma, yedekleme, birleştirme, taşıma ve silme çalışır.
 - Müzik ve video diske hiçbir zaman şifresiz yazılmaz. Google'ın yayımlanmış Tink biçimi (AES-256-GCM) kullanılır; dosya parça parça bellekte çözülür.
 - İlk müzik eklenince hesap yeni biçime geçer ve eski sürümler onu açmaz. Ekran bunu önceden söyler.
-- Şifreleme bağımsız bir uzman tarafından incelenmedi; ekran bunu ve asıl dosyaların silinmemesi gerektiğini yazar.
+- Ekran, eklenen müzik ve videoların asıl dosyalarının silinmemesi gerektiğini yazar.
 - 1.1.0 sürümünde yayımlanacak, şu an deneme aşamasında.
 - Düzeltme: yedek alınırken hesabın diski çıkarsa eksik yedek başarılı görünmez, işlem başarısız olur.
 

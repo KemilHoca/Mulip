@@ -2,7 +2,7 @@
 ## Account or demo?
 The demo has no password and comes with sample songs. Its data is not encrypted; it is for trying things out.
 An encrypted account is protected by a password and its data is encrypted on disk. In an unencrypted account the password is optional and the files are readable on the computer. Accounts cannot see each other's data.
-You can add your own music and videos to every account and to the demo. The encryption has not been reviewed by an independent expert; do not delete the original files.
+You can add your own music and videos to every account and to the demo. Do not delete the original files.
 When the first music or video is added to an encrypted account, or it is merged with a backup that contains music, the account changes to a new format. Mulip 1.0.1 and older versions can no longer open it.
 ## Creating an account
 1. Choose Create New Account on the welcome screen. The Main Colour Palette button at the bottom of the screen lets you pick the theme and accent colour and save a custom colour. Your account opens with that choice.

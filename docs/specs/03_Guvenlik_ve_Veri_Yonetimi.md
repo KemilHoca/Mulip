@@ -56,7 +56,7 @@ Müzik/video büyük olduğundan komple RAM'e alınmaz. Medya oynatıcı random 
 3. Kodu Claude yazar ve `docs/security/` altındaki listelerle inceler. Kod ayrıca, yazıldığı konuşmayı bilmeyen ayrı bir oturumda incelenir. Bulgular ve sonuçları yazılır.
 4. Google Tink ile iki yönlü uyumluluk, bozma, kesme, yer değiştirme, başka hesaba taşıma, yanlış parola, ani kapanma, dolu disk, ileri sarma ve hız testleri geçer.
 5. Kullanıcı şifreli hesabın bütün davranışlarını yaklaşık 1 hafta dener; kusur kalmaz ve hız kabul edilir.
-6. Claude'un incelemesi bağımsız inceleme sayılmaz. Uygulama, README ve sürüm açıklaması bağımsız inceleme yapılmadığını açıkça yazar ve asıl dosyaların saklanmasını önerir.
+6. Uygulama, README ve sürüm açıklaması asıl dosyaların saklanmasını önerir. Bağımsız inceleme yapılmadığı uyarısı yazılmaz; yapıldığı da iddia edilmez (28.12.2026 kullanıcı kararı).
 
 **Bırakılan aday:** dosya başına DEK ile XChaCha20-Poly1305 kullanılarak bağımsız authenticated chunks. Her blok için 24-byte nonce benzersiz olmalı; AAD en az file UUID, format version, chunk index ve plaintext length'i bağlamalıdır. Beklenen chunk count/total length, authenticated footer veya encrypted/authenticated manifest ile doğrulanmalıdır. Böylece chunk swap/reorder, modify, missing/truncation saptanabilir ve gerekli blok random-access decrypt edilebilir.
 
@@ -128,7 +128,7 @@ Tek JSON dosyası değiştiğinde yalnızca o dosya yeniden şifrelenir. İşlem
 
 Medya ve kayıt tutarlılığı: medya dosyası güvenli şekilde hazır olmadan şarkı kaydı tamamlanmış sayılmaz. Sahipsiz medya veya medya dosyası eksik kayıt kurtarma raporuna girer. İçe aktarma oturumu durumu kalıcı kaydedilir; başarılı kayıtlar korunur, yarım kalan işler kurtarılabilir olmalıdır.
 
-**[TEKNİK KARAR — 16.12.2026]** Şifreli JSON dosyaları yerinde değiştirilmez: yeni dosyalar ve ikinci kopyaları yazılır, kayıt manifest değişince geçerli olur, işlem günlüğü yarım kalan artıkları bulur. Her yazımda yeni DEK üretilir; sarılı DEK manifestte değil dosyanın içindedir. Ayrıntılar ve bağımsız inceleme listesi: `docs/security/Hesap_ve_Sifreli_Depolama_Notlari.md`. Bu karar müzik/video kapsayıcısını kapsamaz.
+**[TEKNİK KARAR — 16.12.2026]** Şifreli JSON dosyaları yerinde değiştirilmez: yeni dosyalar ve ikinci kopyaları yazılır, kayıt manifest değişince geçerli olur, işlem günlüğü yarım kalan artıkları bulur. Her yazımda yeni DEK üretilir; sarılı DEK manifestte değil dosyanın içindedir. Ayrıntılar ve inceleme listesi: `docs/security/Hesap_ve_Sifreli_Depolama_Notlari.md`. Bu karar müzik/video kapsayıcısını kapsamaz.
 
 **[TEKNİK KARAR — 28.12.2026, kullanıcı onaylı] Müzik ve video dosyalarının yazılması.**
 - Sıra: geçici şifreli dosya → diske aktarma → dosyayı diskten çözüp SHA-256 özetini kaynakla karşılaştırma → asıl ad → kütüphane kaydı. Kayıt başarısız olursa dosya silinir. İkinci kopya tutulmaz.

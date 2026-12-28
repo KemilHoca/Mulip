@@ -236,7 +236,7 @@
                                    AutomationProperties.Name="{DynamicResource Str.Create_Name}" />
                           <TextBlock Classes="error" Text="{Binding NameError}"
                                      IsVisible="{Binding NameError, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                          <!-- Belge 01 §3.1 ve 03 §5: işaretli başlar; şifrelemenin bağımsız incelemeden geçmediği açıkça yazar. -->
+                          <!-- Belge 01 §3.1 ve 03 §5: işaretli başlar; asıl dosyaların silinmemesi gerektiği yazar. -->
                           <CheckBox x:Name="EncryptAccount" Margin="0,12,0,0" IsChecked="{Binding Encrypt}">
                             <StackPanel>
                               <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{DynamicResource Str.Create_Encrypt}" />

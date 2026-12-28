@@ -1424,9 +1424,9 @@ Size: {1}
   <data name="Shell_CloseAccount" xml:space="preserve"><value>Close account</value></data>
   <data name="Create_Encrypt" xml:space="preserve"><value>Encrypt the account</value></data>
   <data name="Create_EncryptHint" xml:space="preserve"><value>Your records, music and videos are stored encrypted on disk; nobody can open them without the password.</value></data>
-  <data name="Create_EncryptNote" xml:space="preserve"><value>The encryption has not been reviewed by an independent expert. Do not delete the original files of the music and videos you add.</value></data>
+  <data name="Create_EncryptNote" xml:space="preserve"><value>Do not delete the original files of the music and videos you add.</value></data>
   <data name="Confirm_FirstMediaTitle" xml:space="preserve"><value>Adding music or video to this account for the first time</value></data>
-  <data name="Confirm_FirstMediaText" xml:space="preserve"><value>The account will change to a new format; Mulip 1.0.1 and older versions will no longer open it. The encryption has not been reviewed by an independent expert, so do not delete the original files of what you add.</value></data>
+  <data name="Confirm_FirstMediaText" xml:space="preserve"><value>The account will change to a new format; Mulip 1.0.1 and older versions will no longer open it. Do not delete the original files of what you add.</value></data>
   <data name="Create_PlainNote" xml:space="preserve"><value>This account is not encrypted; your music and records are kept as normal files on your computer.</value></data>
   <data name="Create_StagePlain" xml:space="preserve"><value>Password (optional)</value></data>
   <data name="Plain_AccountIsPlain" xml:space="preserve"><value>This account is not encrypted</value></data>

@@ -60,7 +60,7 @@ Hukuki görüş değildir.
 
 ## 5. Yayın öncesi kapılar
 
-- [ ] Sürüm açıklamasında "Şifreleme bağımsız bir güvenlik incelemesinden geçmedi" yazıyor.
+- [ ] Sürüm açıklamasında eklenen müzik ve videoların asıl dosyalarının saklanması gerektiği yazıyor.
 - [ ] Şifreli müzik içeren sürümde (1.1.0 ve sonrası): Belge 03 §5'teki yayın koşulları tamamlandı ([Hesap notları](security/Hesap_ve_Sifreli_Depolama_Notlari.md), [Yedek biçimi](security/Yedek_Bicimi.md), [Müzik biçimi](security/Sifreli_Muzik_Bicimi.md)).
 - [ ] Paketlerin imzasız olduğu sürüm açıklamasında yazıyor:
   - Windows "Bilinmeyen yayıncı" uyarısı verir: **Ek bilgi > Yine de çalıştır**.

@@ -132,7 +132,7 @@ Akademik çekirdek, nihai ürünün atılacak bir demosu değil; aynı mimari ve
 - Belge 01 §3.1'deki 28.12.2026 kararı; teknik yol Belge 02 §10.4, koşullar Belge 03 §5.
 - Bu aşama sürerken başka yeni özellik eklenmez.
 - Kabul kapısı: Tink ile iki yönlü uyumluluk; bozma, kesme, yer değiştirme ve başka hesaba taşıma; her yazma adımında ani kapanma; diskte tanınabilir şifresiz içerik bulunmaması; çözülen sesin ve görüntünün şifresiz hesaptakiyle aynı olması; 1.0.1'in yeni hesabı açmaması; ayrı oturumda kod incelemesi; kullanıcının yaklaşık 1 haftalık denemesi.
-  - **Yazıldı ve ayrı oturumda incelendi (28.12.2026).** Bulgular, ölçümler ve sınırlar: `docs/security/Sifreli_Muzik_Bicimi.md`. **Açık kalanlar:** kullanıcının denemesi, gerçek elektrik kesintisi ve çıkarılan disk, gerçek Mac ve Linux bilgisayar. Bağımsız uzman incelemesi yapılmadı.
+  - **Yazıldı ve ayrı oturumda incelendi (28.12.2026).** Bulgular, ölçümler ve sınırlar: `docs/security/Sifreli_Muzik_Bicimi.md`. **Açık kalanlar:** kullanıcının denemesi, gerçek elektrik kesintisi ve çıkarılan disk, gerçek Mac ve Linux bilgisayar.
 
 ## 3. Üniversite değerlendirme ölçütleriyle eşleştirme
 
@@ -234,7 +234,7 @@ README; amaç, varsa ekran görüntüleri, gerçekleşen/planlanan olarak ayrıl
 ## 12. Risk kaydı
 
 - **Kapsam ve akademik takvim:** Önce CRUD/JSON/arama/doğrulama dikey dilimi tamamlanır; ileri ürün özellikleri teslimi bloke etmez.
-- **Kripto ve medya:** Rastgele erişimli şifreleme prototipi, seek testleri ve FFmpeg codec/lisans envanteri yayın ön koşuludur. Şifreli medya ayrıca Belge 03 §5'teki yayın koşullarına bağlıdır (23.12.2026). Kalan risk: bağımsız inceleme yapılmadığı için gözden kaçan bir açık kalabilir; bu, kullanıcıya açıkça yazılır.
+- **Kripto ve medya:** Rastgele erişimli şifreleme prototipi, seek testleri ve FFmpeg codec/lisans envanteri yayın ön koşuludur. Şifreli medya ayrıca Belge 03 §5'teki yayın koşullarına bağlıdır (23.12.2026). Kalan risk: gözden kaçan bir açık kalabilir; kullanıcıya asıl dosyalarını saklaması önerilir.
 - **Veri kaybı ve birleştirme:** Atomik yazma, işlem günlüğü, snapshot/rollback, UUID ilişkileri, tombstone ve çakışma raporu zorunludur.
 - **Demo ve platform:** Demo deposu gerçek hesaplardan izole edilir; Windows/Linux/macOS gerçek sistem testleri ve Git kullanıcı kontrolü korunur.
 

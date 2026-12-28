@@ -38,7 +38,7 @@
 - Anahtar yenilenince parolalar aynı kalır, kurtarma anahtarı değişir. Eski yedekler açılmaya ve hesapla birleşmeye devam eder.
 
 **[ONAYLANDI — 18.12.2026, Aşama 13] Şifresiz hesap.**
-- Yeni hesap formunun ilk adımında "Hesabı şifrele" kutusu vardır. 1.1.0'dan beri işaretli gelir; şifrelemenin bağımsız incelemeden geçmediğini ve asıl dosyaların silinmemesi gerektiğini yazar. (1.0'da şifreli hesaba müzik eklenemediği için kutu işaretsiz geliyordu; 24.12.2026 kararı.) Şifresiz yol: ad → parola (isteğe bağlı) → görünüm ve konum; kurtarma anahtarı ve yedekleme parolası yoktur.
+- Yeni hesap formunun ilk adımında "Hesabı şifrele" kutusu vardır. 1.1.0'dan beri işaretli gelir; asıl dosyaların silinmemesi gerektiğini yazar. (1.0'da şifreli hesaba müzik eklenemediği için kutu işaretsiz geliyordu; 24.12.2026 kararı.) Şifresiz yol: ad → parola (isteğe bağlı) → görünüm ve konum; kurtarma anahtarı ve yedekleme parolası yoktur.
 - Şifresiz hesapta müzik, video, görsel, söz ve kayıtlar diskte şifresiz durur; içe aktarma, oynatma ve dışa aktarma tam çalışır.
 - Parola konursa yalnız uygulamada hesabı açarken sorulur, dosyaları korumaz; ekran bunu yazar. Parola koyan bir güvenlik sorusu ve cevabı da girer. "Parolamı unuttum" soruyu gösterir; doğru cevaptan sonra yeni parola konur veya parola kaldırılır. Cevapta büyük/küçük harf ve baştaki/sondaki boşluk fark etmez.
 - Ayarlar'da parola konur, değiştirilir veya kaldırılır; güvenlik sorusu değiştirilir. Yedekleme parolası, kurtarma anahtarı, güvenilir cihazlar ve anahtar yenileme şifresiz hesapta yoktur. Taşıma ve silme şifreli hesapla aynıdır; "Bir daha kullanmayacağım" onayı hesap adıyla, parola varsa parolayla da verilir.

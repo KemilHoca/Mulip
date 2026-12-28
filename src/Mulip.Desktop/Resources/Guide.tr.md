@@ -2,7 +2,7 @@
 ## Hesap mı, demo mu?
 Demo parolasızdır ve örnek şarkılarla gelir. Verileri şifrelenmez; denemek içindir.
 Şifreli hesap parolayla korunur ve verileri diskte şifreli durur. Şifresiz hesapta parola isteğe bağlıdır; dosyalar bilgisayarda açık durur. Hesaplar birbirinin verisini göremez.
-Kendi müziğinizi ve videolarınızı bütün hesaplara ve demo'ya ekleyebilirsiniz. Şifreleme bağımsız bir uzman tarafından incelenmedi; eklediğiniz dosyaların asıllarını silmeyin.
+Kendi müziğinizi ve videolarınızı bütün hesaplara ve demo'ya ekleyebilirsiniz. Eklediğiniz dosyaların asıllarını silmeyin.
 Şifreli hesaba ilk müzik veya video eklenince ya da içinde müzik olan bir yedekle birleştirilince hesap yeni biçime geçer. Mulip 1.0.1 ve daha eski sürümler onu artık açamaz.
 ## Yeni hesap oluşturma
 1. Karşılama ekranında Yeni Hesap Oluştur deyin. Ekranın altındaki Ana Renk Paleti düğmesiyle temayı ve vurgu rengini seçebilir, özel renk kaydedebilirsiniz. Hesabınız bu seçimle açılır.

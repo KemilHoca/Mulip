@@ -6,7 +6,7 @@ Mulip (Music Library), kendi müzik koleksiyonunu bilgisayarında düzenlemek is
 
 > **Durum:** Şarkı, sanatçı, albüm ve çalma listesi yönetimi, şifreli hesaplar, müzik içe aktarma, oynatıcı, şarkı sözleri, video, arama, istatistikler, Smart Mix, hesap yedekleme ve müzik dışa aktarma çalışıyor. Müzik ve video demo alanına, şifresiz ve şifreli hesaplara eklenir.
 >
-> Şifreleme bağımsız bir güvenlik incelemesinden geçmedi. Mulip'e eklediğiniz müzik ve videoların asıl dosyalarını saklayın.
+> Mulip'e eklediğiniz müzik ve videoların asıl dosyalarını saklayın.
 
 ![Mulip'in ana ekranı](docs/ekranlar/ana-ekran.png)
 

@@ -17,7 +17,7 @@ Encrypted accounts now do everything unencrypted accounts do. Music, videos and 
 - Renewing the master encryption key encrypts the music again. With a large library this takes long and needs as much free space as the account.
 
 **Good to know**
-- The encryption has not been reviewed by an independent expert. Do not delete the original files of the music and videos you add.
+- Do not delete the original files of the music and videos you add.
 - When the first music or video is added to an encrypted account, the account changes to a new format. Mulip 1.0.1 and older versions do not open this account or its backup. The screen says so before you add anything.
 - If the password, the backup password and the recovery key are all lost, the music cannot be recovered.
 - While the account is open, someone who has taken over the computer can read the music being played. The number of files, their approximate sizes and dates are visible.
@@ -198,7 +198,7 @@ In 0.12.0 every real account was encrypted and could not hold music; music playe
 
 - A library changed with this version, and new unencrypted backups, cannot be opened with 0.12.0. Older libraries and backups open in this version.
 - Do not open an unencrypted account with 0.12.0. The old version takes it for an encrypted one, asks for a password and can leave the account unusable.
-- The encryption has not been through an independent security review. Do not keep the only copy of important data in Mulip.
+- Do not keep the only copy of important data in Mulip.
 - The packages are not signed; Windows and macOS show a warning the first time.
 - The macOS version has not been tried on a real Mac.
 

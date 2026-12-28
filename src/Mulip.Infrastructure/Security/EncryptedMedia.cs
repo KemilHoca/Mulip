@@ -14,8 +14,7 @@ internal enum EncryptedMediaKind
 }
 
 /// <summary>
-/// Şifreli hesabın müzik, video ve Canvas dosyası. Bağımsız bir güvenlik incelemesinden geçmemiştir;
-/// bkz. <c>docs/security/Sifreli_Muzik_Bicimi.md</c>.
+/// Şifreli hesabın müzik, video ve Canvas dosyası; bkz. <c>docs/security/Sifreli_Muzik_Bicimi.md</c>.
 /// </summary>
 /// <remarks>
 /// Düzen: <see cref="EncryptedBlob"/> içinde dosya anahtarı (150 bayt) | Tink akışı. Dosya anahtarı her dosyada yenidir;

@@ -32,9 +32,9 @@ public sealed class PlainAccountUiTests : IDisposable
         shell.Find<TextBox>("AccountNameBox").Text = "Ada";
         var create = Assert.IsType<CreateAccountViewModel>(shell.Welcome.Step);
 
-        // Şifreli hesap önerilir; şifrelemenin bağımsız incelemeden geçmediği baştan yazar (Belge 03 §5).
+        // Şifreli hesap önerilir; asıl dosyaların silinmemesi gerektiği baştan yazar (Belge 03 §5).
         Assert.True(create.Encrypt);
-        Assert.Contains(shell.VisibleTexts(), text => text.StartsWith("Şifreleme bağımsız bir uzman tarafından incelenmedi", StringComparison.Ordinal));
+        Assert.Contains(shell.VisibleTexts(), text => text.StartsWith("Eklediğiniz müzik ve videoların asıl dosyalarını silmeyin", StringComparison.Ordinal));
         Assert.False(shell.Find<StackPanel>("PlainNote").IsEffectivelyVisible);
         Assert.Equal("Adım 1 / 4", create.StageText);
         shell.Capture("yeni-hesap-sifreli");

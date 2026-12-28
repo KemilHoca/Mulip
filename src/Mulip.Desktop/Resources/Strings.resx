@@ -1424,9 +1424,9 @@ Boyut: {1}
   <data name="Shell_CloseAccount" xml:space="preserve"><value>Hesabı kapat</value></data>
   <data name="Create_Encrypt" xml:space="preserve"><value>Hesabı şifrele</value></data>
   <data name="Create_EncryptHint" xml:space="preserve"><value>Kayıtlarınız, müzikleriniz ve videolarınız diskte şifreli durur; parolayı bilmeyen kimse açamaz.</value></data>
-  <data name="Create_EncryptNote" xml:space="preserve"><value>Şifreleme bağımsız bir uzman tarafından incelenmedi. Eklediğiniz müzik ve videoların asıl dosyalarını silmeyin.</value></data>
+  <data name="Create_EncryptNote" xml:space="preserve"><value>Eklediğiniz müzik ve videoların asıl dosyalarını silmeyin.</value></data>
   <data name="Confirm_FirstMediaTitle" xml:space="preserve"><value>Bu hesaba ilk kez müzik veya video ekleniyor</value></data>
-  <data name="Confirm_FirstMediaText" xml:space="preserve"><value>Hesap yeni biçime geçecek; Mulip 1.0.1 ve daha eski sürümler onu artık açamayacak. Şifreleme bağımsız bir uzman tarafından incelenmedi, bu yüzden eklediklerinizin asıl dosyalarını silmeyin.</value></data>
+  <data name="Confirm_FirstMediaText" xml:space="preserve"><value>Hesap yeni biçime geçecek; Mulip 1.0.1 ve daha eski sürümler onu artık açamayacak. Eklediklerinizin asıl dosyalarını silmeyin.</value></data>
   <data name="Create_PlainNote" xml:space="preserve"><value>Bu hesap şifrelenmez; müzikleriniz ve kayıtlarınız bilgisayarınızda normal dosyalar olarak durur.</value></data>
   <data name="Create_StagePlain" xml:space="preserve"><value>Parola (isteğe bağlı)</value></data>
   <data name="Plain_AccountIsPlain" xml:space="preserve"><value>Bu hesap şifresiz</value></data>

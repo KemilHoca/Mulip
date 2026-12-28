@@ -2,7 +2,7 @@
 
 **Kapsam:** Aşama 4 ve 5 (16 Aralık 2026). Belge 03'ün nasıl uygulandığını ve incelemede bakılacak yerleri anlatır.
 
-> **İnceleme durumu:** Kod otomatik testlerden geçti. Bağımsız güvenlik incelemesi **yapılmadı;** 23.12.2026 kararıyla şart değildir, incelemeyi Claude yapar (Belge 03 §5). Tek kopyası Mulip'te olan önemli veri saklanmamalıdır.
+> **İnceleme durumu:** Kod otomatik testlerden geçti. İncelemeyi Claude yapar (Belge 03 §5). Tek kopyası Mulip'te olan önemli veri saklanmamalıdır.
 
 ## Anahtarlar
 
@@ -59,7 +59,7 @@ Hesabın görünen adı ve klasörü, parola girmeden listelenebilmesi için `Ac
 
 ## İncelemede bakılacaklar
 
-İşaretler, 28.12.2026'da ayrı bir Claude oturumunda **kod okunarak** yapılan incelemeyi gösterir. Bu, bağımsız uzman incelemesi değildir. İşaretsiz maddeler açıktır. Bulgular: [Sifreli_Muzik_Bicimi.md](Sifreli_Muzik_Bicimi.md#kod-incelemesi-28122026).
+İşaretler, 28.12.2026'da ayrı bir Claude oturumunda **kod okunarak** yapılan incelemeyi gösterir. İşaretsiz maddeler açıktır. Bulgular: [Sifreli_Muzik_Bicimi.md](Sifreli_Muzik_Bicimi.md#kod-incelemesi-28122026).
 
 - [x] `Security/KeyEnvelope.cs`: KDF ayarları, AAD kapsamı, sınır değerleri
 - [x] `Security/EncryptedBlob.cs`: dosya düzeni, DEK sarma, AAD
@@ -124,7 +124,7 @@ Geliştirme bilgisayarında, 10.000 şarkıyla, Release derlemede tek çalışt�
 
 ## Yayın öncesi gözden geçirme (17 Aralık 2026)
 
-Kod taramasıyla bakıldı; bağımsız inceleme yerine geçmez.
+Kod taramasıyla bakıldı.
 
 - Uygulama ağ bağlantısı kurmaz. Tek dış bağlantı, kullanıcının tıkladığı GitHub adresidir.
 - Sistemin geçici klasörü kullanılmaz; geçici dosyalar hedefin yanındadır ve şifreli hesapta şifrelidir.

@@ -66,7 +66,7 @@ public sealed partial class CreateAccountViewModel(
     [ObservableProperty]
     public partial string? NameError { get; private set; }
 
-    /// <summary>İşaretli başlar; bu durumda şifrelemenin bağımsız incelemeden geçmediği yazar (Belge 03 §5).</summary>
+    /// <summary>İşaretli başlar; bu durumda asıl dosyaların silinmemesi gerektiği yazar (Belge 03 §5).</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsPlain), nameof(StageCount), nameof(StageText))]
     public partial bool Encrypt { get; set; } = true;

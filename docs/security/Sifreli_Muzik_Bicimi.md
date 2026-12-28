@@ -1,6 +1,6 @@
 # Şifreli Müzik ve Video Biçimi
 
-**Durum:** 28.12.2026'da uygulamaya bağlandı; 1.1.0 ile yayımlanacak. Müzik, video ve Canvas aynı biçimi kullanır. **Bağımsız güvenlik incelemesi yapılmadı** ve artık şart değildir (Belge 03 §5, 23.12.2026); incelemeyi Claude yapar. Bu belge, incelemede ve ileride bakmak isteyen bir uzman için kullanılır.
+**Durum:** 28.12.2026'da uygulamaya bağlandı; 1.1.0 ile yayımlanacak. Müzik, video ve Canvas aynı biçimi kullanır. İncelemeyi Claude yapar (Belge 03 §5). Bu belge incelemede kullanılır.
 
 Kod: `src/Mulip.Infrastructure/Security/AesGcmHkdfStreaming.cs`, `EncryptedMedia.cs`, `EncryptedBlob.cs`; `src/Mulip.Infrastructure/Accounts/EncryptedMediaFolder.cs`, `EncryptedWork.cs`, `EncryptedMediaStores.cs`, `MediaGate.cs`
 Testler: `tests/Mulip.SecurityTests/EncryptedMediaTests.cs`, `AccountMediaTests.cs`; `tests/Mulip.IntegrationTests/EncryptedPipelineTests.cs`
@@ -97,7 +97,7 @@ Geliştirme bilgisayarında tek çalıştırma, Release; yalnız fikir verir.
 
 ## Kod incelemesi (28.12.2026)
 
-Kod, yazıldığı konuşmayı bilmeyen ayrı bir Claude oturumunda okundu. **Bağımsız uzman incelemesi yapılmadı.** Şifreleme çekirdeğinde hata bulunmadı. Çevresindeki kodda 16 bulgu çıktı; hepsi için düzeltme veya belge değişikliği yapıldı:
+Kod, yazıldığı konuşmayı bilmeyen ayrı bir Claude oturumunda okundu. Şifreleme çekirdeğinde hata bulunmadı. Çevresindeki kodda 16 bulgu çıktı; hepsi için düzeltme veya belge değişikliği yapıldı:
 
 1. Yedek sürerken hesabın diski çıkarsa eksik yedek başarılı görünebiliyordu; artık işlem başarısız olur. Aynı kusur şifresiz hesapta da vardı.
 2. Yedekteki belge adları denetlenmeden dosya yolunda kullanılıyordu; artık yalnız Mulip'in ad düzeni kabul edilir.
@@ -120,7 +120,7 @@ Kod, yazıldığı konuşmayı bilmeyen ayrı bir Claude oturumunda okundu. **Ba
 
 ## İnceleyici için kontrol listesi
 
-İşaretler, 28.12.2026'da ayrı bir Claude oturumunda **kod okunarak** yapılan incelemeyi gösterir. Bu, bağımsız uzman incelemesi değildir. İşaretsiz maddeler açıktır. Bulgular: yukarıda.
+İşaretler, 28.12.2026'da ayrı bir Claude oturumunda **kod okunarak** yapılan incelemeyi gösterir. İşaretsiz maddeler açıktır. Bulgular: yukarıda.
 
 - [x] Kod, Tink belgesiyle birebir uyuşuyor: başlık, HKDF girdileri, nonce, son parça işareti, parça sınırları.
 - [x] Aynı anahtar ve nonce ikilisi hiçbir yolda yinelenmiyor (sayaç sınırı, yarım kalan yazma).

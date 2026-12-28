@@ -1,6 +1,6 @@
 # Yedek Biçimi (`.mylibrary`)
 
-**Durum:** Uygulamada kullanılıyor, otomatik testlerden geçti. **Bağımsız güvenlik incelemesi yapılmadı;** 23.12.2026 kararıyla şart değildir, incelemeyi Claude yapar (Belge 03 §5). Bu belge, incelemede ve ileride bakmak isteyen bir uzman için kullanılır.
+**Durum:** Uygulamada kullanılıyor, otomatik testlerden geçti. İncelemeyi Claude yapar (Belge 03 §5). Bu belge incelemede kullanılır.
 
 Kod: `src/Mulip.Infrastructure/Backup/`, `src/Mulip.Application/Backup/`
 Testler: `tests/Mulip.SecurityTests/BackupTests.cs`, `tests/Mulip.UnitTests/LibraryMergeTests.cs`, `AccountMergeTests.cs`
@@ -79,7 +79,7 @@ Yedekte medya varsa hesabın `header` dosyası, günlük yazılmadan önce sür�
 
 ## İnceleyici için kontrol listesi
 
-İşaretler, 28.12.2026'da ayrı bir Claude oturumunda **kod okunarak** yapılan incelemeyi gösterir. Bu, bağımsız uzman incelemesi değildir. İşaretsiz maddeler açıktır. Bulgular: [Sifreli_Muzik_Bicimi.md](Sifreli_Muzik_Bicimi.md#kod-incelemesi-28122026).
+İşaretler, 28.12.2026'da ayrı bir Claude oturumunda **kod okunarak** yapılan incelemeyi gösterir. İşaretsiz maddeler açıktır. Bulgular: [Sifreli_Muzik_Bicimi.md](Sifreli_Muzik_Bicimi.md#kod-incelemesi-28122026).
 
 - [x] `BackupReader.cs`: sınırlar, yinelenen ve fazla parçaların reddi, hata yolları
 - [x] Şifresiz tanıtım bölümünün imzasız olması kabul edilebilir (zarf ve liste kendi AAD'leriyle hesaba bağlı, tarih listede yinelenir)

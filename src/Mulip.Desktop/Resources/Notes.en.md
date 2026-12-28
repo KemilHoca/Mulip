@@ -3,7 +3,7 @@
 - You can add music and videos to encrypted accounts; the files are never written to disk unencrypted.
 - An encrypted backup carries music and videos as well.
 ## Good to know
-- The encryption has not been reviewed by an independent expert; do not delete your original files.
+- Do not delete the original files of the music and videos you add.
 - Mulip 1.0.1 and older versions do not open an encrypted account that contains music.
 # 1.0.0 (24 December 2026)
 ## New

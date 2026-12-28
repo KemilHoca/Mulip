@@ -23,7 +23,7 @@ Mulip kendini güncellemez. Yeni sürümü GitHub sayfasından indirip eskisinin
 - Ana şifreleme anahtarını yenilemek müzikleri de yeniden şifreler. Büyük kütüphanede uzun sürer ve hesabın boyu kadar boş yer gerekir.
 
 **Bilmeniz gerekenler**
-- Şifreleme bağımsız bir uzman tarafından incelenmedi. Eklediğiniz müzik ve videoların asıl dosyalarını silmeyin.
+- Eklediğiniz müzik ve videoların asıl dosyalarını silmeyin.
 - Şifreli hesaba ilk müzik veya video eklenince hesap yeni biçime geçer. Mulip 1.0.1 ve daha eski sürümler bu hesabı ve yedeğini açmaz. Ekran bunu eklemeden önce söyler.
 - Parola, yedekleme parolası ve kurtarma anahtarının üçü de kaybolursa müzikler geri getirilemez.
 - Hesap açıkken bilgisayarı ele geçiren biri çalan müziği okuyabilir. Dosya sayısı, yaklaşık boyutları ve tarihleri görünür.
@@ -204,7 +204,7 @@ Mulip kendini güncellemez. Yeni sürümü GitHub sayfasından indirip eskisinin
 
 - Bu sürümle değiştirilen kütüphane ve yeni şifresiz yedekler 0.12.0 ile açılmaz. Eski kütüphaneler ve yedekler bu sürümde açılır.
 - Şifresiz bir hesabı 0.12.0 ile açmayın. Eski sürüm onu şifreli sanıp parola ister ve hesabı kullanılamaz duruma getirebilir.
-- Şifreleme bağımsız bir güvenlik incelemesinden geçmedi. Önemli verinin tek kopyasını Mulip'te tutmayın.
+- Önemli verinin tek kopyasını Mulip'te tutmayın.
 - Paketler imzasızdır; Windows ve macOS ilk açılışta uyarı verir.
 - macOS sürümü gerçek bir Mac'te denenmedi.
 
