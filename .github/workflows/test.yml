@@ -23,7 +23,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        system: [windows-2025, ubuntu-24.04, macos-15]
+        # GitHub'da Apple işlemcili Mac (macos-15) sık sık boş olmuyor ve iş 15 dakikada iptal ediliyor; Intel Mac hemen başlıyor.
+        system: [windows-2025, ubuntu-24.04, macos-15, macos-15-intel]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
