@@ -60,7 +60,8 @@ public sealed class EncryptedPipelineTests : IDisposable
     [InlineData("a.m4a", 44100, 2, "-c:a", "aac", "-b:a", "256k")]
     [InlineData("a.m4a", 48000, 6, "-c:a", "aac", "-b:a", "384k")]
     [InlineData("a.mkv", 48000, 2, "-c:a", "aac", "-b:a", "192k")]
-    [InlineData("a.ogg", 48000, 2, "-c:a", "libopus", "-b:a", "128k")]
+    // FFmpeg'in kendi Opus kodlayıcısı: libopus macOS derlemesinde yok.
+    [InlineData("a.ogg", 48000, 2, "-c:a", "opus", "-strict", "-2", "-b:a", "128k")]
     public async Task Music_sounds_the_same_as_in_a_plain_account(string name, int rate, int channels, params string[] encoding)
     {
         var source = CreateAudio(name, 6, rate, channels, encoding);
@@ -173,7 +174,10 @@ public sealed class EncryptedPipelineTests : IDisposable
             Assert.Equal(expected, actual);
             if (info.HasAudio)
             {
-                Assert.InRange(Difference(Sound(MediaInput.File(Plain), plainInfo, start), Sound(video, info, start)), 0, 0.01);
+                // Atlanan an tam bir anahtar kareyse FFmpeg düz dosyanın sesini ısınmadan çözer ve ilk AAC karesi (21 ms) bozuk çıkar;
+                // şifreli dosya 0,2 saniye önceden başladığı için doğrudur. Anahtar karelerin yeri kodlayıcıya göre değişir (macOS, 29.12.2026).
+                var warmUp = second > 0 ? 1024 * 2 : 0;
+                Assert.InRange(Difference(Sound(MediaInput.File(Plain), plainInfo, start)[warmUp..], Sound(video, info, start)[warmUp..]), 0, 0.001);
             }
         }
 
