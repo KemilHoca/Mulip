@@ -87,6 +87,16 @@ public sealed class AccessibilityTests
                     unnamed.Add($"{place}: {control.GetType().Name} {control.Name ?? control.FindAncestorOfType<UserControl>()?.GetType().Name}");
                 }
             }
+
+            // Adı verilmeyen satırda ekran okuyucu, satırın kod karşılığını okur: "SongRow { Id = ..." veya "Mulip.Desktop...".
+            foreach (var control in shell.Window.GetVisualDescendants().OfType<Control>())
+            {
+                if (ControlAutomationPeer.CreatePeerForElement(control).GetName() is { } name
+                    && (name.Contains(" { ", StringComparison.Ordinal) || name.StartsWith("Mulip.", StringComparison.Ordinal)))
+                {
+                    unnamed.Add($"{place}: {control.GetType().Name} {name[..Math.Min(name.Length, 60)]}");
+                }
+            }
         }
     }
 

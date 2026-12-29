@@ -7,7 +7,11 @@ using Mulip.Desktop.Services;
 namespace Mulip.Desktop.ViewModels;
 
 /// <summary><paramref name="Id"/> boşsa "aynı adla yeni sanatçı oluştur" seçeneğidir.</summary>
-public sealed record ArtistChoice(Guid? Id, string Label);
+public sealed record ArtistChoice(Guid? Id, string Label)
+{
+    /// <summary>Ekran okuyucu satırı bu adla okur.</summary>
+    public override string ToString() => Label;
+}
 
 /// <summary>Formdaki kapak alanı. Seçilen dosya yalnız form kaydedilince kopyalanır.</summary>
 public sealed partial class ImageFieldViewModel(

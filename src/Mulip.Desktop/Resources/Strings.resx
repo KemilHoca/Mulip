@@ -626,6 +626,7 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Artist_About" xml:space="preserve"><value>Hakkında ve galeri</value></data>
   <data name="Artist_NoBiography" xml:space="preserve"><value>Biyografi eklenmemiş. “Güncelle” ile yazabilirsiniz.</value></data>
   <data name="Artist_Gallery" xml:space="preserve"><value>Galeri</value></data>
+  <data name="Artist_GalleryImage" xml:space="preserve"><value>Galeri görseli {0}</value></data>
   <data name="Artist_AddImage" xml:space="preserve"><value>Görsel Ekle</value></data>
   <data name="Artist_GalleryHint" xml:space="preserve"><value>Büyütmek için çift tıklayın, sıralamak için sürükleyin, diğer işlemler için sağ tıklayın.</value></data>
   <data name="Artist_MakeMain" xml:space="preserve"><value>Ana fotoğraf yap</value></data>

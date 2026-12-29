@@ -626,6 +626,7 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Artist_About" xml:space="preserve"><value>About and gallery</value></data>
   <data name="Artist_NoBiography" xml:space="preserve"><value>No biography yet. Use “Update” to write one.</value></data>
   <data name="Artist_Gallery" xml:space="preserve"><value>Gallery</value></data>
+  <data name="Artist_GalleryImage" xml:space="preserve"><value>Gallery image {0}</value></data>
   <data name="Artist_AddImage" xml:space="preserve"><value>Add Image</value></data>
   <data name="Artist_GalleryHint" xml:space="preserve"><value>Double-click to enlarge, drag to reorder, right-click for more.</value></data>
   <data name="Artist_MakeMain" xml:space="preserve"><value>Make main photo</value></data>

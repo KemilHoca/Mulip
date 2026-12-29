@@ -154,6 +154,7 @@ public sealed class VideoImportTests : IDisposable
         _import.Enqueue([source, source], []);
         while (_import.Items[0].Progress == 0)
         {
+            Assert.True(_import.Items[0].IsActive, $"Dönüştürme başlamadan bitti: {_import.Items[0].Error}");
             await Task.Delay(5, Token);
         }
 

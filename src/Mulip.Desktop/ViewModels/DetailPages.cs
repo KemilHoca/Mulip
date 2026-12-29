@@ -213,7 +213,11 @@ public sealed partial class CollectionViewModel(
 }
 
 /// <summary>Galerideki görsel.</summary>
-public sealed record GalleryImage(Guid Id, ArtworkSource Artwork, bool IsMain);
+public sealed record GalleryImage(Guid Id, ArtworkSource Artwork, bool IsMain, string Name)
+{
+    /// <summary>Ekran okuyucu satırı bu adla okur.</summary>
+    public override string ToString() => Name;
+}
 
 /// <summary>Sanatçı sayfası: profil, galeri ve tüm / birincil / konuk şarkı sekmeleri.</summary>
 public sealed partial class ArtistViewModel(
@@ -261,8 +265,9 @@ public sealed partial class ArtistViewModel(
             first is null ? null : Localization.Format("Artist_FirstRelease", first),
             string.Join(", ", Index.GenresOfArtist(Id).Select(Localization.NameOf)),
         }.Where(part => !string.IsNullOrEmpty(part)));
-        Gallery = [.. Index.ImagesOfArtist(Id).Select(image =>
-            new GalleryImage(image.Id, new ArtworkSource(Workspace.Artwork, image.ArtworkId), image.Id == artist.PhotoId))];
+        Gallery = [.. Index.ImagesOfArtist(Id).Select((image, index) => new GalleryImage(
+            image.Id, new ArtworkSource(Workspace.Artwork, image.ArtworkId), image.Id == artist.PhotoId,
+            Localization.Format("Artist_GalleryImage", index + 1)))];
         ShowSongs();
     }
 

@@ -138,7 +138,7 @@ public sealed class VideoConverter(FfmpegRunner ffmpeg) : IVideoConverter
                 "-map", "0:v:0", .. clip is null ? ["-map", "0:a:0?"] : Array.Empty<string>(),
                 "-map_metadata", "-1", "-map_chapters", "-1",
                 "-vf", FiltersOf(video, width, height) + encoder.Upload,
-                "-c:v", encoder.Name, "-b:v", Number(BitRateOf(video, width, height)),
+                "-c:v", encoder.Name, .. encoder.Options, "-b:v", Number(BitRateOf(video, width, height)),
                 "-c:a", "aac", "-b:a", "256k", "-ac", "2",
             ],
             target,

@@ -37,6 +37,8 @@ Encrypted accounts now do everything unencrypted accounts do. Music, videos and 
 
 - The taskbar icon of an installed Mulip did not follow the chosen colour. If you pinned Mulip to the Windows taskbar earlier, a second icon may appear; unpin the old one and pin it again.
 - Scrolling with the middle mouse button moved in jerks; it is smoother now.
+- Screen readers read a long technical text instead of the song name in song lists; they now read the song and the artist.
+- Videos could not be added on Macs without video hardware; the processor now converts them, which takes longer.
 - In accounts, Settings opened in the middle of the page; it now opens at the top.
 - If the account's disk was removed during a backup, an incomplete backup could look successful. The backup now fails. Unencrypted accounts in 1.0.1 had this problem too.
 - Music can no longer be exported into the account's own folder.

@@ -16,7 +16,11 @@ using Mulip.Desktop.Services;
 namespace Mulip.Desktop.ViewModels;
 
 /// <summary><paramref name="ArtistId"/> boşsa "Tüm sanatçılar" seçeneğidir.</summary>
-public sealed record ArtistFilter(Guid? ArtistId, string Label);
+public sealed record ArtistFilter(Guid? ArtistId, string Label)
+{
+    /// <summary>Ekran okuyucu satırı bu adla okur.</summary>
+    public override string ToString() => Label;
+}
 
 /// <summary>Kütüphane sayfası: arama, filtreler, sıralama, görünüm ve şarkı ekleme.</summary>
 public sealed partial class LibraryViewModel : PageViewModel, IDisposable

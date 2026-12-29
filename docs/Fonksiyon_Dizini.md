@@ -5,11 +5,11 @@ Türkçe açıklaması olan önemli fonksiyonların listesi. Bu dosyayı VS Code
 > Bu dosya `tools/fonksiyon-dizini.ps1` ile otomatik oluşturulur; elle düzenlemeyin. Kod değişip bağlantılar birkaç satır kayarsa betiği yeniden çalıştırın:
 > `powershell -ExecutionPolicy Bypass -File tools/fonksiyon-dizini.ps1`
 
-Toplam **832** fonksiyon.
+Toplam **839** fonksiyon.
 
 ## İçindekiler
 
-- [Mulip.Desktop](#mulipdesktop) — Arayüz (ekranlar ve düğmelerin arkasındaki işler) (303)
+- [Mulip.Desktop](#mulipdesktop) — Arayüz (ekranlar ve düğmelerin arkasındaki işler) (310)
 - [Mulip.Application](#mulipapplication) — Uygulama mantığı (kütüphane, oynatma, hesaplar, içe aktarma) (307)
 - [Mulip.Core](#mulipcore) — Çekirdek (temel kurallar ve veri yapıları) (31)
 - [Mulip.Infrastructure](#mulipinfrastructure) — Altyapı (dosyalar, şifreleme, ses ve video) (181)
@@ -199,8 +199,9 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 ### [ViewModels/DetailPages.cs](../src/Mulip.Desktop/ViewModels/DetailPages.cs)
 
 - [**TogglePlayback**](../src/Mulip.Desktop/ViewModels/DetailPages.cs#L102) — Kapaktaki hoparlör: bu sayfanın listesi çalarken duraklatır veya sürdürür.
-- [**Reveal**](../src/Mulip.Desktop/ViewModels/DetailPages.cs#L276) — Şarkının satırına gider; açık sekmede yoksa bütün şarkılara geçer.
-- [**ChangePhotoAsync**](../src/Mulip.Desktop/ViewModels/DetailPages.cs#L306) — Yeni ana fotoğraf; eskisi Çöp Kutusu'na gider.
+- [**ToString**](../src/Mulip.Desktop/ViewModels/DetailPages.cs#L219) — Ekran okuyucu satırı bu adla okur.
+- [**Reveal**](../src/Mulip.Desktop/ViewModels/DetailPages.cs#L281) — Şarkının satırına gider; açık sekmede yoksa bütün şarkılara geçer.
+- [**ChangePhotoAsync**](../src/Mulip.Desktop/ViewModels/DetailPages.cs#L311) — Yeni ana fotoğraf; eskisi Çöp Kutusu'na gider.
 
 ### [ViewModels/DialogViewModel.cs](../src/Mulip.Desktop/ViewModels/DialogViewModel.cs)
 
@@ -216,8 +217,10 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 
 ### [ViewModels/HistoryViewModel.cs](../src/Mulip.Desktop/ViewModels/HistoryViewModel.cs)
 
-- [**DeleteAllAsync**](../src/Mulip.Desktop/ViewModels/HistoryViewModel.cs#L224) — Şarkılar, sanatçılar ve dosyalar etkilenmez; istatistikler yeniden hesaplanır.
-- [**NameOf**](../src/Mulip.Desktop/ViewModels/HistoryViewModel.cs#L264) — Korumalı "Unknown Artist" adı seçili dilde yazılır.
+- [**ToString**](../src/Mulip.Desktop/ViewModels/HistoryViewModel.cs#L17) — Ekran okuyucu satırı bu adla okur.
+- [**ToString**](../src/Mulip.Desktop/ViewModels/HistoryViewModel.cs#L26) — Ekran okuyucu satırı bu adla okur.
+- [**DeleteAllAsync**](../src/Mulip.Desktop/ViewModels/HistoryViewModel.cs#L231) — Şarkılar, sanatçılar ve dosyalar etkilenmez; istatistikler yeniden hesaplanır.
+- [**NameOf**](../src/Mulip.Desktop/ViewModels/HistoryViewModel.cs#L271) — Korumalı "Unknown Artist" adı seçili dilde yazılır.
 
 ### [ViewModels/HomeViewModel.cs](../src/Mulip.Desktop/ViewModels/HomeViewModel.cs)
 
@@ -236,6 +239,10 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 - [**OnValueChanged**](../src/Mulip.Desktop/ViewModels/ImportEditorViewModel.cs#L54) — Yazmaya başlamak, alanı değiştirmek istendiği anlamına gelir.
 - [**AlbumKeyOf**](../src/Mulip.Desktop/ViewModels/ImportEditorViewModel.cs#L231) — Kullanıcı birkaç şarkıya aynı albümü verdiyse farklı klasörlerde olsalar da tek albümdür; listedeki başka bir dosyanın albümünü seçtiyse onunla birleşir.
 
+### [ViewModels/ImportRowViewModel.cs](../src/Mulip.Desktop/ViewModels/ImportRowViewModel.cs)
+
+- [**ToString**](../src/Mulip.Desktop/ViewModels/ImportRowViewModel.cs#L15) — Ekran okuyucu satırı bu adla okur.
+
 ### [ViewModels/ImportViewModel.cs](../src/Mulip.Desktop/ViewModels/ImportViewModel.cs)
 
 - [**AddAsync**](../src/Mulip.Desktop/ViewModels/ImportViewModel.cs#L159) — Seçilen veya pencereye bırakılan dosya ve klasörleri ön izlemeye ekler.
@@ -243,13 +250,14 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 
 ### [ViewModels/LibraryViewModel.cs](../src/Mulip.Desktop/ViewModels/LibraryViewModel.cs)
 
-- [**LoadAsync**](../src/Mulip.Desktop/ViewModels/LibraryViewModel.cs#L344) — Açılışta bir kez çağrılır: JSON dosyasını okur, gerekirse ilk demo verisini oluşturur.
-- [**Add**](../src/Mulip.Desktop/ViewModels/LibraryViewModel.cs#L399) — "Şarkı Ekle" İçe Aktar sayfasını açar. Elle, dosyasız kayıt oluşturma kaldırıldı (karar: 18.12.2026); şarkılar müzik dosyasıyla birlikte içe aktarılır.
-- [**ShowGenre**](../src/Mulip.Desktop/ViewModels/LibraryViewModel.cs#L411) — Başka sayfadan gelinince yalnız bu türün şarkılarını gösterir; önceki arama ve filtreler kalkar.
-- [**Reveal**](../src/Mulip.Desktop/ViewModels/LibraryViewModel.cs#L419) — Şarkının satırına gider; arama veya filtre onu gizliyorsa kaldırılır.
-- [**StartEmptyAsync**](../src/Mulip.Desktop/ViewModels/LibraryViewModel.cs#L437) — Önceki sürüm de yoksa son çare. Okunamayan dosyaların kopyası saklanır.
-- [**ArrangeAsync**](../src/Mulip.Desktop/ViewModels/LibraryViewModel.cs#L513) — Özel sıra yalnız bütün şarkılar görünürken değiştirilebilir; filtreli listede "nereye" belirsiz kalırdı.
-- [**RemoveMissingFilters**](../src/Mulip.Desktop/ViewModels/LibraryViewModel.cs#L574) — Silinen sanatçı, albüm veya türün filtresi açık kalıp listeyi boş göstermesin.
+- [**ToString**](../src/Mulip.Desktop/ViewModels/LibraryViewModel.cs#L22) — Ekran okuyucu satırı bu adla okur.
+- [**LoadAsync**](../src/Mulip.Desktop/ViewModels/LibraryViewModel.cs#L348) — Açılışta bir kez çağrılır: JSON dosyasını okur, gerekirse ilk demo verisini oluşturur.
+- [**Add**](../src/Mulip.Desktop/ViewModels/LibraryViewModel.cs#L403) — "Şarkı Ekle" İçe Aktar sayfasını açar. Elle, dosyasız kayıt oluşturma kaldırıldı (karar: 18.12.2026); şarkılar müzik dosyasıyla birlikte içe aktarılır.
+- [**ShowGenre**](../src/Mulip.Desktop/ViewModels/LibraryViewModel.cs#L415) — Başka sayfadan gelinince yalnız bu türün şarkılarını gösterir; önceki arama ve filtreler kalkar.
+- [**Reveal**](../src/Mulip.Desktop/ViewModels/LibraryViewModel.cs#L423) — Şarkının satırına gider; arama veya filtre onu gizliyorsa kaldırılır.
+- [**StartEmptyAsync**](../src/Mulip.Desktop/ViewModels/LibraryViewModel.cs#L441) — Önceki sürüm de yoksa son çare. Okunamayan dosyaların kopyası saklanır.
+- [**ArrangeAsync**](../src/Mulip.Desktop/ViewModels/LibraryViewModel.cs#L517) — Özel sıra yalnız bütün şarkılar görünürken değiştirilebilir; filtreli listede "nereye" belirsiz kalırdı.
+- [**RemoveMissingFilters**](../src/Mulip.Desktop/ViewModels/LibraryViewModel.cs#L578) — Silinen sanatçı, albüm veya türün filtresi açık kalıp listeyi boş göstermesin.
 
 ### [ViewModels/LinkedText.cs](../src/Mulip.Desktop/ViewModels/LinkedText.cs)
 
@@ -368,6 +376,10 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 
 - [**Parse**](../src/Mulip.Desktop/ViewModels/SleepTimerViewModel.cs#L36) — Bugün geçmiş bir saat, yarının saati sayılır.
 
+### [ViewModels/SongFormViewModel.cs](../src/Mulip.Desktop/ViewModels/SongFormViewModel.cs)
+
+- [**ToString**](../src/Mulip.Desktop/ViewModels/SongFormViewModel.cs#L13) — Ekran okuyucu satırı bu adla okur.
+
 ### [ViewModels/SongListViewModel.cs](../src/Mulip.Desktop/ViewModels/SongListViewModel.cs)
 
 - [**Reveal**](../src/Mulip.Desktop/ViewModels/SongListViewModel.cs#L237) — Şarkıyı seçer ve satırını görünür alana getirir. Şarkı listede yoksa bir şey yapmaz.
@@ -375,6 +387,10 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 - [**MoveAsync**](../src/Mulip.Desktop/ViewModels/SongListViewModel.cs#L257) — Seçili şarkıyı (veya sürüklenen satırı) başka bir satırın yerine taşır.
 - [**PlayArtwork**](../src/Mulip.Desktop/ViewModels/SongListViewModel.cs#L289) — Kapaktaki düğme: çalan şarkıda duraklatır veya sürdürür, ötekilerde baştan çalar.
 - [**ExportAsync**](../src/Mulip.Desktop/ViewModels/SongListViewModel.cs#L327) — Müzik dosyası olan en az bir şarkı seçiliyse görünür; dosyası olmayanlar raporda belirtilir.
+
+### [ViewModels/SongRow.cs](../src/Mulip.Desktop/ViewModels/SongRow.cs)
+
+- [**ToString**](../src/Mulip.Desktop/ViewModels/SongRow.cs#L19) — Ekran okuyucu listedeki satırı bu adla okur.
 
 ### [ViewModels/StatisticsViewModel.cs](../src/Mulip.Desktop/ViewModels/StatisticsViewModel.cs)
 
@@ -1480,9 +1496,9 @@ _Altyapı (dosyalar, şifreleme, ses ve video)_
 
 ### [Media/VideoEncoder.cs](../src/Mulip.Infrastructure/Media/VideoEncoder.cs)
 
-- [**FindAsync**](../src/Mulip.Infrastructure/Media/VideoEncoder.cs#L17) — Windows ve macOS'ta işletim sisteminin kendi kodlayıcısı. Linux'ta böyle ortak bir kodlayıcı yoktur; ekran kartınınki kısa bir denemeyle aranır. GPL lisanslı libx264 ve patent lisansı kapsamayan OpenH264 kullanılmaz.
-- [**Candidates**](../src/Mulip.Infrastructure/Media/VideoEncoder.cs#L41) — NVIDIA kartlar, ardından AMD ve Intel'in ortak arayüzü (VA-API).
-- [**WorksAsync**](../src/Mulip.Infrastructure/Media/VideoEncoder.cs#L55) — Kodlayıcının listede olması sürücünün çalıştığını göstermez; birkaç kare gerçekten kodlanır.
+- [**FindAsync**](../src/Mulip.Infrastructure/Media/VideoEncoder.cs#L18) — Windows ve macOS'ta işletim sisteminin kendi kodlayıcısı. Linux'ta böyle ortak bir kodlayıcı yoktur; ekran kartınınki kısa bir denemeyle aranır. GPL lisanslı libx264 ve patent lisansı kapsamayan OpenH264 kullanılmaz.
+- [**Candidates**](../src/Mulip.Infrastructure/Media/VideoEncoder.cs#L43) — NVIDIA kartlar, ardından AMD ve Intel'in ortak arayüzü (VA-API).
+- [**WorksAsync**](../src/Mulip.Infrastructure/Media/VideoEncoder.cs#L57) — Kodlayıcının listede olması sürücünün çalıştığını göstermez; birkaç kare gerçekten kodlanır.
 
 ### [Media/WavChunks.cs](../src/Mulip.Infrastructure/Media/WavChunks.cs)
 

@@ -5,7 +5,8 @@ namespace Mulip.Infrastructure.Media;
 /// <summary>H.264 kodlayıcısı ve ona özel FFmpeg seçenekleri.</summary>
 /// <param name="Device">Girdiden önce verilen aygıt seçenekleri.</param>
 /// <param name="Upload">Süzgeçlerin sonuna eklenir; kareyi ekran kartının belleğine taşır.</param>
-internal sealed record VideoEncoder(string Name, IReadOnlyList<string> Device, string Upload)
+/// <param name="Options">Kodlayıcının kendi seçenekleri; adından sonra verilir.</param>
+internal sealed record VideoEncoder(string Name, IReadOnlyList<string> Device, string Upload, params IReadOnlyList<string> Options)
 {
     private const string RenderDevices = "/dev/dri";
 
@@ -23,7 +24,8 @@ internal sealed record VideoEncoder(string Name, IReadOnlyList<string> Device, s
 
         if (OperatingSystem.IsMacOS())
         {
-            return new VideoEncoder("h264_videotoolbox", [], "");
+            // Video donanımı olmayan Mac'te (eski Mac, sanal makine) macOS'un işlemciyle çalışan kodlayıcısı kullanılır; varsa donanım önceliklidir.
+            return new VideoEncoder("h264_videotoolbox", [], "", "-allow_sw", "1");
         }
 
         foreach (var candidate in Candidates())
@@ -61,7 +63,7 @@ internal sealed record VideoEncoder(string Name, IReadOnlyList<string> Device, s
                 [
                     "-nostdin", "-hide_banner", "-v", "error", .. encoder.Device,
                     "-f", "lavfi", "-i", "color=c=gray:s=640x360:r=30:d=0.2",
-                    "-vf", $"format=nv12{encoder.Upload}", "-c:v", encoder.Name, "-b:v", "1000000", "-f", "null", "-",
+                    "-vf", $"format=nv12{encoder.Upload}", "-c:v", encoder.Name, .. encoder.Options, "-b:v", "1000000", "-f", "null", "-",
                 ],
                 onProgress: null, CancellationToken.None).ConfigureAwait(false);
             return true;

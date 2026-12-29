@@ -62,7 +62,8 @@ jobs:
 
       - name: Test
         if: runner.os != 'Linux'
-        run: dotnet test Mulip.sln -m:1 -c Release --no-build --logger trx
+        # Takılan test 10 dakikada durdurulur ve adı yazılır.
+        run: dotnet test Mulip.sln -m:1 -c Release --no-build --logger trx --blame-hang-timeout 10m --blame-hang-dump-type none
       - name: Test (Linux, parola deposuyla)
         if: runner.os == 'Linux'
         run: |

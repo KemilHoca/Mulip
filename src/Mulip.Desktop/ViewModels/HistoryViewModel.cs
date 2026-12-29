@@ -11,13 +11,20 @@ using Mulip.Desktop.Services;
 namespace Mulip.Desktop.ViewModels;
 
 /// <summary>Günün başlığı.</summary>
-public sealed record HistoryDay(string Title);
+public sealed record HistoryDay(string Title)
+{
+    /// <summary>Ekran okuyucu satırı bu adla okur.</summary>
+    public override string ToString() => Title;
+}
 
 /// <param name="Listened">Gerçek dinleme süresi.</param>
 /// <param name="CanPlay">Şarkı hâlâ kütüphanede ve dosyası var.</param>
 public sealed record HistoryRow(
     Guid Id, Guid SongId, string Title, LinkedText Artist, LinkedText Album, string Time, string Listened, bool IsCounted, bool CanPlay, ArtworkSource? Artwork)
 {
+    /// <summary>Ekran okuyucu satırı bu adla okur.</summary>
+    public override string ToString() => $"{Title}, {Artist.Text}, {Time}";
+
     /// <summary>Şarkının adı; şarkı hâlâ kütüphanedeyse sayfasını açar.</summary>
     public LinkedText TitleLink => LinkedText.Of(Title, new(AppPage.Song, SongId));
 }

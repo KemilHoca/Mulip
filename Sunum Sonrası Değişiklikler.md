@@ -17,6 +17,7 @@ Bu dosya, son Windows kurulum paketinden (`Mulip-0.12.0-windows-x64-kurulum.exe`
 - Ayarlar'a "Tam ekran oynatıcıya izin ver" geldi; kapatılınca oynatıcı yalnız pencereyi kaplar. Tam ekrandan sol alttaki düğmeyle çıkılır.
 - Ses düzeyi eşitleme kapalı başlar. Eklenen büyük görseller en fazla 1200 piksele küçültülür.
 - Düzeltme: görev çubuğu simgesi seçilen renge uyar ve daha nettir, orta tuşla kaydırma daha akıcıdır, Ayarlar en üstten açılır.
+- Düzeltme: ekran okuyucu şarkı listelerinde şarkının ve sanatçının adını okur; video donanımı olmayan Mac'lerde de video eklenebilmesi için işlemciyle dönüştürme açıldı.
 
 ## Yeni özellik: Şifresiz hesaplar
 

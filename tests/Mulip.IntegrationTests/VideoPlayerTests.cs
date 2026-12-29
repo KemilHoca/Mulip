@@ -162,7 +162,7 @@ public sealed class VideoPlayerTests : IDisposable
         [
             "-f", "lavfi", "-i", video,
             .. audio is null ? Array.Empty<string>() : ["-f", "lavfi", "-i", audio, "-c:a", "aac"],
-            "-vf", "format=nv12", "-c:v", encoder, "-b:v", "3M", "-movflags", "+faststart", Clip,
+            "-vf", "format=nv12", "-c:v", encoder, .. OperatingSystem.IsMacOS() ? ["-allow_sw", "1"] : Array.Empty<string>(), "-b:v", "3M", "-movflags", "+faststart", Clip,
         ]);
     }
 

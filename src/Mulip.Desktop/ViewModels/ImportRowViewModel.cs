@@ -11,6 +11,9 @@ public sealed partial class ImportRowViewModel(ImportCandidate candidate, Locali
 
     public string FileName { get; } = Path.GetFileName(candidate.Item.SourcePath);
 
+    /// <summary>Ekran okuyucu satırı bu adla okur.</summary>
+    public override string ToString() => FileName;
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Title), nameof(Artist), nameof(Album))]
     public partial ImportFields Fields { get; set; } = candidate.Item.Fields;

@@ -26,7 +26,9 @@ public sealed class InteractionUiTests
     {
         using var shell = await ShellFixture.OpenAsync();
         shell.Window.Width = 1700;
-        shell.Library.List.View = shell.Library.List.View with { ShowsAlbum = true, ShowsGenres = true, ShowsReleaseDate = true, ShowsAddedAt = true };
+        (shell.Library.ShowsAlbum, shell.Library.ShowsGenres) = (true, true);
+        (shell.Library.ShowsReleaseDate, shell.Library.ShowsAddedAt) = (true, true);
+        await shell.WaitAsync(() => shell.Library.List.View is { ShowsAlbum: true, ShowsGenres: true, ShowsReleaseDate: true, ShowsAddedAt: true });
         shell.Settle();
         var header = shell.Find<SongColumnsPanel>("ColumnHeader");
         double X(int column) => header.Dividers.Single(divider => divider.Column == column).X;
@@ -102,9 +104,10 @@ public sealed class InteractionUiTests
         shell.Settle();
         Assert.Equal(fixedHeart, header.Children[7].Bounds.X, 0.6);
 
-        // Çift tıklama bütün sütunları kendiliğinden genişliğe döndürür.
+        // Çift tıklama bütün sütunları kendiliğinden genişliğe döndürür. Çok yavaş bilgisayarda iki tıklamanın arası sistemin
+        // çift tıklama süresini aşabilir (Intel Mac, 30.12.2026); o zaman yeniden tıklanır.
         var middle = At(X(3));
-        for (var press = 0; press < 2; press++)
+        for (var press = 0; press < 2 || (press < 12 && shell.Library.List.ColumnWidths.Count > 0); press++)
         {
             shell.Window.MouseDown(middle, MouseButton.Left);
             shell.Window.MouseUp(middle, MouseButton.Left);

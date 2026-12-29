@@ -43,6 +43,8 @@ Mulip kendini güncellemez. Yeni sürümü GitHub sayfasından indirip eskisinin
 
 - Görev çubuğundaki simge kurulu Mulip'te seçilen renge uymuyordu. Windows'ta Mulip'i görev çubuğuna daha önce sabitlediyseniz ikinci bir simge çıkabilir; eskisini kaldırıp yeniden sabitleyin.
 - Orta fare tuşuyla kaydırma kesik kesik ilerliyordu; daha akıcı oldu.
+- Ekran okuyucu şarkı listelerinde şarkının adı yerine uzun bir teknik metin okuyordu; artık şarkının ve sanatçının adını okur.
+- Video donanımı olmayan Mac'lerde video eklenemiyordu; artık video işlemciyle dönüştürülür. Bu daha uzun sürer.
 - Ayarlar, hesaplarda sayfanın ortasından açılıyordu; artık en üstten açılır.
 - Yedek alınırken hesabın diski çıkarsa eksik yedek başarılı görünebiliyordu. Artık yedek başarısız olur. Bu kusur 1.0.1'in şifresiz hesaplarında da vardı.
 - Müzik artık hesabın kendi klasörüne dışa aktarılamaz.

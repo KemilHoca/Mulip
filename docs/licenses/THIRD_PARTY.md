@@ -48,7 +48,7 @@ Google Tink 1.16.1 (Apache-2.0), şifreli müzik biçimini karşılaştırmak i�
 | Sistem | Kodlayıcı | Durum |
 |---|---|---|
 | Windows | `h264_mf` (Windows'un kendi kodlayıcısı) | Çalışıyor, test edildi |
-| macOS | `h264_videotoolbox` | Kodda var, **denenmedi** |
+| macOS | `h264_videotoolbox` (macOS'un kendi kodlayıcısı) | Apple işlemcili Mac'te otomatik testler geçti (29.12.2026). Video donanımı yoksa macOS'un işlemciyle çalışan kodlayıcısı kullanılır (`-allow_sw 1`, 30.12.2026); bu yol **henüz denenmedi** |
 | Linux | Ekran kartınınki: `h264_nvenc` veya `h264_vaapi` | Kodda var, gerçek ekran kartıyla **denenmedi**. Yoksa ekleme kapalıdır |
 
 Paketteki OpenH264 kullanılmaz: Cisco'nun patent lisansı yalnız kendi derlediği ve kullanıcının cihazına ayrıca indirilen dosyayı kapsar.

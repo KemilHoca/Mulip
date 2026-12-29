@@ -15,6 +15,9 @@ public sealed record SongRow(Guid Id, string Title, string Artist, string Durati
 
     public required string ModifiedAt { get; init; }
 
+    /// <summary>Ekran okuyucu listedeki satırı bu adla okur.</summary>
+    public override string ToString() => AllArtists.Length > 0 ? $"{Title}, {AllArtists}" : Title;
+
     /// <summary>Şarkının adı; tıklanınca şarkının sayfası açılır.</summary>
     public LinkedText TitleLink => LinkedText.Of(Title, new(AppPage.Song, Id));
 
