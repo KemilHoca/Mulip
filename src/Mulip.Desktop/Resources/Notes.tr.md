@@ -1,4 +1,4 @@
-# 1.1.1 (hazırlanıyor)
+# 1.1.1 (2 Ocak 2027)
 ## Yenilikler
 - Şifreli hesaplara müzik ve video ekleyebilirsiniz; dosyalar diske hiçbir zaman şifresiz yazılmaz.
 - Şifreli yedek müzik ve videoları da taşır.

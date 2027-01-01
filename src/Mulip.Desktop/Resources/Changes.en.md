@@ -1,6 +1,6 @@
 # Release notes
 
-## 1.1.1 (in preparation)
+## 1.1.1 (2 January 2027)
 
 ### New: Music and videos in encrypted accounts
 

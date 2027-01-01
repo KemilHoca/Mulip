@@ -8,7 +8,7 @@ Bu dosya, son Windows kurulum paketinden (`Mulip-0.12.0-windows-x64-kurulum.exe`
 - Müzik ve video diske hiçbir zaman şifresiz yazılmaz. Google'ın yayımlanmış Tink biçimi (AES-256-GCM) kullanılır; dosya parça parça bellekte çözülür.
 - İlk müzik eklenince hesap yeni biçime geçer ve eski sürümler onu açmaz. Ekran bunu önceden söyler.
 - Ekran, eklenen müzik ve videoların asıl dosyalarının silinmemesi gerektiğini yazar.
-- 1.1.1 sürümünde yayımlanacak, şu an deneme aşamasında.
+- 1.1.1 sürümüyle geldi.
 - Düzeltme: yedek alınırken hesabın diski çıkarsa eksik yedek başarılı görünmez, işlem başarısız olur.
 
 ## 1.1.1'deki küçük değişiklikler

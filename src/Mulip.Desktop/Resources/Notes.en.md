@@ -1,4 +1,4 @@
-# 1.1.1 (in preparation)
+# 1.1.1 (2 January 2027)
 ## New
 - You can add music and videos to encrypted accounts; the files are never written to disk unencrypted.
 - An encrypted backup carries music and videos as well.
