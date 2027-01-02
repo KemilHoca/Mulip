@@ -1,5 +1,28 @@
 # Release notes
 
+## 1.1.2 (in preparation)
+
+### New: Remember me
+
+- If you tick **Remember me** on the password screen, the account opens without the password even if the app or the computer is closed. It works for encrypted accounts and for unencrypted accounts with a password. The box starts unticked; if you leave it that way, nothing changes.
+- Press the lock icon to the left of **Open** in the account list to lock the account; it will ask for the password next time. A warning appears first. You can turn it off with **Don’t show this again** and turn it back on with **Ask before locking the account** in **Settings > Security**. An open lock means that the account currently opens without a password.
+- Turn it off in Settings > Security. The password is also asked again after you change the main password, revoke the device or renew the master encryption key.
+- Your password is not written anywhere. The key that opens the account is kept in the operating system's secure store; it is not in the account folder or in backups.
+- **Note:** While the box is ticked, anyone who uses your session on this computer can open your account. Do not tick it on a shared computer.
+
+### Changes
+
+- The lock button at the bottom left is now a **Sign out** button and does not lock the account. While Mulip stays open, the account opens again from the list without the password. To lock it, press the lock icon in the list; if Mulip is closed after you signed out, the account locks by itself.
+- Songs on an artist page can be sorted by date added, title, album, release date, duration or play count.
+- When you change the order of a song list, the list returns to the top.
+- In the **Add to playlist** menu, playlists that already contain the selected songs are ticked. Adding to such a playlist again shows an "already in the playlist" warning.
+
+### Fixes
+
+- Mulip used more and more memory (RAM) as you moved between pages; closed pages are now removed from memory.
+- With crossfade on, the slowly fading last notes of a song could be skipped and the next song started early. Only silence that cannot be heard is skipped now.
+- Text from the screen behind was faintly visible before the opening animation ended.
+
 ## 1.1.1 (2 January 2027)
 
 ### New: Music and videos in encrypted accounts

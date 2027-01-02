@@ -148,7 +148,7 @@ $kinds = @{ Button = 'düğme'; MenuItem = 'menü'; ToggleButton = 'aç/kapa dü
 
 # Üzerindeki yazı duruma göre değişen ya da yalnız simgesi olan düğmelerin Türkçe adları.
 $manual = @{
-    LeaveWorkspace = 'Hesaptan çık / Demo''dan çık (simge)'; Undo = 'Geri al (simge)'; Redo = 'Yinele (simge)'; SidePanelToggle = 'Sağ paneli aç/kapat (simge)'
+    LockAccount = 'Hesabı kilitle (simge)'; LeaveWorkspace = 'Hesaptan çık / Demo''dan çık (simge)'; Undo = 'Geri al (simge)'; Redo = 'Yinele (simge)'; SidePanelToggle = 'Sağ paneli aç/kapat (simge)'
     HomeImport = 'Müzik ekle'; RestorePrevious = 'Önceki görünüme dön'; AddCollection = 'Yeni albüm / liste ekle'; FavoriteDetail = 'Favorilere ekle / çıkar (kalp)'
     ApproveAll = 'Tümünü onayla / onayı kaldır'; CheckIntegrity = 'Bütünlüğü denetle'; ConfirmDialog = 'Onayla (metni duruma göre değişir)'
     PlaySongPage = 'Oynat / duraklat'; OpenPlayingSong = 'Çalan şarkının adı (şarkı sayfasına gider)'; OpenPlayingArtist = 'Çalan şarkının sanatçısı (sanatçıya gider)'; PlayerFavorite = 'Favori (kalp)'

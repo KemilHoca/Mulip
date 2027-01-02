@@ -168,6 +168,13 @@ public sealed class SongActions(
     {
         if (playlistId is { } id)
         {
+            if (AreInPlaylist(ids, id))
+            {
+                // Eklenecek bir şey yok: "Geri al" düğmeli onay yerine neden eklenmediği söylenir.
+                notifications.ShowWarning(localization.Format(ids.Count == 1 ? "Message_AlreadyInPlaylist" : "Message_AllInPlaylist", NameOf(AppPage.Playlist, id)));
+                return;
+            }
+
             await RunAsync(() => library.AddToPlaylistAsync(id, ids), result => result.Skipped > 0
                 ? localization.Format("Message_AddedToPlaylistSkipped", result.Count, NameOf(AppPage.Playlist, id), result.Skipped)
                 : localization.Format("Message_AddedToCollection", result.Count, NameOf(AppPage.Playlist, id)));
@@ -176,6 +183,13 @@ public sealed class SongActions(
         {
             await CreateAsync(AppPage.Playlist, ids);
         }
+    }
+
+    /// <summary>Şarkıların hepsi zaten bu çalma listesinde mi?</summary>
+    public bool AreInPlaylist(IReadOnlyList<Guid> ids, Guid playlistId)
+    {
+        var songs = LibraryIndex.Of(library.Current).TracksOfPlaylist(playlistId).Select(track => track.SongId).ToHashSet();
+        return ids.All(songs.Contains);
     }
 
     /// <summary>Şarkıları seçilen albüme ekler; albüm seçilmediyse yeni albüm oluşturma penceresini açar.</summary>

@@ -191,6 +191,9 @@ internal sealed class PlainAccount : IPlainAccount, IWorkspaceInspector
         return await ChangeAsync(document => document with { Lock = sealedLock }).ConfigureAwait(false);
     }
 
+    /// <summary>Parolasız hesapta <c>null</c>.</summary>
+    internal byte[]? LockFingerprint => _document.Lock?.Fingerprint();
+
     public async Task<AccountError> RemovePasswordAsync(string current) =>
         await VerifyAsync(current).ConfigureAwait(false) is var error and not AccountError.None
             ? error

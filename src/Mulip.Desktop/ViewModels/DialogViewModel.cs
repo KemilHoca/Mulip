@@ -30,13 +30,21 @@ public abstract partial class DialogViewModel(string title) : ObservableObject
 }
 
 /// <param name="isDanger">Silme gibi geri dönüşü zor bir iş; düğmesi kırmızıdır.</param>
-public sealed partial class ConfirmDialogViewModel(string title, string message, string confirmText, bool isDanger = true) : DialogViewModel(title)
+/// <param name="canSilence">"Tekrar gösterme" kutusu görünsün mü?</param>
+public sealed partial class ConfirmDialogViewModel(
+    string title, string message, string confirmText, bool isDanger = true, bool canSilence = false) : DialogViewModel(title)
 {
     public string Message { get; } = message;
 
     public string ConfirmText { get; } = confirmText;
 
     public bool IsDanger { get; } = isDanger;
+
+    public bool CanSilence { get; } = canSilence;
+
+    /// <summary>Bu soru bir daha gösterilmesin. Yalnız onaylanınca uygulanır; vazgeçilirse sayılmaz.</summary>
+    [ObservableProperty]
+    public partial bool IsSilenced { get; set; }
 
     [RelayCommand]
     private void Confirm() => Close(accepted: true);

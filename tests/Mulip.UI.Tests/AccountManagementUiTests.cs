@@ -52,6 +52,7 @@ public sealed class AccountManagementUiTests : IDisposable
         // Taşınan hesap kilitlenip yeni yerinden parolayla açılır.
         shell.Click("LeaveWorkspace");
         await shell.WaitForCloseAsync();
+        await shell.LockOnlyAccountAsync();
         await shell.OpenOnlyAccountAsync();
         Assert.IsType<UnlockViewModel>(shell.Welcome.Step);
         shell.Find<TextBox>("SecretBox").Text = Password;
@@ -94,6 +95,7 @@ public sealed class AccountManagementUiTests : IDisposable
 
         shell.Click("LeaveWorkspace");
         await shell.WaitForCloseAsync();
+        await shell.LockOnlyAccountAsync();
         await shell.OpenOnlyAccountAsync();
         Assert.IsType<UnlockViewModel>(shell.Welcome.Step);
         shell.Find<Expander>("OtherWays").IsExpanded = true;

@@ -12,6 +12,13 @@ public sealed partial class UnlockViewModel(
 
     public CredentialViewModel Credential { get; } = new(localization);
 
+    /// <summary>Güvenli depo yoksa "Beni hatırla" görünmez.</summary>
+    public bool CanRemember { get; } = accounts.CanRememberPassword;
+
+    /// <summary>"Beni hatırla": işaretliyse uygulama veya bilgisayar kapansa da bu hesapta parola sorulmaz (1.1.2).</summary>
+    [ObservableProperty]
+    public partial bool Remembers { get; set; } = account.RemembersPassword;
+
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(OpenCommand), nameof(BackCommand))]
     [NotifyPropertyChangedFor(nameof(IsIdle))]
@@ -29,6 +36,7 @@ public sealed partial class UnlockViewModel(
         {
             var notice = Credential.IsPassword ? null : localization["Unlock_AfterRecovery"];
             Credential.Clear();
+            notice = await welcome.RememberAsync(session, account, CanRemember && Remembers) ?? notice;
             await welcome.EnterAsync(session, notice);
             return;
         }

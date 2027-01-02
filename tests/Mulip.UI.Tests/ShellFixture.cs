@@ -151,6 +151,20 @@ internal sealed class ShellFixture : IDisposable
         await WaitAsync(() => Host.Shell is not null || Welcome.Step is not WelcomeHomeViewModel || Welcome.Message is not null);
     }
 
+    /// <summary>Hesaptan çıkmak kilitlemez; listedeki kilit simgesine basılır ve sonraki açılış parola sorar.</summary>
+    public async Task LockOnlyAccountAsync()
+    {
+        await WaitAsync(() => Row().IsLockable);
+        Assert.False(Row().IsLocked);
+        Click("LockAccount");
+        await WaitAsync(() => Dialogs.IsOpen);
+        Settle();
+        Click("ConfirmDialog");
+        await WaitAsync(() => Row().IsLocked);
+
+        AccountRow Row() => Assert.IsType<WelcomeHomeViewModel>(Welcome.Step).Accounts.Single();
+    }
+
     /// <param name="page">Uygulama ana ekranla açılır; testlerin çoğu kütüphanede başlar.</param>
     public async Task OpenDemoAsync(AppPage page = AppPage.Library)
     {

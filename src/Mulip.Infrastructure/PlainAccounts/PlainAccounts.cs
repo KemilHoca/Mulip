@@ -1,8 +1,10 @@
+using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using Mulip.Application.Accounts;
 using Mulip.Application.Diagnostics;
 using Mulip.Application.Import;
 using Mulip.Application.Library;
+using Mulip.Application.Security;
 using Mulip.Infrastructure.Accounts;
 using Mulip.Infrastructure.Library;
 using Mulip.Infrastructure.Preferences;
@@ -11,8 +13,13 @@ using Mulip.Infrastructure.Storage;
 namespace Mulip.Infrastructure.PlainAccounts;
 
 /// <summary>Şifresiz hesapları kurar, açar, taşır ve siler (Belge 01 §3.1, Aşama 13).</summary>
-public sealed class PlainAccounts(TimeProvider clock) : IPlainAccounts
+public sealed class PlainAccounts(ISecureKeyStore secureStore, TimeProvider clock) : IPlainAccounts
 {
+    private readonly RememberedSecrets _remembered = new(secureStore);
+
+    /// <summary>Çıkılıp kilitlenmemiş hesapların parola zarfı özetleri; yalnız bellektedir (1.1.2).</summary>
+    private readonly ConcurrentDictionary<Guid, byte[]> _unlocked = new();
+
     /// <summary>Testler her adımda çökmeyi buradan canlandırır.</summary>
     internal Action<string>? StepReached { get; set; }
 
@@ -54,7 +61,38 @@ public sealed class PlainAccounts(TimeProvider clock) : IPlainAccounts
         }
     });
 
-    public Task<AccountResult<IPlainAccount>> OpenAsync(Guid id, string folder, string? password) => Task.Run(async () =>
+    public Task<AccountResult<IPlainAccount>> OpenAsync(Guid id, string folder, string? password) =>
+        OpenAsync(id, folder, current => !string.IsNullOrEmpty(password) && current.Unlocks(id, password));
+
+    public bool Remember(IPlainAccount account) =>
+        ((PlainAccount)account).LockFingerprint is { } fingerprint && _remembered.Save(account.Id, RememberedKind.PlainLock, fingerprint);
+
+    public void KeepUnlocked(IPlainAccount account)
+    {
+        if (((PlainAccount)account).LockFingerprint is { } fingerprint)
+        {
+            _unlocked[account.Id] = fingerprint;
+        }
+    }
+
+    public void ForgetUnlocked(Guid id) => _unlocked.TryRemove(id, out _);
+
+    public Task<bool> OpensWithoutPasswordAsync(Guid id, string folder) => Task.Run(async () =>
+        await PlainAccountDocument.ReadAsync(folder).ConfigureAwait(false) is (AccountError.None, { Lock: { } current } document)
+        && document.AccountId == id && OpensWithoutPassword(id, current));
+
+    public async Task<AccountResult<IPlainAccount>> OpenRememberedAsync(Guid id, string folder)
+    {
+        var opened = await OpenAsync(id, folder, current => OpensWithoutPassword(id, current)).ConfigureAwait(false);
+        ForgetUnlocked(id);
+        return opened;
+    }
+
+    private bool OpensWithoutPassword(Guid id, PlainLockDocument current) =>
+        (_unlocked.TryGetValue(id, out var kept) && CryptographicOperations.FixedTimeEquals(kept, current.Fingerprint()))
+        || _remembered.Load(id, RememberedKind.PlainLock) is { } saved && CryptographicOperations.FixedTimeEquals(saved, current.Fingerprint());
+
+    private Task<AccountResult<IPlainAccount>> OpenAsync(Guid id, string folder, Func<PlainLockDocument, bool> unlocks) => Task.Run(async () =>
     {
         var (error, document) = await PlainAccountDocument.ReadAsync(folder).ConfigureAwait(false);
         if (document is null)
@@ -67,7 +105,7 @@ public sealed class PlainAccounts(TimeProvider clock) : IPlainAccounts
             return AccountResult<IPlainAccount>.Fail(AccountError.DifferentAccount);
         }
 
-        if (document.Lock is { } current && (string.IsNullOrEmpty(password) || !current.Unlocks(id, password)))
+        if (document.Lock is { } current && !unlocks(current))
         {
             return AccountResult<IPlainAccount>.Fail(AccountError.WrongCredential);
         }

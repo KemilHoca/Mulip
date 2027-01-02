@@ -65,10 +65,7 @@
           <DockPanel DockPanel.Dock="Bottom">
             <Button x:Name="LeaveWorkspace" DockPanel.Dock="Left" Classes="icon" Command="{Binding LeaveCommand}"
                     ToolTip.Tip="{Binding LeaveText}" AutomationProperties.Name="{Binding LeaveText}">
-              <Panel>
-                <Path Classes="icon" Data="{DynamicResource Icon.Lock}" IsVisible="{Binding !IsDemo}" />
-                <Path Classes="icon" Data="{DynamicResource Icon.Leave}" IsVisible="{Binding IsDemo}" />
-              </Panel>
+              <Path Classes="icon" Data="{DynamicResource Icon.Leave}" />
             </Button>
             <TextBlock Classes="muted caption" Margin="8,0,0,0" VerticalAlignment="Center"
                        Text="{Binding WorkspaceName}" IsVisible="{Binding IsNavigationExpanded}" />

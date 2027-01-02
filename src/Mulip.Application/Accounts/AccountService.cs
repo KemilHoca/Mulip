@@ -177,6 +177,7 @@ public sealed class AccountService(IAccountRegistry registry, IAccountVaults vau
         var opened = await plain.OpenAsync(accountId, account.Folder, password);
         if (opened.Value is { } session)
         {
+            plain.ForgetUnlocked(accountId);
             vaults.ForgetSession();
             await RememberAsync(session);
         }
@@ -216,22 +217,111 @@ public sealed class AccountService(IAccountRegistry registry, IAccountVaults vau
     }
 
     /// <summary>
-    /// Uygulama normal kapatılmışsa seçilen şifreli hesabı parola sormadan açar. Belirteç tek kullanımlıktır; başka bir
+    /// Hesaptan kilitlemeden çıkıldıysa, hesap hatırlanıyorsa veya uygulama normal kapatılmışsa seçilen şifreli hesabı parola sormadan açar. Belirteç tek kullanımlıktır; başka bir
     /// hesabınsa harcanır ve o hesap da parola ister.
     /// </summary>
     public async Task<IAccountSession?> TryResumeAsync(Guid accountId)
     {
-        var session = await vaults.TryResumeAsync(id =>
-            id == accountId ? Accounts.FirstOrDefault(entry => entry.Id == id && entry.IsEncrypted)?.Folder : null);
+        if (Accounts.FirstOrDefault(entry => entry.Id == accountId && entry.IsEncrypted) is not { } account)
+        {
+            return null;
+        }
+
+        var session = await vaults.OpenUnlockedAsync(accountId, account.Folder)
+            ?? await vaults.OpenRememberedAsync(accountId, account.Folder)
+            ?? await vaults.TryResumeAsync(id => id == accountId ? account.Folder : null);
         if (session is not null)
         {
+            vaults.ForgetSession();
             await RememberAsync(session);
         }
 
         return session;
     }
 
-    /// <summary>Elle kilitleme veya hesap değiştirme: oturum belirteci bırakılmaz, parola yeniden istenir.</summary>
+    /// <summary>Hatırlanan parolalı şifresiz hesabı açar; hatırlanmıyorsa veya açılamıyorsa <c>null</c> ve parola gerekir.</summary>
+    public async Task<IPlainAccount?> TryResumePlainAsync(Guid accountId)
+    {
+        if (Accounts.FirstOrDefault(entry => entry.Id == accountId) is not { IsEncrypted: false } account)
+        {
+            return null;
+        }
+
+        var session = (await plain.OpenRememberedAsync(accountId, account.Folder)).Value;
+        if (session is not null)
+        {
+            vaults.ForgetSession();
+            await RememberAsync(session);
+        }
+
+        return session;
+    }
+
+    /// <summary>"Beni hatırla" sunulabilir mi? İşletim sisteminin güvenli deposu yoksa sunulmaz.</summary>
+    public bool CanRememberPassword => vaults.CanRemember;
+
+    /// <summary>
+    /// "Beni hatırla" seçimini uygular (Belge 03 §7, 1.1.2): seçilirse hesap bu bilgisayarda, uygulama veya bilgisayar kapansa da parola
+    /// sormadan açılır. Kutunun işareti sonraki parola ekranı için kaydedilir.
+    /// </summary>
+    /// <returns>Güvenli depoya yazılamadıysa veya eski sır silinemediyse <c>false</c>.</returns>
+    public async Task<bool> SetPasswordRememberedAsync(IAccount session, bool remembers)
+    {
+        var isDone = await Task.Run(() => !remembers ? RequirePassword(session.Id)
+            : session is IAccountSession encrypted ? vaults.Remember(encrypted)
+            : plain.Remember((IPlainAccount)session));
+        if (Find(session.Id) is { } account && account.RemembersPassword != remembers)
+        {
+            await UpdateAsync(account with { RemembersPassword = remembers });
+        }
+
+        return isDone;
+    }
+
+    /// <summary>Hesap listesindeki kilit simgesi hesabı kilitlemeden önce sorar mı? Seçim hesaba özeldir (1.1.2).</summary>
+    public bool AsksBeforeLocking(Guid accountId) => Find(accountId)?.LocksWithoutAsking != true;
+
+    public async Task SetAsksBeforeLockingAsync(Guid accountId, bool asks)
+    {
+        if (Find(accountId) is { } account && account.LocksWithoutAsking == asks)
+        {
+            await UpdateAsync(account with { LocksWithoutAsking = !asks });
+        }
+    }
+
+    /// <summary>Listedeki parolalı hesap şu an parola sormadan açılır mı?</summary>
+    public Task<bool> OpensWithoutPasswordAsync(AccountEntry account) =>
+        account.IsEncrypted ? Task.Run(() => vaults.OpensWithoutPassword(account.Id)) : plain.OpensWithoutPasswordAsync(account.Id, account.Folder);
+
+    /// <summary>Listedeki kilit simgesi: hesap hatırlansa da bir sonraki açılışta parola sorulur. "Beni hatırla" işareti korunur.</summary>
+    /// <returns>Sır silinemediyse <c>false</c>.</returns>
+    public Task<bool> RequirePasswordAsync(Guid accountId) => Task.Run(() => RequirePassword(accountId));
+
+    private bool RequirePassword(Guid accountId)
+    {
+        plain.ForgetUnlocked(accountId);
+        return vaults.RequirePassword(accountId);
+    }
+
+    /// <summary>
+    /// Hesaptan kilitlemeden çıkar: Mulip açık kaldığı sürece listeden parola sorulmadan yeniden açılır. Anahtar yalnız bellekte
+    /// tutulur; Mulip kapanınca, çökünce veya listedeki kilit simgesine basılınca yok olur (1.1.2).
+    /// </summary>
+    public async Task SignOutAsync(IAccount session)
+    {
+        if (session is IAccountSession encrypted)
+        {
+            vaults.KeepUnlocked(encrypted);
+        }
+        else if (session is IPlainAccount unencrypted)
+        {
+            plain.KeepUnlocked(unencrypted);
+        }
+
+        await LockAsync(session);
+    }
+
+    /// <summary>Hesabı kapatır; oturum belirteci bırakılmaz ve hesap hatırlanmıyorsa parola yeniden istenir.</summary>
     public async Task LockAsync(IAccount session)
     {
         vaults.ForgetSession();
@@ -274,8 +364,16 @@ public sealed class AccountService(IAccountRegistry registry, IAccountVaults vau
     }
 
     /// <summary>Hesabı yalnız listeden kaldırır; klasörüne ve verisine dokunmaz.</summary>
-    public Task<AccountError> RemoveFromListAsync(Guid accountId) =>
-        SaveAsync([.. Accounts.Where(entry => entry.Id != accountId)]);
+    public async Task<AccountError> RemoveFromListAsync(Guid accountId)
+    {
+        var error = await SaveAsync([.. Accounts.Where(entry => entry.Id != accountId)]);
+        if (error == AccountError.None)
+        {
+            await RequirePasswordAsync(accountId);
+        }
+
+        return error;
+    }
 
     /// <summary>
     /// Hesabı başka bir yere taşır: kopyala, doğrula, aç, kayıt defterini tek yazmada çevir, en son eskisini sil. Kayıt
@@ -306,11 +404,20 @@ public sealed class AccountService(IAccountRegistry registry, IAccountVaults vau
         vaults.PrepareRenewalAsync(session, password, backupPassword);
 
     /// <summary>Hesabı yeni ana anahtarla yeniden şifreler. Eski klasörün yanına yazılır ve <see cref="MoveAsync"/> gibi etkinleşir.</summary>
-    public Task<AccountChange> RenewKeyAsync(
-        IAccountSession session, IPendingAccount renewed, IProgress<double>? progress = null, CancellationToken cancellationToken = default) =>
-        ReplaceAsync(
+    public async Task<AccountChange> RenewKeyAsync(
+        IAccountSession session, IPendingAccount renewed, IProgress<double>? progress = null, CancellationToken cancellationToken = default)
+    {
+        var change = await ReplaceAsync(
             session, Path.GetDirectoryName(Normalize(session.Folder)) ?? session.Folder,
             async folder => Widen(await vaults.RenewAsync(session, renewed, folder, progress, cancellationToken)));
+        if (change.Error == AccountError.None)
+        {
+            // Hatırlanan eski ana anahtar artık hesabı açmaz; güvenli depoda da kalmaz.
+            await RequirePasswordAsync(change.Session.Id);
+        }
+
+        return change;
+    }
 
     /// <summary>
     /// Hesabı kapatır ve bu bilgisayardan siler. Kayıt defterine yazıldığı anda silinmiştir; dosyaları silmek yarıda kalırsa
@@ -342,12 +449,26 @@ public sealed class AccountService(IAccountRegistry registry, IAccountVaults vau
             Folder = session.Folder,
             LastOpenedAt = clock.GetUtcNow(),
             IsEncrypted = session.IsEncrypted,
+            RemembersPassword = Find(session.Id)?.RemembersPassword == true,
+            LocksWithoutAsking = Find(session.Id)?.LocksWithoutAsking == true,
         };
 
         // Yazılamazsa hesap yine kullanılır; bu oturumda listede kalır.
         if (await SaveAsync(Replace(entry)) != AccountError.None)
         {
             SetAccounts(Replace(entry));
+        }
+    }
+
+    private AccountEntry? Find(Guid accountId) => Accounts.FirstOrDefault(entry => entry.Id == accountId);
+
+    /// <summary>Hesabın kayıttaki bir seçimini değiştirir. Yazılamazsa seçim bu oturumda geçerlidir.</summary>
+    private async Task UpdateAsync(AccountEntry account)
+    {
+        var updated = Replace(account);
+        if (await SaveAsync(updated) != AccountError.None)
+        {
+            SetAccounts(updated);
         }
     }
 
@@ -380,6 +501,7 @@ public sealed class AccountService(IAccountRegistry registry, IAccountVaults vau
             Replace(new AccountEntry
             {
                 Id = session.Id, Name = session.Profile.Name, Folder = replacement.Folder, LastOpenedAt = clock.GetUtcNow(), IsEncrypted = session.IsEncrypted,
+                RemembersPassword = Find(session.Id)?.RemembersPassword == true, LocksWithoutAsking = Find(session.Id)?.LocksWithoutAsking == true,
             }),
             [.. _foldersToRemove.Except(drafts), old]);
         if (error == AccountError.None && !await IsAccountAtAsync(replacement.Folder, session.Id))

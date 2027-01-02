@@ -82,6 +82,12 @@ public sealed record AccountEntry
 
     /// <summary>Aşama 13'te eklendi; eski kayıtlarda yoktur ve o hesaplar şifrelidir.</summary>
     public bool IsEncrypted { get; init; } = true;
+
+    /// <summary>"Beni hatırla" kutusunun son seçimi (1.1.2). Yalnız kutunun işaretini belirler; hesabı açan sır güvenli depodadır.</summary>
+    public bool RemembersPassword { get; init; }
+
+    /// <summary>Kilitleme uyarısında "Tekrar gösterme" seçildi (1.1.2). Ayarlar'daki "Hesabı kilitlemeden önce sor" kutusunun tersidir.</summary>
+    public bool LocksWithoutAsking { get; init; }
 }
 
 /// <summary>Artık kullanılmayan ama dosyaları henüz silinmemiş klasör. Silme yarıda kalırsa açılışta tamamlanır.</summary>

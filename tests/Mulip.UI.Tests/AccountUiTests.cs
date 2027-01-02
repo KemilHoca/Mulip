@@ -61,6 +61,7 @@ public sealed class AccountUiTests : IDisposable
         // Hesaptan çıkınca parola ekranı değil hesap listesi gelir (karar: 21.12.2026).
         Assert.IsType<WelcomeHomeViewModel>(shell.Welcome.Step);
         Assert.DoesNotContain("Gizli Şarkı", shell.VisibleTexts());
+        await shell.LockOnlyAccountAsync();
         await shell.OpenOnlyAccountAsync();
         Assert.IsType<UnlockViewModel>(shell.Welcome.Step);
         Assert.True(SecretBox(shell).IsFocused);
@@ -172,6 +173,7 @@ public sealed class AccountUiTests : IDisposable
         var recoveryKey = await CreateAccountAsync(shell);
         shell.Click("LeaveWorkspace");
         await shell.WaitForCloseAsync();
+        await shell.LockOnlyAccountAsync();
         await shell.OpenOnlyAccountAsync();
 
         var unlock = Assert.IsType<UnlockViewModel>(shell.Welcome.Step);
@@ -195,6 +197,7 @@ public sealed class AccountUiTests : IDisposable
 
         shell.Click("LeaveWorkspace");
         await shell.WaitForCloseAsync();
+        await shell.LockOnlyAccountAsync();
         await shell.OpenOnlyAccountAsync();
         await UnlockAsync(shell, Password, expectSuccess: false);
         await UnlockAsync(shell, "yepyeni parola");
@@ -263,8 +266,145 @@ public sealed class AccountUiTests : IDisposable
             shell.ExitNormally();
         }
 
+        // Mulip tamamen kapandı: çıkılan hesabın anahtarı bellekle birlikte yok oldu.
         using var reopened = await StartAsync();
         Assert.Null(reopened.Host.Shell);
+        await reopened.OpenOnlyAccountAsync();
+        Assert.IsType<UnlockViewModel>(reopened.Welcome.Step);
+    }
+
+    /// <summary>"Beni hatırla", sol alttaki çıkış ve listedeki kilit simgesi (1.1.2).</summary>
+    [AvaloniaFact]
+    public async Task Remembered_account_opens_from_the_list_until_it_is_locked()
+    {
+        using (var shell = await StartAsync())
+        {
+            await CreateAccountAsync(shell);
+            Assert.Equal("Hesaptan çık", shell.ViewModel.LeaveText);
+            shell.Click("LeaveWorkspace");
+            await shell.WaitForCloseAsync();
+
+            // Çıkış kilitlemez: Mulip açıkken hatırlanmayan hesap da parolasız açılır.
+            await shell.WaitAsync(() => Row(shell).IsLockable);
+            Assert.Equal((false, "Hesabın kilidi açık. Kilitlemek için tıklayın."), (Row(shell).IsLocked, Row(shell).LockText));
+            await shell.OpenOnlyAccountAsync();
+            await shell.WaitForLibraryAsync();
+            shell.Click("LeaveWorkspace");
+            await shell.WaitForCloseAsync();
+
+            // Kilitlenince parola sorulur; kutu işaretsiz gelir.
+            await shell.LockOnlyAccountAsync();
+            Assert.Equal("Bu hesap kilitli. Açarken parola sorulur.", Row(shell).LockText);
+            await shell.OpenOnlyAccountAsync();
+            Assert.False(Assert.IsType<UnlockViewModel>(shell.Welcome.Step).Remembers);
+            shell.Find<CheckBox>("RememberPassword").IsChecked = true;
+            Assert.Contains(shell.VisibleTexts(), text => text.Contains("Bu bilgisayarı kullanan herkes hesabınızı açabilir.", StringComparison.Ordinal));
+            shell.Capture("hatirla-kutusu");
+            await UnlockAsync(shell, Password);
+
+            // Dispose, çöken uygulamayı canlandırır; oturum belirteci kalmaz.
+        }
+
+        using var reopened = await StartAsync();
+        await reopened.OpenOnlyAccountAsync();
+        await reopened.WaitForLibraryAsync();
+        reopened.Click("LeaveWorkspace");
+        await reopened.WaitForCloseAsync();
+        await reopened.WaitAsync(() => Row(reopened).IsLockable);
+        Assert.False(Row(reopened).IsLocked);
+        reopened.Capture("liste-kilit-acik");
+
+        await reopened.LockOnlyAccountAsync();
+        reopened.Capture("liste-kilitli");
+        await reopened.OpenOnlyAccountAsync();
+        Assert.True(Assert.IsType<UnlockViewModel>(reopened.Welcome.Step).Remembers);
+        await UnlockAsync(reopened, Password);
+
+        // Ayarlar'dan kapatılınca kilitli hesap yine parola sorar ve kutu işaretsiz gelir.
+        OpenSettings(reopened);
+        var settings = reopened.ViewModel.Settings.Account;
+        await reopened.WaitAsync(() => settings.IsPasswordRemembered);
+        reopened.Find<Button>("ForgetPassword").BringIntoView();
+        reopened.Settle();
+        reopened.Capture("hatirla-ayarlar");
+        reopened.Click("ForgetPassword");
+        await reopened.WaitAsync(() => !settings.IsPasswordRemembered);
+        reopened.Click("LeaveWorkspace");
+        await reopened.WaitForCloseAsync();
+        await reopened.LockOnlyAccountAsync();
+        await reopened.OpenOnlyAccountAsync();
+        Assert.False(Assert.IsType<UnlockViewModel>(reopened.Welcome.Step).Remembers);
+
+        static AccountRow Row(ShellFixture shell) => Assert.IsType<WelcomeHomeViewModel>(shell.Welcome.Step).Accounts.Single();
+    }
+
+    /// <summary>Kilit simgesi önce sorar; "Tekrar gösterme" hesaba özeldir ve Ayarlar'dan geri alınır (1.1.2).</summary>
+    [AvaloniaFact]
+    public async Task Locking_asks_first_until_it_is_silenced()
+    {
+        using (var shell = await StartAsync())
+        {
+            await CreateAccountAsync(shell);
+            await LeaveAsync(shell);
+
+            // Vazgeçilince ne hesap kilitlenir ne de "Tekrar gösterme" sayılır.
+            await AskAsync(shell);
+            Assert.Contains("“Ada” hesabını yeniden açmak için parolanızı girmeniz gerekecek.", shell.VisibleTexts());
+            shell.Find<CheckBox>("SilenceDialog").IsChecked = true;
+            shell.Capture("kilitleme-uyarisi");
+            shell.Click("CancelDialog");
+            await shell.WaitAsync(() => !shell.Dialogs.IsOpen);
+            Assert.False(Row(shell).IsLocked);
+
+            await AskAsync(shell);
+            Assert.False(shell.Find<CheckBox>("SilenceDialog").IsChecked);
+            shell.Find<CheckBox>("SilenceDialog").IsChecked = true;
+            shell.Click("ConfirmDialog");
+            await shell.WaitAsync(() => Row(shell).IsLocked);
+
+            // Kilitli hesapta simge bir şey yapmaz.
+            shell.Click("LockAccount");
+            Assert.False(shell.Dialogs.IsOpen);
+        }
+
+        // Seçim uygulama yeniden açılınca da geçerlidir; Ayarlar'daki kutu işaretsizdir.
+        using var reopened = await StartAsync();
+        await reopened.OpenOnlyAccountAsync();
+        await UnlockAsync(reopened, Password);
+        await LeaveAsync(reopened);
+        await reopened.WaitAsync(() => Row(reopened).IsLockable);
+        reopened.Click("LockAccount");
+        await reopened.WaitAsync(() => Row(reopened).IsLocked);
+        Assert.False(reopened.Dialogs.IsOpen);
+
+        await reopened.OpenOnlyAccountAsync();
+        await UnlockAsync(reopened, Password);
+        OpenSettings(reopened);
+        var box = reopened.Find<CheckBox>("AsksBeforeLocking");
+        Assert.False(box.IsChecked);
+        box.BringIntoView();
+        box.IsChecked = true;
+        reopened.Settle();
+        reopened.Capture("kilitleme-ayari");
+        await LeaveAsync(reopened);
+        await AskAsync(reopened);
+
+        static AccountRow Row(ShellFixture shell) => Assert.IsType<WelcomeHomeViewModel>(shell.Welcome.Step).Accounts.Single();
+
+        static async Task LeaveAsync(ShellFixture shell)
+        {
+            shell.Click("LeaveWorkspace");
+            await shell.WaitForCloseAsync();
+        }
+
+        static async Task AskAsync(ShellFixture shell)
+        {
+            await shell.WaitAsync(() => Row(shell).IsLockable);
+            shell.Settle();
+            shell.Click("LockAccount");
+            await shell.WaitAsync(() => shell.Dialogs.IsOpen);
+            shell.Settle();
+        }
     }
 
     [AvaloniaFact]
@@ -444,7 +584,7 @@ public sealed class AccountUiTests : IDisposable
         shell.Click("SwitchLanguage");
         Assert.Equal(UiLanguage.Turkish, shell.Get<LocalizationService>().Language);
         await shell.OpenOnlyAccountAsync();
-        await UnlockAsync(shell, Password);
+        await shell.WaitForLibraryAsync();
         await shell.WaitAsync(() => shell.Host.Shell is not null);
         Assert.Equal(UiLanguage.Turkish, shell.Get<LocalizationService>().Language);
 

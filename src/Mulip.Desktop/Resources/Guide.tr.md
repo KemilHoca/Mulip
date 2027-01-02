@@ -86,7 +86,13 @@ Ayarlar'da Hesabı Sil deyin. Başka cihazda devam edecekseniz önce yedek alın
 ## Ana şifreleme anahtarı ne zaman yenilenir?
 Eski bir yedeğiniz ve parolası ya da kurtarma anahtarınız başkasının eline geçtiyse. Yeni bir kurtarma anahtarı alırsınız; eskisi bu hesabı açmaz. Eski yedekleriniz açılmaya devam eder.
 ## Ne zaman parola sorulur?
-Uygulamayı normal kapatıp açınca sorulmaz. Bilgisayar yeniden başlarsa, uygulama çökerse veya hesabı kilitlerseniz sorulur.
+Şifreli hesapta uygulamayı normal kapatıp açınca sorulmaz. Bilgisayar yeniden başlarsa, uygulama çökerse veya hesabı kilitlerseniz sorulur.
+## Hesaptan çıkınca hesabım kilitlenir mi?
+Hayır. Sol alttaki düğme hesap listesine döner; Mulip açık kaldıkça hesap parolasız yeniden açılır. Listedeki açık kilit simgesine basıp Tamam derseniz hesap kilitlenir ve parola sorulur. Hesaptan çıktıktan sonra Mulip kapanırsa da sorulur.
+## Parola hiç sorulmasın istersem?
+Parola ekranında Beni hatırla kutusunu işaretleyin. Uygulama veya bilgisayar kapansa da sorulmaz; bu bilgisayarı kullanan herkes hesabınızı açabilir. Hesap listesindeki kilit simgesine basarsanız bir sonraki açılışta sorulur. Ayarlar, Güvenlik bölümünden kapatabilirsiniz.
+## Kilitleme uyarısını nasıl geri açarım?
+Ayarlar, Güvenlik bölümünde Hesabı kilitlemeden önce sor kutusunu işaretleyin. Seçim yalnız o hesap için geçerlidir.
 
 # Klavye kısayolları
 ## Müzik (her sayfada)

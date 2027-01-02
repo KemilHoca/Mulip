@@ -81,11 +81,16 @@
       </ScrollViewer>
     </Expander>
     <views:CollectionStatisticsView Grid.Row="2" DataContext="{Binding Statistics}" />
-    <TabStrip x:Name="ArtistTabs" Grid.Row="3" Classes="panel" SelectedIndex="{Binding Tab}">
-      <TabStripItem Content="{Binding AllText}" />
-      <TabStripItem Content="{Binding PrimaryText}" />
-      <TabStripItem Content="{Binding GuestText}" />
-    </TabStrip>
+    <DockPanel Grid.Row="3">
+      <ComboBox x:Name="ArtistSongSort" DockPanel.Dock="Right" Classes="sort" MinWidth="180" VerticalAlignment="Center" IsVisible="{Binding HasSongs}"
+                ItemsSource="{Binding Sorts}" SelectedItem="{Binding SelectedSort}"
+                DisplayMemberBinding="{Binding Label, DataType={x:Type vm:IChoice}}" AutomationProperties.Name="{DynamicResource Str.Sort_Label}" />
+      <TabStrip x:Name="ArtistTabs" Classes="panel" SelectedIndex="{Binding Tab}">
+        <TabStripItem Content="{Binding AllText}" />
+        <TabStripItem Content="{Binding PrimaryText}" />
+        <TabStripItem Content="{Binding GuestText}" />
+      </TabStrip>
+    </DockPanel>
     <views:SongListView Grid.Row="4" Classes="fills" DataContext="{Binding List}" IsVisible="{Binding $parent[views:ArtistView].((vm:ArtistViewModel)DataContext).HasSongs}" />
     <TextBlock Grid.Row="4" Classes="muted" HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Binding EmptyText}" IsVisible="{Binding !HasSongs}" />
   </Grid>

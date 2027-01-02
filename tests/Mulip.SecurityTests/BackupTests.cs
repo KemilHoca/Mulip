@@ -765,7 +765,7 @@ public sealed class BackupTests : IDisposable
         {
             Paths = new MulipDataPaths(Path.Combine(root, name));
             var vaults = new AccountVaults(new FakeSecureKeyStore(), new FakeBootIdentity(), clock);
-            Accounts = new AccountService(new JsonAccountRegistry(Paths, vaults), vaults, new PlainAccounts(clock), clock);
+            Accounts = new AccountService(new JsonAccountRegistry(Paths, vaults), vaults, new PlainAccounts(new FakeSecureKeyStore(), clock), clock);
         }
 
         public MulipDataPaths Paths { get; }

@@ -191,7 +191,21 @@ Bu anahtar hesabınızı parola olmadan açar. Kimseyle paylaşmayın.</value></
   <data name="Account_HeaderDamaged" xml:space="preserve"><value>Hesabın başlık dosyası ve kopyası okunamıyor. Dosyalara dokunulmadı.</value></data>
   <data name="Account_DataDamaged" xml:space="preserve"><value>Hesabın dosya listesi okunamıyor. Dosyalara dokunulmadı.</value></data>
   <data name="Account_StorageFailed" xml:space="preserve"><value>Dosyaya yazılamadı veya okunamadı. Disk alanını ve klasör iznini kontrol edin.</value></data>
-  <data name="Shell_Lock" xml:space="preserve"><value>Hesabı kilitle</value></data>
+  <data name="Shell_SignOut" xml:space="preserve"><value>Hesaptan çık</value></data>
+  <data name="Welcome_Lock" xml:space="preserve"><value>Hesabın kilidi açık. Kilitlemek için tıklayın.</value></data>
+  <data name="Welcome_Locked" xml:space="preserve"><value>Bu hesap kilitli. Açarken parola sorulur.</value></data>
+  <data name="Confirm_LockTitle" xml:space="preserve"><value>Hesabınız kilitlenecek</value></data>
+  <data name="Confirm_LockText" xml:space="preserve"><value>“{0}” hesabını yeniden açmak için parolanızı girmeniz gerekecek.</value></data>
+  <data name="Common_Ok" xml:space="preserve"><value>Tamam</value></data>
+  <data name="Dialog_DontShowAgain" xml:space="preserve"><value>Tekrar gösterme</value></data>
+  <data name="Settings_AsksBeforeLocking" xml:space="preserve"><value>Hesabı kilitlemeden önce sor</value></data>
+  <data name="Remember_Me" xml:space="preserve"><value>Beni hatırla</value></data>
+  <data name="Remember_Hint" xml:space="preserve"><value>Uygulama veya bilgisayar kapansa da bu hesapta parola sorulmaz. Bu bilgisayarı kullanan herkes hesabınızı açabilir.</value></data>
+  <data name="Remember_IsOn" xml:space="preserve"><value>Bu hesap bu bilgisayarda parola sorulmadan açılıyor.</value></data>
+  <data name="Remember_Stop" xml:space="preserve"><value>Beni hatırlamayı kapat</value></data>
+  <data name="Remember_Stopped" xml:space="preserve"><value>Artık hatırlanmıyorsunuz; hesabı kilitleyince veya bilgisayar yeniden başlayınca parola sorulur.</value></data>
+  <data name="Remember_Failed" xml:space="preserve"><value>Hesap açıldı, ama “Beni hatırla” kaydedilemedi. Parola yeniden sorulacak.</value></data>
+  <data name="Remember_NotForgotten" xml:space="preserve"><value>Hatırlama kapatılamadı; hesap hâlâ parolasız açılabilir. Yeniden deneyin.</value></data>
   <data name="Shell_LeaveDemo" xml:space="preserve"><value>Hesaplara dön</value></data>
   <data name="Settings_Account" xml:space="preserve"><value>Hesap</value></data>
   <data name="Settings_Description" xml:space="preserve"><value>Açıklama (isteğe bağlı)</value></data>
@@ -202,7 +216,7 @@ Bu anahtar hesabınızı parola olmadan açar. Kimseyle paylaşmayın.</value></
   <data name="Settings_ChangeBackupPassword" xml:space="preserve"><value>Yedekleme Parolasını Değiştir</value></data>
   <data name="Settings_RenewRecoveryKey" xml:space="preserve"><value>Kurtarma Anahtarını Yenile</value></data>
   <data name="Settings_Devices" xml:space="preserve"><value>Güvenilir cihazlar</value></data>
-  <data name="Settings_DevicesHint" xml:space="preserve"><value>Güvenilir cihazda uygulamayı normal kapatıp açınca parola sorulmaz. Bilgisayar yeniden başlarsa veya uygulama çökerse sorulur.</value></data>
+  <data name="Settings_DevicesHint" xml:space="preserve"><value>Güvenilir cihazda uygulamayı normal kapatıp açınca parola sorulmaz. “Beni hatırla” seçili değilse bilgisayar yeniden başlayınca veya uygulama çökünce sorulur.</value></data>
   <data name="Settings_NoDevices" xml:space="preserve"><value>Bu sistemde güvenli depo desteklenmediği için parola her açılışta sorulur.</value></data>
   <data name="Device_Current" xml:space="preserve"><value>{0} (bu cihaz)</value></data>
   <data name="Device_AddedAt" xml:space="preserve"><value>Eklenme: {0}</value></data>
@@ -468,6 +482,8 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Message_UpdatedMany" xml:space="preserve"><value>{0} şarkı güncellendi.</value></data>
   <data name="Message_TrashedMany" xml:space="preserve"><value>{0} şarkı Çöp Kutusu'na taşındı.</value></data>
   <data name="Message_AddedToCollection" xml:space="preserve"><value>{0} şarkı “{1}” içine eklendi.</value></data>
+  <data name="Message_AlreadyInPlaylist" xml:space="preserve"><value>Eklenmedi: şarkı zaten “{0}” listesinde.</value></data>
+  <data name="Message_AllInPlaylist" xml:space="preserve"><value>Eklenmedi: seçilen şarkıların hepsi zaten “{0}” listesinde.</value></data>
   <data name="Message_AddedToPlaylistSkipped" xml:space="preserve"><value>{0} şarkı “{1}” içine eklendi; {2} şarkı zaten listedeydi.</value></data>
   <data name="Message_RemovedFromCollection" xml:space="preserve"><value>{0} şarkı çıkarıldı.</value></data>
   <data name="Message_Created" xml:space="preserve"><value>“{0}” oluşturuldu.</value></data>
@@ -1426,7 +1442,6 @@ Boyut: {1}
   <data name="Account_AnswerRequired" xml:space="preserve"><value>Güvenlik sorusunun cevabını yazın.</value></data>
   <data name="Account_WrongAnswer" xml:space="preserve"><value>Cevap yanlış. Yeniden deneyin.</value></data>
   <data name="Backup_ErrorDifferentKind" xml:space="preserve"><value>Şifreli hesap ile şifresiz hesabın yedeği birleştirilemez. Bu yedeği ayrı bir hesap olarak geri yükleyebilirsiniz.</value></data>
-  <data name="Shell_CloseAccount" xml:space="preserve"><value>Hesabı kapat</value></data>
   <data name="Create_Encrypt" xml:space="preserve"><value>Hesabı şifrele</value></data>
   <data name="Create_EncryptHint" xml:space="preserve"><value>Kayıtlarınız, müzikleriniz ve videolarınız diskte şifreli durur; parolayı bilmeyen kimse açamaz.</value></data>
   <data name="Create_EncryptNote" xml:space="preserve"><value>Eklediğiniz müzik ve videoların asıl dosyalarını silmeyin.</value></data>

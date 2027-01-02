@@ -1,3 +1,4 @@
+using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Mulip.Application.Library;
@@ -9,7 +10,11 @@ using Mulip.Desktop.Services;
 namespace Mulip.Desktop.ViewModels;
 
 /// <summary>Menüdeki tek satır; ör. eklenecek çalma listesi.</summary>
-public sealed record MenuChoice(string Label, IAsyncRelayCommand Command);
+/// <param name="IsChecked">Seçili şarkıların hepsi zaten oradadır; satır işaretli görünür.</param>
+public sealed record MenuChoice(string Label, IAsyncRelayCommand Command, bool IsChecked = false)
+{
+    public MenuItemToggleType Toggle => IsChecked ? MenuItemToggleType.CheckBox : MenuItemToggleType.None;
+}
 
 /// <summary>Şarkı listesinin açıldığı yere göre sunduğu ek işlemler.</summary>
 public sealed record SongListContext
@@ -35,6 +40,7 @@ public sealed partial class SongListViewModel : ObservableObject, IDisposable
     private readonly LocalizationService _localization;
     private HashSet<Guid> _selectedIds = [];
     private Guid? _revealed;
+    private bool _startsAtTop;
 
     public SongListViewModel(SongActions actions, LocalizationService localization)
     {
@@ -59,7 +65,7 @@ public sealed partial class SongListViewModel : ObservableObject, IDisposable
     /// <summary>Liste yenilenirken denetimler seçimi geçici olarak boşaltır; bu, kullanıcı seçimi sayılmaz.</summary>
     public bool IsRefreshing { get; private set; }
 
-    /// <summary>Şarkının satırı görünür alana kaydırılmalıdır; bkz. <see cref="TakeRevealed"/>.</summary>
+    /// <summary>Şarkının satırı görünür alana kaydırılmalı veya liste başa dönmelidir; bkz. <see cref="TakeRevealed"/>, <see cref="TakeStartsAtTop"/>.</summary>
     public event EventHandler? RevealRequested;
 
     /// <summary>Görünüm, seçimi yeniden göstermelidir.</summary>
@@ -130,13 +136,13 @@ public sealed partial class SongListViewModel : ObservableObject, IDisposable
 
     public string SelectionText => _localization.Format("Library_SelectedCount", Selected.Count);
 
-    /// <summary>"Listeye ekle" alt menüsü.</summary>
+    /// <summary>"Listeye ekle" alt menüsü; seçili şarkıların zaten bulunduğu listeler işaretlidir.</summary>
     public IReadOnlyList<MenuChoice> PlaylistChoices =>
     [
         new(_localization["Menu_NewPlaylist"], AddToPlaylistCommand(null)),
         .. LibraryIndex.Of(_actions.Library.Current).Playlists.Values
             .OrderBy(playlist => playlist.Name, StringComparer.CurrentCultureIgnoreCase)
-            .Select(playlist => new MenuChoice(playlist.Name, AddToPlaylistCommand(playlist.Id))),
+            .Select(playlist => new MenuChoice(playlist.Name, AddToPlaylistCommand(playlist.Id), HasSelection && _actions.AreInPlaylist(SelectedIds(), playlist.Id))),
     ];
 
     public IReadOnlyList<MenuChoice> AlbumChoices =>
@@ -239,9 +245,24 @@ public sealed partial class SongListViewModel : ObservableObject, IDisposable
         if (Songs.Any(song => song.Id == songId))
         {
             Select(songId);
-            _revealed = songId;
+            (_revealed, _startsAtTop) = (songId, false);
             RevealRequested?.Invoke(this, EventArgs.Empty);
         }
+    }
+
+    /// <summary>Sıralama değişti: liste başından gösterilir; yoksa eski kaydırma yeri yeni sıranın ortasına denk gelirdi (1.1.2).</summary>
+    public void ShowFromTop()
+    {
+        (_revealed, _startsAtTop) = (null, true);
+        RevealRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Liste başa dönmeli mi? Bir kez verilir.</summary>
+    public bool TakeStartsAtTop()
+    {
+        var startsAtTop = _startsAtTop;
+        _startsAtTop = false;
+        return startsAtTop;
     }
 
     /// <summary>Gösterilmesi istenen satır; görünüm yeni açılıyorsa istek o hazır olana dek bekler. Bir kez verilir.</summary>

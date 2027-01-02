@@ -133,7 +133,8 @@
   <StreamGeometry x:Key="Icon.Library">M5,4 L5,20 M10,4 L10,20 M14.5,4.5 L19.5,19.5</StreamGeometry>
   <StreamGeometry x:Key="Icon.Trash">M4,7 L20,7 M9,7 L9,4 L15,4 L15,7 M6,7 L7,20 L17,20 L18,7 M10,11 L10,16 M14,11 L14,16</StreamGeometry>
   <StreamGeometry x:Key="Icon.Lock">M6,11 L18,11 L18,20 L6,20 Z M8.5,11 L8.5,8 A3.5,3.5 0 0 1 15.5,8 L15.5,11</StreamGeometry>
-  <!-- Şifresiz hesap: halkası açık kilit. -->
+  <!-- Halkası açık kilit: hesap şu an parola sormadan açılır. -->
+  <StreamGeometry x:Key="Icon.Unlock">M6,11 L18,11 L18,20 L6,20 Z M8.5,11 L8.5,6.5 A3.5,3.5 0 0 1 15.3,5.3</StreamGeometry>
   <StreamGeometry x:Key="Icon.Folder">M3,18.5 L3,6.5 A1.5,1.5 0 0 1 4.5,5 L9,5 L11.2,7.5 L19.5,7.5 A1.5,1.5 0 0 1 21,9 L21,18.5 A1.5,1.5 0 0 1 19.5,20 L4.5,20 A1.5,1.5 0 0 1 3,18.5 Z</StreamGeometry>
   <StreamGeometry x:Key="Icon.Palette">M12,3 A9,9 0 1 0 12,21 C13.6,21 14.1,19.9 13.7,18.7 C13.2,17 14.3,15.8 15.9,15.8 L17.6,15.8 A3.6,3.6 0 0 0 21,12 C21,7 17,3 12,3 Z M7.5,12 L7.51,12 M9.5,7.8 L9.51,7.8 M14.5,7.8 L14.51,7.8</StreamGeometry>
   <StreamGeometry x:Key="Icon.Leave">M10,5 L5,5 L5,19 L10,19 M10,12 L20,12 M16,8 L20,12 L16,16</StreamGeometry>

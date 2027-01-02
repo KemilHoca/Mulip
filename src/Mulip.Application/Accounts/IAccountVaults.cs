@@ -100,10 +100,33 @@ public interface IAccountVaults
     /// <summary>Oturum belirtecini tüketir; geçerli değilse <c>null</c> döner ve parola gerekir.</summary>
     Task<IAccountSession?> TryResumeAsync(Func<Guid, string?> findFolder);
 
+    /// <summary>Güvenli depo var mı? Yoksa "beni hatırla" sunulmaz.</summary>
+    bool CanRemember { get; }
+
+    /// <summary>Hesabı bu bilgisayarda parola sormadan açacak sırrı güvenli depoya yazar (Belge 03 §7, 1.1.2).</summary>
+    /// <returns>Yazılamadıysa <c>false</c>; parola sorulmaya devam eder.</returns>
+    bool Remember(IAccountSession session);
+
+    /// <summary>Hatırlanan hesabı açar; sır yoksa, hesaba uymuyorsa veya cihazın yetkisi kaldırıldıysa <c>null</c>.</summary>
+    Task<IAccountSession?> OpenRememberedAsync(Guid id, string folder);
+
+    /// <summary>Hesaptan kilitlemeden çıkılırken anahtarı, Mulip açık kaldığı sürece yalnız bellekte tutar (Belge 03 §7, 1.1.2).</summary>
+    void KeepUnlocked(IAccountSession session);
+
+    /// <summary>Kilidi açık bırakılan hesabı açar; bellekteki anahtar harcanır. Kilitliyse <c>null</c>.</summary>
+    Task<IAccountSession?> OpenUnlockedAsync(Guid id, string folder);
+
+    /// <summary>Kilidi açık bırakıldığı, hatırlandığı veya uygulama normal kapatıldığı için hesap şu an parolasız açılır mı?</summary>
+    bool OpensWithoutPassword(Guid id);
+
+    /// <summary>Hesabın bellekteki anahtarını, hatırlanan sırrını (şifresiz hesap dahil) ve bekleyen belirtecini siler.</summary>
+    /// <returns>Silinemediyse <c>false</c>; hesap parolasız açılabilir kalmış olabilir.</returns>
+    bool RequirePassword(Guid id);
+
     /// <summary>Bekleyen oturum belirtecini geçersiz kılar.</summary>
     void ForgetSession();
 
-    /// <summary>Silinen hesabın bu bilgisayardaki cihaz anahtarını siler.</summary>
+    /// <summary>Silinen hesabın bu bilgisayardaki cihaz anahtarını ve hatırlanan sırrını siler.</summary>
     void ForgetDevice(Guid accountId);
 
     /// <summary>Hesabın doğrulanmış kopyasını yeni klasöre yazar ve açar. Verilen oturum ve klasörü değişmez.</summary>

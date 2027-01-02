@@ -140,8 +140,8 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
 
     public bool IsDemo => Settings.IsDemo;
 
-    /// <summary>Parolasız şifresiz hesapta kilitlenecek bir şey yoktur; düğme hesabı kapatır (Aşama 13).</summary>
-    public string LeaveText => _localization[IsDemo ? "Shell_LeaveDemo" : Settings.Account.HasNoPlainPassword ? "Shell_CloseAccount" : "Shell_Lock"];
+    /// <summary>Sol alttaki çıkış düğmesi; hesabı kilitlemek hesap listesindeki simgeyle yapılır (1.1.2).</summary>
+    public string LeaveText => _localization[IsDemo ? "Shell_LeaveDemo" : "Shell_SignOut"];
 
     public IReadOnlyList<NavigationItemViewModel> NavigationItems { get; } =
     [
@@ -539,9 +539,9 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private void OpenHelp() => _navigation.NavigateTo(AppPage.Help);
 
-    /// <summary>Hesabı kilitler veya demo'dan çıkar; ikisi de karşılama ekranına döner.</summary>
+    /// <summary>Hesaptan veya demo'dan çıkar; ikisi de karşılama ekranına döner.</summary>
     [RelayCommand]
-    private Task LeaveAsync() => _host.CloseAsync();
+    private Task LeaveAsync() => _host.CloseAsync(staysUnlocked: true);
 
     [RelayCommand]
     private Task ToggleNavigationAsync()

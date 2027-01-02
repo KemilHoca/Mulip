@@ -362,6 +362,30 @@ public sealed class AudioEngineTests : IDisposable
         }
     }
 
+    /// <summary>Şarkının kısık ama duyulan sonu (burada iki saniye, -48 dB) sessizlik sayılmaz; yalnız ardındaki boşluk atlanır (1.1.2).</summary>
+    [Fact]
+    public void Fading_end_that_is_still_heard_is_not_skipped()
+    {
+        MediaFixture.RequireFfmpeg();
+        var folder = Directory.CreateTempSubdirectory("mulip-test-").FullName;
+        try
+        {
+            var file = Path.Combine(folder, "a.flac");
+            MediaFixture.Run("-f", "lavfi", "-i", "sine=f=440:r=44100:d=30", "-af", "volume='if(lt(t,28),4,0.06)':eval=frame,apad=whole_dur=32",
+                "-ac", "2", "-c:a", "flac", file);
+            using var audio = new SoundFlowAudio();
+            using var voice = new Voice(new EngineTrack(Guid.NewGuid(), () => File.OpenRead(file), 1), TimeSpan.Zero, audio);
+            Assert.True(SpinWait.SpinUntil(() => voice.LengthFrames > 0, 5000));
+            voice.MeasureEnd();
+            Assert.True(SpinWait.SpinUntil(() => !voice.IsMeasuring, 10_000));
+            Assert.Equal(30, (double)voice.AudibleFrames / Rate, 0.1);
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
     /// <summary>Geçiş kapalıyken hiçbir şey atlanmaz: albümler boşluklarıyla, kesintisiz çalar.</summary>
     [Fact]
     public void Silent_end_is_kept_without_crossfade()

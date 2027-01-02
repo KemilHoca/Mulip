@@ -194,15 +194,23 @@ internal sealed class AccountSession : IAccountSession, IWorkspaceInspector
         return error;
     }
 
-    public Task<AccountError> ChangePasswordAsync(CredentialKind slot, Credential proof, string newPassword)
+    public async Task<AccountError> ChangePasswordAsync(CredentialKind slot, Credential proof, string newPassword)
     {
         ArgumentOutOfRangeException.ThrowIfEqual(slot, CredentialKind.RecoveryKey);
         if (PasswordPolicy.Check(newPassword) is var policyError and not AccountError.None)
         {
-            return Task.FromResult(policyError);
+            return policyError;
         }
 
-        return ChangeHeaderAsync(proof, () => _header.WithPassword(_key, slot, newPassword), new Credential(slot, newPassword));
+        var error = await ChangeHeaderAsync(proof, () => _header.WithPassword(_key, slot, newPassword), new Credential(slot, newPassword))
+            .ConfigureAwait(false);
+        if (error == AccountError.None && slot == CredentialKind.Password)
+        {
+            // Ana parola değişti: "beni hatırla" eskisiyle sürmez, yeni parola bir kez yazılır.
+            new RememberedSecrets(_secureStore).Forget(Id);
+        }
+
+        return error;
     }
 
     public async Task<AccountResult<IPendingRecoveryKey>> PrepareRecoveryKeyAsync(Credential proof)
@@ -227,6 +235,10 @@ internal sealed class AccountSession : IAccountSession, IWorkspaceInspector
             device.Id == deviceId && device.RevokedAt is null ? device with { RevokedAt = _clock.GetUtcNow() } : device)];
         await SaveAsync(VaultDocuments.Devices, devices).ConfigureAwait(false);
         Devices = devices;
+        if (deviceId == _device?.Id)
+        {
+            new RememberedSecrets(_secureStore).Forget(Id);
+        }
     });
 
     public bool RememberForNextStart() => CurrentDeviceId is not null && _ticket.Save(Id, _key);

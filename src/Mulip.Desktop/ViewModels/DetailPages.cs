@@ -61,6 +61,8 @@ public abstract partial class DetailPageViewModel : LibraryPageViewModel
 
     protected SongActions Songs => _songs;
 
+    protected ListeningInsights Insights => _insights;
+
     protected Guid Id => Navigation.DetailId ?? Guid.Empty;
 
     public override void Dispose()
@@ -154,6 +156,7 @@ public sealed partial class CollectionViewModel(
                 }
 
                 Refresh();
+                List.ShowFromTop();
             }
         }
     }
@@ -226,6 +229,30 @@ public sealed partial class ArtistViewModel(
     ListeningInsights insights, PreferencesService preferences)
     : DetailPageViewModel(library, localization, workspace, navigation, songs, actions, insights, preferences)
 {
+    private SongSort _sort = SongSort.Added;
+
+    /// <summary>Sanatçının şarkılarında elle dizilen bir sıra yoktur; "Sanatçı" da her satırda aynı olacağı için yer almaz.</summary>
+    public IReadOnlyList<Choice<SongSort>> Sorts =>
+    [
+        .. new[] { SongSort.Added, SongSort.Title, SongSort.Album, SongSort.ReleaseDate, SongSort.Duration, SongSort.Plays }
+            .Select(sort => new Choice<SongSort>(sort, Localization[$"Sort_{sort}"])),
+    ];
+
+    /// <summary>Uygulama kapanana dek bütün sanatçılarda geçerlidir; albüm ve liste sayfalarındaki gibi.</summary>
+    public Choice<SongSort>? SelectedSort
+    {
+        get => Sorts.First(choice => choice.Value == _sort);
+        set
+        {
+            if (value is not null && !IsRefreshing && value.Value != _sort)
+            {
+                _sort = value.Value;
+                Refresh();
+                List.ShowFromTop();
+            }
+        }
+    }
+
     public string Biography { get; private set; } = "";
 
     public string Notes { get; private set; } = "";
@@ -292,7 +319,7 @@ public sealed partial class ArtistViewModel(
     {
         List.Context = new SongListContext { Source = new(QueueSourceKind.Artist, Id) };
         ArtistRole? role = Tab switch { 1 => ArtistRole.Primary, 2 => ArtistRole.Guest, _ => null };
-        List.Show(LibraryQueries.Sort(Index, Index.SongsOfArtist(Id, role), SongSort.Added, isReversed: false).Select(song => RowOf(song.Id)));
+        List.Show(LibraryQueries.Sort(Index, Index.SongsOfArtist(Id, role), _sort, isReversed: false, Insights.PlaysOf).Select(song => RowOf(song.Id)));
     }
 
     private string TabText(string key, ArtistRole? role) => $"{Localization[key]} ({Index.SongsOfArtist(Id, role).Count()})";

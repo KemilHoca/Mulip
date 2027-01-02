@@ -506,8 +506,13 @@ public sealed partial class LibraryViewModel : PageViewModel, IDisposable
     {
         if (!_isRefreshing && view != View)
         {
+            var isReordered = (view.Sort, view.IsReversed, view.Grouping) != (View.Sort, View.IsReversed, View.Grouping);
             _ = _preferences.UpdateAsync(current => current with { LibraryView = view });
             Refresh();
+            if (isReordered)
+            {
+                List.ShowFromTop();
+            }
         }
     }
 

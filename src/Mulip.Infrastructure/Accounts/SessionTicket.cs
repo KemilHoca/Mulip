@@ -62,5 +62,20 @@ internal sealed class SessionTicket(ISecureKeyStore store, IBootIdentity boot)
         }
     }
 
-    public void Forget() => store.Delete(Name);
+    /// <summary>Bekleyen belirteç bu hesabın mı? Belirteci harcamaz.</summary>
+    public bool IsFor(Guid accountId)
+    {
+        var secret = store.IsAvailable ? store.Load(Name) : null;
+        try
+        {
+            return secret is { Length: > PrefixSize } && secret[0] == Version && new Guid(secret.AsSpan(1, 16), bigEndian: true) == accountId
+                && Encoding.UTF8.GetString(secret.AsSpan(PrefixSize)) == boot.Current;
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(secret);
+        }
+    }
+
+    public bool Forget() => store.Delete(Name);
 }

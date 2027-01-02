@@ -18,7 +18,13 @@ internal sealed class Voice : IDisposable
     /// <summary>Sondaki sessizliğin en çok bu kadarı atlanır; sıradaki parça 10 saniye önce hazırlandığı için daha uzunu yetişmez.</summary>
     private const int MaxSilenceSeconds = 8;
 
-    /// <summary>Bölümün en yüksek yerinden bu kadar (35 dB) kısık olan son, yeni şarkının altında duyulmaz.</summary>
+    /// <summary>
+    /// Yalnız gerçekten duyulmayan son (-60 dB ve altı) sessizlik sayılır. 1.1.1'e kadar ölçü şarkının kendi yüksekliğine göreydi;
+    /// yavaşça sönen son notalar da atlanıyor ve şarkı erken kesiliyordu (1.1.2).
+    /// </summary>
+    private const double SilenceLevel = 0.001;
+
+    /// <summary>Baştan sona çok kısık kaydın sonu sessizlik sanılmasın: son, bölümün en yüksek yerinden en az bu kadar (35 dB) kısıktır.</summary>
     private const double SilenceRatio = 0.0178;
 
     private readonly float[] _ring = new float[CapacityFrames * 2];
@@ -144,7 +150,7 @@ internal sealed class Voice : IDisposable
                 return;
             }
 
-            var limit = levels.Max() * SilenceRatio;
+            var limit = Math.Min(SilenceLevel, levels.Max() * SilenceRatio);
             var last = levels.FindLastIndex(level => level > limit);
             var end = last == levels.Count - 1 || last < 0 ? length : start + ((last + 1L) * (window.Length / channels));
             end = Math.Max(end, length - ((long)MaxSilenceSeconds * rate));

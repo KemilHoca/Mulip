@@ -57,7 +57,7 @@ public sealed class PlainAccountUiTests : IDisposable
         var account = Assert.IsAssignableFrom<IPlainAccount>(shell.Host.Account);
         Assert.False(account.HasPassword);
         Assert.NotNull(account.Media);
-        Assert.Equal("Hesabı kapat", shell.ViewModel.LeaveText);
+        Assert.Equal("Hesaptan çık", shell.ViewModel.LeaveText);
 
         // Açılış ekranında seçilen ve kaydedilen renk yeni hesapta da vardır.
         Assert.Equal("#C04080", shell.ViewModel.Settings.Appearance.Accent);
@@ -80,6 +80,7 @@ public sealed class PlainAccountUiTests : IDisposable
         await shell.WaitAsync(() => shell.Find<Panel>("AccountAvatar").GetVisualDescendants().OfType<ArtworkView>().Single().HasImage);
         Assert.True(shell.Find<StackPanel>("PlainBadge").IsEffectivelyVisible);
         Assert.Contains("Şifresiz", shell.VisibleTexts());
+        Assert.False(shell.Find<Button>("LockAccount").IsVisible);
         shell.Capture("sifresiz-liste");
 
         // Parolasız şifresiz hesap listeden doğrudan açılır.
@@ -94,13 +95,15 @@ public sealed class PlainAccountUiTests : IDisposable
         using (var shell = await StartAsync())
         {
             await CreatePlainAsync(shell, withPassword: true);
-            Assert.Equal("Hesabı kilitle", shell.ViewModel.LeaveText);
+            Assert.Equal("Hesaptan çık", shell.ViewModel.LeaveText);
             shell.ExitNormally();
         }
 
         using var reopened = await StartAsync();
         await reopened.OpenOnlyAccountAsync();
         var unlock = Assert.IsType<PlainUnlockViewModel>(reopened.Welcome.Step);
+        Assert.True(reopened.Find<CheckBox>("RememberPlainPassword").IsEffectivelyVisible);
+        reopened.Capture("hatirla-sifresiz");
         reopened.Find<TextBox>("PlainUnlockPassword").Text = "yanlış parola";
         reopened.Click("UnlockPlainAccount");
         await reopened.WaitAsync(() => unlock.PasswordError is not null);
@@ -152,7 +155,7 @@ public sealed class PlainAccountUiTests : IDisposable
         shell.Click("ApplyPlainPassword");
         await shell.WaitAsync(() => shell.Dialogs.Current is null);
         Assert.True(settings.HasPlainPassword);
-        Assert.Equal("Hesabı kilitle", shell.ViewModel.LeaveText);
+        Assert.Equal("Hesaptan çık", shell.ViewModel.LeaveText);
 
         // Yedek kutusunda parola yerine uyarı görünür.
         settings.BackUpCommand.Execute(null);

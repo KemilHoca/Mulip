@@ -45,14 +45,16 @@ Hesabın görünen adı ve klasörü, parola girmeden listelenebilmesi için `Ac
 ## Oturum ve cihaz
 
 - Windows'ta cihazın özel anahtarı ve tek kullanımlık oturum belirteci DPAPI ile, hesap klasörünün dışında (`Device/`) saklanır.
-- Belirteç yalnız normal kapanışta yazılır ve okunduktan sonra kullanılmadan önce silinir. Windows açılış sayacına ve oturum kimliğine bağlıdır; yeniden başlatma, çökme ve elle kilitleme sonrasında parola istenir.
+- Belirteç yalnız normal kapanışta yazılır ve okunduktan sonra kullanılmadan önce silinir. Windows açılış sayacına ve oturum kimliğine bağlıdır; yeniden başlatma, çökme, hesaptan çıktıktan sonra kapatma ve elle kilitleme sonrasında parola istenir.
+- "Hesaptan çık" kilitlemez (1.1.2): anahtar Mulip açık kaldıkça yalnız bellekte durur. Kilitleme hesap listesindeki simgeyle yapılır (Belge 03 §7).
+- "Beni hatırla" seçilirse (1.1.2) Master Key aynı depoda `remember-{UUID}` kaydında kalıcı durur; yeniden başlatma ve çökme sonrasında da parola istenmez. Seçim isteğe bağlıdır, listedeki kilit simgesiyle veya Ayarlar'dan silinir (Belge 03 §7).
 - Cihaz, hesaptaki Ed25519 açık anahtarına karşı imza sınavını geçemezse oturum sürdürülmez.
 - Linux'ta aynı sırlar parola deposundadır (GNOME Keyring veya KWallet). Depo yoksa veya kilitliyse hiçbir sır yazılmaz, parola her açılışta sorulur. macOS'ta Anahtar Zinciri kullanılır; **denenmedi**.
 
 ## Korumanın sınırları
 
 - Uygulama açıkken bilgisayarı veya Windows hesabını ele geçiren biri veriyi okuyabilir.
-- Oturum belirteci dururken aynı Windows kullanıcısıyla çalışan bir program onu çözebilir.
+- Oturum belirteci veya "Beni hatırla" kaydı dururken aynı Windows kullanıcısıyla çalışan bir program onu çözebilir.
 - Hesap klasörünün bütününü eski bir kopyasıyla değiştiren biri fark edilmez; eski parola da o kopyada geçerlidir.
 - .NET'te yazılan parola metninin bellekteki her kopyası silinemez. Master Key tek yerde tutulur ve kapanınca sıfırlanır.
 - Zayıf bir parola Argon2id ile bile tahmin edilebilir.

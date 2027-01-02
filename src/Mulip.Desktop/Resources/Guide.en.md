@@ -86,7 +86,13 @@ Choose Delete Account in Settings. If you will continue on another device, a bac
 ## When should the master encryption key be renewed?
 When someone else got hold of an old backup and its password, or your recovery key. You get a new recovery key and the old one no longer opens this account. Your old backups still open.
 ## When is the password asked?
-Not after closing and reopening the app normally. It is asked if the computer restarts, the app crashes or you lock the account.
+For an encrypted account, not after closing and reopening the app normally. It is asked if the computer restarts, the app crashes or you lock the account.
+## Does signing out lock my account?
+No. The button at the bottom left returns to the account list; while Mulip stays open, the account opens again without the password. Press the open lock icon in the list and choose OK to lock it; the password is then asked. It is also asked if Mulip is closed after you signed out.
+## What if I never want to be asked?
+Tick Remember me on the password screen. The password is not asked even if the app or the computer is closed; anyone who uses this computer can open your account. Press the lock icon in the account list to be asked next time. You can turn it off in Settings, Security.
+## How do I bring back the locking warning?
+Tick Ask before locking the account in Settings, Security. The choice applies to that account only.
 
 # Keyboard shortcuts
 ## Music (on every page)

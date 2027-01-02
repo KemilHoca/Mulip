@@ -400,7 +400,7 @@ public sealed class PlainBackupTests : IDisposable
         {
             var vaults = new AccountVaults(new FakeSecureKeyStore(), new FakeBootIdentity(), clock);
             var accounts = new AccountService(
-                new JsonAccountRegistry(new MulipDataPaths(Path.Combine(root, name)), vaults), vaults, new PlainAccounts(clock), clock);
+                new JsonAccountRegistry(new MulipDataPaths(Path.Combine(root, name)), vaults), vaults, new PlainAccounts(new FakeSecureKeyStore(), clock), clock);
             await accounts.LoadAsync(TestContext.Current.CancellationToken);
             return new Computer(accounts);
         }

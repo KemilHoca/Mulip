@@ -157,11 +157,17 @@ internal sealed class SplashDrawing : CompositionCustomVisualHandler
     private const double RevealEnd = 1700;
     private const double PrepareAt = 1950;
     public const double BurstStart = 2250;
+
+    /// <summary>Dağılan logonun sönme süresi; arkadaki ekran ancak ondan sonra belirir, iki logo üst üste binmez.</summary>
+    private const double LogoFade = 320;
     private const double UncoverEnd = 3050;
     private const double End = 3500;
 
     /// <summary>Siyah örtünün, altındakilerin çizilmesini sağlayan en az saydamlığı (254/255).</summary>
-    private const double AlmostOpaque = 0.996;
+    private const double AlmostOpaque = 254.5 / 255;
+
+    /// <summary>Örtü yalnız bu kadar kare saydam kalır; daha uzun sürünce arkadaki ekranın yazısı karanlıkta seçiliyordu (1.1.2).</summary>
+    private const int WarmUpFrames = 3;
 
     /// <summary>Takılan kare animasyonu atlatmaz; en çok bu kadar ilerler.</summary>
     private const double MaxStep = 50;
@@ -185,6 +191,7 @@ internal sealed class SplashDrawing : CompositionCustomVisualHandler
     private Flight[]? _flights;
     private long? _last;
     private double _elapsed;
+    private int _warmedUp;
     private bool _isPreparing;
     private bool _isUncovered;
     private bool _isFinished;
@@ -262,9 +269,10 @@ internal sealed class SplashDrawing : CompositionCustomVisualHandler
     public override void OnRender(ImmediateDrawingContext context)
     {
         var size = new Size(EffectiveSize.X, EffectiveSize.Y);
-        var cover = 1 - Smooth(Phase(BurstStart + 150, UncoverEnd));
-        if (_flights is not null && _elapsed <= BurstStart)
+        var cover = 1 - Smooth(Phase(BurstStart + LogoFade, UncoverEnd));
+        if (_flights is not null && _elapsed <= BurstStart && _warmedUp < WarmUpFrames)
         {
+            _warmedUp++;
             cover = AlmostOpaque;
             WarmUp(context, size);
         }
@@ -303,7 +311,7 @@ internal sealed class SplashDrawing : CompositionCustomVisualHandler
 
     private void DrawLogo(ImmediateDrawingContext context, Logo logo, Size size, Point centre, double scale)
     {
-        var opacity = Smooth(Phase(0, FadeInEnd)) * (1 - Smooth(Phase(BurstStart, BurstStart + 320)));
+        var opacity = Smooth(Phase(0, FadeInEnd)) * (1 - Smooth(Phase(BurstStart, BurstStart + LogoFade)));
         if (opacity <= 0)
         {
             return;

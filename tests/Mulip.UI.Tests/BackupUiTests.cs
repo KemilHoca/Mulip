@@ -54,7 +54,7 @@ public sealed class BackupUiTests : IDisposable
             }
         };
 
-        await Assert.ThrowsAsync<InvalidOperationException>(shell.Host.CloseAsync);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => shell.Host.CloseAsync());
 
         Assert.True(hasFailed);
         await Assert.ThrowsAnyAsync<Exception>(() => account.Documents.SaveAsync("window", new { Width = 1 }, TestContext.Current.CancellationToken));

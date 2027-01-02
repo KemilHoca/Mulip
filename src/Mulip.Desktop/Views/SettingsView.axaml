@@ -53,6 +53,13 @@
             <Button x:Name="RemovePlainPassword" Classes="action danger" IsVisible="{Binding HasPlainPassword}"
                     Content="{DynamicResource Str.Plain_RemovePassword}" Command="{Binding RemovePlainPasswordCommand}" />
           </WrapPanel>
+          <CheckBox x:Name="AsksBeforeLockingPlain" Content="{DynamicResource Str.Settings_AsksBeforeLocking}" IsVisible="{Binding HasPlainPassword}"
+                    IsChecked="{Binding AsksBeforeLocking}" />
+          <StackPanel Spacing="8" IsVisible="{Binding IsPasswordRemembered}">
+            <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource Str.Remember_IsOn}" />
+            <Button x:Name="ForgetPlainPassword" Classes="action" HorizontalAlignment="Left" Content="{DynamicResource Str.Remember_Stop}"
+                    Command="{Binding ForgetPasswordCommand}" />
+          </StackPanel>
         </StackPanel>
       </Border>
 
@@ -69,6 +76,13 @@
             <Button x:Name="RenewMasterKey" Classes="action" Content="{DynamicResource Str.Settings_RenewMasterKey}"
                     Command="{Binding RenewMasterKeyCommand}" />
           </WrapPanel>
+          <CheckBox x:Name="AsksBeforeLocking" Content="{DynamicResource Str.Settings_AsksBeforeLocking}"
+                    IsChecked="{Binding AsksBeforeLocking}" />
+          <StackPanel Spacing="8" IsVisible="{Binding IsPasswordRemembered}">
+            <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource Str.Remember_IsOn}" />
+            <Button x:Name="ForgetPassword" Classes="action" HorizontalAlignment="Left" Content="{DynamicResource Str.Remember_Stop}"
+                    Command="{Binding ForgetPasswordCommand}" />
+          </StackPanel>
           <TextBlock Classes="label" Margin="0,12,0,0" Text="{DynamicResource Str.Settings_Devices}" />
           <TextBlock Classes="muted" Text="{DynamicResource Str.Settings_DevicesHint}" IsVisible="{Binding HasDevices}" />
           <TextBlock Classes="muted" Text="{DynamicResource Str.Settings_NoDevices}" IsVisible="{Binding !HasDevices}" />

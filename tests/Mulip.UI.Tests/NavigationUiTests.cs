@@ -56,6 +56,53 @@ public sealed class NavigationUiTests
         Assert.Equal(AppPage.Library, navigation.CurrentPage);
     }
 
+    /// <summary>
+    /// 1.1.1'de geniş bir stil kuralı, simge çizen Viewbox'lar üzerinden kapanan her sayfayı bellekte tutuyordu; RAM gezindikçe
+    /// 1 GB'ı aşıyordu (1.1.2).
+    /// </summary>
+    [AvaloniaFact]
+    public async Task Closed_pages_do_not_stay_in_memory()
+    {
+        using var shell = await ShellFixture.OpenAsync();
+        var song = shell.Library.Songs.First(row => row.HasAlbum).Id;
+        var navigation = shell.ViewModel;
+        List<WeakReference> closed = [];
+        for (var round = 0; round < 2; round++)
+        {
+            foreach (var page in new[] { AppPage.Library, AppPage.Albums, AppPage.Favorites, AppPage.Statistics, AppPage.Settings })
+            {
+                navigation.SelectedNavigationItem = shell.Page(page);
+                shell.Settle();
+                Remember();
+            }
+
+            shell.Library.List.Actions.OpenArtist(song);
+            shell.Settle();
+            Remember();
+            shell.Library.List.Actions.OpenAlbum(song);
+            shell.Settle();
+            Remember();
+        }
+
+        // Son sayfa ve giriş animasyonu bitsin; kalan parçalar ancak o zaman bırakılır.
+        navigation.SelectedNavigationItem = shell.Page(AppPage.About);
+        var alive = 0;
+        await shell.WaitAsync(() =>
+        {
+            shell.Settle();
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+            alive = closed.Count(view => view.IsAlive);
+            return alive <= 2;
+        });
+        Assert.InRange(alive, 0, 2);
+
+        void Remember() => closed.AddRange(shell.Window.GetVisualDescendants().OfType<UserControl>()
+            .Where(view => view is LibraryView or SongListView or CardGridView or CollectionView or ArtistView or FavoritesView or StatisticsView or SettingsView
+                && !ShellFixture.IsInHiddenHome(view) && closed.All(known => known.Target != view))
+            .Select(view => new WeakReference(view)));
+    }
+
     [Fact]
     public void Time_since_adding_is_written_in_words()
     {

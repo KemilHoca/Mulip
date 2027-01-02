@@ -101,6 +101,59 @@ public sealed class PlainAccountTests : IDisposable
         Assert.Equal("Ada", opened.Profile.Name);
     }
 
+    /// <summary>"Beni hatırla" (1.1.2): parolalı şifresiz hesap da parolasız açılır; kilitleme ve yeni parola bunu bitirir.</summary>
+    [Fact]
+    public async Task Remembered_plain_account_opens_until_it_is_locked_or_its_password_changes()
+    {
+        var accounts = await StartAsync();
+        Guid id;
+        await using (var account = await CreateAsync(accounts, new PlainLock(Password, Question, Answer)))
+        {
+            id = account.Id;
+            Assert.Null((await accounts.TryResumePlainAsync(id))?.Id);
+            Assert.True(await accounts.SetPasswordRememberedAsync(account, remembers: true));
+        }
+
+        _boot.Current = "açılış-2";
+        var restarted = await StartAsync();
+        Assert.True(await restarted.OpensWithoutPasswordAsync(Assert.Single(restarted.Accounts)));
+        await using (var resumed = await restarted.TryResumePlainAsync(id))
+        {
+            Assert.Equal("Ada", resumed!.Profile.Name);
+        }
+
+        Assert.True(await restarted.RequirePasswordAsync(id));
+        Assert.Null(await restarted.TryResumePlainAsync(id));
+
+        await using (var opened = (await restarted.OpenPlainAsync(id, Password)).Value!)
+        {
+            Assert.True(await restarted.SetPasswordRememberedAsync(opened, remembers: true));
+        }
+
+        Assert.Equal(AccountError.None, await restarted.ResetPlainPasswordAsync(id, Answer, "yeni parola 12"));
+        Assert.False(await restarted.OpensWithoutPasswordAsync(Assert.Single(restarted.Accounts)));
+        Assert.Null(await restarted.TryResumePlainAsync(id));
+    }
+
+    [Fact]
+    public async Task Signed_out_plain_account_reopens_until_it_is_locked_or_the_app_closes()
+    {
+        var accounts = await StartAsync();
+        var account = await CreateAsync(accounts, new PlainLock(Password, Question, Answer));
+        var id = account.Id;
+        await accounts.SignOutAsync(account);
+
+        Assert.Null(await (await StartAsync()).TryResumePlainAsync(id));
+        var resumed = await accounts.TryResumePlainAsync(id);
+        Assert.Equal("Ada", resumed!.Profile.Name);
+        Assert.False(await accounts.OpensWithoutPasswordAsync(Assert.Single(accounts.Accounts)));
+
+        await accounts.SignOutAsync(resumed);
+        Assert.True(await accounts.OpensWithoutPasswordAsync(Assert.Single(accounts.Accounts)));
+        Assert.True(await accounts.RequirePasswordAsync(id));
+        Assert.Null(await accounts.TryResumePlainAsync(id));
+    }
+
     [Fact]
     public async Task Forgotten_password_is_reset_only_with_the_right_answer()
     {
@@ -243,7 +296,7 @@ public sealed class PlainAccountTests : IDisposable
         var encryptedFolder = encrypted.Folder;
         await encrypted.DisposeAsync();
 
-        var plain = new PlainAccounts(_clock);
+        var plain = new PlainAccounts(_keys, _clock);
         Assert.Equal(AccountError.NotAnAccount, (await plain.ReadCardAsync(encryptedFolder)).Error);
         Assert.Equal(AccountError.NotAnAccount, (await plain.OpenAsync(encrypted.Id, encryptedFolder, null)).Error);
         var demo = new MulipDataPaths(_root).Demo;
@@ -295,7 +348,7 @@ public sealed class PlainAccountTests : IDisposable
         var folder = Path.Combine(_root, "yarım");
         Directory.CreateDirectory(Path.Combine(folder, "Music"));
         await File.WriteAllBytesAsync(Path.Combine(folder, "library.json"), [1, 2], Token);
-        var plain = new PlainAccounts(_clock);
+        var plain = new PlainAccounts(_keys, _clock);
 
         Assert.Equal(AccountError.NotAnAccount, (await plain.ReadCardAsync(folder)).Error);
 
@@ -317,7 +370,7 @@ public sealed class PlainAccountTests : IDisposable
     private async Task<AccountService> StartAsync()
     {
         var vaults = new AccountVaults(_keys, _boot, _clock);
-        var accounts = new AccountService(new JsonAccountRegistry(new MulipDataPaths(_root), vaults), vaults, new PlainAccounts(_clock), _clock);
+        var accounts = new AccountService(new JsonAccountRegistry(new MulipDataPaths(_root), vaults), vaults, new PlainAccounts(_keys, _clock), _clock);
         await accounts.LoadAsync(Token);
         return accounts;
     }

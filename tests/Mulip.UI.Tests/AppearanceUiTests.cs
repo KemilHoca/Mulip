@@ -245,6 +245,25 @@ public sealed class AppearanceUiTests : IDisposable
         Assert.Equal(Color.Parse("#338CED"), series[0]);
     }
 
+    /// <summary>Pencerenin üst çeyreğindeki en parlak renk kanalı; giriş logosu oraya uzanmaz.</summary>
+    private static byte BrightestAtTop(ShellFixture shell)
+    {
+        using var frame = shell.Window.CaptureRenderedFrame()!;
+        var area = new PixelRect(0, 0, frame.PixelSize.Width, frame.PixelSize.Height / 4);
+        var pixels = new byte[area.Width * area.Height * 4];
+        var handle = System.Runtime.InteropServices.GCHandle.Alloc(pixels, System.Runtime.InteropServices.GCHandleType.Pinned);
+        try
+        {
+            frame.CopyPixels(area, handle.AddrOfPinnedObject(), pixels.Length, area.Width * 4);
+        }
+        finally
+        {
+            handle.Free();
+        }
+
+        return pixels.Where((_, index) => index % 4 != 3).Max();
+    }
+
     [AvaloniaFact]
     public async Task Splash_spins_the_logo_reveals_the_name_and_bursts_into_the_waiting_screen()
     {
@@ -268,6 +287,16 @@ public sealed class AppearanceUiTests : IDisposable
                     Assert.Equal(time >= 2000, field.IsHeld);
                     shell.Capture(name);
                     shots.Remove(time);
+                    if (time == 2000)
+                    {
+                        // Logo beklerken arkadaki ekranın yazısı karanlıkta hiç seçilmez (1.1.2).
+                        for (var frame = 0; frame < 4; frame++)
+                        {
+                            shell.Settle();
+                        }
+
+                        Assert.Equal(0, BrightestAtTop(shell));
+                    }
                 }
 
                 Assert.True(clock.Milliseconds < 20000);
@@ -663,7 +692,7 @@ public sealed class AppearanceUiTests : IDisposable
 
         // En yeni sürüm açık, önceki kapalı gelir; notlar dille birlikte değişir.
         Assert.Equal([true, false], about.Notes.Select(note => note.IsOpen));
-        Assert.StartsWith("1.0.0", about.Notes[1].Version, StringComparison.Ordinal);
+        Assert.StartsWith("1.1.1", about.Notes[1].Version, StringComparison.Ordinal);
         Assert.Contains(about.Notes[0].Topics[0].Blocks[0].Text, shell.VisibleTexts());
         Assert.DoesNotContain(about.Notes[1].Topics[0].Blocks[0].Text, shell.VisibleTexts());
 

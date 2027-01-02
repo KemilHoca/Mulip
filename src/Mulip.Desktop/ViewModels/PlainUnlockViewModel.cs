@@ -17,6 +17,13 @@ public sealed partial class PlainUnlockViewModel(
 
     public string Question => card.Question ?? "";
 
+    /// <summary>Güvenli depo yoksa "Beni hatırla" görünmez.</summary>
+    public bool CanRemember { get; } = accounts.CanRememberPassword;
+
+    /// <inheritdoc cref="UnlockViewModel.Remembers"/>
+    [ObservableProperty]
+    public partial bool Remembers { get; set; } = account.RemembersPassword;
+
     [ObservableProperty]
     public partial string? Password { get; set; } = "";
 
@@ -61,7 +68,7 @@ public sealed partial class PlainUnlockViewModel(
         if (opened.Value is { } session)
         {
             Password = "";
-            await welcome.EnterAsync(session);
+            await welcome.EnterAsync(session, await welcome.RememberAsync(session, account, CanRemember && Remembers));
             return;
         }
 

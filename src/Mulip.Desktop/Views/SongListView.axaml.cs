@@ -101,7 +101,16 @@ public sealed partial class SongListView : UserControl
         // Yeni açılan sayfada satırlar yerleştikten sonra kaydırılır.
         Dispatcher.UIThread.Post(() =>
         {
-            if (this.IsAttachedToVisualTree() && _viewModel?.TakeRevealed() is { } row)
+            if (!this.IsAttachedToVisualTree() || _viewModel is not { } viewModel)
+            {
+                return;
+            }
+
+            if (viewModel.TakeStartsAtTop())
+            {
+                SongList.Scroll?.Offset = default;
+            }
+            else if (viewModel.TakeRevealed() is { } row)
             {
                 SongList.ScrollIntoView(row);
             }

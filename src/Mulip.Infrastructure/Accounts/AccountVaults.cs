@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using System.Text.Json;
 using Mulip.Application.Accounts;
@@ -16,6 +17,10 @@ namespace Mulip.Infrastructure.Accounts;
 public sealed class AccountVaults(ISecureKeyStore secureStore, IBootIdentity boot, TimeProvider clock) : IAccountVaults
 {
     private readonly SessionTicket _ticket = new(secureStore, boot);
+    private readonly RememberedSecrets _remembered = new(secureStore);
+
+    /// <summary>Hesaptan çıkılıp kilitlenmemiş hesapların anahtarları; yalnız bellektedir, Mulip kapanınca yok olur (1.1.2).</summary>
+    private readonly ConcurrentDictionary<Guid, MasterKey> _unlocked = new();
 
     /// <summary>Testler taşıma, yenileme ve silmenin her adımında kesintiyi buradan canlandırır.</summary>
     internal Action<string>? StepReached { get; set; }
@@ -144,9 +149,13 @@ public sealed class AccountVaults(ISecureKeyStore secureStore, IBootIdentity boo
         {
             var unlocked = await Task.Run(() => new HeaderStore(folder).UnlockAsync(header => header.TryUnlock(credential)))
                 .ConfigureAwait(false);
-            return unlocked is var (header, key, finding)
-                ? await OpenCoreAsync(folder, header, key, finding, registerDevice: true).ConfigureAwait(false)
-                : AccountResult<IAccountSession>.Fail(AccountError.WrongCredential);
+            if (unlocked is not var (header, key, finding))
+            {
+                return AccountResult<IAccountSession>.Fail(AccountError.WrongCredential);
+            }
+
+            ForgetUnlocked(id);
+            return await OpenCoreAsync(folder, header, key, finding, registerDevice: true).ConfigureAwait(false);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
@@ -164,41 +173,123 @@ public sealed class AccountVaults(ISecureKeyStore secureStore, IBootIdentity boo
 
         using (key)
         {
-            if (findFolder(id) is not { } folder || await IdentifyAsync(folder).ConfigureAwait(false) != (AccountError.None, id))
-            {
-                return null;
-            }
-
-            try
-            {
-                var unlocked = await new HeaderStore(folder)
-                    .UnlockAsync(header => header.IsSignedBy(key) ? MasterKey.From(key.Bytes) : null).ConfigureAwait(false);
-                if (unlocked is not var (header, openedKey, finding))
-                {
-                    return null;
-                }
-
-                var session = (await OpenCoreAsync(folder, header, openedKey, finding, registerDevice: false).ConfigureAwait(false)).Value;
-                if (session is null || session.CurrentDeviceId is not null)
-                {
-                    return session;
-                }
-
-                // Cihazın yetkisi kaldırılmış: oturum sürdürülmez, parola istenir.
-                await session.DisposeAsync().ConfigureAwait(false);
-                return null;
-            }
-            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-            {
-                Errors.Report("account", exception);
-                return null;
-            }
+            return findFolder(id) is { } folder ? await OpenWithKeyAsync(id, folder, key).ConfigureAwait(false) : null;
         }
+    }
+
+    public bool CanRemember => _remembered.IsAvailable;
+
+    public bool Remember(IAccountSession session) =>
+        session.CurrentDeviceId is not null && _remembered.Save(session.Id, RememberedKind.MasterKey, ((AccountSession)session).Key.Bytes);
+
+    public async Task<IAccountSession?> OpenRememberedAsync(Guid id, string folder)
+    {
+        if (_remembered.Load(id, RememberedKind.MasterKey) is not { } secret)
+        {
+            return null;
+        }
+
+        try
+        {
+            if (secret.Length != MasterKey.Size)
+            {
+                return null;
+            }
+
+            using var key = MasterKey.From(secret);
+            return await OpenWithKeyAsync(id, folder, key).ConfigureAwait(false);
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(secret);
+        }
+    }
+
+    public void KeepUnlocked(IAccountSession session)
+    {
+        ForgetUnlocked(session.Id);
+
+        // Oturumda bu cihazın yetkisi kaldırıldıysa hesap parola sorar. Güvenli depo yoksa cihaz kaydı da yoktur.
+        if (session.CurrentDeviceId is not null || !secureStore.IsAvailable)
+        {
+            _unlocked[session.Id] = MasterKey.From(((AccountSession)session).Key.Bytes);
+        }
+    }
+
+    public async Task<IAccountSession?> OpenUnlockedAsync(Guid id, string folder)
+    {
+        if (!_unlocked.TryRemove(id, out var key))
+        {
+            return null;
+        }
+
+        using (key)
+        {
+            return await OpenWithKeyAsync(id, folder, key, needsDevice: secureStore.IsAvailable).ConfigureAwait(false);
+        }
+    }
+
+    private void ForgetUnlocked(Guid id)
+    {
+        if (_unlocked.TryRemove(id, out var key))
+        {
+            key.Dispose();
+        }
+    }
+
+    public bool OpensWithoutPassword(Guid id) => _unlocked.ContainsKey(id) || _remembered.Has(id, RememberedKind.MasterKey) || _ticket.IsFor(id);
+
+    public bool RequirePassword(Guid id)
+    {
+        ForgetUnlocked(id);
+
+        // Başka hesabın belirtecine dokunulmaz; ikisi de denenir ki biri silinemezse öteki kalmasın.
+        var ticketGone = !_ticket.IsFor(id) || _ticket.Forget();
+        return _remembered.Forget(id) && ticketGone;
     }
 
     public void ForgetSession() => _ticket.Forget();
 
-    public void ForgetDevice(Guid accountId) => DeviceIdentity.Forget(secureStore, accountId);
+    public void ForgetDevice(Guid accountId)
+    {
+        ForgetUnlocked(accountId);
+        _remembered.Forget(accountId);
+        DeviceIdentity.Forget(secureStore, accountId);
+    }
+
+    /// <summary>Parolasız açar: anahtar başlığın imzasını, bu cihaz da hesaptaki kaydını doğrulamalıdır.</summary>
+    private async Task<IAccountSession?> OpenWithKeyAsync(Guid id, string folder, MasterKey key, bool needsDevice = true)
+    {
+        if (await IdentifyAsync(folder).ConfigureAwait(false) != (AccountError.None, id))
+        {
+            return null;
+        }
+
+        try
+        {
+            var unlocked = await new HeaderStore(folder)
+                .UnlockAsync(header => header.IsSignedBy(key) ? MasterKey.From(key.Bytes) : null).ConfigureAwait(false);
+            if (unlocked is not var (header, openedKey, finding))
+            {
+                return null;
+            }
+
+            var session = (await OpenCoreAsync(folder, header, openedKey, finding, registerDevice: false).ConfigureAwait(false)).Value;
+            if (session is null || !needsDevice || session.CurrentDeviceId is not null)
+            {
+                return session;
+            }
+
+            // Cihazın yetkisi kaldırılmış: parola istenir.
+            await session.DisposeAsync().ConfigureAwait(false);
+            return null;
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            Errors.Report("account", exception);
+            return null;
+        }
+    }
 
     public Task<AccountResult<IAccountSession>> CopyAsync(
         IAccountSession account, NewFolder folder, IProgress<double>? progress = null, CancellationToken cancellationToken = default)

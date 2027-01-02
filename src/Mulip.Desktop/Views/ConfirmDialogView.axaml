@@ -6,6 +6,8 @@
   <StackPanel MinWidth="340" Spacing="16">
     <TextBlock Classes="h3" TextWrapping="Wrap" Text="{Binding Title}" />
     <TextBlock TextWrapping="Wrap" Text="{Binding Message}" />
+    <CheckBox x:Name="SilenceDialog" Content="{DynamicResource Str.Dialog_DontShowAgain}"
+              IsVisible="{Binding CanSilence}" IsChecked="{Binding IsSilenced}" />
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{DynamicResource Space.S}">
       <!-- Odak güvenli seçenekte başlar; Enter'a yanlışlıkla basmak silmez. -->
       <Button x:Name="CancelDialog" Classes="action initial-focus" IsCancel="True"

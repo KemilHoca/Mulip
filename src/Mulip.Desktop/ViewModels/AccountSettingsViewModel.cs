@@ -39,6 +39,7 @@ public sealed partial class AccountSettingsViewModel : ObservableObject, IDispos
         Description = _account?.Profile.Description;
         _localization.LanguageChanged += OnLanguageChanged;
         RefreshDevices();
+        _ = RefreshRememberedAsync();
     }
 
     /// <summary>Hesabın adı değişti; menüdeki ad da yenilenmelidir.</summary>
@@ -82,6 +83,23 @@ public sealed partial class AccountSettingsViewModel : ObservableObject, IDispos
     public partial IReadOnlyList<DeviceRow> Devices { get; private set; } = [];
 
     public bool HasDevices => Devices.Count > 0;
+
+    /// <summary>"Beni hatırla" açık mı? Açıksa Güvenlik bölümünde kapatma düğmesi görünür (1.1.2).</summary>
+    [ObservableProperty]
+    public partial bool IsPasswordRemembered { get; private set; }
+
+    /// <summary>Hesap listesindeki kilit simgesi bu hesabı kilitlemeden önce sorsun mu? (1.1.2)</summary>
+    public bool AsksBeforeLocking
+    {
+        get => _account is { } account && _accounts.AsksBeforeLocking(account.Id);
+        set
+        {
+            if (_account is { } account && value != AsksBeforeLocking)
+            {
+                _ = _accounts.SetAsksBeforeLockingAsync(account.Id, value);
+            }
+        }
+    }
 
     public void Dispose() => _localization.LanguageChanged -= OnLanguageChanged;
 
@@ -184,6 +202,25 @@ public sealed partial class AccountSettingsViewModel : ObservableObject, IDispos
     }
 
     [RelayCommand]
+    private async Task ForgetPasswordAsync()
+    {
+        if (await _accounts.SetPasswordRememberedAsync(_account!, remembers: false))
+        {
+            _notifications.ShowInfo(_localization["Remember_Stopped"]);
+        }
+        else
+        {
+            _notifications.ShowError(_localization["Remember_NotForgotten"]);
+        }
+
+        await RefreshRememberedAsync();
+    }
+
+    private async Task RefreshRememberedAsync() => IsPasswordRemembered =
+        _account is { } account && _accounts.Accounts.FirstOrDefault(entry => entry.Id == account.Id) is { } entry
+        && (!IsPlain || HasPlainPassword) && await _accounts.OpensWithoutPasswordAsync(entry);
+
+    [RelayCommand]
     private Task ChangePasswordAsync() => ChangeAsync(CredentialKind.Password, "Message_PasswordChanged");
 
     [RelayCommand]
@@ -213,6 +250,7 @@ public sealed partial class AccountSettingsViewModel : ObservableObject, IDispos
         if (error == AccountError.None)
         {
             RefreshDevices();
+            await RefreshRememberedAsync();
             _notifications.ShowInfo(_localization["Message_DeviceRevoked"]);
         }
         else
@@ -225,6 +263,7 @@ public sealed partial class AccountSettingsViewModel : ObservableObject, IDispos
     {
         if (_account is IAccountSession session && await _dialogs.ShowAsync(new ChangePasswordViewModel(slot, session, _localization)))
         {
+            await RefreshRememberedAsync();
             _notifications.ShowInfo(_localization[successKey]);
         }
     }
@@ -236,6 +275,7 @@ public sealed partial class AccountSettingsViewModel : ObservableObject, IDispos
         OnPropertyChanged(nameof(HasPlainPassword));
         OnPropertyChanged(nameof(HasNoPlainPassword));
         OnPropertyChanged(nameof(SecurityQuestionText));
+        _ = RefreshRememberedAsync();
         ProfileChanged?.Invoke(this, EventArgs.Empty);
     }
 

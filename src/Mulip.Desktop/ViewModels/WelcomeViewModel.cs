@@ -167,7 +167,7 @@ public sealed partial class WelcomeViewModel : ObservableObject
     }
 
     /// <summary>
-    /// Hesap kilitlenince, kapatılınca veya demo'dan çıkılınca hesap listesi gösterilir (karar: 21.12.2026); kullanıcı başka bir
+    /// Hesaptan çıkılınca, hesap kilitlenince veya demo'dan çıkılınca hesap listesi gösterilir (karar: 21.12.2026); kullanıcı başka bir
     /// hesaba da geçmek isteyebilir.
     /// </summary>
     public void ShowStart()
@@ -177,8 +177,8 @@ public sealed partial class WelcomeViewModel : ObservableObject
     }
 
     /// <summary>
-    /// Listeden seçilen hesabı açar. Şifreli hesap, uygulama normal kapatıldıysa parola sorulmadan açılır; değilse parola
-    /// istenir. Parolasız şifresiz hesap doğrudan, parolalı olanı kilit ekranıyla açılır.
+    /// Listeden seçilen hesabı açar. Hatırlanan hesap ("Beni hatırla") ve uygulama normal kapatıldıysa şifreli hesap parola
+    /// sorulmadan açılır; değilse parola istenir. Parolasız şifresiz hesap doğrudan, parolalı olanı kilit ekranıyla açılır.
     /// </summary>
     public async Task OpenAccountAsync(AccountEntry account)
     {
@@ -206,6 +206,14 @@ public sealed partial class WelcomeViewModel : ObservableObject
 
         if (card.HasPassword)
         {
+            IsOpening = true;
+            if (await _accounts.TryResumePlainAsync(account.Id) is { } remembered)
+            {
+                await EnterAsync(remembered);
+                return;
+            }
+
+            IsOpening = false;
             Step = new PlainUnlockViewModel(this, _accounts, account, card, _localization);
             return;
         }
@@ -272,6 +280,13 @@ public sealed partial class WelcomeViewModel : ObservableObject
             _notifications.ShowInfo(notice);
         }
     }
+
+    /// <summary>Parola ekranındaki "Beni hatırla" seçimini uygular.</summary>
+    /// <returns>Uygulanamadıysa gösterilecek mesaj.</returns>
+    public async Task<string?> RememberAsync(IAccount session, AccountEntry account, bool remembers) =>
+        (!remembers && !account.RemembersPassword) || await _accounts.SetPasswordRememberedAsync(session, remembers)
+            ? null
+            : _localization[remembers ? "Remember_Failed" : "Remember_NotForgotten"];
 
     public Task OpenDemoAsync() => _host.OpenAsync(_createDemo());
 

@@ -185,8 +185,9 @@ public sealed class WorkspaceHost(
         }
     }
 
-    /// <summary>Demo'dan çıkar veya hesabı kilitler; ana parola bir sonraki açılışta yeniden istenir.</summary>
-    public async Task CloseAsync()
+    /// <summary>Demo'dan çıkar veya hesabı kapatır.</summary>
+    /// <param name="staysUnlocked">Çıkış düğmesi: Mulip açık kaldıkça hesap yeniden açılırken parola sorulmaz. Değilse hesap kilitlenir.</param>
+    public async Task CloseAsync(bool staysUnlocked = false)
     {
         var account = Account;
         try
@@ -195,10 +196,10 @@ public sealed class WorkspaceHost(
         }
         finally
         {
-            // Kapanan ekranlardan biri hata verse de hesap kilitlenir ve anahtar bellekten silinir.
+            // Kapanan ekranlardan biri hata verse de hesap kapanır.
             if (account is not null)
             {
-                await accounts.LockAsync(account);
+                await (staysUnlocked ? accounts.SignOutAsync(account) : accounts.LockAsync(account));
             }
 
             Apply(welcome.Service.Current);

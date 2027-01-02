@@ -4,7 +4,30 @@ Mulip'in sürümlerinde kullanıcı için neyin değiştiğini ayrıntılı anla
 
 Mulip kendini güncellemez. Yeni sürümü GitHub sayfasından indirip eskisinin üzerine kurarsınız; hesaplarınız ve demo verileriniz yerinde kalır.
 
-**Sürümler:** [1.1.1](#111-2-ocak-2027) · [1.0.1](#101-24-aralık-2026) · [1.0.0](#100-24-aralık-2026) · [0.12.0](#0120-18-aralık-2026)
+**Sürümler:** [1.1.2](#112-hazırlanıyor) · [1.1.1](#111-2-ocak-2027) · [1.0.1](#101-24-aralık-2026) · [1.0.0](#100-24-aralık-2026) · [0.12.0](#0120-18-aralık-2026)
+
+## 1.1.2 (hazırlanıyor)
+
+### Yeni özellik: Beni hatırla
+
+- Parola ekranında **Beni hatırla** kutusunu işaretlerseniz hesap, uygulama veya bilgisayar kapansa da parola sormadan açılır. Hem şifreli hesapta hem parolalı şifresiz hesapta çalışır. Kutu işaretsiz gelir; işaretlemezseniz hiçbir şey değişmez.
+- Hesap listesinde **Aç** düğmesinin solundaki kilit simgesine basınca hesap kilitlenir ve bir sonraki açılışta mutlaka parola sorar. Kilitlemeden önce bir uyarı çıkar; **Tekrar gösterme** ile kapatabilir, **Ayarlar > Güvenlik** bölümündeki **Hesabı kilitlemeden önce sor** kutusuyla geri açabilirsiniz. Halkası açık kilit, hesabın şu an parolasız açılacağını gösterir.
+- Ayarlar > Güvenlik bölümünden kapatılır. Ana parolayı değiştirince, cihazın yetkisini kaldırınca veya ana şifreleme anahtarını yenileyince parola yeniden sorulur.
+- Parolanız hiçbir yere yazılmaz. Hesabı açan anahtar işletim sisteminin güvenli deposunda durur; hesap klasörüne ve yedeğe girmez.
+- **Dikkat:** Kutu işaretliyken bilgisayarınızdaki oturumu kullanan herkes hesabınızı açabilir. Ortak bilgisayarda işaretlemeyin.
+
+### Değişiklikler
+
+- Sol alttaki kilit düğmesi artık **Hesaptan çık** düğmesidir ve hesabı kilitlemez. Mulip açık kaldıkça hesap listeden parolasız yeniden açılır. Kilitlemek için listedeki kilit simgesine basın; hesaptan çıktıktan sonra Mulip kapanırsa hesap kendiliğinden kilitlenir.
+- Sanatçı sayfasında şarkılar eklenme tarihine, ada, albüme, yayın tarihine, süreye veya dinlenme sayısına göre sıralanabilir.
+- Şarkı listelerinde sıralama değişince liste başa döner.
+- **Çalma listesine ekle** menüsünde, seçtiğiniz şarkıların zaten bulunduğu listeler işaretlidir. Böyle bir listeye yeniden eklemek isterseniz "zaten listede" uyarısı çıkar.
+
+### Düzeltmeler
+
+- Mulip, sayfalar arasında gezdikçe giderek daha çok bellek (RAM) kullanıyordu; kapanan sayfalar artık bellekten silinir.
+- Yumuşak geçiş açıkken şarkının yavaşça kısılan son notaları atlanabiliyor ve geçiş erken başlıyordu. Artık yalnız duyulmayan sessizlik atlanır.
+- Açılış animasyonu bitmeden arkadaki ekranın yazısı belli belirsiz görünüyordu.
 
 ## 1.1.1 (2 Ocak 2027)
 

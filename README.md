@@ -181,7 +181,7 @@ Geçmiş, bu özelliğin eklendiği sürümü ilk açtığınızda başlar. Demo
 2. Gösterilen kurtarma anahtarını bilgisayardan ayrı bir yerde saklayın. Yalnız bir kez gösterilir.
 3. Ana parolanızı unutursanız parola ekranında **Başka yolla doğrula** bölümünden yedekleme parolasını veya kurtarma anahtarını kullanın, sonra Ayarlar'dan yeni parola belirleyin.
 
-**Üç sırrın üçü de kaybolursa hesabı kimse açamaz.** Uygulamayı normal kapatıp açınca parola sorulmaz; bilgisayar yeniden başlarsa, uygulama çökerse veya hesabı siz kilitlerseniz sorulur.
+**Üç sırrın üçü de kaybolursa hesabı kimse açamaz.** Uygulamayı normal kapatıp açınca parola sorulmaz; bilgisayar yeniden başlarsa, uygulama çökerse veya hesabı hesap listesindeki kilit simgesiyle kilitlerseniz sorulur. Parola ekranında **Beni hatırla** seçilirse hiç sorulmaz; o zaman bu bilgisayarı kullanan herkes hesabı açabilir.
 
 ### Hesabı taşıma, anahtar yenileme ve silme
 

@@ -6,7 +6,7 @@ using Mulip.Desktop.Services;
 
 namespace Mulip.Desktop.ViewModels;
 
-public sealed partial class AccountRow(AccountEntry entry, string status, bool isAvailable, CultureInfo culture) : ObservableObject
+public sealed partial class AccountRow(AccountEntry entry, string status, bool isAvailable, LocalizationService localization) : ObservableObject
 {
     public AccountEntry Entry { get; } = entry;
 
@@ -20,7 +20,7 @@ public sealed partial class AccountRow(AccountEntry entry, string status, bool i
     public bool IsPlain => !Entry.IsEncrypted;
 
     /// <summary>Fotoğraf yoksa yuvarlağın içinde görünen baş harf.</summary>
-    public string Initial { get; } = culture.TextInfo.ToUpper(StringInfo.GetNextTextElement(entry.Name.Trim()));
+    public string Initial { get; } = localization.Culture.TextInfo.ToUpper(StringInfo.GetNextTextElement(entry.Name.Trim()));
 
     /// <summary>Fotoğraf arkadan okunur. Şifreli hesabınki hesap açılmadan okunamaz; onda baş harf kalır (24.12.2026).</summary>
     [ObservableProperty]
@@ -28,6 +28,17 @@ public sealed partial class AccountRow(AccountEntry entry, string status, bool i
     public partial ArtworkSource? Photo { get; set; }
 
     public bool HasPhoto => Photo is not null;
+
+    /// <summary>Parolası olan hesapta kilit simgesi görünür; parolasız hesapta kilitlenecek bir şey yoktur.</summary>
+    [ObservableProperty]
+    public partial bool IsLockable { get; set; }
+
+    /// <summary>Hesap şu an parola sorulacak durumda; değilse simgenin halkası açıktır.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(LockText))]
+    public partial bool IsLocked { get; set; }
+
+    public string LockText => localization[IsLocked ? "Welcome_Locked" : "Welcome_Lock"];
 }
 
 public sealed partial class WelcomeHomeViewModel : WelcomeStepViewModel
@@ -61,6 +72,7 @@ public sealed partial class WelcomeHomeViewModel : WelcomeStepViewModel
         foreach (var row in Accounts)
         {
             _ = LoadPhotoAsync(row);
+            _ = LoadLockAsync(row);
         }
     }
 
@@ -72,6 +84,17 @@ public sealed partial class WelcomeHomeViewModel : WelcomeStepViewModel
         }
     }
 
+    private async Task LoadLockAsync(AccountRow row)
+    {
+        if (!row.IsAvailable || (row.IsPlain && (await _accounts.ReadPlainAsync(row.Entry.Id)).Card is not { HasPassword: true }))
+        {
+            return;
+        }
+
+        row.IsLocked = !await _accounts.OpensWithoutPasswordAsync(row.Entry);
+        row.IsLockable = true;
+    }
+
     private IReadOnlyList<AccountRow> ReadAccounts() =>
     [
         .. _accounts.Accounts.Select(entry =>
@@ -81,12 +104,45 @@ public sealed partial class WelcomeHomeViewModel : WelcomeStepViewModel
                 : entry.LastOpenedAt is { } opened
                     ? _localization.Format("Welcome_LastOpened", opened.ToLocalTime().ToString("g"))
                     : _localization["Welcome_NeverOpened"];
-            return new AccountRow(entry, status, isAvailable, _localization.Culture);
+            return new AccountRow(entry, status, isAvailable, _localization);
         }),
     ];
 
     [RelayCommand]
     private Task OpenAsync(AccountRow row) => _welcome.OpenAccountAsync(row.Entry);
+
+    /// <summary>
+    /// Kilidi açık bırakılan veya hatırlanan hesabı, sorduktan sonra kilitler; bir sonraki açılışta parola sorulur (1.1.2).
+    /// "Tekrar gösterme" seçilen hesapta sorulmaz. Kilitli hesapta yapılacak iş yoktur.
+    /// </summary>
+    [RelayCommand]
+    private async Task LockAsync(AccountRow row)
+    {
+        if (row.IsLocked)
+        {
+            return;
+        }
+
+        if (_accounts.AsksBeforeLocking(row.Entry.Id))
+        {
+            var question = new ConfirmDialogViewModel(
+                _localization["Confirm_LockTitle"], _localization.Format("Confirm_LockText", row.Name), _localization["Common_Ok"],
+                isDanger: false, canSilence: true);
+            if (!await _dialogs.ShowAsync(question))
+            {
+                return;
+            }
+
+            if (question.IsSilenced)
+            {
+                await _accounts.SetAsksBeforeLockingAsync(row.Entry.Id, asks: false);
+            }
+        }
+
+        var isLocked = await _accounts.RequirePasswordAsync(row.Entry.Id);
+        row.IsLocked = isLocked;
+        _welcome.Message = isLocked ? null : _localization["Remember_NotForgotten"];
+    }
 
     [RelayCommand]
     private void Create() => _welcome.ShowCreate();

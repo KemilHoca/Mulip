@@ -66,6 +66,21 @@ public interface IPlainAccounts
     /// <summary>Klasördeki şifresiz hesabı açmadan tanır; şifresiz hesap değilse <see cref="AccountError.NotAnAccount"/>.</summary>
     Task<(AccountError Error, PlainAccountCard? Card)> ReadCardAsync(string folder);
 
+    /// <summary>Parolalı hesabın bu bilgisayarda parola sormadan açılacağını güvenli depoya yazar; parola değişince geçersizdir.</summary>
+    bool Remember(IPlainAccount account);
+
+    /// <summary>Hesaptan kilitlemeden çıkıldı: Mulip açık kaldığı sürece parola sorulmaz. Parola değişince geçersizdir.</summary>
+    void KeepUnlocked(IPlainAccount account);
+
+    /// <summary><see cref="KeepUnlocked"/> kaydını siler.</summary>
+    void ForgetUnlocked(Guid id);
+
+    /// <summary>Parolalı hesap hatırlandığı veya kilidi açık bırakıldığı için şu an parolasız açılır mı?</summary>
+    Task<bool> OpensWithoutPasswordAsync(Guid id, string folder);
+
+    /// <summary>Hatırlanan veya kilidi açık bırakılan hesabı açar; ikisi de değilse <see cref="AccountError.WrongCredential"/>.</summary>
+    Task<AccountResult<IPlainAccount>> OpenRememberedAsync(Guid id, string folder);
+
     /// <summary>Hesap açılmadan profil fotoğrafını okumak için görsel klasörü.</summary>
     IFileStore ArtworkOf(string folder);
 

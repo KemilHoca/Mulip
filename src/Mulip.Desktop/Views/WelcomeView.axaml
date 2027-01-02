@@ -96,6 +96,14 @@
                             <Border Classes="card" Margin="0,0,0,8" Padding="16,12">
                               <DockPanel>
                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                  <Button x:Name="LockAccount" Classes="icon" IsVisible="{Binding IsLockable}" CommandParameter="{Binding}"
+                                          ToolTip.Tip="{Binding LockText}" AutomationProperties.Name="{Binding LockText}"
+                                          Command="{Binding $parent[ItemsControl].((vm:WelcomeHomeViewModel)DataContext).LockCommand}">
+                                    <Panel>
+                                      <Path Classes="icon" Data="{DynamicResource Icon.Lock}" IsVisible="{Binding IsLocked}" />
+                                      <Path Classes="icon" Data="{DynamicResource Icon.Unlock}" IsVisible="{Binding !IsLocked}" />
+                                    </Panel>
+                                  </Button>
                                   <Button x:Name="OpenAccount" Classes="action primary" Content="{DynamicResource Str.Welcome_Open}"
                                           IsVisible="{Binding IsAvailable}" CommandParameter="{Binding}"
                                           Command="{Binding $parent[ItemsControl].((vm:WelcomeHomeViewModel)DataContext).OpenCommand}" />
@@ -161,6 +169,11 @@
                                  AutomationProperties.Name="{DynamicResource Str.Plain_Password}" />
                         <TextBlock Classes="error" Text="{Binding PasswordError}" AutomationProperties.LiveSetting="Assertive"
                                    IsVisible="{Binding PasswordError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        <StackPanel Spacing="4" IsVisible="{Binding CanRemember}">
+                          <CheckBox x:Name="RememberPlainPassword" IsChecked="{Binding Remembers}" Content="{DynamicResource Str.Remember_Me}"
+                                    AutomationProperties.HelpText="{DynamicResource Str.Remember_Hint}" />
+                          <TextBlock Classes="muted caption" TextWrapping="Wrap" Text="{DynamicResource Str.Remember_Hint}" />
+                        </StackPanel>
                         <Button x:Name="ForgotPlainPassword" Classes="link" HorizontalAlignment="Left"
                                 Content="{DynamicResource Str.Plain_Forgot}" Command="{Binding ForgotCommand}" />
                       </StackPanel>
@@ -201,6 +214,11 @@
                     <StackPanel Spacing="16">
                       <TextBlock Classes="h1" TextTrimming="CharacterEllipsis" Text="{Binding Name}" />
                       <views:CredentialView DataContext="{Binding Credential}" />
+                      <StackPanel Spacing="4" IsVisible="{Binding CanRemember}">
+                        <CheckBox x:Name="RememberPassword" IsChecked="{Binding Remembers}" Content="{DynamicResource Str.Remember_Me}"
+                                  AutomationProperties.HelpText="{DynamicResource Str.Remember_Hint}" />
+                        <TextBlock Classes="muted caption" TextWrapping="Wrap" Text="{DynamicResource Str.Remember_Hint}" />
+                      </StackPanel>
                       <DockPanel>
                         <Button x:Name="BackToAccounts" DockPanel.Dock="Left" Classes="action"
                                 Content="{DynamicResource Str.Shell_LeaveDemo}" Command="{Binding BackCommand}" />

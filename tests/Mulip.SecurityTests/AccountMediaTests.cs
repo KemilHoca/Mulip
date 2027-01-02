@@ -47,10 +47,11 @@ public sealed class AccountMediaTests : IDisposable
 
         // Bir megabaytlık parçaların sınırlarını da kapsasın.
         var content = MediaSamples.Create("fLaC GizliMuzik", (2 << 20) + 123);
+        Assert.Equal(0, content.AsSpan().LastIndexOf("fLaC"u8));
         await using (var work = store.CreateWork(".flac"))
         {
             work.Write(new MemoryStream(content));
-            AssertNothingReadable(session.Folder);
+            AssertNothingReadable(session.Folder, content);
 
             // Sonradan belli olan bölüm ilk iki parçanın sınırında da doğru yere gelir.
             var patch = Encoding.UTF8.GetBytes("GizliBaslik");
@@ -64,7 +65,7 @@ public sealed class AccountMediaTests : IDisposable
             store.Commit(work, id, ".flac");
         }
 
-        AssertNothingReadable(session.Folder);
+        AssertNothingReadable(session.Folder, content);
         Assert.Equal(content, MediaSamples.Read(store.OpenAudio(id)));
         Assert.Equal((null, ".flac", content.Length), (store.Find(id)!.Path, store.Find(id)!.Extension, store.Find(id)!.Length));
         Assert.Equal([$"{id:D}.flac.enc"], Directory.GetFiles(Path.Combine(session.Folder, "Music")).Select(Path.GetFileName));
@@ -266,7 +267,7 @@ public sealed class AccountMediaTests : IDisposable
         await sessions.SaveAsync(new ImportSession { Id = Guid.NewGuid(), StartedAt = _clock.Now, Items = [item] }, Token);
 
         Assert.Equal(item.SourcePath, Assert.Single((await sessions.LoadAsync(Token))!.Items).SourcePath);
-        AssertNothingReadable(session.Folder);
+        AssertNothingReadable(session.Folder, []);
         Assert.Contains(DocumentNames.ImportSession, DocumentNames.DeviceOnly);
 
         await sessions.DeleteAsync();
@@ -583,7 +584,7 @@ public sealed class AccountMediaTests : IDisposable
     {
         var paths = new MulipDataPaths(Path.Combine(_root, computer));
         var vaults = new AccountVaults(new FakeSecureKeyStore(), new FakeBootIdentity(), _clock);
-        return new AccountService(new JsonAccountRegistry(paths, vaults), vaults, new PlainAccounts(_clock), _clock);
+        return new AccountService(new JsonAccountRegistry(paths, vaults), vaults, new PlainAccounts(new FakeSecureKeyStore(), _clock), _clock);
     }
 
     private async Task<AccountSession> CreateAsync(string name = "Ada")
@@ -629,12 +630,19 @@ public sealed class AccountMediaTests : IDisposable
     private static string PathOf(AccountSession session, string folder, Guid id, string extension) =>
         Path.Combine(session.Folder, folder, $"{id:D}{extension}.enc");
 
-    private static void AssertNothingReadable(string folder)
+    /// <param name="plain">
+    /// Dosyanın açık hâli. Her 64 KB'den 16 bayt aranır; "fLaC" gibi 4 baytlık bir dizi 2 MB şifreli veride ara sıra tesadüfen çıkar.
+    /// </param>
+    private static void AssertNothingReadable(string folder, byte[] plain)
     {
         foreach (var file in Directory.GetFiles(folder, "*", SearchOption.AllDirectories).Where(file => Path.GetFileName(file) != "session.lock"))
         {
             var content = File.ReadAllBytes(file).AsSpan();
-            Assert.Equal((-1, -1), (content.IndexOf("Gizli"u8), content.IndexOf("fLaC"u8)));
+            Assert.Equal(-1, content.IndexOf("Gizli"u8));
+            for (var offset = 0; offset + 16 <= plain.Length; offset += 1 << 16)
+            {
+                Assert.Equal(-1, content.IndexOf(plain.AsSpan(offset, 16)));
+            }
         }
     }
 

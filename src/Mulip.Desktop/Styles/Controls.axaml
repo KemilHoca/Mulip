@@ -337,11 +337,12 @@
     <Setter Property="TextElement.Foreground" Value="{DynamicResource Brush.AccentText}" />
   </Style>
   <!-- Kapaktaki çal düğmeleri kendi renginde kalır; yoksa çalan şarkıda üçgen, vurgu renkli düğmenin içinde kayboluyordu. -->
-  <!-- Çalan şarkının kapağında oynat üçgeni yerine hareketli hoparlör durur ve hep görünür. -->
-  <Style Selector=":is(Panel).song :is(Control).now-playing">
+  <!-- Çalan şarkının kapağında oynat üçgeni yerine hareketli hoparlör durur ve hep görünür.
+       Kuralda ":is(Control)" yazılmaz: Viewbox'ın iç parçası da kurala girer, stilini bırakamaz ve kapanan sayfaları bellekte tutar (1.1.2). -->
+  <Style Selector=":is(Panel).song views|PlayingIndicator.now-playing">
     <Setter Property="IsVisible" Value="False" />
   </Style>
-  <Style Selector=":is(Panel).song.current :is(Control).now-playing">
+  <Style Selector=":is(Panel).song.current views|PlayingIndicator.now-playing">
     <Setter Property="IsVisible" Value="True" />
   </Style>
   <Style Selector=":is(Panel).song.current Path.play">

@@ -240,6 +240,173 @@ public sealed class AccountTests : IDisposable
         Assert.DoesNotContain("session", _keys.Secrets.Keys);
     }
 
+    /// <summary>"Beni hatırla" (1.1.2): yeniden başlatma, çökme ve hesaptan çıkış parola sordurmaz; sır her açılışta yerinde kalır.</summary>
+    [Fact]
+    public async Task Remembered_account_opens_without_password_after_a_restart_crash_and_sign_out()
+    {
+        var accounts = await StartAsync();
+        var (id, _) = await CreateAsync(accounts, "Ada");
+        var session = await OpenAsync(accounts, id, new(CredentialKind.Password, Password));
+        Assert.True(await accounts.SetPasswordRememberedAsync(session, remembers: true));
+        await accounts.LockAsync(session);
+
+        _boot.Current = "açılış-2";
+        for (var i = 0; i < 2; i++)
+        {
+            // Hesap kapanırken belirteç bırakılmaz; bu, çöken uygulamaya karşılık gelir.
+            await using var resumed = await ResumeOnlyAccountAsync();
+            Assert.Equal("Ada", resumed!.Profile.Name);
+        }
+
+        Assert.True(Assert.Single((await StartAsync()).Accounts).RemembersPassword);
+        Assert.DoesNotContain(_keys.Secrets.Values, secret => secret.AsSpan().IndexOf(System.Text.Encoding.UTF8.GetBytes(Password)) >= 0);
+    }
+
+    [Fact]
+    public async Task Lock_button_asks_for_the_password_once_and_keeps_the_choice()
+    {
+        var accounts = await StartAsync();
+        var (id, _) = await CreateAsync(accounts, "Ada");
+        var (otherId, _) = await CreateAsync(accounts, "Mert");
+        foreach (var account in new[] { id, otherId })
+        {
+            await using var opened = await OpenAsync(accounts, account, new(CredentialKind.Password, Password));
+            Assert.True(await accounts.SetPasswordRememberedAsync(opened, remembers: true));
+            Assert.True(opened.RememberForNextStart());
+        }
+
+        Assert.True(await accounts.OpensWithoutPasswordAsync(accounts.Accounts.Single(entry => entry.Id == otherId)));
+        Assert.True(await accounts.RequirePasswordAsync(otherId));
+
+        // Hem hatırlanan sır hem bekleyen belirteç silinir; öteki hesap etkilenmez.
+        var locked = accounts.Accounts.Single(entry => entry.Id == otherId);
+        Assert.False(await accounts.OpensWithoutPasswordAsync(locked));
+        Assert.True(locked.RemembersPassword);
+        Assert.Null(await accounts.TryResumeAsync(otherId));
+        await using var resumed = await accounts.TryResumeAsync(id);
+        Assert.NotNull(resumed);
+    }
+
+    [Theory]
+    [InlineData("kapatma")]
+    [InlineData("parola")]
+    [InlineData("cihaz")]
+    [InlineData("silme")]
+    [InlineData("listeden kaldırma")]
+    public async Task Remembering_ends_when_the_account_changes(string change)
+    {
+        var accounts = await StartAsync();
+        var (id, _) = await CreateAsync(accounts, "Ada");
+        var session = await OpenAsync(accounts, id, new(CredentialKind.Password, Password));
+        Assert.True(await accounts.SetPasswordRememberedAsync(session, remembers: true));
+        Assert.Contains(_keys.Secrets.Keys, name => name.StartsWith("remember-", StringComparison.Ordinal));
+
+        switch (change)
+        {
+            case "kapatma":
+                Assert.True(await accounts.SetPasswordRememberedAsync(session, remembers: false));
+                Assert.False(Assert.Single(accounts.Accounts).RemembersPassword);
+                break;
+            case "parola":
+                Assert.Equal(AccountError.None, await session.ChangePasswordAsync(
+                    CredentialKind.Password, new(CredentialKind.Password, Password), "yepyeni parola 1"));
+                break;
+            case "cihaz":
+                Assert.Equal(AccountError.None, await session.RevokeDeviceAsync(session.CurrentDeviceId!.Value));
+                break;
+            case "silme":
+                Assert.Equal(AccountError.None, (await accounts.DeleteAsync(session)).Error);
+                break;
+            default:
+                Assert.Equal(AccountError.None, await accounts.RemoveFromListAsync(id));
+                break;
+        }
+
+        await session.DisposeAsync();
+        Assert.DoesNotContain(_keys.Secrets.Keys, name => name.StartsWith("remember-", StringComparison.Ordinal));
+        Assert.Null(await accounts.TryResumeAsync(id));
+    }
+
+    /// <summary>Sır yalnız ait olduğu hesabı ve yalnız yetkili cihazda açar.</summary>
+    [Fact]
+    public async Task Remembered_secret_works_only_for_its_account_on_this_device()
+    {
+        var accounts = await StartAsync();
+        var (id, _) = await CreateAsync(accounts, "Ada");
+        var (otherId, _) = await CreateAsync(accounts, "Mert");
+        await using (var session = await OpenAsync(accounts, id, new(CredentialKind.Password, Password)))
+        {
+            Assert.True(await accounts.SetPasswordRememberedAsync(session, remembers: true));
+        }
+
+        _keys.Secrets[$"remember-{otherId:N}"] = _keys.Secrets[$"remember-{id:N}"];
+        Assert.Null(await accounts.TryResumeAsync(otherId));
+
+        // Cihaz anahtarı yoksa (ör. başka bilgisayara kopyalanan sır) parola gerekir.
+        var device = _keys.Secrets[$"device-{id:N}"];
+        _keys.Secrets.Remove($"device-{id:N}");
+        Assert.Null(await accounts.TryResumeAsync(id));
+        _keys.Secrets[$"device-{id:N}"] = device;
+        await using (var resumed = await accounts.TryResumeAsync(id))
+        {
+            Assert.NotNull(resumed);
+        }
+
+        _keys.Secrets[$"remember-{id:N}"][^1] ^= 1;
+        Assert.Null(await accounts.TryResumeAsync(id));
+    }
+
+    [Fact]
+    public async Task Nothing_is_remembered_without_a_secure_store()
+    {
+        _keys.IsAvailable = false;
+        var accounts = await StartAsync();
+        var (id, _) = await CreateAsync(accounts, "Ada");
+        await using (var session = await OpenAsync(accounts, id, new(CredentialKind.Password, Password)))
+        {
+            Assert.False(accounts.CanRememberPassword);
+            Assert.False(await accounts.SetPasswordRememberedAsync(session, remembers: true));
+        }
+
+        Assert.Empty(_keys.Secrets);
+        Assert.Null(await accounts.TryResumeAsync(id));
+    }
+
+    /// <summary>Çıkış düğmesi kilitlemez (1.1.2): anahtar yalnız bellekte kalır; kilitleme veya Mulip'in kapanması onu siler.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Signed_out_account_reopens_without_password_only_while_the_app_runs(bool hasSecureStore)
+    {
+        _keys.IsAvailable = hasSecureStore;
+        var accounts = await StartAsync();
+        var (id, _) = await CreateAsync(accounts, "Ada");
+        await accounts.SignOutAsync(await OpenAsync(accounts, id, new(CredentialKind.Password, Password)));
+        Assert.DoesNotContain(_keys.Secrets.Keys, name => name == "session" || name.StartsWith("remember-", StringComparison.Ordinal));
+        Assert.True(await accounts.OpensWithoutPasswordAsync(Assert.Single(accounts.Accounts)));
+
+        // Uygulama yeniden başlarsa parola gerekir; açık kalan uygulamada gerekmez.
+        Assert.Null(await ResumeOnlyAccountAsync());
+        var resumed = await accounts.TryResumeAsync(id);
+        Assert.Equal("Ada", resumed!.Profile.Name);
+
+        await accounts.SignOutAsync(resumed);
+        Assert.True(await accounts.RequirePasswordAsync(id));
+        Assert.False(await accounts.OpensWithoutPasswordAsync(Assert.Single(accounts.Accounts)));
+        Assert.Null(await accounts.TryResumeAsync(id));
+    }
+
+    [Fact]
+    public async Task Signing_out_after_revoking_this_device_asks_for_the_password()
+    {
+        var accounts = await StartAsync();
+        var (id, _) = await CreateAsync(accounts, "Ada");
+        var session = await OpenAsync(accounts, id, new(CredentialKind.Password, Password));
+        Assert.Equal(AccountError.None, await session.RevokeDeviceAsync(session.CurrentDeviceId!.Value));
+        await accounts.SignOutAsync(session);
+        Assert.Null(await accounts.TryResumeAsync(id));
+    }
+
     [Fact]
     public async Task Locking_discards_the_session()
     {
@@ -635,7 +802,7 @@ public sealed class AccountTests : IDisposable
     private async Task<AccountService> StartAsync()
     {
         var vaults = new AccountVaults(_keys, _boot, _clock);
-        var accounts = new AccountService(new JsonAccountRegistry(_paths, vaults), vaults, new PlainAccounts(_clock), _clock);
+        var accounts = new AccountService(new JsonAccountRegistry(_paths, vaults), vaults, new PlainAccounts(_keys, _clock), _clock);
         await accounts.LoadAsync();
         return accounts;
     }

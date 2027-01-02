@@ -77,6 +77,31 @@ public sealed class AccountManagementTests : IDisposable
         await AssertContentAsync(opened);
     }
 
+    /// <summary>"Beni hatırla" (1.1.2) taşınan hesapta sürer; ana anahtar yenilenince biter, kutunun işareti kalır.</summary>
+    [Fact]
+    public async Task Remembering_survives_a_move_and_ends_with_a_new_master_key()
+    {
+        var session = await CreateAccountAsync();
+        Assert.True(await _computer.Accounts.SetPasswordRememberedAsync(session, remembers: true));
+        await _computer.Accounts.SetAsksBeforeLockingAsync(session.Id, asks: false);
+        var moved = await _computer.Accounts.MoveAsync(session, _computer.Disk, null, Token);
+        await moved.Session.DisposeAsync();
+
+        var restarted = await _computer.RestartAsync();
+        var resumed = await restarted.TryResumeAsync(session.Id);
+        Assert.Equal(moved.Session.Folder, resumed!.Folder);
+
+        var (renewed, _) = await RenewAsync(resumed);
+        Assert.Equal(AccountError.None, renewed.Error);
+        await renewed.Session.DisposeAsync();
+        Assert.DoesNotContain($"remember-{session.Id:N}", _computer.Keys.Secrets.Keys);
+
+        restarted = await _computer.RestartAsync();
+        Assert.True(Assert.Single(restarted.Accounts).RemembersPassword);
+        Assert.False(restarted.AsksBeforeLocking(session.Id));
+        Assert.Null(await restarted.TryResumeAsync(session.Id));
+    }
+
     /// <summary>Her adımda elektrik kesilmiş gibi bütün bilgisayarın o anki kopyası yeniden başlatılır.</summary>
     [Theory]
     [InlineData(false)]
@@ -673,7 +698,7 @@ public sealed class AccountManagementTests : IDisposable
         {
             var vaults = new AccountVaults(Keys, new FakeBootIdentity(), _clock);
             var registry = new ObservedRegistry(new JsonAccountRegistry(Paths, vaults));
-            return (vaults, registry, new AccountService(registry, vaults, new PlainAccounts(_clock), _clock));
+            return (vaults, registry, new AccountService(registry, vaults, new PlainAccounts(Keys, _clock), _clock));
         }
     }
 

@@ -7,6 +7,7 @@ using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Mulip.Application.Library;
+using Mulip.Application.Notifications;
 using Mulip.Core.Library;
 using Mulip.Core.Preferences;
 using Mulip.Desktop.Services;
@@ -216,6 +217,92 @@ public sealed class OrganizationUiTests : IDisposable
         SelectSongs(shell, "İlk Işık", "Çağrı");
         shell.Library.List.PlaylistChoices[1].Command.Execute(null);
         await shell.WaitAsync(() => shell.VisibleTexts().Contains("1 şarkı “Akşam Listesi” içine eklendi; 1 şarkı zaten listedeydi."));
+
+        // Artık ikisi de listede: liste menüde işaretli görünür, yeniden eklemek onay değil uyarı verir (1.1.2).
+        await shell.WaitAsync(() => shell.Library.List.PlaylistChoices[1].IsChecked);
+        Assert.False(shell.Library.List.PlaylistChoices[0].IsChecked);
+        var menu = shell.Find<ListBox>("SongList").ContextMenu!;
+        menu.Open(shell.Find<ListBox>("SongList"));
+        shell.Settle();
+        var lists = menu.Items.OfType<MenuItem>().Single(item => Equals(item.Header, "Çalma listesine ekle"));
+        lists.Open();
+        shell.Settle();
+        Assert.Equal([false, true], lists.GetRealizedContainers().Cast<MenuItem>().Select(item => item.IsChecked));
+        shell.Capture("listeye-ekle-isaretli");
+        menu.Close();
+
+        var shown = new List<Notification>();
+        var notices = shell.Get<NotificationService>();
+        notices.PropertyChanged += (_, _) =>
+        {
+            if (notices.Current is { } notice)
+            {
+                shown.Add(notice);
+            }
+        };
+        var undo = shell.Service.NextUndo;
+        shell.Library.List.PlaylistChoices[1].Command.Execute(null);
+        await shell.WaitAsync(() => shown.Count > 0);
+        Assert.Equal(new Notification("Eklenmedi: seçilen şarkıların hepsi zaten “Akşam Listesi” listesinde.", NoticeLevel.Warning), shown[0]);
+        Assert.Equal(undo, shell.Service.NextUndo);
+        SelectSongs(shell, "Çağrı");
+        shell.Library.List.PlaylistChoices[1].Command.Execute(null);
+        await shell.WaitAsync(() => shown.Count > 1);
+        Assert.Equal("Eklenmedi: şarkı zaten “Akşam Listesi” listesinde.", shown[1].Text);
+    }
+
+    /// <summary>Sanatçı sayfasında hiç sıralama yoktu; sıralama değişince listeler başa döner (1.1.2).</summary>
+    [AvaloniaFact]
+    public async Task Artist_songs_are_sorted_and_a_new_order_starts_from_the_top()
+    {
+        using var shell = await ShellFixture.OpenAsync();
+        var artist = shell.Library.Songs.GroupBy(song => song.Artist).MaxBy(group => group.Count())!;
+        shell.Library.List.Actions.OpenArtist(artist.First().Id);
+        shell.Settle();
+        var page = shell.ViewModel.ArtistPage;
+        var sort = shell.Find<ComboBox>("ArtistSongSort");
+        Assert.Equal(["Son eklenen", "Şarkı adı", "Albüm", "Yayın tarihi", "Süre", "En çok dinlenen"], page.Sorts.Select(choice => choice.Label));
+        Assert.Equal(0, sort.SelectedIndex);
+        Assert.True(page.List.Songs.Count > 1);
+        sort.SelectedIndex = 1;
+        shell.Settle();
+        Assert.Equal(page.List.Songs.Select(song => song.Title).Order(StringComparer.CurrentCultureIgnoreCase), page.List.Songs.Select(song => song.Title));
+        sort.SelectedIndex = 4;
+        shell.Settle();
+        var lengths = page.List.Songs.Select(row => shell.Service.Current.Songs.Single(song => song.Id == row.Id).Duration.TotalSeconds).ToList();
+        Assert.Equal(lengths.Order(), lengths);
+        shell.Capture("sanatci-siralama");
+
+        // Başka sekmede de aynı sıra sürer.
+        page.Tab = 1;
+        shell.Settle();
+        Assert.Equal("Süre", page.SelectedSort!.Label);
+
+        Open(shell, AppPage.Library);
+        shell.Window.Height = 420;
+        shell.Settle();
+        var list = shell.Find<ListBox>("SongList");
+        foreach (var change in new Action[]
+        {
+            () => shell.Library.SelectedSort = shell.Library.Sorts.First(choice => choice.Value == SongSort.Title),
+            () => shell.Library.IsReversed = true,
+        })
+        {
+            shell.Library.List.Select(shell.Library.Songs[^1].Id);
+            list.ScrollIntoView(shell.Library.Songs.Count - 1);
+            shell.Settle();
+            Assert.True(list.Scroll!.Offset.Y > 0);
+            change();
+            shell.Settle();
+            Assert.Equal(0, list.Scroll.Offset.Y);
+        }
+
+        // Sütun göstermek gibi sırayı değiştirmeyen ayarlar yeri bozmaz.
+        list.ScrollIntoView(shell.Library.Songs.Count - 1);
+        shell.Settle();
+        shell.Library.ShowsGenres = !shell.Library.ShowsGenres;
+        shell.Settle();
+        Assert.True(list.Scroll!.Offset.Y > 0);
     }
 
     [AvaloniaFact]

@@ -191,7 +191,21 @@ This key opens your account without a password. Do not share it.</value></data>
   <data name="Account_HeaderDamaged" xml:space="preserve"><value>The account's header file and its copy cannot be read. The files were not changed.</value></data>
   <data name="Account_DataDamaged" xml:space="preserve"><value>The account's file list cannot be read. The files were not changed.</value></data>
   <data name="Account_StorageFailed" xml:space="preserve"><value>The file could not be read or written. Check disk space and folder permissions.</value></data>
-  <data name="Shell_Lock" xml:space="preserve"><value>Lock account</value></data>
+  <data name="Shell_SignOut" xml:space="preserve"><value>Sign out</value></data>
+  <data name="Welcome_Lock" xml:space="preserve"><value>The account is unlocked. Click to lock it.</value></data>
+  <data name="Welcome_Locked" xml:space="preserve"><value>This account is locked. The password is asked when you open it.</value></data>
+  <data name="Confirm_LockTitle" xml:space="preserve"><value>Your account will be locked</value></data>
+  <data name="Confirm_LockText" xml:space="preserve"><value>You will need to enter your password to open “{0}” again.</value></data>
+  <data name="Common_Ok" xml:space="preserve"><value>OK</value></data>
+  <data name="Dialog_DontShowAgain" xml:space="preserve"><value>Don’t show this again</value></data>
+  <data name="Settings_AsksBeforeLocking" xml:space="preserve"><value>Ask before locking the account</value></data>
+  <data name="Remember_Me" xml:space="preserve"><value>Remember me</value></data>
+  <data name="Remember_Hint" xml:space="preserve"><value>The password is not asked for this account even if the app or the computer is closed. Anyone who uses this computer can open your account.</value></data>
+  <data name="Remember_IsOn" xml:space="preserve"><value>This account opens on this computer without asking for the password.</value></data>
+  <data name="Remember_Stop" xml:space="preserve"><value>Stop remembering me</value></data>
+  <data name="Remember_Stopped" xml:space="preserve"><value>You are no longer remembered; the password is asked after you lock the account or the computer restarts.</value></data>
+  <data name="Remember_Failed" xml:space="preserve"><value>The account is open, but “Remember me” could not be saved. The password will be asked again.</value></data>
+  <data name="Remember_NotForgotten" xml:space="preserve"><value>Remembering could not be turned off; the account may still open without a password. Try again.</value></data>
   <data name="Shell_LeaveDemo" xml:space="preserve"><value>Back to accounts</value></data>
   <data name="Settings_Account" xml:space="preserve"><value>Account</value></data>
   <data name="Settings_Description" xml:space="preserve"><value>Description (optional)</value></data>
@@ -202,7 +216,7 @@ This key opens your account without a password. Do not share it.</value></data>
   <data name="Settings_ChangeBackupPassword" xml:space="preserve"><value>Change Backup Password</value></data>
   <data name="Settings_RenewRecoveryKey" xml:space="preserve"><value>Renew Recovery Key</value></data>
   <data name="Settings_Devices" xml:space="preserve"><value>Trusted devices</value></data>
-  <data name="Settings_DevicesHint" xml:space="preserve"><value>On a trusted device, closing and reopening the app normally does not ask for the password. It is asked after a restart or a crash.</value></data>
+  <data name="Settings_DevicesHint" xml:space="preserve"><value>On a trusted device, closing and reopening the app normally does not ask for the password. Unless “Remember me” is on, it is asked after a restart or a crash.</value></data>
   <data name="Settings_NoDevices" xml:space="preserve"><value>The password is asked on every launch because secure storage is not supported on this system.</value></data>
   <data name="Device_Current" xml:space="preserve"><value>{0} (this device)</value></data>
   <data name="Device_AddedAt" xml:space="preserve"><value>Added: {0}</value></data>
@@ -468,6 +482,8 @@ Plus Jakarta Sans: SIL OFL 1.1</value></data>
   <data name="Message_UpdatedMany" xml:space="preserve"><value>{0} songs updated.</value></data>
   <data name="Message_TrashedMany" xml:space="preserve"><value>{0} songs moved to Trash.</value></data>
   <data name="Message_AddedToCollection" xml:space="preserve"><value>{0} songs added to “{1}”.</value></data>
+  <data name="Message_AlreadyInPlaylist" xml:space="preserve"><value>Not added: the song is already in “{0}”.</value></data>
+  <data name="Message_AllInPlaylist" xml:space="preserve"><value>Not added: all selected songs are already in “{0}”.</value></data>
   <data name="Message_AddedToPlaylistSkipped" xml:space="preserve"><value>{0} songs added to “{1}”; {2} were already in it.</value></data>
   <data name="Message_RemovedFromCollection" xml:space="preserve"><value>{0} songs removed.</value></data>
   <data name="Message_Created" xml:space="preserve"><value>“{0}” created.</value></data>
@@ -1426,7 +1442,6 @@ Size: {1}
   <data name="Account_AnswerRequired" xml:space="preserve"><value>Write the answer to the security question.</value></data>
   <data name="Account_WrongAnswer" xml:space="preserve"><value>The answer is wrong. Try again.</value></data>
   <data name="Backup_ErrorDifferentKind" xml:space="preserve"><value>An encrypted account and an unencrypted account's backup cannot be merged. You can restore this backup as a separate account.</value></data>
-  <data name="Shell_CloseAccount" xml:space="preserve"><value>Close account</value></data>
   <data name="Create_Encrypt" xml:space="preserve"><value>Encrypt the account</value></data>
   <data name="Create_EncryptHint" xml:space="preserve"><value>Your records, music and videos are stored encrypted on disk; nobody can open them without the password.</value></data>
   <data name="Create_EncryptNote" xml:space="preserve"><value>Do not delete the original files of the music and videos you add.</value></data>

@@ -27,7 +27,7 @@ Mac'te eski bir Mulip varsa önce onu çöpe atın. İki kopya kalırsa macOS es
 
 ## 3. Denenecekler
 
-1–15. satırların sonuçları 1.0.1 içindir. Boş satırlar denenmedi. 16–18. satırlar 1.1.1 ile gelir; asıl müzik dosyalarınızı silmeyin.
+1–15. satırların sonuçları 1.0.1 içindir. Boş satırlar denenmedi. 16–18. satırlar 1.1.1, 19. satır 1.1.2 ile gelir; asıl müzik dosyalarınızı silmeyin.
 
 | # | Deneme | Beklenen | Sonuç |
 |---|---|---|---|
@@ -48,7 +48,8 @@ Mac'te eski bir Mulip varsa önce onu çöpe atın. İki kopya kalırsa macOS es
 | 15 | Açık tema, büyük yazı, tam ekran | Yazılar kesilmez | Tam ekran ve dar pencere oldu; açık tema ve büyük yazı denenmedi |
 | 16 | Yeni hesap: **Hesabı şifrele** işaretliyken MP3 ve başka biçimde şarkı ekleyip çalma, ileri sarma | Ses beklemeden gelir ve bozulmaz | |
 | 17 | Aynı hesaba video ekleme, oynatma, ileri sarma | Görüntü ve ses eş gider | |
-| 18 | Şarkı çalarken hesabı kilitleme, sonra parolayla açma | Ses hemen durur; açınca şarkılar yerindedir | |
+| 18 | Şarkı çalarken hesaptan çıkma, listeden kilitleme, sonra parolayla açma | Ses hemen durur; açınca şarkılar yerindedir | |
+| 19 | (1.1.2) Parola ekranında "Beni hatırla"yı işaretleme, Mac'i yeniden başlatma, hesabı açma | Parola sorulmaz; listedeki kilit simgesine basıp Tamam deyince yeniden sorulur | |
 
 ## Bilinen sınırlar
 

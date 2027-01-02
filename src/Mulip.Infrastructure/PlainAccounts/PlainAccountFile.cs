@@ -35,6 +35,9 @@ internal sealed record PlainLockDocument(KeyEnvelope Password, string Question, 
         return this with { Password = SealSecret(check, accountId, CredentialKind.Password, password) };
     }
 
+    /// <summary>"Beni hatırla" bununla eşleşir; her yeni parolada zarf da değiştiği için eski kayıt geçersiz kalır.</summary>
+    public byte[] Fingerprint() => SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(this, MulipJson.Options));
+
     public bool Unlocks(Guid accountId, string password) => Opens(Password, accountId, CredentialKind.Password, password);
 
     public bool Answers(Guid accountId, string answer) =>

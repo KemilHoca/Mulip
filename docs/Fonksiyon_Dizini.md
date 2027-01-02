@@ -5,14 +5,14 @@ Türkçe açıklaması olan önemli fonksiyonların listesi. Bu dosyayı VS Code
 > Bu dosya `tools/fonksiyon-dizini.ps1` ile otomatik oluşturulur; elle düzenlemeyin. Kod değişip bağlantılar birkaç satır kayarsa betiği yeniden çalıştırın:
 > `powershell -ExecutionPolicy Bypass -File tools/fonksiyon-dizini.ps1`
 
-Toplam **839** fonksiyon.
+Toplam **865** fonksiyon.
 
 ## İçindekiler
 
-- [Mulip.Desktop](#mulipdesktop) — Arayüz (ekranlar ve düğmelerin arkasındaki işler) (310)
-- [Mulip.Application](#mulipapplication) — Uygulama mantığı (kütüphane, oynatma, hesaplar, içe aktarma) (307)
+- [Mulip.Desktop](#mulipdesktop) — Arayüz (ekranlar ve düğmelerin arkasındaki işler) (315)
+- [Mulip.Application](#mulipapplication) — Uygulama mantığı (kütüphane, oynatma, hesaplar, içe aktarma) (325)
 - [Mulip.Core](#mulipcore) — Çekirdek (temel kurallar ve veri yapıları) (31)
-- [Mulip.Infrastructure](#mulipinfrastructure) — Altyapı (dosyalar, şifreleme, ses ve video) (181)
+- [Mulip.Infrastructure](#mulipinfrastructure) — Altyapı (dosyalar, şifreleme, ses ve video) (184)
 - [Mulip.Platform](#mulipplatform) — İşletim sistemi (Windows, Linux ve macOS bağlantıları) (10)
 
 ## Mulip.Desktop
@@ -107,14 +107,15 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 - [**EditAsync**](../src/Mulip.Desktop/Services/SongActions.cs#L114) — Tek şarkı seçiliyse düzenleme formunu, birden çok şarkı seçiliyse toplu düzenleme penceresini açar. Kaydedilince "Geri al" düğmeli bildirim gösterilir.
 - [**TrashAsync**](../src/Mulip.Desktop/Services/SongActions.cs#L141) — Onay sorduktan sonra seçilen şarkıları Çöp Kutusu'na taşır. Bildirimden geri alınabilir.
 - [**AddToPlaylistAsync**](../src/Mulip.Desktop/Services/SongActions.cs#L167) — Şarkıları seçilen listeye ekler; liste seçilmediyse yeni liste oluşturma penceresini açar. Listede zaten olanlar atlanır ve bildirilir.
-- [**AddToAlbumAsync**](../src/Mulip.Desktop/Services/SongActions.cs#L182) — Şarkıları seçilen albüme ekler; albüm seçilmediyse yeni albüm oluşturma penceresini açar.
-- [**RemoveFromAlbumAsync**](../src/Mulip.Desktop/Services/SongActions.cs#L196) — Şarkıları albümlerinden çıkarır; şarkılar kütüphanede kalır.
-- [**RemoveFromPlaylistAsync**](../src/Mulip.Desktop/Services/SongActions.cs#L200) — Şarkıları listeden çıkarır; şarkılar kütüphanede kalır.
-- [**CreateAsync**](../src/Mulip.Desktop/Services/SongActions.cs#L206) — Yeni albüm veya liste formu; seçili şarkılar varsa içine eklenir.
-- [**OpenSong**](../src/Mulip.Desktop/Services/SongActions.cs#L229) — Şarkının bütün bilgilerini gösteren sayfayı açar.
-- [**OpenArtist**](../src/Mulip.Desktop/Services/SongActions.cs#L232) — Şarkının birincil sanatçısının sayfasını açar.
-- [**RunAsync**](../src/Mulip.Desktop/Services/SongActions.cs#L244) — Kütüphane değişikliğini çalıştırır; başarılıysa geri alınabilir bildirim, değilse anlaşılır hata mesajı gösterir.
-- [**SaveAsync**](../src/Mulip.Desktop/Services/SongActions.cs#L247) — Form kaydı için kütüphane değişikliğini çalıştırır; sonucu forma döner, form hatayı kendi alanlarında gösterir.
+- [**AreInPlaylist**](../src/Mulip.Desktop/Services/SongActions.cs#L189) — Şarkıların hepsi zaten bu çalma listesinde mi?
+- [**AddToAlbumAsync**](../src/Mulip.Desktop/Services/SongActions.cs#L196) — Şarkıları seçilen albüme ekler; albüm seçilmediyse yeni albüm oluşturma penceresini açar.
+- [**RemoveFromAlbumAsync**](../src/Mulip.Desktop/Services/SongActions.cs#L210) — Şarkıları albümlerinden çıkarır; şarkılar kütüphanede kalır.
+- [**RemoveFromPlaylistAsync**](../src/Mulip.Desktop/Services/SongActions.cs#L214) — Şarkıları listeden çıkarır; şarkılar kütüphanede kalır.
+- [**CreateAsync**](../src/Mulip.Desktop/Services/SongActions.cs#L220) — Yeni albüm veya liste formu; seçili şarkılar varsa içine eklenir.
+- [**OpenSong**](../src/Mulip.Desktop/Services/SongActions.cs#L243) — Şarkının bütün bilgilerini gösteren sayfayı açar.
+- [**OpenArtist**](../src/Mulip.Desktop/Services/SongActions.cs#L246) — Şarkının birincil sanatçısının sayfasını açar.
+- [**RunAsync**](../src/Mulip.Desktop/Services/SongActions.cs#L258) — Kütüphane değişikliğini çalıştırır; başarılıysa geri alınabilir bildirim, değilse anlaşılır hata mesajı gösterir.
+- [**SaveAsync**](../src/Mulip.Desktop/Services/SongActions.cs#L261) — Form kaydı için kütüphane değişikliğini çalıştırır; sonucu forma döner, form hatayı kendi alanlarında gösterir.
 
 ### [Services/SystemIntegration.cs](../src/Mulip.Desktop/Services/SystemIntegration.cs)
 
@@ -154,14 +155,14 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 - [**ApplyWelcomePreferences**](../src/Mulip.Desktop/Services/WorkspaceHost.cs#L78) — Açılış ekranının görünümü; bir alan açıksa veya açılıyorsa onun görünümüne karışılmaz.
 - [**ShareSavedAccentsAsync**](../src/Mulip.Desktop/Services/WorkspaceHost.cs#L147) — Kaydedilen renkler bu bilgisayarda ortaktır. Hesabın kendi tercihlerinde duranlar ortak listeye taşınır; yer kalmadıysa hesapta bekler.
 - [**FollowWelcomeLanguageAsync**](../src/Mulip.Desktop/Services/WorkspaceHost.cs#L166) — Açılış ekranında seçilen dil bütün hesaplara geçer (karar: 22.12.2026). Hesabın içinden sonradan seçilen dil yalnız o hesapta kalır: hangisi daha yeniyse o geçerlidir. Açılış ekranında hiç dil seçilmediyse hesabın dili değişmez.
-- [**CloseAsync**](../src/Mulip.Desktop/Services/WorkspaceHost.cs#L189) — Demo'dan çıkar veya hesabı kilitler; ana parola bir sonraki açılışta yeniden istenir.
-- [**RunLockedAsync**](../src/Mulip.Desktop/Services/WorkspaceHost.cs#L214) — Kütüphaneyi ve oynatıcıyı kapatır, işi yalnız başına çalıştırır ve hesabı yeniden açar. Anahtar bu sırada bellekte kaldığı için parola yeniden sorulmaz.
-- [**RunAndReplaceAsync**](../src/Mulip.Desktop/Services/WorkspaceHost.cs#L226) — `RunLockedAsync` gibidir; iş, hesabın oturumunu değiştirebilir veya hesabı silebilir.
-- [**ShutDown**](../src/Mulip.Desktop/Services/WorkspaceHost.cs#L286) — Uygulama normal kapanırken: oturumu hatırla, süren kaydı bitir, anahtarı bellekten sil.
+- [**CloseAsync**](../src/Mulip.Desktop/Services/WorkspaceHost.cs#L190) — Demo'dan çıkar veya hesabı kapatır.
+- [**RunLockedAsync**](../src/Mulip.Desktop/Services/WorkspaceHost.cs#L215) — Kütüphaneyi ve oynatıcıyı kapatır, işi yalnız başına çalıştırır ve hesabı yeniden açar. Anahtar bu sırada bellekte kaldığı için parola yeniden sorulmaz.
+- [**RunAndReplaceAsync**](../src/Mulip.Desktop/Services/WorkspaceHost.cs#L227) — `RunLockedAsync` gibidir; iş, hesabın oturumunu değiştirebilir veya hesabı silebilir.
+- [**ShutDown**](../src/Mulip.Desktop/Services/WorkspaceHost.cs#L287) — Uygulama normal kapanırken: oturumu hatırla, süren kaydı bitir, anahtarı bellekten sil.
 
 ### [ViewModels/AccountSettingsViewModel.cs](../src/Mulip.Desktop/ViewModels/AccountSettingsViewModel.cs)
 
-- [**ChangePhotoAsync**](../src/Mulip.Desktop/ViewModels/AccountSettingsViewModel.cs#L107) — Seçilen görselin küçültülmüş kopyası hesaba şifreli yazılır; kaynak dosya değişmez.
+- [**ChangePhotoAsync**](../src/Mulip.Desktop/ViewModels/AccountSettingsViewModel.cs#L125) — Seçilen görselin küçültülmüş kopyası hesaba şifreli yazılır; kaynak dosya değişmez.
 
 ### [ViewModels/AppearanceViewModel.cs](../src/Mulip.Desktop/ViewModels/AppearanceViewModel.cs)
 
@@ -198,10 +199,10 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 
 ### [ViewModels/DetailPages.cs](../src/Mulip.Desktop/ViewModels/DetailPages.cs)
 
-- [**TogglePlayback**](../src/Mulip.Desktop/ViewModels/DetailPages.cs#L102) — Kapaktaki hoparlör: bu sayfanın listesi çalarken duraklatır veya sürdürür.
-- [**ToString**](../src/Mulip.Desktop/ViewModels/DetailPages.cs#L219) — Ekran okuyucu satırı bu adla okur.
-- [**Reveal**](../src/Mulip.Desktop/ViewModels/DetailPages.cs#L281) — Şarkının satırına gider; açık sekmede yoksa bütün şarkılara geçer.
-- [**ChangePhotoAsync**](../src/Mulip.Desktop/ViewModels/DetailPages.cs#L311) — Yeni ana fotoğraf; eskisi Çöp Kutusu'na gider.
+- [**TogglePlayback**](../src/Mulip.Desktop/ViewModels/DetailPages.cs#L104) — Kapaktaki hoparlör: bu sayfanın listesi çalarken duraklatır veya sürdürür.
+- [**ToString**](../src/Mulip.Desktop/ViewModels/DetailPages.cs#L222) — Ekran okuyucu satırı bu adla okur.
+- [**Reveal**](../src/Mulip.Desktop/ViewModels/DetailPages.cs#L308) — Şarkının satırına gider; açık sekmede yoksa bütün şarkılara geçer.
+- [**ChangePhotoAsync**](../src/Mulip.Desktop/ViewModels/DetailPages.cs#L338) — Yeni ana fotoğraf; eskisi Çöp Kutusu'na gider.
 
 ### [ViewModels/DialogViewModel.cs](../src/Mulip.Desktop/ViewModels/DialogViewModel.cs)
 
@@ -256,8 +257,8 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 - [**ShowGenre**](../src/Mulip.Desktop/ViewModels/LibraryViewModel.cs#L415) — Başka sayfadan gelinince yalnız bu türün şarkılarını gösterir; önceki arama ve filtreler kalkar.
 - [**Reveal**](../src/Mulip.Desktop/ViewModels/LibraryViewModel.cs#L423) — Şarkının satırına gider; arama veya filtre onu gizliyorsa kaldırılır.
 - [**StartEmptyAsync**](../src/Mulip.Desktop/ViewModels/LibraryViewModel.cs#L441) — Önceki sürüm de yoksa son çare. Okunamayan dosyaların kopyası saklanır.
-- [**ArrangeAsync**](../src/Mulip.Desktop/ViewModels/LibraryViewModel.cs#L517) — Özel sıra yalnız bütün şarkılar görünürken değiştirilebilir; filtreli listede "nereye" belirsiz kalırdı.
-- [**RemoveMissingFilters**](../src/Mulip.Desktop/ViewModels/LibraryViewModel.cs#L578) — Silinen sanatçı, albüm veya türün filtresi açık kalıp listeyi boş göstermesin.
+- [**ArrangeAsync**](../src/Mulip.Desktop/ViewModels/LibraryViewModel.cs#L522) — Özel sıra yalnız bütün şarkılar görünürken değiştirilebilir; filtreli listede "nereye" belirsiz kalırdı.
+- [**RemoveMissingFilters**](../src/Mulip.Desktop/ViewModels/LibraryViewModel.cs#L583) — Silinen sanatçı, albüm veya türün filtresi açık kalıp listeyi boş göstermesin.
 
 ### [ViewModels/LinkedText.cs](../src/Mulip.Desktop/ViewModels/LinkedText.cs)
 
@@ -366,7 +367,7 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 - [**StepTab**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L518) — Ctrl + Tab: sağ panelin sonraki sekmesi; panel kapalıysa önce onu açar.
 - [**OpenSearch**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L536) — Ctrl+F: arama sayfasını açar.
 - [**OpenHelp**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L540) — F1: yardım sayfasını açar.
-- [**LeaveAsync**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L544) — Hesabı kilitler veya demo'dan çıkar; ikisi de karşılama ekranına döner.
+- [**LeaveAsync**](../src/Mulip.Desktop/ViewModels/ShellViewModel.cs#L544) — Hesaptan veya demo'dan çıkar; ikisi de karşılama ekranına döner.
 
 ### [ViewModels/SidePanel.cs](../src/Mulip.Desktop/ViewModels/SidePanel.cs)
 
@@ -382,11 +383,13 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 
 ### [ViewModels/SongListViewModel.cs](../src/Mulip.Desktop/ViewModels/SongListViewModel.cs)
 
-- [**Reveal**](../src/Mulip.Desktop/ViewModels/SongListViewModel.cs#L237) — Şarkıyı seçer ve satırını görünür alana getirir. Şarkı listede yoksa bir şey yapmaz.
-- [**TakeRevealed**](../src/Mulip.Desktop/ViewModels/SongListViewModel.cs#L248) — Gösterilmesi istenen satır; görünüm yeni açılıyorsa istek o hazır olana dek bekler. Bir kez verilir.
-- [**MoveAsync**](../src/Mulip.Desktop/ViewModels/SongListViewModel.cs#L257) — Seçili şarkıyı (veya sürüklenen satırı) başka bir satırın yerine taşır.
-- [**PlayArtwork**](../src/Mulip.Desktop/ViewModels/SongListViewModel.cs#L289) — Kapaktaki düğme: çalan şarkıda duraklatır veya sürdürür, ötekilerde baştan çalar.
-- [**ExportAsync**](../src/Mulip.Desktop/ViewModels/SongListViewModel.cs#L327) — Müzik dosyası olan en az bir şarkı seçiliyse görünür; dosyası olmayanlar raporda belirtilir.
+- [**Reveal**](../src/Mulip.Desktop/ViewModels/SongListViewModel.cs#L243) — Şarkıyı seçer ve satırını görünür alana getirir. Şarkı listede yoksa bir şey yapmaz.
+- [**ShowFromTop**](../src/Mulip.Desktop/ViewModels/SongListViewModel.cs#L254) — Sıralama değişti: liste başından gösterilir; yoksa eski kaydırma yeri yeni sıranın ortasına denk gelirdi (1.1.2).
+- [**TakeStartsAtTop**](../src/Mulip.Desktop/ViewModels/SongListViewModel.cs#L261) — Liste başa dönmeli mi? Bir kez verilir.
+- [**TakeRevealed**](../src/Mulip.Desktop/ViewModels/SongListViewModel.cs#L269) — Gösterilmesi istenen satır; görünüm yeni açılıyorsa istek o hazır olana dek bekler. Bir kez verilir.
+- [**MoveAsync**](../src/Mulip.Desktop/ViewModels/SongListViewModel.cs#L278) — Seçili şarkıyı (veya sürüklenen satırı) başka bir satırın yerine taşır.
+- [**PlayArtwork**](../src/Mulip.Desktop/ViewModels/SongListViewModel.cs#L310) — Kapaktaki düğme: çalan şarkıda duraklatır veya sürdürür, ötekilerde baştan çalar.
+- [**ExportAsync**](../src/Mulip.Desktop/ViewModels/SongListViewModel.cs#L348) — Müzik dosyası olan en az bir şarkı seçiliyse görünür; dosyası olmayanlar raporda belirtilir.
 
 ### [ViewModels/SongRow.cs](../src/Mulip.Desktop/ViewModels/SongRow.cs)
 
@@ -404,12 +407,17 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 - [**OpenTime**](../src/Mulip.Desktop/ViewModels/VideoPlayerViewModel.cs#L293) — Nottaki zamana gider ve oynatır; bitiş sınırı oluşturmaz.
 - [**SplitNote**](../src/Mulip.Desktop/ViewModels/VideoPlayerViewModel.cs#L373) — Nottaki `1:23` biçimindeki zamanları ayırır.
 
+### [ViewModels/WelcomeHomeViewModel.cs](../src/Mulip.Desktop/ViewModels/WelcomeHomeViewModel.cs)
+
+- [**LockAsync**](../src/Mulip.Desktop/ViewModels/WelcomeHomeViewModel.cs#L119) — Kilidi açık bırakılan veya hatırlanan hesabı, sorduktan sonra kilitler; bir sonraki açılışta parola sorulur (1.1.2). "Tekrar gösterme" seçilen hesapta sorulmaz. Kilitli hesapta yapılacak iş yoktur.
+
 ### [ViewModels/WelcomeViewModel.cs](../src/Mulip.Desktop/ViewModels/WelcomeViewModel.cs)
 
 - [**Update**](../src/Mulip.Desktop/ViewModels/WelcomeViewModel.cs#L148) — Tercih hemen uygulanır; dosyaya yazma arkadan sürer.
 - [**StartAsync**](../src/Mulip.Desktop/ViewModels/WelcomeViewModel.cs#L158) — Açılışta hesap listesi her zaman gösterilir (Belge 01 §3.1, Aşama 13): bilgisayarda birden çok hesap olabilir ve hangisinin açılacağını kullanıcı seçer. Uygulama normal kapatıldıysa seçilen şifreli hesap parola sorulmadan açılır.
-- [**ShowStart**](../src/Mulip.Desktop/ViewModels/WelcomeViewModel.cs#L173) — Hesap kilitlenince, kapatılınca veya demo'dan çıkılınca hesap listesi gösterilir (karar: 21.12.2026); kullanıcı başka bir hesaba da geçmek isteyebilir.
-- [**OpenAccountAsync**](../src/Mulip.Desktop/ViewModels/WelcomeViewModel.cs#L183) — Listeden seçilen hesabı açar. Şifreli hesap, uygulama normal kapatıldıysa parola sorulmadan açılır; değilse parola istenir. Parolasız şifresiz hesap doğrudan, parolalı olanı kilit ekranıyla açılır.
+- [**ShowStart**](../src/Mulip.Desktop/ViewModels/WelcomeViewModel.cs#L173) — Hesaptan çıkılınca, hesap kilitlenince veya demo'dan çıkılınca hesap listesi gösterilir (karar: 21.12.2026); kullanıcı başka bir hesaba da geçmek isteyebilir.
+- [**OpenAccountAsync**](../src/Mulip.Desktop/ViewModels/WelcomeViewModel.cs#L183) — Listeden seçilen hesabı açar. Hatırlanan hesap ("Beni hatırla") ve uygulama normal kapatıldıysa şifreli hesap parola sorulmadan açılır; değilse parola istenir. Parolasız şifresiz hesap doğrudan, parolalı olanı kilit ekranıyla açılır.
+- [**RememberAsync**](../src/Mulip.Desktop/ViewModels/WelcomeViewModel.cs#L286) — Parola ekranındaki "Beni hatırla" seçimini uygular.
 
 ### [Views/AccentViews.axaml.cs](../src/Mulip.Desktop/Views/AccentViews.axaml.cs)
 
@@ -619,19 +627,19 @@ _Arayüz (ekranlar ve düğmelerin arkasındaki işler)_
 ### [Views/SongListView.axaml.cs](../src/Mulip.Desktop/Views/SongListView.axaml.cs)
 
 - [**Reveal**](../src/Mulip.Desktop/Views/SongListView.axaml.cs#L94) — İstenen satıra kaydırır. Görünüm ekranda değilse istek açılınca yerine getirilir.
-- [**ApplySelection**](../src/Mulip.Desktop/Views/SongListView.axaml.cs#L112) — Liste yeniden kurulunca aynı şarkılar yeniden seçili gösterilir.
-- [**OnColumnWidthsChanged**](../src/Mulip.Desktop/Views/SongListView.axaml.cs#L142) — Başlıktaki çizgi sürüklenirken genişlik anında uygulanır, bırakınca bütün listeler için kaydedilir.
-- [**OnDoubleTapped**](../src/Mulip.Desktop/Views/SongListView.axaml.cs#L165) — Kapaktaki düğmeye art arda basmak çift tıklama sayılmaz; yoksa duraklatılan şarkı baştan başlardı.
-- [**OnPreviewKeyDown**](../src/Mulip.Desktop/Views/SongListView.axaml.cs#L174) — Enter çalar, Shift + Enter sıradaki yapar, Ctrl + Enter kuyruğa ekler, F2 düzenler, Delete siler.
+- [**ApplySelection**](../src/Mulip.Desktop/Views/SongListView.axaml.cs#L121) — Liste yeniden kurulunca aynı şarkılar yeniden seçili gösterilir.
+- [**OnColumnWidthsChanged**](../src/Mulip.Desktop/Views/SongListView.axaml.cs#L151) — Başlıktaki çizgi sürüklenirken genişlik anında uygulanır, bırakınca bütün listeler için kaydedilir.
+- [**OnDoubleTapped**](../src/Mulip.Desktop/Views/SongListView.axaml.cs#L174) — Kapaktaki düğmeye art arda basmak çift tıklama sayılmaz; yoksa duraklatılan şarkı baştan başlardı.
+- [**OnPreviewKeyDown**](../src/Mulip.Desktop/Views/SongListView.axaml.cs#L183) — Enter çalar, Shift + Enter sıradaki yapar, Ctrl + Enter kuyruğa ekler, F2 düzenler, Delete siler.
 
 ### [Views/SplashScreen.cs](../src/Mulip.Desktop/Views/SplashScreen.cs)
 
 - [**Skip**](../src/Mulip.Desktop/Views/SplashScreen.cs#L58) — Beklemeden dağılma aşamasına geçer.
 - [**Render**](../src/Mulip.Desktop/Views/SplashScreen.cs#L112) — Görüneni `SplashDrawing` çizer; buradaki saydam alan tıklamaların arkadaki ekrana geçmesini önler.
 - [**Draw**](../src/Mulip.Desktop/Views/SplashScreen.cs#L134) — Logonun parçaları, ekranın gerçek çözünürlüğünde resme çevrilir; her karede yeniden çizilmez. Kenarlar tam piksele denk getirilir, böylece duran logoda resmin her pikseli ekranın bir pikselidir.
-- [**WarmUp**](../src/Mulip.Desktop/Views/SplashScreen.cs#L295) — Ekran kartı bir şekli ilk çizişinde hazırlar ve bu sırada takılır; tam opak örtünün altındakini ise hiç çizmez. Logo dağılmadan önce kıpırdamadan dururken örtü gözle fark edilmeyecek kadar saydamlaşır, parçacıklar ve arkadaki ekran altında bir kez çizilir.
-- [**CreateFlights**](../src/Mulip.Desktop/Views/SplashScreen.cs#L346) — Logonun üstünden çıkan parçacıklar bütün pencereye yayılır. Hedefleri bir ızgaranın gözlerindedir: her köşeye giden olur, hiçbir yerde yığılmaz. Arkadaki ekranın parçacıkları da aynı yerden çıkıp kendi yerlerine oturur.
-- [**Smooth**](../src/Mulip.Desktop/Views/SplashScreen.cs#L402) — Yumuşak başlayıp yumuşak biter.
+- [**WarmUp**](../src/Mulip.Desktop/Views/SplashScreen.cs#L303) — Ekran kartı bir şekli ilk çizişinde hazırlar ve bu sırada takılır; tam opak örtünün altındakini ise hiç çizmez. Logo dağılmadan önce kıpırdamadan dururken örtü gözle fark edilmeyecek kadar saydamlaşır, parçacıklar ve arkadaki ekran altında bir kez çizilir.
+- [**CreateFlights**](../src/Mulip.Desktop/Views/SplashScreen.cs#L354) — Logonun üstünden çıkan parçacıklar bütün pencereye yayılır. Hedefleri bir ızgaranın gözlerindedir: her köşeye giden olur, hiçbir yerde yığılmaz. Arkadaki ekranın parçacıkları da aynı yerden çıkıp kendi yerlerine oturur.
+- [**Smooth**](../src/Mulip.Desktop/Views/SplashScreen.cs#L410) — Yumuşak başlayıp yumuşak biter.
 
 ### [Views/TrayNoticeWindow.axaml.cs](../src/Mulip.Desktop/Views/TrayNoticeWindow.axaml.cs)
 
@@ -653,7 +661,7 @@ _Uygulama mantığı (kütüphane, oynatma, hesaplar, içe aktarma)_
 
 ### [Accounts/AccountModel.cs](../src/Mulip.Application/Accounts/AccountModel.cs)
 
-- [**Check**](../src/Mulip.Application/Accounts/AccountModel.cs#L139) — Belge 03 §2: yalnız uzunluk kuralı vardır; parola kırpılmaz veya dönüştürülmez.
+- [**Check**](../src/Mulip.Application/Accounts/AccountModel.cs#L145) — Belge 03 §2: yalnız uzunluk kuralı vardır; parola kırpılmaz veya dönüştürülmez.
 
 ### [Accounts/AccountService.cs](../src/Mulip.Application/Accounts/AccountService.cs)
 
@@ -666,20 +674,27 @@ _Uygulama mantığı (kütüphane, oynatma, hesaplar, içe aktarma)_
 - [**ReadPlainAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L143) — Listedeki şifresiz hesabın açılmadan okunabilen bilgisi (ad, parola var mı, güvenlik sorusu).
 - [**FindPhotoAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L158) — Hesap listesinde gösterilecek profil fotoğrafı. Şifreli hesabın fotoğrafı da şifrelidir ve hesap açılmadan okunamaz; kopyası dışarıda tutulmaz.
 - [**OpenPlainAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L170) — Listedeki şifresiz hesabı açar; parolasız hesapta `password` boştur.
-- [**ResetPlainPasswordAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L188) — Unutulan parolayı güvenlik sorusunun cevabıyla değiştirir; yeni parola boşsa parola kaldırılır.
-- [**OpenAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L201) — Listedeki hesabı verilen sırla açar ve son açılan hesap olarak hatırlar.
-- [**TryResumeAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L222) — Uygulama normal kapatılmışsa seçilen şifreli hesabı parola sormadan açar. Belirteç tek kullanımlıktır; başka bir hesabınsa harcanır ve o hesap da parola ister.
-- [**LockAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L235) — Elle kilitleme veya hesap değiştirme: oturum belirteci bırakılmaz, parola yeniden istenir.
-- [**AddFolderAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L242) — Var olan hesap klasörünü listeye ekler. Klasörün kimliği doğrulanmadan eklenmez.
-- [**RelocateAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L263) — Klasörü taşınmış hesabın yeni yerini kaydeder; başka hesabın klasörü kabul edilmez.
-- [**RemoveFromListAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L277) — Hesabı yalnız listeden kaldırır; klasörüne ve verisine dokunmaz.
-- [**MoveAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L284) — Hesabı başka bir yere taşır: kopyala, doğrula, aç, kayıt defterini tek yazmada çevir, en son eskisini sil. Kayıt defteri çevrilene kadar her hata ve kesinti eski klasörü geçerli bırakır.
-- [**CheckTarget**](../src/Mulip.Application/Accounts/AccountService.cs#L295) — Taşıma başlamadan sınanabilen hatalar.
-- [**PrepareRenewalAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L305) — Ana şifreleme anahtarını yenilemeye hazırlar: iki parolayı sınar, yeni anahtarları bellekte üretir; diske yazmaz.
-- [**RenewKeyAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L309) — Hesabı yeni ana anahtarla yeniden şifreler. Eski klasörün yanına yazılır ve `MoveAsync` gibi etkinleşir.
-- [**DeleteAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L320) — Hesabı kapatır ve bu bilgisayardan siler. Kayıt defterine yazıldığı anda silinmiştir; dosyaları silmek yarıda kalırsa sonraki açılışta tamamlanır.
-- [**RememberAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L336) — Hesabın güncel adını ve son açılışını kayıt defterine yazar.
-- [**FinishRemovalsAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L433) — Yarıda kalan silmeleri tamamlar. Hesabın yeni klasörü görülmeden eski klasörü silinmez.
+- [**ResetPlainPasswordAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L189) — Unutulan parolayı güvenlik sorusunun cevabıyla değiştirir; yeni parola boşsa parola kaldırılır.
+- [**OpenAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L202) — Listedeki hesabı verilen sırla açar ve son açılan hesap olarak hatırlar.
+- [**TryResumeAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L223) — Hesaptan kilitlemeden çıkıldıysa, hesap hatırlanıyorsa veya uygulama normal kapatılmışsa seçilen şifreli hesabı parola sormadan açar. Belirteç tek kullanımlıktır; başka bir hesabınsa harcanır ve o hesap da parola ister.
+- [**TryResumePlainAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L243) — Hatırlanan parolalı şifresiz hesabı açar; hatırlanmıyorsa veya açılamıyorsa `null` ve parola gerekir.
+- [**SetPasswordRememberedAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L268) — "Beni hatırla" seçimini uygular (Belge 03 §7, 1.1.2): seçilirse hesap bu bilgisayarda, uygulama veya bilgisayar kapansa da parola sormadan açılır. Kutunun işareti sonraki parola ekranı için kaydedilir.
+- [**AsksBeforeLocking**](../src/Mulip.Application/Accounts/AccountService.cs#L282) — Hesap listesindeki kilit simgesi hesabı kilitlemeden önce sorar mı? Seçim hesaba özeldir (1.1.2).
+- [**OpensWithoutPasswordAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L293) — Listedeki parolalı hesap şu an parola sormadan açılır mı?
+- [**RequirePasswordAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L298) — Listedeki kilit simgesi: hesap hatırlansa da bir sonraki açılışta parola sorulur. "Beni hatırla" işareti korunur.
+- [**SignOutAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L310) — Hesaptan kilitlemeden çıkar: Mulip açık kaldığı sürece listeden parola sorulmadan yeniden açılır. Anahtar yalnız bellekte tutulur; Mulip kapanınca, çökünce veya listedeki kilit simgesine basılınca yok olur (1.1.2).
+- [**LockAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L325) — Hesabı kapatır; oturum belirteci bırakılmaz ve hesap hatırlanmıyorsa parola yeniden istenir.
+- [**AddFolderAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L332) — Var olan hesap klasörünü listeye ekler. Klasörün kimliği doğrulanmadan eklenmez.
+- [**RelocateAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L353) — Klasörü taşınmış hesabın yeni yerini kaydeder; başka hesabın klasörü kabul edilmez.
+- [**RemoveFromListAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L367) — Hesabı yalnız listeden kaldırır; klasörüne ve verisine dokunmaz.
+- [**MoveAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L382) — Hesabı başka bir yere taşır: kopyala, doğrula, aç, kayıt defterini tek yazmada çevir, en son eskisini sil. Kayıt defteri çevrilene kadar her hata ve kesinti eski klasörü geçerli bırakır.
+- [**CheckTarget**](../src/Mulip.Application/Accounts/AccountService.cs#L393) — Taşıma başlamadan sınanabilen hatalar.
+- [**PrepareRenewalAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L403) — Ana şifreleme anahtarını yenilemeye hazırlar: iki parolayı sınar, yeni anahtarları bellekte üretir; diske yazmaz.
+- [**RenewKeyAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L407) — Hesabı yeni ana anahtarla yeniden şifreler. Eski klasörün yanına yazılır ve `MoveAsync` gibi etkinleşir.
+- [**DeleteAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L427) — Hesabı kapatır ve bu bilgisayardan siler. Kayıt defterine yazıldığı anda silinmiştir; dosyaları silmek yarıda kalırsa sonraki açılışta tamamlanır.
+- [**RememberAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L443) — Hesabın güncel adını ve son açılışını kayıt defterine yazar.
+- [**UpdateAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L466) — Hesabın kayıttaki bir seçimini değiştirir. Yazılamazsa seçim bu oturumda geçerlidir.
+- [**FinishRemovalsAsync**](../src/Mulip.Application/Accounts/AccountService.cs#L555) — Yarıda kalan silmeleri tamamlar. Hesabın yeni klasörü görülmeden eski klasörü silinmez.
 
 ### [Accounts/IAccountVaults.cs](../src/Mulip.Application/Accounts/IAccountVaults.cs)
 
@@ -692,14 +707,20 @@ _Uygulama mantığı (kütüphane, oynatma, hesaplar, içe aktarma)_
 - [**PrepareAsync**](../src/Mulip.Application/Accounts/IAccountVaults.cs#L91) — Yeni hesabın anahtarlarını bellekte üretir; kurtarma anahtarı kullanıcıya gösterilene kadar diske bir şey yazılmaz.
 - [**OpenAsync**](../src/Mulip.Application/Accounts/IAccountVaults.cs#L98) — Hesabı parola, yedekleme parolası veya kurtarma anahtarıyla açar. Sır yanlışsa hesap açılmaz ve hata döner.
 - [**TryResumeAsync**](../src/Mulip.Application/Accounts/IAccountVaults.cs#L101) — Oturum belirtecini tüketir; geçerli değilse `null` döner ve parola gerekir.
-- [**ForgetSession**](../src/Mulip.Application/Accounts/IAccountVaults.cs#L104) — Bekleyen oturum belirtecini geçersiz kılar.
-- [**ForgetDevice**](../src/Mulip.Application/Accounts/IAccountVaults.cs#L107) — Silinen hesabın bu bilgisayardaki cihaz anahtarını siler.
-- [**CopyAsync**](../src/Mulip.Application/Accounts/IAccountVaults.cs#L110) — Hesabın doğrulanmış kopyasını yeni klasöre yazar ve açar. Verilen oturum ve klasörü değişmez.
-- [**PrepareRenewalAsync**](../src/Mulip.Application/Accounts/IAccountVaults.cs#L114) — İki parolayı sınar, yeni ana anahtarı ve kurtarma anahtarını üretir. Diske yazmaz.
-- [**RenewAsync**](../src/Mulip.Application/Accounts/IAccountVaults.cs#L117) — `CopyAsync` gibidir; kopya yeni ana anahtarla şifrelenir.
-- [**RemoveFolderAsync**](../src/Mulip.Application/Accounts/IAccountVaults.cs#L121) — Klasördeki yalnız Mulip'e ait dosyaları siler. Klasör başka bir hesabınsa dokunmaz.
-- [**LoadAsync**](../src/Mulip.Application/Accounts/IAccountVaults.cs#L127) — Kayıt defteri bozuksa kopyası saklanır ve varsayılan klasördeki hesaplardan yeniden kurulur.
-- [**FolderForNewAccount**](../src/Mulip.Application/Accounts/IAccountVaults.cs#L134) — Yeni hesap için klasör; `parentFolder` boşsa uygulamanın veri klasöründe.
+- [**Remember**](../src/Mulip.Application/Accounts/IAccountVaults.cs#L108) — Hesabı bu bilgisayarda parola sormadan açacak sırrı güvenli depoya yazar (Belge 03 §7, 1.1.2).
+- [**OpenRememberedAsync**](../src/Mulip.Application/Accounts/IAccountVaults.cs#L111) — Hatırlanan hesabı açar; sır yoksa, hesaba uymuyorsa veya cihazın yetkisi kaldırıldıysa `null`.
+- [**KeepUnlocked**](../src/Mulip.Application/Accounts/IAccountVaults.cs#L114) — Hesaptan kilitlemeden çıkılırken anahtarı, Mulip açık kaldığı sürece yalnız bellekte tutar (Belge 03 §7, 1.1.2).
+- [**OpenUnlockedAsync**](../src/Mulip.Application/Accounts/IAccountVaults.cs#L117) — Kilidi açık bırakılan hesabı açar; bellekteki anahtar harcanır. Kilitliyse `null`.
+- [**OpensWithoutPassword**](../src/Mulip.Application/Accounts/IAccountVaults.cs#L120) — Kilidi açık bırakıldığı, hatırlandığı veya uygulama normal kapatıldığı için hesap şu an parolasız açılır mı?
+- [**RequirePassword**](../src/Mulip.Application/Accounts/IAccountVaults.cs#L124) — Hesabın bellekteki anahtarını, hatırlanan sırrını (şifresiz hesap dahil) ve bekleyen belirtecini siler.
+- [**ForgetSession**](../src/Mulip.Application/Accounts/IAccountVaults.cs#L127) — Bekleyen oturum belirtecini geçersiz kılar.
+- [**ForgetDevice**](../src/Mulip.Application/Accounts/IAccountVaults.cs#L130) — Silinen hesabın bu bilgisayardaki cihaz anahtarını ve hatırlanan sırrını siler.
+- [**CopyAsync**](../src/Mulip.Application/Accounts/IAccountVaults.cs#L133) — Hesabın doğrulanmış kopyasını yeni klasöre yazar ve açar. Verilen oturum ve klasörü değişmez.
+- [**PrepareRenewalAsync**](../src/Mulip.Application/Accounts/IAccountVaults.cs#L137) — İki parolayı sınar, yeni ana anahtarı ve kurtarma anahtarını üretir. Diske yazmaz.
+- [**RenewAsync**](../src/Mulip.Application/Accounts/IAccountVaults.cs#L140) — `CopyAsync` gibidir; kopya yeni ana anahtarla şifrelenir.
+- [**RemoveFolderAsync**](../src/Mulip.Application/Accounts/IAccountVaults.cs#L144) — Klasördeki yalnız Mulip'e ait dosyaları siler. Klasör başka bir hesabınsa dokunmaz.
+- [**LoadAsync**](../src/Mulip.Application/Accounts/IAccountVaults.cs#L150) — Kayıt defteri bozuksa kopyası saklanır ve varsayılan klasördeki hesaplardan yeniden kurulur.
+- [**FolderForNewAccount**](../src/Mulip.Application/Accounts/IAccountVaults.cs#L157) — Yeni hesap için klasör; `parentFolder` boşsa uygulamanın veri klasöründe.
 
 ### [Accounts/IPlainAccounts.cs](../src/Mulip.Application/Accounts/IPlainAccounts.cs)
 
@@ -709,11 +730,16 @@ _Uygulama mantığı (kütüphane, oynatma, hesaplar, içe aktarma)_
 - [**RemovePasswordAsync**](../src/Mulip.Application/Accounts/IPlainAccounts.cs#L58) — Parolayı ve güvenlik sorusunu kaldırır.
 - [**VerifyAsync**](../src/Mulip.Application/Accounts/IPlainAccounts.cs#L61) — Parolayı doğrular; hesapta bir şey değiştirmez. Parolasız hesapta her zaman başarılıdır.
 - [**ReadCardAsync**](../src/Mulip.Application/Accounts/IPlainAccounts.cs#L67) — Klasördeki şifresiz hesabı açmadan tanır; şifresiz hesap değilse `NotAnAccount`.
-- [**ArtworkOf**](../src/Mulip.Application/Accounts/IPlainAccounts.cs#L70) — Hesap açılmadan profil fotoğrafını okumak için görsel klasörü.
-- [**CreateAsync**](../src/Mulip.Application/Accounts/IPlainAccounts.cs#L73) — Boş klasörde yeni şifresiz hesap kurar ve açar.
-- [**ResetPasswordAsync**](../src/Mulip.Application/Accounts/IPlainAccounts.cs#L79) — Güvenlik sorusunun cevabıyla yeni parola koyar; `newPassword` boşsa parola kaldırılır.
-- [**CopyAsync**](../src/Mulip.Application/Accounts/IPlainAccounts.cs#L82) — Hesabın doğrulanmış kopyasını yeni klasöre yazar ve açar. Verilen hesap ve klasörü değişmez.
-- [**RemoveFolderAsync**](../src/Mulip.Application/Accounts/IPlainAccounts.cs#L86) — Klasördeki yalnız Mulip'e ait dosyaları siler. Klasör başka bir hesabınsa dokunmaz.
+- [**Remember**](../src/Mulip.Application/Accounts/IPlainAccounts.cs#L70) — Parolalı hesabın bu bilgisayarda parola sormadan açılacağını güvenli depoya yazar; parola değişince geçersizdir.
+- [**KeepUnlocked**](../src/Mulip.Application/Accounts/IPlainAccounts.cs#L73) — Hesaptan kilitlemeden çıkıldı: Mulip açık kaldığı sürece parola sorulmaz. Parola değişince geçersizdir.
+- [**ForgetUnlocked**](../src/Mulip.Application/Accounts/IPlainAccounts.cs#L76) — `KeepUnlocked` kaydını siler.
+- [**OpensWithoutPasswordAsync**](../src/Mulip.Application/Accounts/IPlainAccounts.cs#L79) — Parolalı hesap hatırlandığı veya kilidi açık bırakıldığı için şu an parolasız açılır mı?
+- [**OpenRememberedAsync**](../src/Mulip.Application/Accounts/IPlainAccounts.cs#L82) — Hatırlanan veya kilidi açık bırakılan hesabı açar; ikisi de değilse `WrongCredential`.
+- [**ArtworkOf**](../src/Mulip.Application/Accounts/IPlainAccounts.cs#L85) — Hesap açılmadan profil fotoğrafını okumak için görsel klasörü.
+- [**CreateAsync**](../src/Mulip.Application/Accounts/IPlainAccounts.cs#L88) — Boş klasörde yeni şifresiz hesap kurar ve açar.
+- [**ResetPasswordAsync**](../src/Mulip.Application/Accounts/IPlainAccounts.cs#L94) — Güvenlik sorusunun cevabıyla yeni parola koyar; `newPassword` boşsa parola kaldırılır.
+- [**CopyAsync**](../src/Mulip.Application/Accounts/IPlainAccounts.cs#L97) — Hesabın doğrulanmış kopyasını yeni klasöre yazar ve açar. Verilen hesap ve klasörü değişmez.
+- [**RemoveFolderAsync**](../src/Mulip.Application/Accounts/IPlainAccounts.cs#L101) — Klasördeki yalnız Mulip'e ait dosyaları siler. Klasör başka bir hesabınsa dokunmaz.
 
 ### [Backup/AccountMerge.cs](../src/Mulip.Application/Backup/AccountMerge.cs)
 
@@ -1237,9 +1263,9 @@ _Altyapı (dosyalar, şifreleme, ses ve video)_
 - [**OpenStores**](../src/Mulip.Infrastructure/Accounts/AccountSession.cs#L69) — Aynı hesabın başka bir klasördeki (ör. birleştirme hazırlığı) dosyaları.
 - [**OpenAsync**](../src/Mulip.Infrastructure/Accounts/AccountSession.cs#L108) — Anahtar oturuma geçer; hata olursa çağıran siler.
 - [**EnsureCurrentDeviceAsync**](../src/Mulip.Infrastructure/Accounts/AccountSession.cs#L135) — Sırla açılan hesapta bu bilgisayarı kaydeder. Güvenli depo yoksa veya yazılamıyorsa cihaz hatırlanmaz.
-- [**EnsureMediaFormat**](../src/Mulip.Infrastructure/Accounts/AccountSession.cs#L275) — İlk müzik veya video diske yazılmadan önce hesabı yeni biçime geçirir: onu tanımayan eski Mulip, dosyaları sessizce yok saymak yerine hesabın daha yeni olduğunu söyler (Belge 03 §5).
-- [**ThrowIfUnavailable**](../src/Mulip.Infrastructure/Accounts/AccountSession.cs#L305) — Okunamayan bir dosyanın tek başına mı bozuk olduğunu, yoksa hesabın tamamının mı kaybolduğunu ayırır.
-- [**ChangeHeaderAsync**](../src/Mulip.Infrastructure/Accounts/AccountSession.cs#L331) — Yeni zarfı önce bellekte sınar; sınav geçmeden eski başlık değişmez (Belge 03 §2 ve §6).
+- [**EnsureMediaFormat**](../src/Mulip.Infrastructure/Accounts/AccountSession.cs#L287) — İlk müzik veya video diske yazılmadan önce hesabı yeni biçime geçirir: onu tanımayan eski Mulip, dosyaları sessizce yok saymak yerine hesabın daha yeni olduğunu söyler (Belge 03 §5).
+- [**ThrowIfUnavailable**](../src/Mulip.Infrastructure/Accounts/AccountSession.cs#L317) — Okunamayan bir dosyanın tek başına mı bozuk olduğunu, yoksa hesabın tamamının mı kaybolduğunu ayırır.
+- [**ChangeHeaderAsync**](../src/Mulip.Infrastructure/Accounts/AccountSession.cs#L343) — Yeni zarfı önce bellekte sınar; sınav geçmeden eski başlık değişmez (Belge 03 §2 ve §6).
 
 ### [Accounts/AccountTransfer.cs](../src/Mulip.Infrastructure/Accounts/AccountTransfer.cs)
 
@@ -1266,8 +1292,9 @@ _Altyapı (dosyalar, şifreleme, ses ve video)_
 
 ### [Accounts/AccountVaults.cs](../src/Mulip.Infrastructure/Accounts/AccountVaults.cs)
 
-- [**TransferAsync**](../src/Mulip.Infrastructure/Accounts/AccountVaults.cs#L274) — Kopyayı taslak klasörde hazırlatır, adını verir ve gerçekten açar. Artıkları çağıran siler.
-- [**VerifySecrets**](../src/Mulip.Infrastructure/Accounts/AccountVaults.cs#L360) — Üç sırrın üçü de aynı ana anahtarı açmadan hesap diske yazılmaz.
+- [**OpenWithKeyAsync**](../src/Mulip.Infrastructure/Accounts/AccountVaults.cs#L261) — Parolasız açar: anahtar başlığın imzasını, bu cihaz da hesaptaki kaydını doğrulamalıdır.
+- [**TransferAsync**](../src/Mulip.Infrastructure/Accounts/AccountVaults.cs#L365) — Kopyayı taslak klasörde hazırlatır, adını verir ve gerçekten açar. Artıkları çağıran siler.
+- [**VerifySecrets**](../src/Mulip.Infrastructure/Accounts/AccountVaults.cs#L451) — Üç sırrın üçü de aynı ana anahtarı açmadan hesap diske yazılmaz.
 
 ### [Accounts/DeviceIdentity.cs](../src/Mulip.Infrastructure/Accounts/DeviceIdentity.cs)
 
@@ -1320,6 +1347,10 @@ _Altyapı (dosyalar, şifreleme, ses ve video)_
 - [**Run**](../src/Mulip.Infrastructure/Accounts/MediaGate.cs#L20) — Anahtarı kullanan bir iş. Süren iş bitmeden `Close` dönmez.
 - [**Open**](../src/Mulip.Infrastructure/Accounts/MediaGate.cs#L51) — Çözülmüş bir akış açar; hesap kilitlenince okuması durur.
 - [**Add**](../src/Mulip.Infrastructure/Accounts/MediaGate.cs#L68) — Hesapla birlikte kapanacak bir kaynağı (ör. geçici dosyanın anahtarını) ekler.
+
+### [Accounts/RememberedSecrets.cs](../src/Mulip.Infrastructure/Accounts/RememberedSecrets.cs)
+
+- [**Load**](../src/Mulip.Infrastructure/Accounts/RememberedSecrets.cs#L50) — Çağıran, işi bitince diziyi siler.
 
 ### [Accounts/VaultManifest.cs](../src/Mulip.Infrastructure/Accounts/VaultManifest.cs)
 
@@ -1376,8 +1407,8 @@ _Altyapı (dosyalar, şifreleme, ses ve video)_
 
 ### [Audio/Voice.cs](../src/Mulip.Infrastructure/Audio/Voice.cs)
 
-- [**HasFrames**](../src/Mulip.Infrastructure/Audio/Voice.cs#L69) — İstenen kare sayısı beklemeden verilebilir mi?
-- [**MeasureEnd**](../src/Mulip.Infrastructure/Audio/Voice.cs#L89) — Parçanın sonundaki sessizliği ayrı iş parçacığında ölçer. Şarkıların çoğu bir iki saniyelik sessizlikle biter; yumuşak geçiş dosyanın değil sesin sonuna göre başlamazsa yalnız sessizlik kısılır ve yeni şarkı birden başlamış gibi duyulur.
+- [**HasFrames**](../src/Mulip.Infrastructure/Audio/Voice.cs#L75) — İstenen kare sayısı beklemeden verilebilir mi?
+- [**MeasureEnd**](../src/Mulip.Infrastructure/Audio/Voice.cs#L95) — Parçanın sonundaki sessizliği ayrı iş parçacığında ölçer. Şarkıların çoğu bir iki saniyelik sessizlikle biter; yumuşak geçiş dosyanın değil sesin sonuna göre başlamazsa yalnız sessizlik kısılır ve yeni şarkı birden başlamış gibi duyulur.
 
 ### [Backup/AccountBackups.cs](../src/Mulip.Infrastructure/Backup/AccountBackups.cs)
 
@@ -1529,12 +1560,13 @@ _Altyapı (dosyalar, şifreleme, ses ve video)_
 ### [PlainAccounts/PlainAccount.cs](../src/Mulip.Infrastructure/PlainAccounts/PlainAccount.cs)
 
 - [**OpenAsync**](../src/Mulip.Infrastructure/PlainAccounts/PlainAccount.cs#L112) — Klasörü kilitler ve yarım kalan birleştirmeyi tamamlar veya geri alır. Parolayı çağıran sınar.
-- [**RememberForNextStart**](../src/Mulip.Infrastructure/PlainAccounts/PlainAccount.cs#L205) — Şifresiz hesapta parola sormadan devam belirteci yoktur; parolalı hesap her açılışta parola ister.
-- [**ReloadDocumentAsync**](../src/Mulip.Infrastructure/PlainAccounts/PlainAccount.cs#L216) — Birleştirme `account.json` dosyasını değiştirdikten sonra profil yeniden okunur.
+- [**RememberForNextStart**](../src/Mulip.Infrastructure/PlainAccounts/PlainAccount.cs#L208) — Şifresiz hesapta parola sormadan devam belirteci yoktur; parolalı hesap her açılışta parola ister.
+- [**ReloadDocumentAsync**](../src/Mulip.Infrastructure/PlainAccounts/PlainAccount.cs#L219) — Birleştirme `account.json` dosyasını değiştirdikten sonra profil yeniden okunur.
 
 ### [PlainAccounts/PlainAccountFile.cs](../src/Mulip.Infrastructure/PlainAccounts/PlainAccountFile.cs)
 
 - [**WithPassword**](../src/Mulip.Infrastructure/PlainAccounts/PlainAccountFile.cs#L32) — Soru ve cevap değişmeden yalnız parola yenilenir.
+- [**Fingerprint**](../src/Mulip.Infrastructure/PlainAccounts/PlainAccountFile.cs#L39) — "Beni hatırla" bununla eşleşir; her yeni parolada zarf da değiştiği için eski kayıt geçersiz kalır.
 
 ### [PlainAccounts/PlainAccountFiles.cs](../src/Mulip.Infrastructure/PlainAccounts/PlainAccountFiles.cs)
 
