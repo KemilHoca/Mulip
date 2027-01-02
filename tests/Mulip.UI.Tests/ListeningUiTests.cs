@@ -111,6 +111,8 @@ public sealed class ListeningUiTests
         page.SelectedPeriod = page.Periods.First(choice => choice.Value == Application.Listening.StatisticsPeriod.Year);
         page.ComparesPrevious = true;
         shell.Capture("10-istatistik-yil");
+        // Ocak'ın ilk günlerinde "bu yıl" birkaç dinlemeden ibarettir ve sıralama boş kalabilir (02.01.2027, GitHub).
+        page.SelectedPeriod = page.Periods.First(choice => choice.Value == Application.Listening.StatisticsPeriod.All);
 
         Assert.Equal(6, page.Cards.Count);
         await page.Cards[0].RemoveCommand.ExecuteAsync(null);

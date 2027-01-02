@@ -166,9 +166,13 @@ public sealed class AccountManagementUiTests : IDisposable
         Assert.True(File.Exists(BackupPath));
         Assert.Contains("Yedek hazır. Hesap silinsin mi?", shell.VisibleTexts());
         shell.Capture("hesap-sil-onay");
+        // Bildirim 2 saniye görünür; yavaş bilgisayarda kütüphane açılana kadar kaybolabilir (02.01.2027, GitHub).
+        var notifications = shell.Get<NotificationService>();
+        var shown = new List<string?>();
+        notifications.PropertyChanged += (_, _) => shown.Add(notifications.Current?.Text);
         shell.Click("KeepAccount");
         await shell.WaitForLibraryAsync();
-        Assert.Contains("Hesap silinmedi. Alınan yedek yerinde duruyor.", shell.VisibleTexts());
+        Assert.Contains("Hesap silinmedi. Alınan yedek yerinde duruyor.", shown);
         Assert.Single(shell.Service.Current.Songs);
 
         // Onay beklenirken yedek kaybolursa hesap silinmez.
