@@ -1,4 +1,4 @@
-# 1.1.2 (hazırlanıyor)
+# 1.1.2 (2 Ocak 2027)
 ## Yenilikler
 - “Beni hatırla” seçilirse hesap, bilgisayar kapansa da parola sormadan açılır.
 - Hesap listesindeki kilit simgesi, sorduktan sonra hesabı kilitler.

@@ -1,4 +1,4 @@
-# 1.1.2 (in preparation)
+# 1.1.2 (2 January 2027)
 ## New
 - With “Remember me”, the account opens without the password even after the computer was closed.
 - The lock icon in the account list locks an account after asking.

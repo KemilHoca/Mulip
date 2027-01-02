@@ -11,7 +11,7 @@ Bu dosya, son Windows kurulum paketinden (`Mulip-0.12.0-windows-x64-kurulum.exe`
 - 1.1.1 sürümüyle geldi.
 - Düzeltme: yedek alınırken hesabın diski çıkarsa eksik yedek başarılı görünmez, işlem başarısız olur.
 
-## 1.1.2'deki değişiklikler (hazırlanıyor)
+## 1.1.2'deki değişiklikler
 
 - Yeni: parola ekranına "Beni hatırla" kutusu geldi. İşaretlenirse hesap, bilgisayar yeniden başlasa da parola sormaz. Anahtar işletim sisteminin güvenli deposunda durur, parola yazılmaz.
 - Yeni: sol alttaki düğme hesabı kilitlemeden çıkar; Mulip açık kaldıkça parola yeniden sorulmaz. Kilitlemek için hesap listesindeki kilit simgesi kullanılır; önce bir uyarı çıkar.

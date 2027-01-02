@@ -39,10 +39,12 @@ Asıl verinize dokunmadan denemek için önce `MULIP_DATA_DIRECTORY` değişkeni
 | Linux AppImage: açma | Geçti (aynı sistem) |
 | Linux: gerçek bilgisayarda ses, uyku, tepsi simgesi, ekran kartıyla video ekleme | **Denenmedi** |
 | macOS, Apple işlemci ([liste](macOS_Deneme_Listesi.md)) | Geçti (1.0.1, 28.12.2026, birden fazla Mac); dışa aktarma ve listede boş kalanlar denenmedi |
-| macOS, Intel işlemci | Otomatik testler geçti (1.1.1, 30.12.2026); gerçek Mac'te **doğrulanmadı** |
+| macOS, Intel işlemci | Otomatik testler geçti (1.1.2, 02.01.2027); gerçek Mac'te **doğrulanmadı** |
 | Eski sürümden yeni sürüme gerçek güncelleme | **Denenmedi**; yayımlanmış eski sürüm yok |
 | 1.1.1: şifreli hesapta müzik ve video | Otomatik testler Windows'ta geçti (28.12.2026). Linux'ta (WSL) birim, entegrasyon ve güvenlik testleri geçti; video ekleme orada ekran kartı olmadığı için atlandı. GitHub'da Windows, Linux, Apple ve Intel işlemcili Mac testleri geçti (30.12.2026). Kullanıcı güçlü bir Windows bilgisayarda birkaç gün denedi, sorun bulmadı (02.01.2027); yavaş bilgisayarda, gerçek Mac ve Linux bilgisayarda **denenmedi** |
 | 1.1.1: gerçek elektrik kesintisi, gerçekten dolan veya çıkarılan disk | **Denenmedi**; testler yazılımla canlandırır |
+| 1.1.2: "Beni hatırla", kilitlemeden çıkış, kilit simgesi | Otomatik testler Windows, Linux, Apple ve Intel işlemcili Mac'te geçti. Kullanıcı Windows'ta denedi (02.01.2027); gerçek Mac ve Linux bilgisayarda **denenmedi** |
+| 1.1.2: bellek kullanımı | Aynı gezinmede bellekte tutulan veri 228 MB'tan 70 MB'a indi. Kullanıcı uzun kullanımda artışı kabul edilebilir buldu (02.01.2027); saatlerce süren ölçüm yapılmadı |
 | İki monitör, ekran okuyucuyla (Narrator, Orca, VoiceOver) kullanım | **Denenmedi** |
 
 ## 4. Lisans yükümlülükleri

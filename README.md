@@ -111,7 +111,7 @@ dotnet test Mulip.sln -m:1
 
 `-m:1`, test projelerini sırayla çalıştırır; hız ölçen testler aynı anda çalışınca yanılabilir.
 
-Uygulama Windows 11'de ve Ubuntu 24.04'te (WSL) denendi. macOS'ta 1.0.1 sürümü birden fazla Mac'te denendi. 1.1.1'in otomatik testleri Apple ve Intel işlemcili Mac'lerde geçti; gerçek bir Mac'te kullanımı ve dışa aktarma henüz doğrulanmadı.
+Uygulama Windows 11'de ve Ubuntu 24.04'te (WSL) denendi. macOS'ta 1.0.1 sürümü birden fazla Mac'te denendi. 1.1.2'nin otomatik testleri Apple ve Intel işlemcili Mac'lerde geçti; gerçek bir Mac'te kullanımı ve dışa aktarma henüz doğrulanmadı.
 
 Linux'ta geliştirmek için FFmpeg'i `bash tools/ffmpeg/get-ffmpeg-linux.sh` indirir; Mac'te `bash tools/ffmpeg/build-macos.sh` kaynaktan derler.
 

@@ -4,9 +4,9 @@ Mulip'in sürümlerinde kullanıcı için neyin değiştiğini ayrıntılı anla
 
 Mulip kendini güncellemez. Yeni sürümü GitHub sayfasından indirip eskisinin üzerine kurarsınız; hesaplarınız ve demo verileriniz yerinde kalır.
 
-**Sürümler:** [1.1.2](#112-hazırlanıyor) · [1.1.1](#111-2-ocak-2027) · [1.0.1](#101-24-aralık-2026) · [1.0.0](#100-24-aralık-2026) · [0.12.0](#0120-18-aralık-2026)
+**Sürümler:** [1.1.2](#112-2-ocak-2027) · [1.1.1](#111-2-ocak-2027) · [1.0.1](#101-24-aralık-2026) · [1.0.0](#100-24-aralık-2026) · [0.12.0](#0120-18-aralık-2026)
 
-## 1.1.2 (hazırlanıyor)
+## 1.1.2 (2 Ocak 2027)
 
 ### Yeni özellik: Beni hatırla
 
